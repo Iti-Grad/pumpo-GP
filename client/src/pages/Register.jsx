@@ -95,7 +95,7 @@ export default function Register() {
               error={!!errors.name}
               helperText={errors.name?.message}
               sx={{ mt: 0.5, mb: 2 }}
-              InputProps={{
+              slotProps={{
                 endAdornment: (
                   <InputAdornment position="end">
                     <PersonOutlinedIcon sx={{ color: "text.secondary" }} />
@@ -124,7 +124,7 @@ export default function Register() {
               error={!!errors.email}
               helperText={errors.email?.message}
               sx={{ mt: 0.5, mb: 2 }}
-              InputProps={{
+              slotProps={{
                 endAdornment: (
                   <InputAdornment position="end">
                     <EmailOutlinedIcon sx={{ color: "text.secondary" }} />
@@ -154,7 +154,7 @@ export default function Register() {
               error={!!errors.password}
               helperText={errors.password?.message}
               sx={{ mt: 0.5, mb: 2 }}
-              InputProps={{
+              slotProps={{
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
@@ -193,7 +193,7 @@ export default function Register() {
               error={!!errors.confirmPassword}
               helperText={errors.confirmPassword?.message}
               sx={{ mt: 0.5, mb: 3 }}
-              InputProps={{
+              slotProps={{
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
