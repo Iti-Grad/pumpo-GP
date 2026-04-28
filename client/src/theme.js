@@ -35,6 +35,10 @@ const theme = createTheme({
             '& fieldset': { borderColor: '#2A2A2A' },
             '&:hover fieldset': { borderColor: '#C6F135' },
             '&.Mui-focused fieldset': { borderColor: '#C6F135' },
+            '& input:-webkit-autofill': {
+                WebkitBoxShadow: '0 0 0 1000px #1A1A1A inset',  // ← زودي الاتنين دول
+                WebkitTextFillColor: '#fff',
+                },
           },
           '& input': { color: '#fff' },
         },
