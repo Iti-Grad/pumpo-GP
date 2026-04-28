@@ -40,15 +40,16 @@ export default function Login() {
   };
 
   return (
-  <Box sx={{ height: '100vh', display: 'flex', bgcolor: 'background.default' }}>
+  <Box sx={{ minHeight: '100vh', display: 'flex',flexDirection: { xs: 'column', md: 'row' }, bgcolor: 'background.default' }}>
     
     {/* img */}
     <Box sx={{
       position: 'relative',
       width: { xs: '100%', md: '60%' },
+      height: { xs: '220px', md: '100vh' },
       flexShrink: 0,
       overflow: 'hidden',
-      display: { xs: 'none', md: 'block' },
+      display: 'block',
     }}>
       <Box component="img" src={athleteImg} alt="athlete"
         sx={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', filter: 'grayscale(20%)' }}
