@@ -96,11 +96,13 @@ export default function Register() {
               helperText={errors.name?.message}
               sx={{ mt: 0.5, mb: 2 }}
               slotProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <PersonOutlinedIcon sx={{ color: "text.secondary" }} />
-                  </InputAdornment>
-                ),
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <PersonOutlinedIcon sx={{ color: "text.secondary" }} />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
           )}
@@ -125,11 +127,13 @@ export default function Register() {
               helperText={errors.email?.message}
               sx={{ mt: 0.5, mb: 2 }}
               slotProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <EmailOutlinedIcon sx={{ color: "text.secondary" }} />
-                  </InputAdornment>
-                ),
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <EmailOutlinedIcon sx={{ color: "text.secondary" }} />
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
           )}
@@ -155,20 +159,22 @@ export default function Register() {
               helperText={errors.password?.message}
               sx={{ mt: 0.5, mb: 2 }}
               slotProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={() => setShowPassword(!showPassword)}
-                      edge="end"
-                    >
-                      {showPassword ? (
-                        <VisibilityIcon sx={{ color: "text.secondary" }} />
-                      ) : (
-                        <VisibilityOffIcon sx={{ color: "text.secondary" }} />
-                      )}
-                    </IconButton>
-                  </InputAdornment>
-                ),
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword(!showPassword)}
+                        edge="end"
+                      >
+                        {showPassword ? (
+                          <VisibilityIcon sx={{ color: "text.secondary" }} />
+                        ) : (
+                          <VisibilityOffIcon sx={{ color: "text.secondary" }} />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
           )}
@@ -194,20 +200,22 @@ export default function Register() {
               helperText={errors.confirmPassword?.message}
               sx={{ mt: 0.5, mb: 3 }}
               slotProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={() => setShowConfirm(!showConfirm)}
-                      edge="end"
-                    >
-                      {showConfirm ? (
-                        <VisibilityIcon sx={{ color: "text.secondary" }} />
-                      ) : (
-                        <VisibilityOffIcon sx={{ color: "text.secondary" }} />
-                      )}
-                    </IconButton>
-                  </InputAdornment>
-                ),
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowConfirm(!showConfirm)}
+                        edge="end"
+                      >
+                        {showConfirm ? (
+                          <VisibilityIcon sx={{ color: "text.secondary" }} />
+                        ) : (
+                          <VisibilityOffIcon sx={{ color: "text.secondary" }} />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
           )}
