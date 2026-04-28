@@ -119,7 +119,7 @@ export default function Login() {
             PASSWORD
           </Typography>
           <Link href="#" sx={{ color: 'primary.main', fontSize: '0.75rem', textDecoration: 'none' }}>
-            Forgot?
+            Forgot Password?
           </Link>
         </Box>
         <Controller
@@ -162,9 +162,9 @@ export default function Login() {
         <SocialButtons />
 
         <Typography align="center" sx={{ mt: 3, fontSize: '0.9rem' }}>
-          New to the pulse?{' '}
+          New to the Pumpo?{' '}
           <Link component={RouterLink} to="/register" sx={{ color: 'primary.main', fontWeight: 700 }}>
-            Register Athlete
+            Create Account
           </Link>
         </Typography>
       </Box>
