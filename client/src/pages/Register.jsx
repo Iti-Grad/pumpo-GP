@@ -68,13 +68,13 @@ export default function Register() {
             mb: 0.5,
           }}
         >
-          IRON_PULSE
+          Pumpo
         </Typography>
         <Typography variant="h4" sx={{ mb: 0.5 }}>
           Create Account
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-          Join the elite. Start your journey.
+          Join the Pumpo community. Start your fitness journey.
         </Typography>
 
         {/* Name */}
