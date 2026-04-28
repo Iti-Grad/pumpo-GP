@@ -11,7 +11,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { Link as RouterLink } from 'react-router-dom';
 import SocialButtons from '../components/SocialButtons';
-import athleteImg from '../assets/athlete.jpg';
+import athleteImg from '../assets/athlete.webp';
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +36,7 @@ export default function Login() {
     <Box sx={{ height: '100vh', display: 'flex', overflow: 'hidden', bgcolor: 'background.default' }}>
         <Grid container sx={{ height: '100%' }}>
 
-        {/* الصورة */}
+        {/* img */}
         <Grid item xs={12} md={4}
             sx={{ position: 'relative', height: { xs: '280px', md: '100%' }, overflow: 'hidden' }}
         >
@@ -49,15 +49,15 @@ export default function Login() {
           }} />
           <Box sx={{ position: 'absolute', bottom: 32, left: 32 }}>
             <Typography sx={{ color: '#C6F135', fontStyle: 'italic', fontWeight: 900, fontSize: '2rem' }}>
-              IRON_PULSE
+              Pumpo
             </Typography>
             <Typography sx={{ color: '#fff', fontWeight: 700, letterSpacing: '2px', fontSize: '0.75rem' }}>
-              ELITE_STATUS STARTS HERE.
+              YOUR FITNESS JOURNEY STARTS HERE
             </Typography>
           </Box>
         </Grid>
 
-        {/* الفورم */}
+        {/* form */}
         <Grid item xs={12} md={8}
             sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', px: { xs: 3, sm: 6, md: 8 }, py: { xs: 4, md: 0 }, overflowY: 'auto' }}
         >
