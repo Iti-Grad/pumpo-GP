@@ -1,0 +1,109 @@
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { loginSchema } from '../../../shared/loginSchema';
+import {
+  Box, TextField, Button, Typography,
+  InputAdornment, Divider, Link,
+} from '@mui/material';
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
+import { Link as RouterLink } from 'react-router-dom';
+import SocialButtons from '../components/ui/SocialButtons';
+import PasswordField from '../components/ui/PasswordField';
+import LoginImage from '../components/auth/LoginImage';
+
+export default function Login() {
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(loginSchema),
+    mode: 'onChange',
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
+
+  const onSubmit = (data) => {
+    console.log('Login data:', data);
+  };
+
+  return (
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, bgcolor: 'background.default' }}>
+
+      <LoginImage />
+
+      {/* Form */}
+      <Box sx={{
+        flex: 1,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        px: { xs: 3, sm: 6, md: 8 },
+        py: { xs: 4, md: 0 },
+        overflowY: 'auto',
+      }}>
+        <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%', maxWidth: 480 }}>
+
+          <Typography variant="h4" sx={{ mb: 0.5 }}>Welcome Back</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
+            Sign in to your training dashboard
+          </Typography>
+
+          <Typography variant="caption" sx={{ color: 'text.secondary', letterSpacing: 1 }}>
+            EMAIL ADDRESS
+          </Typography>
+          <Controller
+            name="email"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                fullWidth
+                placeholder="athlete@ironpulse.fit"
+                error={!!errors.email}
+                helperText={errors.email?.message}
+                sx={{ mt: 0.5, mb: 2 }}
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <EmailOutlinedIcon sx={{ color: 'text.secondary' }} />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+            )}
+          />
+
+          <PasswordField
+            name="password"
+            control={control}
+            error={errors.password}
+            label="PASSWORD"
+            showForgot={true}
+          />
+
+          <Button type="submit" fullWidth variant="contained" color="primary" size="large" sx={{ mb: 3, mt: 1 }}>
+            LOGIN NOW
+          </Button>
+
+          <Divider sx={{ mb: 3, color: 'text.secondary', fontSize: '0.7rem', letterSpacing: 2 }}>
+            OR CONTINUE WITH
+          </Divider>
+
+          <SocialButtons />
+
+          <Typography align="center" sx={{ mt: 3, fontSize: '0.9rem' }}>
+            New to the Pumpo?{' '}
+            <Link component={RouterLink} to="/register" sx={{ color: 'primary.main', fontWeight: 700 }}>
+              Create Account
+            </Link>
+          </Typography>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
