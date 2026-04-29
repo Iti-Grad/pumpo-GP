@@ -36,9 +36,9 @@ const theme = createTheme({
             '&:hover fieldset': { borderColor: '#C6F135' },
             '&.Mui-focused fieldset': { borderColor: '#C6F135' },
             '& input:-webkit-autofill': {
-                WebkitBoxShadow: '0 0 0 1000px #1A1A1A inset',
-                WebkitTextFillColor: '#fff',
-                },
+              WebkitBoxShadow: '0 0 0 1000px #1A1A1A inset',
+              WebkitTextFillColor: '#fff',
+            },
           },
           '& input': { color: '#fff' },
         },

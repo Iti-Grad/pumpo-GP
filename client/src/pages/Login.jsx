@@ -9,7 +9,7 @@ import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import { Link as RouterLink } from 'react-router-dom';
 import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
-import athleteImg from '../assets/athlete.webp';
+import LoginImage from '../components/auth/LoginImage';
 
 export default function Login() {
   const {
@@ -32,31 +32,7 @@ export default function Login() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, bgcolor: 'background.default' }}>
 
-      {/* Image */}
-      <Box sx={{
-        position: 'relative',
-        width: { xs: '100%', md: '60%' },
-        height: { xs: '220px', md: '100vh' },
-        flexShrink: 0,
-        overflow: 'hidden',
-        display: 'block',
-      }}>
-        <Box component="img" src={athleteImg} alt="athlete"
-          sx={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', filter: 'grayscale(20%)' }}
-        />
-        <Box sx={{
-          position: 'absolute', inset: 0,
-          background: 'linear-gradient(to right, rgba(0,0,0,0.3), rgba(10,10,10,0.9))',
-        }} />
-        <Box sx={{ position: 'absolute', bottom: 32, left: 32 }}>
-          <Typography sx={{ color: '#C6F135', fontStyle: 'italic', fontWeight: 900, fontSize: '2rem' }}>
-            Pumpo
-          </Typography>
-          <Typography sx={{ color: '#fff', fontWeight: 700, letterSpacing: '2px', fontSize: '0.75rem' }}>
-            YOUR FITNESS JOURNEY STARTS HERE
-          </Typography>
-        </Box>
-      </Box>
+      <LoginImage />
 
       {/* Form */}
       <Box sx={{
@@ -75,7 +51,6 @@ export default function Login() {
             Sign in to your training dashboard
           </Typography>
 
-          {/* Email */}
           <Typography variant="caption" sx={{ color: 'text.secondary', letterSpacing: 1 }}>
             EMAIL ADDRESS
           </Typography>
@@ -103,7 +78,6 @@ export default function Login() {
             )}
           />
 
-          {/* Password */}
           <PasswordField
             name="password"
             control={control}
