@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "user_not_found": "المستخدم غير موجود",
+    "unauthorized": "دخول غير مصرح به",
+    "invalid_input": "البيانات المدخلة غير صالحة"
+  },
+  "messages": {
+    "success": "تمت العملية بنجاح"
+  }
+}
