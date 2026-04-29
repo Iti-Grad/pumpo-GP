@@ -10,8 +10,10 @@ import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import { Link as RouterLink } from 'react-router-dom';
 import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Register() {
+  const { t } = useLanguage();
   const {
     control,
     handleSubmit,
@@ -46,14 +48,14 @@ export default function Register() {
         <Typography sx={{ color: '#C6F135', fontStyle: 'italic', fontWeight: 900, fontSize: '1.5rem', mb: 0.5 }}>
           Pumpo
         </Typography>
-        <Typography variant="h4" sx={{ mb: 0.5 }}>Create Account</Typography>
+        <Typography variant="h4" sx={{ mb: 0.5 }}>{t('register_title')}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-          Join the Pumpo community. Start your fitness journey.
+          {t('register_subtitle')}
         </Typography>
 
         {/* Name */}
         <Typography variant="caption" sx={{ color: 'text.secondary', letterSpacing: 1 }}>
-          FULL NAME
+          {t('labels.full_name')}
         </Typography>
         <Controller
           name="name"
@@ -62,7 +64,7 @@ export default function Register() {
             <TextField
               {...field}
               fullWidth
-              placeholder="John Doe"
+              placeholder={t('placeholders.full_name')}
               error={!!errors.name}
               helperText={errors.name?.message}
               sx={{ mt: 0.5, mb: 2 }}
@@ -81,7 +83,7 @@ export default function Register() {
 
         {/* Email */}
         <Typography variant="caption" sx={{ color: 'text.secondary', letterSpacing: 1 }}>
-          EMAIL ADDRESS
+          {t('labels.email')}
         </Typography>
         <Controller
           name="email"
@@ -90,7 +92,7 @@ export default function Register() {
             <TextField
               {...field}
               fullWidth
-              placeholder="athlete@ironpulse.fit"
+              placeholder={t('placeholders.email')}
               error={!!errors.email}
               helperText={errors.email?.message}
               sx={{ mt: 0.5, mb: 2 }}
@@ -112,7 +114,7 @@ export default function Register() {
           name="password"
           control={control}
           error={errors.password}
-          label="PASSWORD"
+          label={t('labels.password')}
           showForgot={false}
         />
 
@@ -121,24 +123,24 @@ export default function Register() {
           name="confirmPassword"
           control={control}
           error={errors.confirmPassword}
-          label="CONFIRM PASSWORD"
+          label={t('labels.confirm_password')}
           showForgot={false}
         />
 
         <Button type="submit" fullWidth variant="contained" color="primary" size="large" sx={{ mb: 3, mt: 1 }}>
-          CREATE ACCOUNT
+          {t('buttons.create_account')}
         </Button>
 
         <Divider sx={{ mb: 3, color: 'text.secondary', fontSize: '0.7rem', letterSpacing: 2 }}>
-          OR CONTINUE WITH
+          {t('auth.or_continue_with')}
         </Divider>
 
         <SocialButtons />
 
         <Typography align="center" sx={{ mt: 3, fontSize: '0.9rem' }}>
-          Already a member?{' '}
+          {t('auth.already_member')}{' '}
           <Link component={RouterLink} to="/login" sx={{ color: 'primary.main', fontWeight: 700 }}>
-            Login Now
+            {t('auth.login_now_link')}
           </Link>
         </Typography>
       </Box>

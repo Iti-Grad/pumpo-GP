@@ -1,7 +1,10 @@
 import { Box, Typography } from '@mui/material';
 import athleteImg from '../../assets/athlete.webp';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function LoginImage() {
+  const { t } = useLanguage();
+
   return (
     <Box sx={{
       position: 'relative',
@@ -23,7 +26,7 @@ export default function LoginImage() {
           Pumpo
         </Typography>
         <Typography sx={{ color: '#fff', fontWeight: 700, letterSpacing: '2px', fontSize: '0.75rem' }}>
-          YOUR FITNESS JOURNEY STARTS HERE
+          {t('tagline')}
         </Typography>
       </Box>
     </Box>

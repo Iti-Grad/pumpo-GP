@@ -1,12 +1,35 @@
 {
-  "welcome": "Welcome back, {{name}}!",
-  "hello": "Hello",
-  "switch_language": "Switch Language",
-  "english": "English",
-  "arabic": "Arabic",
-  "description": "Professional Fitness Training",
+  "welcome": "Welcome to Pumpo",
+  "welcome_back": "Welcome Back",
+  "login_subtitle": "Sign in to your training dashboard",
+  "register_title": "Create Account",
+  "register_subtitle": "Join the Pumpo community. Start your fitness journey.",
+  "labels": {
+    "email": "EMAIL ADDRESS",
+    "password": "PASSWORD",
+    "full_name": "FULL NAME",
+    "confirm_password": "CONFIRM PASSWORD"
+  },
+  "placeholders": {
+    "email": "athlete@ironpulse.fit",
+    "full_name": "John Doe",
+    "password": "••••••••"
+  },
   "buttons": {
+    "login": "LOGIN NOW",
+    "create_account": "CREATE ACCOUNT",
+    "forgot_password": "Forgot Password?",
     "save": "Save Changes",
-    "cancel": "Cancel"
-  }
+    "cancel": "Cancel",
+    "google": "GOOGLE",
+    "apple": "APPLE"
+  },
+  "auth": {
+    "new_to_pumpo": "New to the Pumpo?",
+    "create_account_link": "Create Account",
+    "already_member": "Already a member?",
+    "login_now_link": "Login Now",
+    "or_continue_with": "OR CONTINUE WITH"
+  },
+  "tagline": "YOUR FITNESS JOURNEY STARTS HERE"
 }
