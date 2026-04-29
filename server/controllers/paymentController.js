@@ -1,4 +1,4 @@
-import { asyncHandler } from "../utils/asyncHandler.js";
+import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { StripeService } from "../services/stripe.service.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -20,7 +20,7 @@ const createCheckoutSession = asyncHandler(async (req, res) => {
 
 const handleStripeWebhook = asyncHandler(async (req, res) => {
     const sig = req.headers['stripe-signature'];
-    
+
     // Stripe webhooks require the raw body
     const result = await StripeService.handleWebhook(sig, req.body);
 

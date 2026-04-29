@@ -1,4 +1,4 @@
-import { asyncHandler } from "../utils/asyncHandler.js";
+import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { AuthService } from "../services/auth.service.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -20,7 +20,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
 
 const loginUser = asyncHandler(async (req, res) => {
     const { user, accessToken, refreshToken } = await AuthService.loginUser(req.body);
-    
+
     const options = {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production"
@@ -73,10 +73,25 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
         );
 });
 
+const googleAuthSuccess = asyncHandler(async (req, res) => {
+    const { accessToken, refreshToken } = await AuthService.generateAccessAndRefreshTokens(req.user._id);
+
+    const options = {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production"
+    };
+
+    return res
+        .cookie("accessToken", accessToken, options)
+        .cookie("refreshToken", refreshToken, options)
+        .redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/auth-success?token=${accessToken}`);
+});
+
 export {
     registerUser,
     verifyEmail,
     loginUser,
     logoutUser,
-    refreshAccessToken
+    refreshAccessToken,
+    googleAuthSuccess
 };

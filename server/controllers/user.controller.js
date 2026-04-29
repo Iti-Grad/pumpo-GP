@@ -1,13 +1,15 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { UserService } from "../services/user.service.js";
+import { User } from "../models/User.js";
 
 /**
  * @description User Profile and Wishlist Controller
  */
 const getProfile = asyncHandler(async (req, res) => {
-    const user = await UserService.getProfile(req.user._id);
-    return res.status(200).json(new ApiResponse(200, user, "User profile fetched"));
+    return res.status(200).json(
+        new ApiResponse(200, req.user, "User profile fetched successfully")
+    );
 });
 
 const updateProfile = asyncHandler(async (req, res) => {

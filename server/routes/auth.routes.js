@@ -4,8 +4,10 @@ import {
     verifyEmail,
     loginUser,
     logoutUser,
-    refreshAccessToken
+    refreshAccessToken,
+    googleAuthSuccess
 } from "../controllers/auth.controller.js";
+import passport from "passport";
 import { verifyJWT } from "../middleware/auth.middleware.js";
 import { validate, schemas } from "../middleware/validation.middleware.js";
 import { authRateLimiter } from "../middleware/security.middleware.js";
@@ -19,5 +21,14 @@ router.route("/login").post(validate(schemas.auth.login), loginUser);
 // Secured routes
 router.route("/logout").post(verifyJWT, logoutUser);
 router.route("/refresh-token").post(refreshAccessToken);
+
+// Google OAuth routes
+router.get("/google", passport.authenticate("google", { scope: ["profile", "email"] }));
+
+router.get(
+    "/google/callback",
+    passport.authenticate("google", { failureRedirect: "/login" }),
+    googleAuthSuccess
+);
 
 export default router;

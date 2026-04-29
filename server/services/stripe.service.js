@@ -1,6 +1,5 @@
 import Stripe from 'stripe';
 import { ApiError } from '../utils/ApiError.js';
-import { Order } from '../models/Order.js';
 import Payment from '../models/PaymentModel.js';
 
 class StripeService {
@@ -20,7 +19,7 @@ class StripeService {
         if (!client) throw new ApiError(500, "Stripe configuration missing");
 
         const order = await Order.findById(orderId);
-        
+
         if (!order) {
             throw new ApiError(404, "Order not found");
         }

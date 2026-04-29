@@ -8,6 +8,9 @@ import morgan from 'morgan';
 import helmet from 'helmet';
 import mongoSanitize from 'express-mongo-sanitize';
 import rateLimit from 'express-rate-limit';
+import session from 'express-session';
+import passport from 'passport';
+import configurePassport from './config/passport.js';
 
 import { connectDB } from './config/db.js';
 import { errorHandler } from './middleware/ErrorMiddleware.js';
@@ -36,6 +39,16 @@ const startServer = async () => {
   app.use(express.json({ limit: '16kb' }));
   app.use(express.urlencoded({ extended: true, limit: '16kb' }));
   app.use(cookieParser());
+
+  // Passport and Session
+  app.use(session({
+    secret: process.env.ACCESS_TOKEN_SECRET || 'secret',
+    resave: false,
+    saveUninitialized: false
+  }));
+  app.use(passport.initialize());
+  app.use(passport.session());
+  configurePassport();
   // app.use(mongoSanitize()); // Removed due to Express 5 compatibility issues
 
   // Rate Limiting

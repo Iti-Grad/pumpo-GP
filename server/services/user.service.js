@@ -1,5 +1,4 @@
 import { User } from "../models/User.js";
-import { Product } from "../models/Product.js";
 import { ApiError } from "../utils/ApiError.js";
 
 class UserService {

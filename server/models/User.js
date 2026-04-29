@@ -41,7 +41,16 @@ const userSchema = new Schema(
         },
         password: {
             type: String,
-            required: [true, 'Password is required']
+            // Password is only required for standard login
+        },
+        googleId: {
+            type: String,
+            unique: true,
+            sparse: true,
+            index: true
+        },
+        avatar: {
+            type: String
         },
         role: {
             type: String,
