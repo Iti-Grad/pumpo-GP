@@ -4,7 +4,18 @@ import { expressMiddleware } from '@apollo/server/express4';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
+import morgan from 'morgan';
+import helmet from 'helmet';
+import mongoSanitize from 'express-mongo-sanitize';
+import rateLimit from 'express-rate-limit';
+
 import { connectDB } from './config/db.js';
+import { errorHandler } from './middleware/ErrorMiddleware.js';
+
+// Route imports
+import authRouter from './routes/auth.routes.js';
+import userRouter from './routes/user.routes.js';
+import paymentRouter from './routes/paymentRoute.js';
 
 dotenv.config();
 
@@ -15,6 +26,27 @@ const startServer = async () => {
   // Connect to MongoDB
   await connectDB();
 
+  // 1. Global Middleware
+  app.use(helmet()); // Security headers
+  app.use(morgan('dev')); // Logging
+  app.use(cors({
+    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    credentials: true,
+  }));
+  app.use(express.json({ limit: '16kb' }));
+  app.use(express.urlencoded({ extended: true, limit: '16kb' }));
+  app.use(cookieParser());
+  // app.use(mongoSanitize()); // Removed due to Express 5 compatibility issues
+
+  // Rate Limiting
+  const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100, // Limit each IP to 100 requests per windowMs
+    message: 'Too many requests from this IP, please try again after 15 minutes',
+  });
+  app.use('/api', limiter);
+
+  // 2. Apollo Server Setup
   const server = new ApolloServer({
     typeDefs: `#graphql
       type Query {
@@ -30,21 +62,38 @@ const startServer = async () => {
 
   await server.start();
 
-  app.use(cookieParser());
+  // 3. Routes
+  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/users', userRouter);
+  app.use('/api/v1/payments', paymentRouter);
+
+  // GraphQL Endpoint
   app.use(
     '/graphql',
-    cors({
-      origin: 'http://localhost:5173',
-      credentials: true,
-    }),
     express.json(),
     expressMiddleware(server, {
       context: async ({ req, res }) => ({ req, res }),
     })
   );
 
+  // Health Check
+  app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'OK', message: 'Server is healthy' });
+  });
+
+  // 4. 404 Handler
+  app.use((req, res, next) => {
+    const error = new Error(`Not Found - ${req.originalUrl}`);
+    error.statusCode = 404;
+    next(error);
+  });
+
+  // 5. Error Handling
+  app.use(errorHandler);
+
   app.listen(PORT, () => {
-    console.log(`🚀 Server ready at http://localhost:${PORT}/graphql`);
+    console.log(`🚀 Server ready at http://localhost:${PORT}`);
+    console.log(`📊 GraphQL Playground: http://localhost:${PORT}/graphql`);
   });
 };
 
