@@ -1,0 +1,12 @@
+{
+  "welcome": "Welcome back, {{name}}!",
+  "hello": "Hello",
+  "switch_language": "Switch Language",
+  "english": "English",
+  "arabic": "Arabic",
+  "description": "Professional Fitness Training",
+  "buttons": {
+    "save": "Save Changes",
+    "cancel": "Cancel"
+  }
+}

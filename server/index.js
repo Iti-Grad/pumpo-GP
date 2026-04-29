@@ -5,11 +5,14 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import { connectDB } from './config/db.js';
+import i18n from './i18n.js';
+import middleware from 'i18next-http-middleware';
 
 dotenv.config();
 
 const startServer = async () => {
   const app = express();
+  app.use(middleware.handle(i18n));
   const PORT = process.env.PORT || 4000;
 
   // Connect to MongoDB
@@ -39,7 +42,7 @@ const startServer = async () => {
     }),
     express.json(),
     expressMiddleware(server, {
-      context: async ({ req, res }) => ({ req, res }),
+      context: async ({ req, res }) => ({ req, res, t: req.t }),
     })
   );
 
