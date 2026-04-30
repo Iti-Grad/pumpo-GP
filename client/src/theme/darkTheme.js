@@ -5,6 +5,7 @@ const darkTheme = createTheme({
     mode: 'dark',
     primary: {
       main: '#C6F135',
+      dark: '#C6F135',
       contrastText: '#000',
     },
     background: {

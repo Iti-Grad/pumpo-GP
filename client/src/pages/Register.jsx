@@ -45,7 +45,7 @@ export default function Register() {
     }}>
       <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%', maxWidth: 480 }}>
 
-        <Typography sx={{ color: '#C6F135', fontStyle: 'italic', fontWeight: 900, fontSize: '1.5rem', mb: 0.5 }}>
+        <Typography sx={{ color: 'primary.dark', fontStyle: 'italic', fontWeight: 900, fontSize: '1.5rem', mb: 0.5 }}>
           Pumpo
         </Typography>
         <Typography variant="h4" sx={{ mb: 0.5 }}>{t('register_title')}</Typography>

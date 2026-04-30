@@ -22,7 +22,7 @@ export default function LoginImage() {
         background: 'linear-gradient(to right, rgba(0,0,0,0.3), rgba(10,10,10,0.9))',
       }} />
       <Box sx={{ position: 'absolute', bottom: 32, left: 32 }}>
-        <Typography sx={{ color: '#C6F135', fontStyle: 'italic', fontWeight: 900, fontSize: '2rem' }}>
+        <Typography sx={{ color: 'primary.dark', fontStyle: 'italic', fontWeight: 900, fontSize: '2rem' }}>
           Pumpo
         </Typography>
         <Typography sx={{ color: '#fff', fontWeight: 700, letterSpacing: '2px', fontSize: '0.75rem' }}>
