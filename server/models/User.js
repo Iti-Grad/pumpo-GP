@@ -54,7 +54,7 @@ const userSchema = new Schema(
         },
         role: {
             type: String,
-            enum: ["Customer", "Seller", "Admin"],
+            enum: ["Customer", "Coach", "Admin"],
             default: "Customer"
         },
         addresses: [addressSchema],
