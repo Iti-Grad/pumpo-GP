@@ -1,9 +1,11 @@
 import { Box, Typography, ButtonBase } from '@mui/material';
 import LanguageIcon from '@mui/icons-material/Language';
 import { useLanguage } from '../../context/LanguageContext';
+import { useThemeMode } from '../../context/ThemeContext';
 
 export default function LanguageSwitcher() {
   const { lang, setLang } = useLanguage();
+  const { mode } = useThemeMode();
 
   const toggleLanguage = () => {
     setLang(lang === 'en' ? 'ar' : 'en');
@@ -47,13 +49,14 @@ export default function LanguageSwitcher() {
           color: '#fff',
         }}
       >
-        <LanguageIcon sx={{ fontSize: '1rem', color: '#C6F135' }} />
+        <LanguageIcon sx={{ fontSize: '1rem', color: mode === 'light' ? 'primary.main' : '#C6F135' }} />
         <Typography
           sx={{
             fontSize: '0.7rem',
             fontWeight: 800,
             letterSpacing: '0.5px',
             textTransform: 'uppercase',
+            color: mode === 'light' ? 'primary.main' : '#fff',
           }}
         >
           {lang === 'en' ? 'AR' : 'EN'}

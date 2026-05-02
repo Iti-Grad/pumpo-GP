@@ -42,9 +42,9 @@ export default function ThemeSwitcher() {
         {mode === 'dark' ? (
           <WbSunny sx={{ fontSize: '1rem', color: '#C6F135' }} />
         ) : (
-          <DarkMode sx={{ fontSize: '1rem', color: '#C6F135' }} />
+          <DarkMode sx={{ fontSize: '1rem', color: 'primary.main' }} />
         )}
-        <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+        <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.5px', textTransform: 'uppercase', color: mode === 'light' ? 'primary.main' : '#fff' }}>
           {mode === 'dark' ? 'LIGHT' : 'DARK'}
         </Typography>
       </ButtonBase>
