@@ -30,8 +30,8 @@ export default function LanguageSwitcher() {
           borderColor: 'rgba(198, 241, 53, 0.4)',
         },
         '[dir="rtl"] &': {
-          right: 'auto',
-          left: 16,
+          right: 16,
+          left: 'auto',
         }
       }}
     >
