@@ -6,7 +6,6 @@ import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import helmet from 'helmet';
-import mongoSanitize from 'express-mongo-sanitize';
 import rateLimit from 'express-rate-limit';
 import session from 'express-session';
 import passport from 'passport';
@@ -81,7 +80,7 @@ const startServer = async () => {
 
   // Temporary route for Google Auth testing
   app.get("/auth-success", (req, res) => {
-      res.send(`
+    res.send(`
           <div style="font-family: sans-serif; text-align: center; padding-top: 50px;">
               <h1 style="color: #4CAF50;">Google Login Successful!</h1>
               <p>The token has been saved in your cookies.</p>

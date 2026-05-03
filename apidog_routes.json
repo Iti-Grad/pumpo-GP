@@ -73,19 +73,38 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "statusCode": { "type": "integer", "example": 201 },
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 201
+                    },
                     "data": {
                       "type": "object",
                       "properties": {
-                        "_id": { "type": "string" },
-                        "fullName": { "type": "string" },
-                        "email": { "type": "string" },
-                        "username": { "type": "string" },
-                        "role": { "type": "string" }
+                        "_id": {
+                          "type": "string"
+                        },
+                        "fullName": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string"
+                        }
                       }
                     },
-                    "message": { "type": "string", "example": "User registered successfully" },
-                    "success": { "type": "boolean", "example": true }
+                    "message": {
+                      "type": "string",
+                      "example": "User registered successfully"
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
                   }
                 }
               }
@@ -135,17 +154,32 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "statusCode": { "type": "integer", "example": 200 },
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
                     "data": {
                       "type": "object",
                       "properties": {
-                        "user": { "type": "object" },
-                        "accessToken": { "type": "string" },
-                        "refreshToken": { "type": "string" }
+                        "user": {
+                          "type": "object"
+                        },
+                        "accessToken": {
+                          "type": "string"
+                        },
+                        "refreshToken": {
+                          "type": "string"
+                        }
                       }
                     },
-                    "message": { "type": "string", "example": "Login successful" },
-                    "success": { "type": "boolean", "example": true }
+                    "message": {
+                      "type": "string",
+                      "example": "Login successful"
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
                   }
                 }
               }
@@ -526,10 +560,18 @@
       "StandardResponse": {
         "type": "object",
         "properties": {
-          "statusCode": { "type": "integer" },
-          "data": { "type": "object" },
-          "message": { "type": "string" },
-          "success": { "type": "boolean" }
+          "statusCode": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
         }
       }
     },
