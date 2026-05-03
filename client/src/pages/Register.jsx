@@ -13,7 +13,7 @@ import PasswordField from '../components/ui/PasswordField';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Register() {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const {
     control,
     handleSubmit,
@@ -43,8 +43,16 @@ export default function Register() {
       px: { xs: 3, sm: 6 },
       py: 4,
     }}>
-      <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%', maxWidth: 480 }}>
-
+      <Box
+        component="form"
+        onSubmit={handleSubmit(onSubmit)}
+        sx={{
+          width: '100%',
+          maxWidth: 480,
+          textAlign: isRTL ? 'right' : 'left',
+          direction: isRTL ? 'rtl' : 'ltr',
+        }}
+      >
         <Typography sx={{ color: 'primary.dark', fontStyle: 'italic', fontWeight: 900, fontSize: '1.5rem', mb: 0.5 }}>
           Pumpo
         </Typography>
@@ -53,7 +61,6 @@ export default function Register() {
           {t('register_subtitle')}
         </Typography>
 
-        {/* Name */}
         <Typography variant="caption" sx={{ color: 'text.secondary', letterSpacing: 1 }}>
           {t('labels.full_name')}
         </Typography>
@@ -81,7 +88,6 @@ export default function Register() {
           )}
         />
 
-        {/* Email */}
         <Typography variant="caption" sx={{ color: 'text.secondary', letterSpacing: 1 }}>
           {t('labels.email')}
         </Typography>
@@ -109,7 +115,6 @@ export default function Register() {
           )}
         />
 
-        {/* Password */}
         <PasswordField
           name="password"
           control={control}
@@ -118,7 +123,6 @@ export default function Register() {
           showForgot={false}
         />
 
-        {/* Confirm Password */}
         <PasswordField
           name="confirmPassword"
           control={control}

@@ -13,7 +13,7 @@ import LoginImage from '../components/auth/LoginImage';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Login() {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const {
     control,
     handleSubmit,
@@ -36,7 +36,6 @@ export default function Login() {
 
       <LoginImage />
 
-      {/* Form */}
       <Box sx={{
         flex: 1,
         display: 'flex',
@@ -46,8 +45,16 @@ export default function Login() {
         py: { xs: 4, md: 0 },
         overflowY: 'auto',
       }}>
-        <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%', maxWidth: 480 }}>
-
+        <Box
+          component="form"
+          onSubmit={handleSubmit(onSubmit)}
+          sx={{
+            width: '100%',
+            maxWidth: 480,
+            textAlign: isRTL ? 'right' : 'left',
+            direction: isRTL ? 'rtl' : 'ltr',
+          }}
+        >
           <Typography variant="h4" sx={{ mb: 0.5 }}>{t('welcome_back')}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
             {t('login_subtitle')}
