@@ -62,7 +62,7 @@ class AuthService {
         // Send verification email
         try {
             const verificationUrl = `${process.env.APP_URL || 'http://localhost:8000'}/api/v1/auth/verify-email/${verificationToken}`;
-            
+
             const htmlContent = `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
                     <h2 style="color: #333; text-align: center;">Welcome to Our Platform!</h2>
@@ -86,10 +86,19 @@ class AuthService {
             });
         } catch (error) {
             console.error("Email sending failed:", error.message);
-            // Don't throw error here to allow registration to proceed even if email fails in dev
         }
 
-        return createdUser;
+        return {
+            _id: createdUser._id,
+            username: createdUser.username,
+            email: createdUser.email,
+            fullName: createdUser.fullName,
+            phoneNumber: createdUser.phoneNumber,
+            role: createdUser.role,
+            isEmailVerified: createdUser.isEmailVerified,
+            createdAt: createdUser.createdAt,
+            verificationToken // Return plain token for testing; remove for production
+        };
     }
 
     /**

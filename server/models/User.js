@@ -58,12 +58,6 @@ const userSchema = new Schema(
             default: "Customer"
         },
         addresses: [addressSchema],
-        wishlist: [
-            {
-                type: Schema.Types.ObjectId,
-                ref: "Product"
-            }
-        ],
         refreshToken: {
             type: String
         },

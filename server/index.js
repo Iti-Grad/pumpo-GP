@@ -78,6 +78,17 @@ const startServer = async () => {
   // 3. Routes
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', userRouter);
+
+  // Temporary route for Google Auth testing
+  app.get("/auth-success", (req, res) => {
+      res.send(`
+          <div style="font-family: sans-serif; text-align: center; padding-top: 50px;">
+              <h1 style="color: #4CAF50;">Google Login Successful!</h1>
+              <p>The token has been saved in your cookies.</p>
+              <p>You can now go back to Apidog or your API client.</p>
+          </div>
+      `);
+  });
   app.use('/api/v1/payments', paymentRouter);
 
   // GraphQL Endpoint

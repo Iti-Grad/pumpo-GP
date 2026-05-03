@@ -42,28 +42,6 @@ class UserService {
         return user.addresses;
     }
 
-    static async toggleWishlist(userId, productId) {
-        const product = await Product.findById(productId);
-        if (!product) throw new ApiError(404, "Product not found");
-
-        const user = await User.findById(userId);
-        const isWishlisted = user.wishlist.includes(productId);
-
-        if (isWishlisted) {
-            user.wishlist.pull(productId);
-        } else {
-            user.wishlist.push(productId);
-        }
-
-        await user.save();
-        return user.wishlist;
-    }
-
-    static async getWishlist(userId) {
-        const user = await User.findById(userId).populate("wishlist").select("wishlist");
-        return user.wishlist;
-    }
-
     /**
      * @description Get all users for admin dashboard
      */

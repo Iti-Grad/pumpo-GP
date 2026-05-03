@@ -1,10 +1,9 @@
 import { Router } from "express";
-import { 
-    getProfile, 
-    updateProfile, 
-    updateAddress, 
-    toggleWishlist, 
-    getWishlist,
+import {
+    getProfile,
+    updateProfile,
+    updateAddress,
+
     getAllUsersAdmin,
     updateUserStatusAdmin
 } from "../controllers/user.controller.js";
@@ -18,8 +17,6 @@ router.use(verifyJWT); // Secure all user routes
 router.route("/profile").get(getProfile);
 router.route("/update-profile").patch(validate(schemas.user.updateProfile), updateProfile);
 router.route("/address").post(validate(schemas.user.address), updateAddress);
-router.route("/wishlist").get(getWishlist);
-router.route("/wishlist/:productId").post(toggleWishlist);
 
 // Admin Routes
 router.route("/admin/all-users").get(authorizeRoles("Admin"), getAllUsersAdmin);
