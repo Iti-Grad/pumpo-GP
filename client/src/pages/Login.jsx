@@ -51,12 +51,14 @@ export default function Login() {
           sx={{
             width: '100%',
             maxWidth: 480,
-            textAlign: isRTL ? 'right' : 'left',
             direction: isRTL ? 'rtl' : 'ltr',
+            pt: 1,
           }}
         >
-          <Typography variant="h4" sx={{ mb: 0.5 }}>{t('welcome_back')}</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
+          <Typography variant="h4" sx={{ mb: 0.5, textAlign: 'center' }}>
+            {t('welcome_back')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 4, textAlign: 'center' }}>
             {t('login_subtitle')}
           </Typography>
 
