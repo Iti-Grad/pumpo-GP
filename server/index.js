@@ -18,11 +18,14 @@ import { errorHandler } from './middleware/ErrorMiddleware.js';
 import authRouter from './routes/auth.routes.js';
 import userRouter from './routes/user.routes.js';
 import paymentRouter from './routes/paymentRoute.js';
+import i18n from './i18n.js';
+import middleware from 'i18next-http-middleware';
 
 dotenv.config();
 
 const startServer = async () => {
   const app = express();
+  app.use(middleware.handle(i18n));
   const PORT = process.env.PORT || 4000;
 
   // Connect to MongoDB
@@ -95,7 +98,7 @@ const startServer = async () => {
     '/graphql',
     express.json(),
     expressMiddleware(server, {
-      context: async ({ req, res }) => ({ req, res }),
+      context: async ({ req, res }) => ({ req, res, t: req.t }),
     })
   );
 

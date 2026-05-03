@@ -1,0 +1,35 @@
+{
+  "welcome": "مرحباً بكم في بومبو",
+  "welcome_back": "مرحباً بعودتك",
+  "login_subtitle": "قم بتسجيل الدخول إلى لوحة التحكم الخاصة بك",
+  "register_title": "إنشاء حساب",
+  "register_subtitle": "انضم إلى مجتمع بومبو. ابدأ رحلة لياقتك البدنية.",
+  "labels": {
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "full_name": "الاسم الكامل",
+    "confirm_password": "تأكيد كلمة المرور"
+  },
+  "placeholders": {
+    "email": "athlete@ironpulse.fit",
+    "full_name": "جون دو",
+    "password": "••••••••"
+  },
+  "buttons": {
+    "login": "تسجيل الدخول الآن",
+    "create_account": "إنشاء حساب",
+    "forgot_password": "نسيت كلمة المرور؟",
+    "save": "حفظ التغييرات",
+    "cancel": "إلغاء",
+    "google": "جوجل",
+    "apple": "أبل"
+  },
+  "auth": {
+    "new_to_pumpo": "جديد في بومبو؟",
+    "create_account_link": "إنشاء حساب",
+    "already_member": "عضو بالفعل؟",
+    "login_now_link": "سجل دخولك الآن",
+    "or_continue_with": "أو المتابعة باستخدام"
+  },
+  "tagline": "رحلة لياقتك البدنية تبدأ من هنا"
+}
