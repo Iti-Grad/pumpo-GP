@@ -2,7 +2,7 @@ import mongoose, { Schema } from "mongoose";
 
 const paymentSchema = new Schema({
     userId: { type: Schema.Types.ObjectId, ref: "User" },
-    orderId: { type: Schema.Types.ObjectId, ref: "Order" },
+    coachId: { type: Schema.Types.ObjectId, ref: "User" },
     amount: { type: Number, required: true },
     paymentMethod: { type: String },
     status: { type: String, default: "pending" },

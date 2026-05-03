@@ -4,14 +4,14 @@ import { StripeService } from "../services/stripe.service.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 const createCheckoutSession = asyncHandler(async (req, res) => {
-    const { orderId } = req.body;
+    const { coachId, amount } = req.body;
     const userId = req.user?._id;
 
-    if (!orderId) {
-        throw new ApiError(400, "Order ID is required");
+    if (!coachId) {
+        throw new ApiError(400, "Coach ID is required");
     }
 
-    const session = await StripeService.createCheckoutSession(orderId, userId);
+    const session = await StripeService.createCheckoutSession(coachId, userId, amount);
 
     return res.status(200).json(
         new ApiResponse(200, session, "Checkout session created successfully")

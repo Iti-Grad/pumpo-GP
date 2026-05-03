@@ -133,14 +133,15 @@ All API responses follow this consistent structure:
 
 ---
 
-## 💳 Payment Routes (`/api/v1/payments`)
+## 💳 Subscription Routes (`/api/v1/payments`)
 
 ### 1. Create Checkout Session
-**Route:** `POST /create-checkout-session` (Optional JWT)
+**Route:** `POST /create-checkout-session` (Requires JWT)
 **Body:**
 ```json
 {
-  "orderId": "645b..."
+  "coachId": "645b...",
+  "amount": 50.00
 }
 ```
 **Response Data:**

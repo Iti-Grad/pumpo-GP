@@ -443,13 +443,35 @@
     },
     "/payments/create-checkout-session": {
       "post": {
-        "summary": "Create Stripe checkout session",
+        "summary": "Create Coach Subscription Session",
         "tags": [
-          "Payment"
+          "Subscription"
         ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "coachId": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "Session created"
+            "description": "Stripe session URL"
           }
         }
       }

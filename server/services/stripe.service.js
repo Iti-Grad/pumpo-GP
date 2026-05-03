@@ -12,47 +12,24 @@ class StripeService {
     }
 
     /**
-     * @description Create a Stripe Checkout Session
+     * @description Create a Stripe Checkout Session for Coach Subscription
      */
-    static async createCheckoutSession(orderId, userId) {
+    static async createCheckoutSession(coachId, userId, amount) {
         const client = this.stripeClient;
         if (!client) throw new ApiError(500, "Stripe configuration missing");
 
-        const order = await Order.findById(orderId);
-
-        if (!order) {
-            throw new ApiError(404, "Order not found");
-        }
-
-        if (order.status !== "Pending") {
-            throw new ApiError(400, "Only pending orders can be paid");
-        }
-
         // 1. Prepare Line Items for Stripe
-        const lineItems = order.items.map(item => ({
+        const lineItems = [{
             price_data: {
                 currency: 'usd',
                 product_data: {
-                    name: item.name,
+                    name: `Subscription with Coach (ID: ${coachId})`,
+                    description: "Access to personalized training and fitness plans."
                 },
-                unit_amount: Math.round(item.price * 100), // Stripe uses cents
+                unit_amount: Math.round(amount * 100), // Amount in cents
             },
-            quantity: item.quantity,
-        }));
-
-        // Add Shipping Fee as a line item
-        if (order.shipping > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: {
-                        name: 'Shipping Fee',
-                    },
-                    unit_amount: Math.round(order.shipping * 100),
-                },
-                quantity: 1,
-            });
-        }
+            quantity: 1,
+        }];
 
         // 2. Create the Session
         const baseUrl = process.env.CLIENT_URL || process.env.APP_URL || "http://localhost:8000";
@@ -61,11 +38,10 @@ class StripeService {
             payment_method_types: ['card'],
             mode: 'payment',
             line_items: lineItems,
-            customer_email: order.isGuest ? order.guestEmail : undefined, // Use guest email if guest
             success_url: `${baseUrl}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${baseUrl}/payment/cancel`,
             metadata: {
-                orderId: order._id.toString(),
+                coachId: coachId.toString(),
                 userId: userId ? userId.toString() : "guest",
             },
         });
@@ -92,19 +68,16 @@ class StripeService {
             throw new ApiError(400, `Webhook Error: ${err.message}`);
         }
 
-        // Handle the checkount.session.completed event
+        // Handle the checkout.session.completed event
         if (event.type === 'checkout.session.completed') {
             const session = event.data.object;
-            const orderId = session.metadata.orderId;
+            const coachId = session.metadata.coachId;
             const userId = session.metadata.userId;
-
-            // Update Order Status
-            await Order.findByIdAndUpdate(orderId, { status: "Paid" });
 
             // Create/Update Payment Record
             await Payment.create({
                 userId,
-                orderId,
+                coachId,
                 amount: session.amount_total / 100,
                 paymentMethod: "card",
                 status: "completed",
