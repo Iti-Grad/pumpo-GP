@@ -4,8 +4,8 @@ const lightTheme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#03941b',
-      dark: '#17880f',
+      main: '#0e8049',
+      dark: '#0f5935ff',
       contrastText: '#fff',
     },
     background: {
@@ -29,8 +29,8 @@ const lightTheme = createTheme({
           '& .MuiOutlinedInput-root': {
             backgroundColor: '#EFEFEF',
             '& fieldset': { borderColor: '#CCCCCC' },
-            '&:hover fieldset': { borderColor: '#17880f' },
-            '&.Mui-focused fieldset': { borderColor: '#17880f' },
+            '&:hover fieldset': { borderColor: '#0e8049' },
+            '&.Mui-focused fieldset': { borderColor: '#0e8049' },
             '& input:-webkit-autofill': {
               WebkitBoxShadow: '0 0 0 1000px #EFEFEF inset',
               WebkitTextFillColor: '#111',
