@@ -12,14 +12,12 @@ import passport from 'passport';
 import configurePassport from './config/passport.js';
 
 import { connectDB } from './config/db.js';
-import { errorHandler } from './middleware/ErrorMiddleware.js';
+import { errorHandler } from './middleware/error.middleware.js';
 
 // Route imports
-import authRouter from './routes/auth.routes.js';
-import userRouter from './routes/user.routes.js';
-import paymentRouter from './routes/paymentRoute.js';
-import i18n from './i18n.js';
-import middleware from 'i18next-http-middleware';
+import authRouter from './routes/user/auth.routes.js';
+import userRouter from './routes/user/user.routes.js';
+import paymentRouter from './routes/payment/payment.route.js';
 
 dotenv.config();
 

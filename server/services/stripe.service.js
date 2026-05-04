@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import { ApiError } from '../utils/ApiError.js';
-import Payment from '../models/PaymentModel.js';
+import Payment from '../models/Payment.js';
 
 class StripeService {
     // Lazy getter for Stripe to avoid initialization errors before dotenv loads

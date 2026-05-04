@@ -6,8 +6,8 @@ import {
     updatePaymentStatus,
     createCheckoutSession,
     handleStripeWebhook
-} from "../controllers/paymentController.js";
-import { verifyJWT, optionalAuth } from "../middleware/auth.middleware.js";
+} from "../../controllers/paymentController.js";
+import { verifyJWT, optionalAuth } from "../../middleware/auth.middleware.js";
 
 const router = express.Router();
 

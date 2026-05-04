@@ -6,9 +6,9 @@ import {
 
     getAllUsersAdmin,
     updateUserStatusAdmin
-} from "../controllers/user.controller.js";
-import { verifyJWT, authorizeRoles } from "../middleware/auth.middleware.js";
-import { validate, schemas } from "../middleware/validation.middleware.js";
+} from "../../controllers/user.controller.js";
+import { verifyJWT, authorizeRoles } from "../../middleware/auth.middleware.js";
+import { validate, schemas } from "../../middleware/validation.middleware.js";
 
 const router = Router();
 
