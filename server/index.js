@@ -83,11 +83,15 @@ const startServer = async () => {
 
   // Temporary route for Google Auth testing
   app.get("/auth-success", (req, res) => {
+    const token = req.query.token;
     res.send(`
-          <div style="font-family: sans-serif; text-align: center; padding-top: 50px;">
-              <h1 style="color: #4CAF50;">Google Login Successful!</h1>
-              <p>The token has been saved in your cookies.</p>
-              <p>You can now go back to Apidog or your API client.</p>
+          <div style="font-family: sans-serif; text-align: center; padding: 50px; background: #f4f7f6; min-height: 100vh;">
+              <h1 style="color: #4CAF50;">🎉 Google Login Successful!</h1>
+              <p>Below is your Access Token for testing in Apidog:</p>
+              <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #ddd; word-break: break-all; margin: 20px auto; max-width: 600px; font-family: monospace; font-size: 14px;">
+                  ${token || "No token found in URL"}
+              </div>
+              <p style="color: #666;">Copy the token above and use it as a <b>Bearer Token</b> in your requests.</p>
           </div>
       `);
   });
