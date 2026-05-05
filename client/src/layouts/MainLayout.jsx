@@ -5,7 +5,9 @@ import Footer from '../components/Footer/Footer';
 
 const SIDEBAR_WIDTH = 210;
 
-export default function MainLayout({ children }) {
+export default function MainLayout({ children, mode, onToggleMode, lang, onToggleLang }) {
+  const isRTL = lang === 'ar';
+
   return (
     <Box sx={{ 
       display: 'flex', 
@@ -15,19 +17,23 @@ export default function MainLayout({ children }) {
       margin: 0,
       padding: 0,
     }}>
-      <Sidebar />
+      <Sidebar isRTL={isRTL} />
       <Box sx={{ 
-        marginLeft: `${SIDEBAR_WIDTH}px`,
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
-        width: `calc(100vw - ${SIDEBAR_WIDTH}px)`,
+        marginLeft: isRTL ? SIDEBAR_WIDTH : 0,
         minWidth: 0,
         overflow: 'hidden',
         margin: 0,
         padding: 0,
       }}>
-        <Navbar />
+        <Navbar 
+  mode={mode} 
+  onToggleMode={onToggleMode}
+  lang={lang}
+  onToggleLang={onToggleLang}
+/>
         <Box component="main" sx={{ 
           flex: 1, 
           p: 0, 
@@ -35,7 +41,7 @@ export default function MainLayout({ children }) {
         }}>
           {children}
         </Box>
-        <Footer />
+       <Footer lang={lang} />
       </Box>
     </Box>
   );
