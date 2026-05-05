@@ -7,7 +7,7 @@ export default function NavItem({ icon, label, active }) {
       href="#"
       sx={{
         display: 'flex', alignItems: 'center', gap: 1.5,
-        px: 2.5, py: 1.5, textDecoration: 'none',
+        px: 2.5, py: 1, textDecoration: 'none',
         letterSpacing: '2px', fontSize: '12px',
         color: active ? '#111' : 'text.secondary',
         backgroundColor: active ? 'primary.main' : 'transparent',
