@@ -1,13 +1,13 @@
 import express from "express";
-import { 
-    createPayment, 
-    getAllPayments, 
-    getPaymentById, 
+import {
+    createPayment,
+    getAllPayments,
+    getPaymentById,
     updatePaymentStatus,
     createCheckoutSession,
     handleStripeWebhook
 } from "../../controllers/paymentController.js";
-import { verifyJWT, optionalAuth } from "../../middleware/auth.middleware.js";
+import { optionalAuth } from "../../middleware/auth.middleware.js";
 
 const router = express.Router();
 

@@ -10,7 +10,8 @@ import rateLimit from 'express-rate-limit';
 import session from 'express-session';
 import passport from 'passport';
 import configurePassport from './config/passport.js';
-
+import middleware from 'i18next-http-middleware';
+import i18n from './i18n.js';
 import { connectDB } from './config/db.js';
 import { errorHandler } from './middleware/error.middleware.js';
 
