@@ -12,6 +12,8 @@ i18n
   .use(middleware.LanguageDetector)
   .init({
     fallbackLng: 'en',
+    ns: ['translation'],
+    defaultNS: 'translation',
     backend: {
       loadPath: path.join(__dirname, '/locales/{{lng}}/{{ns}}.json'),
     },
