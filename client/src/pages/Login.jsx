@@ -1,6 +1,6 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema } from '../../../shared/loginSchema';
+import { loginSchema } from '../../../shared/validations/login.schema.js';
 import {
   Box, TextField, Button, Typography,
   InputAdornment, Divider, Link,

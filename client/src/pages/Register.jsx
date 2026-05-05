@@ -1,6 +1,6 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { registerSchema } from '../../../shared/registerSchema';
+import { registerSchema } from '../../../shared/validations/register.schema.js';
 import {
   Box, TextField, Button, Typography,
   InputAdornment, Divider, Link,
