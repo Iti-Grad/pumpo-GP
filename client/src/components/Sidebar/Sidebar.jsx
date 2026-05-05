@@ -1,31 +1,36 @@
 import { Drawer, Box, Divider, Button } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import Logo from '../ui/Logo';
 import NavItem from '../ui/NavItem';
 
 const SIDEBAR_WIDTH = 210;
 
-const NAV_ITEMS = [
-  { icon: '⊞', label: 'DASHBOARD', active: true },
-  { icon: '✦', label: 'WORKOUTS' },
-  { icon: '⚑', label: 'NUTRITION' },
-  { icon: '↗', label: 'PROGRESS' },
-  { icon: '▦', label: 'ANALYTICS' },
-];
-
 export default function Sidebar() {
+  const { t,isRTL } = useTranslation();
+
+  const NAV_ITEMS = [
+    { icon: '⊞', label: t('sidebar.dashboard'), active: true },
+    { icon: '✦', label: t('sidebar.workouts') },
+    { icon: '⚑', label: t('sidebar.nutrition') },
+    { icon: '↗', label: t('sidebar.progress') },
+    { icon: '▦', label: t('sidebar.analytics') },
+  ];
+
   return (
     <Drawer
       variant="permanent"
+      anchor={isRTL ? 'right' : 'left'}
+      key={isRTL ? 'rtl' : 'ltr'}
       sx={{
         width: SIDEBAR_WIDTH,
         flexShrink: 0,
         '& .MuiDrawer-paper': {
           width: SIDEBAR_WIDTH,
           backgroundColor: 'background.paper',
-          borderRight: '1px solid #222',
+          borderRight: isRTL ? 'none' : '1px solid #222',
+          borderLeft: isRTL ? '1px solid #222' : 'none',
           display: 'flex',
           flexDirection: 'column',
-          
         },
       }}
     >
@@ -44,8 +49,8 @@ export default function Sidebar() {
       <Divider sx={{ borderColor: '#222' }} />
 
       <Box sx={{ py: 2 }}>
-        <NavItem icon="?" label="SUPPORT" />
-        <NavItem icon="→" label="LOGOUT" />
+        <NavItem icon="?" label={t('sidebar.support')} />
+        <NavItem icon="→" label={t('sidebar.logout')} />
         <Button
           variant="contained"
           color="primary"
@@ -55,13 +60,13 @@ export default function Sidebar() {
             mt: 1.5,
             display: 'block',
             width: 'calc(100% - 30px)',
-            mx: '15px',
+            sx: '15px',
             color: '#111',
             borderRadius: 0,
             py: 1.5,
           }}
         >
-          START SESSION
+          {t('sidebar.start_session')}
         </Button>
       </Box>
     </Drawer>
