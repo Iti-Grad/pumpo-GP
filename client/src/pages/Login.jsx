@@ -10,8 +10,10 @@ import { Link as RouterLink } from 'react-router-dom';
 import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
 import LoginImage from '../components/auth/LoginImage';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Login() {
+  const { t, isRTL } = useLanguage();
   const {
     control,
     handleSubmit,
@@ -30,11 +32,10 @@ export default function Login() {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, bgcolor: 'background.default' }}>
+    <Box dir="ltr" sx={{ minHeight: '100vh', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, bgcolor: 'background.default' }}>
 
       <LoginImage />
 
-      {/* Form */}
       <Box sx={{
         flex: 1,
         display: 'flex',
@@ -44,15 +45,25 @@ export default function Login() {
         py: { xs: 4, md: 0 },
         overflowY: 'auto',
       }}>
-        <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ width: '100%', maxWidth: 480 }}>
-
-          <Typography variant="h4" sx={{ mb: 0.5 }}>Welcome Back</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-            Sign in to your training dashboard
+        <Box
+          component="form"
+          onSubmit={handleSubmit(onSubmit)}
+          sx={{
+            width: '100%',
+            maxWidth: 480,
+            direction: isRTL ? 'rtl' : 'ltr',
+            pt: 1,
+          }}
+        >
+          <Typography variant="h4" sx={{ mb: 0.5, textAlign: 'center' }}>
+            {t('welcome_back')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 4, textAlign: 'center' }}>
+            {t('login_subtitle')}
           </Typography>
 
           <Typography variant="caption" sx={{ color: 'text.secondary', letterSpacing: 1 }}>
-            EMAIL ADDRESS
+            {t('labels.email')}
           </Typography>
           <Controller
             name="email"
@@ -61,7 +72,7 @@ export default function Login() {
               <TextField
                 {...field}
                 fullWidth
-                placeholder="athlete@ironpulse.fit"
+                placeholder={t('placeholders.email')}
                 error={!!errors.email}
                 helperText={errors.email?.message}
                 sx={{ mt: 0.5, mb: 2 }}
@@ -82,24 +93,24 @@ export default function Login() {
             name="password"
             control={control}
             error={errors.password}
-            label="PASSWORD"
+            label={t('labels.password')}
             showForgot={true}
           />
 
           <Button type="submit" fullWidth variant="contained" color="primary" size="large" sx={{ mb: 3, mt: 1 }}>
-            LOGIN NOW
+            {t('buttons.login')}
           </Button>
 
           <Divider sx={{ mb: 3, color: 'text.secondary', fontSize: '0.7rem', letterSpacing: 2 }}>
-            OR CONTINUE WITH
+            {t('auth.or_continue_with')}
           </Divider>
 
           <SocialButtons />
 
           <Typography align="center" sx={{ mt: 3, fontSize: '0.9rem' }}>
-            New to the Pumpo?{' '}
+            {t('auth.new_to_pumpo')}{' '}
             <Link component={RouterLink} to="/register" sx={{ color: 'primary.main', fontWeight: 700 }}>
-              Create Account
+              {t('auth.create_account_link')}
             </Link>
           </Typography>
         </Box>

@@ -1,18 +1,20 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { ThemeProvider } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import App from './App';
-import theme from './theme';
+import './index.css';
+import './i18n/config';
+import App from './App.jsx';
+import { LanguageProvider } from './context/LanguageContext';
+import { ThemeProviderCustom } from './context/ThemeContext';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
     <BrowserRouter>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <App />
-      </ThemeProvider>
+      <ThemeProviderCustom>
+        <LanguageProvider>
+          <App />
+        </LanguageProvider>
+      </ThemeProviderCustom>
     </BrowserRouter>
-  </React.StrictMode>
+  </StrictMode>,
 );
