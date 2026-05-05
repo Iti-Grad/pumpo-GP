@@ -1,29 +1,29 @@
 import { z } from 'zod';
 
-export const registerSchema = z
+export const getRegisterSchema = (t) => z
   .object({
     name: z
       .string()
-      .min(1, 'Full name is required')
-      .min(3, 'Name must be at least 3 characters'),
+      .min(1, { message: t('zod.errors.name_required') })
+      .min(3, { message: t('zod.errors.name_min') }),
 
     email: z
       .string()
-      .min(1, 'Email is required')
-      .email('Invalid email address'),
+      .min(1, { message: t('zod.errors.email_required') })
+      .email({ message: t('zod.errors.invalid_email') }),
 
     password: z
       .string()
-      .min(1, 'Password is required')
-      .min(8, 'Password must be at least 8 characters')
-      .regex(/[A-Z]/, 'Must contain at least one uppercase letter')
-      .regex(/[0-9]/, 'Must contain at least one number'),
+      .min(1, { message: t('zod.errors.password_required') })
+      .min(8, { message: t('zod.errors.password_min') })
+      .regex(/[A-Z]/, { message: t('zod.errors.password_uppercase') })
+      .regex(/[0-9]/, { message: t('zod.errors.password_number') }),
 
     confirmPassword: z
       .string()
-      .min(1, 'Please confirm your password'),
+      .min(1, { message: t('zod.errors.confirm_password_required') }),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
+    message: t('zod.errors.passwords_dont_match'),
     path: ['confirmPassword'],
   });
