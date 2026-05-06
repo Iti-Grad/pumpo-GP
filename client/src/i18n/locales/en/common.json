@@ -31,32 +31,5 @@
     "login_now_link": "Login Now",
     "or_continue_with": "OR CONTINUE WITH"
   },
-  "footer": {
-    "brand": "PUMPO",
-    "copyright": "© 2026 ELITE PERFORMANCE",
-    "privacy": "PRIVACY",
-    "terms": "TERMS",
-    "contact": "CONTACT"
-  },
-  "navbar": {
-    "dashboard": "DASHBOARD",
-    "performance_view": "PERFORMANCE VIEW",
-    "tooltips": {
-      "light_mode": "Light Mode",
-      "dark_mode": "Dark Mode",
-      "language_ar": "عربي",
-      "language_en": "English"
-    }
-  },
-  "sidebar": {
-    "dashboard": "DASHBOARD",
-    "workouts": "WORKOUTS",
-    "nutrition": "NUTRITION",
-    "progress": "PROGRESS",
-    "analytics": "ANALYTICS",
-    "support": "SUPPORT",
-    "logout": "LOGOUT",
-    "start_session": "START SESSION"
-  },
   "tagline": "YOUR FITNESS JOURNEY STARTS HERE"
 }
