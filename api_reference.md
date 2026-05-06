@@ -176,3 +176,127 @@ All API responses follow this consistent structure:
 }
 ```
 **Response Data:** (Updated User Object)
+
+---
+
+## 🏋️ Workout Routes (`/api/v1/workout`)
+
+### 1. Create Workout Log
+**Route:** `POST /logs` (Requires Customer JWT)
+**Body:**
+```json
+{
+  "date": "2024-05-05",
+  "exercises": [
+    {
+      "exerciseName": "Bench Press",
+      "sets": 3,
+      "reps": 10,
+      "weight": 80,
+      "notes": "Feeling strong"
+    }
+  ],
+  "overallNotes": "Good session"
+}
+```
+**Response Data:** (Created WorkoutLog Object)
+
+### 2. Get All Logs
+**Route:** `GET /logs` (Requires JWT)
+**Query Params:** `userId` (Optional, for Coaches)
+**Response Data:** Array of WorkoutLog objects.
+
+### 3. Get Log by ID
+**Route:** `GET /logs/:id` (Requires JWT)
+**Response Data:** (WorkoutLog Object)
+
+---
+
+## 🍎 Nutrition Routes (`/api/v1/nutrition`)
+
+### 1. Create Nutrition Log
+**Route:** `POST /logs` (Requires Customer JWT)
+**Body:**
+```json
+{
+  "date": "2024-05-05",
+  "meals": [
+    {
+      "mealName": "Breakfast",
+      "foods": ["Oats", "Banana"],
+      "calories": 400,
+      "protein": 15,
+      "carbs": 60,
+      "fat": 10
+    }
+  ],
+  "totalDailyCalories": 2200
+}
+```
+**Response Data:** (Created NutritionLog Object)
+
+### 2. Get All Logs
+**Route:** `GET /logs` (Requires JWT)
+**Query Params:** `userId` (Optional)
+**Response Data:** Array of NutritionLog objects.
+
+---
+
+## 🧠 Knowledge Base Routes (`/api/v1/knowledge`)
+
+### 1. Add Knowledge Item
+**Route:** `POST /` (Requires Coach/Admin JWT)
+**Content-Type:** `multipart/form-data`
+**Body:**
+- `title`: "Optimal Protein Intake"
+- `category`: "Nutrition"
+- `pdf`: [File Upload (PDF)]
+
+**Response Data:** (Created KnowledgeBase Object)
+
+### 2. Get Knowledge Items
+**Route:** `GET /` (Requires JWT)
+**Query Params:** `category` (Optional)
+**Response Data:** Array of KnowledgeBase objects.
+
+### 3. Get Knowledge Item by ID
+**Route:** `GET /:id` (Requires JWT)
+**Response Data:** (KnowledgeBase Object)
+
+### 4. Update Knowledge Item
+**Route:** `PATCH /:id` (Requires Coach/Admin JWT)
+**Body:**
+```json
+{
+  "title": "New Title",
+  "category": "Training"
+}
+```
+**Response Data:** (Updated KnowledgeBase Object)
+
+### 5. Delete Knowledge Item
+**Route:** `DELETE /:id` (Requires Coach/Admin JWT)
+**Response Data:** `{}`
+
+---
+
+## 📈 Adherence Score Routes (`/api/v1/scores`)
+
+### 1. Record Adherence Score
+**Route:** `POST /` (Requires Coach JWT)
+**Body:**
+```json
+{
+  "userId": "645a...",
+  "weekStartDate": "2024-05-01",
+  "workoutAdherence": 90,
+  "nutritionAdherence": 85,
+  "aiFeedback": "Excellent consistency this week!"
+}
+```
+**Response Data:** (Created AdherenceScore Object)
+
+### 2. Get Scores
+**Route:** `GET /` (Requires JWT)
+**Query Params:** `userId` (Optional)
+**Response Data:** Array of AdherenceScore objects.
