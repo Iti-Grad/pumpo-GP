@@ -31,8 +31,7 @@ const userSchema = new Schema(
             index: true
         },
         phoneNumber: {
-            type: String,
-            index: true
+            type: String
         },
         fullName: {
             type: String,
@@ -56,6 +55,12 @@ const userSchema = new Schema(
             type: String,
             enum: ["Customer", "Coach", "Admin"],
             default: "Customer"
+        },
+        coachId: {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+            index: true,
+            required: function () { return this.role === "Customer"; }
         },
         addresses: [addressSchema],
         refreshToken: {
