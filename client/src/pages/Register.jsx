@@ -49,15 +49,16 @@ export default function Register() {
         sx={{
           width: '100%',
           maxWidth: 480,
-          textAlign: isRTL ? 'right' : 'left',
           direction: isRTL ? 'rtl' : 'ltr',
         }}
       >
-        <Typography sx={{ color: 'primary.dark', fontStyle: 'italic', fontWeight: 900, fontSize: '1.5rem', mb: 0.5 }}>
+        <Typography sx={{ color: 'primary.dark', fontStyle: 'italic', fontWeight: 900, fontSize: '1.5rem', mb: 0.5, textAlign: 'center' }}>
           Pumpo
         </Typography>
-        <Typography variant="h4" sx={{ mb: 0.5 }}>{t('register_title')}</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
+        <Typography variant="h4" sx={{ mb: 0.5, textAlign: 'center' }}>
+          {t('register_title')}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 4, textAlign: 'center' }}>
           {t('register_subtitle')}
         </Typography>
 
