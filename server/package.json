@@ -7,7 +7,7 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "@apollo/server": "^4.10.0",
+    "@apollo/server": "^5.5.0",
     "@pumpo/shared": "*",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
