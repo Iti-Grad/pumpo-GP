@@ -31,5 +31,32 @@
     "login_now_link": "سجل دخولك الآن",
     "or_continue_with": "أو المتابعة باستخدام"
   },
+  "footer": {
+    "brand": "بومبو",
+    "copyright": "© 2026 النخبة للأداء",
+    "privacy": "الخصوصية",
+    "terms": "الشروط",
+    "contact": "اتصل بنا"
+  },
+  "navbar": {
+    "dashboard": "لوحة التحكم",
+    "performance_view": "عرض الأداء",
+    "tooltips": {
+      "light_mode": "الوضع الفاتح",
+      "dark_mode": "الوضع الداكن",
+      "language_ar": "عربي",
+      "language_en": "English"
+    }
+  },
+  "sidebar": {
+    "dashboard": "لوحة التحكم",
+    "workouts": "التدريبات",
+    "nutrition": "التغذية",
+    "progress": "التقدم",
+    "analytics": "التحليلات",
+    "support": "الدعم",
+    "logout": "تسجيل خروج",
+    "start_session": "بدء الجلسة"
+  },
   "tagline": "رحلة لياقتك البدنية تبدأ من هنا"
 }
