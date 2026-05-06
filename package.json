@@ -12,9 +12,5 @@
     "dev:client": "npm run dev --workspace=client",
     "install:all": "npm install"
   },
-  "type": "module",
-  "dependencies": {
-    "@emotion/cache": "^11.14.0",
-    "stylis-plugin-rtl": "^2.1.1"
-  }
+  "type": "module"
 }
