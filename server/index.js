@@ -19,6 +19,10 @@ import { errorHandler } from './middleware/error.middleware.js';
 import authRouter from './routes/user/auth.routes.js';
 import userRouter from './routes/user/user.routes.js';
 import paymentRouter from './routes/payment/payment.route.js';
+import workoutRouter from './routes/fitness/workout.routes.js';
+import nutritionRouter from './routes/fitness/nutrition.routes.js';
+import knowledgeRouter from './routes/fitness/knowledge.routes.js';
+import scoreRouter from './routes/fitness/score.routes.js';
 
 dotenv.config();
 
@@ -79,6 +83,10 @@ const startServer = async () => {
   // 3. Routes
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', userRouter);
+  app.use('/api/v1/workout', workoutRouter);
+  app.use('/api/v1/nutrition', nutritionRouter);
+  app.use('/api/v1/knowledge', knowledgeRouter);
+  app.use('/api/v1/scores', scoreRouter);
 
   // Temporary route for Google Auth testing
   app.get("/auth-success", (req, res) => {
