@@ -3,6 +3,8 @@ import LandingNavbar from '../components/landing/LandingNavbar';
 import LandingHero from '../components/landing/LandingHero';
 import SocialProof from '../components/landing/SocialProof';
 import FeatureGrid from '../components/landing/FeatureGrid';
+import OnboardingSection from '../components/landing/OnboardingSection';
+import WorkoutLoggingSection from '../components/landing/WorkoutLoggingSection';
 import LandingFooter from '../components/landing/LandingFooter';
 
 export default function Landing() {
@@ -18,6 +20,10 @@ export default function Landing() {
         <FeatureGrid />
       </Box>
 
+      {/* Detailed System Sections */}
+      <OnboardingSection />
+
+      <WorkoutLoggingSection />
 
       <LandingFooter />
     </Box>
