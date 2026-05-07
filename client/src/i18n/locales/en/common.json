@@ -13,7 +13,8 @@
   "placeholders": {
     "email": "athlete@ironpulse.fit",
     "full_name": "John Doe",
-    "password": "••••••••"
+    "password": "••••••••",
+    "search": "Search anything..."
   },
   "buttons": {
     "login": "LOGIN NOW",
@@ -33,10 +34,10 @@
   },
   "footer": {
     "brand": "PUMPO",
-    "copyright": "© 2026 ELITE PERFORMANCE",
-    "privacy": "PRIVACY",
-    "terms": "TERMS",
-    "contact": "CONTACT"
+    "all_rights_reserved": "All rights reserved.",
+    "privacy_policy": "Privacy Policy",
+    "terms_of_service": "Terms of Service",
+    "contact_us": "Contact Us"
   },
   "navbar": {
     "dashboard": "DASHBOARD",
