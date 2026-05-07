@@ -7,7 +7,7 @@ import { useLanguage } from '../../context/LanguageContext';
 
 export default function PasswordField({ name, control, error, label, showForgot }) {
   const [show, setShow] = useState(false);
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
 
   return (
     <>
@@ -33,7 +33,13 @@ export default function PasswordField({ name, control, error, label, showForgot 
             placeholder={t('placeholders.password')}
             error={!!error}
             helperText={error?.message}
-            sx={{ mt: 0.5, mb: 2 }}
+            sx={{
+              mt: 0.5,
+              mb: 2,
+              '& .MuiFormHelperText-root': {
+                textAlign: isRTL ? 'right' : 'left',
+              }
+            }}
             slotProps={{
               input: {
                 endAdornment: (
