@@ -3,6 +3,7 @@ import LandingNavbar from '../components/landing/LandingNavbar';
 import LandingHero from '../components/landing/LandingHero';
 import SocialProof from '../components/landing/SocialProof';
 import FeatureGrid from '../components/landing/FeatureGrid';
+import LandingFooter from '../components/landing/LandingFooter';
 
 export default function Landing() {
   return (
@@ -17,6 +18,8 @@ export default function Landing() {
         <FeatureGrid />
       </Box>
 
+
+      <LandingFooter />
     </Box>
   );
 }
