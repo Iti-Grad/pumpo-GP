@@ -42,7 +42,11 @@ All API responses follow this consistent structure:
 }
 ```
 
-### 2. Login User
+### 2. Verify Email
+**Route:** `GET /verify-email/:token`
+**Response Data:** Verification result.
+
+### 3. Login User
 **Route:** `POST /login`
 **Body:**
 ```json
@@ -66,12 +70,12 @@ All API responses follow this consistent structure:
 }
 ```
 
-### 3. Logout
+### 4. Logout
 **Route:** `POST /logout` (Requires JWT)
 **Body:** `{}`
 **Response Data:** `{}`
 
-### 4. Refresh Token
+### 5. Refresh Token
 **Route:** `POST /refresh-token`
 **Body:** 
 ```json
@@ -86,6 +90,13 @@ All API responses follow this consistent structure:
   "refreshToken": "ey..."
 }
 ```
+
+### 6. Google OAuth
+**Route:** `GET /google`
+**Description:** Redirects to Google login page.
+
+**Route:** `GET /google/callback`
+**Description:** Handle Google callback. Redirects to `/auth-success?token=...` on success.
 
 ---
 
@@ -131,9 +142,14 @@ All API responses follow this consistent structure:
 ```
 **Response Data:** (Array of User's Addresses)
 
+### 4. Request/Link Coach
+**Route:** `POST /request-coach` (Requires Customer JWT)
+**Body:** `{"coachId": "645b..."}`
+**Response Data:** Updated User Object with `coachId`.
+
 ---
 
-## 💳 Subscription Routes (`/api/v1/payments`)
+## 💳 Payment Routes (`/api/v1/payments`)
 
 ### 1. Create Checkout Session
 **Route:** `POST /create-checkout-session` (Requires JWT)
@@ -157,6 +173,23 @@ All API responses follow this consistent structure:
 **Body:** Raw Stripe Event JSON
 **Response Data:** Processing result
 
+### 3. Create Payment (Manual)
+**Route:** `POST /create`
+**Response Data:** (Created Payment Object)
+
+### 4. Get All Payments
+**Route:** `GET /all`
+**Response Data:** Array of Payment objects.
+
+### 5. Get Payment by ID
+**Route:** `GET /:id`
+**Response Data:** (Payment Object)
+
+### 6. Update Payment Status
+**Route:** `PUT /:id/status`
+**Body:** `{"status": "Completed"}`
+**Response Data:** (Updated Payment Object)
+
 ---
 
 ## 🛡 Admin Routes (`/api/v1/users/admin`)
@@ -176,3 +209,209 @@ All API responses follow this consistent structure:
 }
 ```
 **Response Data:** (Updated User Object)
+
+---
+
+## 📋 Coach Dashboard Routes (`/api/v1/coach`)
+*All routes require Coach role.*
+
+### 1. Get My Customers
+**Route:** `GET /my-customers`
+**Query Params:** `search`, `status`, `page`, `limit`
+**Response Data:** Paginated list of linked customers.
+
+### 2. Get Customer Details
+**Route:** `GET /customer-details/:id` (Requires Ownership)
+**Response Data:** Full profile of the customer.
+
+### 3. Get Customer Logs
+**Route:** `GET /customer-logs/:id` (Requires Ownership)
+**Query Params:** `type` (workout/nutrition), `page`, `limit`
+**Response Data:** Workout or nutrition logs for the specific customer.
+
+### 4. Submit Adherence Score
+**Route:** `POST /adherence-score` (Requires Ownership)
+**Body:**
+```json
+{
+  "userId": "645a...",
+  "weekStartDate": "2024-05-01",
+  "workoutAdherence": 90,
+  "nutritionAdherence": 85,
+  "aiFeedback": "Great job!"
+}
+```
+**Response Data:** Created AdherenceScore object.
+
+### 5. Get Dashboard Summary
+**Route:** `GET /dashboard-summary`
+**Response Data:**
+```json
+{
+  "totalCustomers": 25,
+  "newCustomersLast7Days": 4,
+  "inactiveCustomers": 2, // No workout in 3 days
+  "pendingLogs": 12
+}
+```
+
+### 6. Link Customer
+**Route:** `POST /link-customer`
+**Body:** `{"email": "customer@example.com"}`
+**Response Data:** Linked customer object.
+
+### 7. Get Customer Progress (Analytics)
+**Route:** `GET /customer-progress/:id` (Requires Ownership)
+**Query Params:** `period` (daily/weekly/monthly)
+**Response Data:**
+```json
+[
+  { "label": "2024-W18", "avgCalories": 2200, "avgWeight": 85 }
+]
+```
+
+---
+
+## 🏋️ Workout Routes (`/api/v1/workout`)
+
+### 1. Create Workout Log
+**Route:** `POST /logs` (Requires Customer JWT)
+**Body:**
+```json
+{
+  "date": "2024-05-05",
+  "exercises": [
+    {
+      "exerciseName": "Bench Press",
+      "sets": 3,
+      "reps": 10,
+      "weight": 80,
+      "notes": "Feeling strong"
+    }
+  ],
+  "overallNotes": "Good session"
+}
+```
+**Response Data:** (Created WorkoutLog Object)
+
+### 2. Get All Logs
+**Route:** `GET /logs` (Requires JWT)
+**Query Params:** `userId` (Optional, for Coaches)
+**Response Data:** Array of WorkoutLog objects.
+
+### 3. Get Log by ID
+**Route:** `GET /logs/:id` (Requires JWT)
+**Response Data:** (WorkoutLog Object)
+
+### 4. Update Log
+**Route:** `PATCH /logs/:id` (Requires JWT)
+**Body:** Partial WorkoutLog fields.
+
+### 5. Delete Log
+**Route:** `DELETE /logs/:id` (Requires JWT)
+
+---
+
+## 🍎 Nutrition Routes (`/api/v1/nutrition`)
+
+### 1. Create Nutrition Log
+**Route:** `POST /logs` (Requires Customer JWT)
+**Body:**
+```json
+{
+  "date": "2024-05-05",
+  "meals": [
+    {
+      "mealName": "Breakfast",
+      "foods": ["Oats", "Banana"],
+      "calories": 400,
+      "protein": 15,
+      "carbs": 60,
+      "fat": 10
+    }
+  ],
+  "totalDailyCalories": 2200
+}
+```
+**Response Data:** (Created NutritionLog Object)
+
+### 2. Get All Logs
+**Route:** `GET /logs` (Requires JWT)
+**Query Params:** `userId` (Optional)
+**Response Data:** Array of NutritionLog objects.
+
+### 3. Get Log by ID
+**Route:** `GET /logs/:id` (Requires JWT)
+**Response Data:** (NutritionLog Object)
+
+### 4. Update Log
+**Route:** `PATCH /logs/:id` (Requires JWT)
+**Body:** Partial NutritionLog fields.
+
+### 5. Delete Log
+**Route:** `DELETE /logs/:id` (Requires JWT)
+
+---
+
+## 🧠 Knowledge Base Routes (`/api/v1/knowledge`)
+
+### 1. Add Knowledge Item
+**Route:** `POST /` (Requires Coach/Admin JWT)
+**Content-Type:** `multipart/form-data`
+**Body:**
+- `title`: "Optimal Protein Intake"
+- `category`: "Nutrition"
+- `pdf`: [File Upload (PDF)]
+
+**Response Data:** (Created KnowledgeBase Object)
+
+### 2. Get Knowledge Items
+**Route:** `GET /` (Requires JWT)
+**Query Params:** `category` (Optional)
+**Response Data:** Array of KnowledgeBase objects.
+
+### 3. Get Knowledge Item by ID
+**Route:** `GET /:id` (Requires JWT)
+**Response Data:** (KnowledgeBase Object)
+
+### 4. Update Knowledge Item
+**Route:** `PATCH /:id` (Requires Coach/Admin JWT)
+**Body:**
+```json
+{
+  "title": "New Title",
+  "category": "Training"
+}
+```
+**Response Data:** (Updated KnowledgeBase Object)
+
+### 5. Delete Knowledge Item
+**Route:** `DELETE /:id` (Requires Coach/Admin JWT)
+**Response Data:** `{}`
+
+---
+
+## 📈 Adherence Score Routes (`/api/v1/scores`)
+
+### 1. Record Adherence Score
+**Route:** `POST /` (Requires Coach/Admin JWT)
+**Body:**
+```json
+{
+  "userId": "645a...",
+  "weekStartDate": "2024-05-01",
+  "workoutAdherence": 90,
+  "nutritionAdherence": 85,
+  "aiFeedback": "Excellent consistency!"
+}
+```
+**Response Data:** (Created AdherenceScore Object)
+
+### 2. Get Scores
+**Route:** `GET /` (Requires JWT)
+**Query Params:** `userId` (Optional)
+**Response Data:** Array of AdherenceScore objects.
+
+### 3. Update Score
+**Route:** `PATCH /:id` (Requires Coach/Admin JWT)
+**Body:** Partial AdherenceScore fields.

@@ -14,11 +14,18 @@ import middleware from 'i18next-http-middleware';
 import i18n from './i18n.js';
 import { connectDB } from './config/db.js';
 import { errorHandler } from './middleware/error.middleware.js';
+import mongoSanitize from 'express-mongo-sanitize';
+import xss from 'xss-clean';
 
 // Route imports
 import authRouter from './routes/user/auth.routes.js';
 import userRouter from './routes/user/user.routes.js';
 import paymentRouter from './routes/payment/payment.route.js';
+import workoutRouter from './routes/fitness/workout.routes.js';
+import nutritionRouter from './routes/fitness/nutrition.routes.js';
+import knowledgeRouter from './routes/fitness/knowledge.routes.js';
+import scoreRouter from './routes/fitness/score.routes.js';
+import coachRouter from './routes/coach.routes.js';
 
 dotenv.config();
 
@@ -50,7 +57,20 @@ const startServer = async () => {
   app.use(passport.initialize());
   app.use(passport.session());
   configurePassport();
-  // app.use(mongoSanitize()); // Removed due to Express 5 compatibility issues
+
+  // 1.1 Security: NoSQL Injection & XSS Protection
+  // Express 5 compatibility fix for express-mongo-sanitize
+  app.use((req, res, next) => {
+    Object.defineProperty(req, 'query', {
+      value: req.query,
+      writable: true,
+      enumerable: true,
+      configurable: true
+    });
+    next();
+  });
+  app.use(mongoSanitize());
+  app.use(xss());
 
   // Rate Limiting
   const limiter = rateLimit({
@@ -79,6 +99,11 @@ const startServer = async () => {
   // 3. Routes
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', userRouter);
+  app.use('/api/v1/workout', workoutRouter);
+  app.use('/api/v1/nutrition', nutritionRouter);
+  app.use('/api/v1/knowledge', knowledgeRouter);
+  app.use('/api/v1/scores', scoreRouter);
+  app.use('/api/v1/coach', coachRouter);
 
   // Temporary route for Google Auth testing
   app.get("/auth-success", (req, res) => {

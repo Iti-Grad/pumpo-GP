@@ -1,0 +1,124 @@
+import { asyncHandler } from "../utils/AsyncHandler.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
+import { CoachService } from "../services/coach.service.js";
+import { ApiError } from "../utils/ApiError.js";
+
+/**
+ * @description Fetch all customers linked to the logged-in coach
+ * @route GET /api/v1/coach/my-customers
+ * @access Private (Coach)
+ */
+const getMyCustomers = asyncHandler(async (req, res) => {
+    const { search, status, page, limit } = req.query;
+    const result = await CoachService.getMyCustomers(req.user._id, { search, status, page, limit });
+
+    return res.status(200).json(
+        new ApiResponse(200, result, "Customers fetched successfully")
+    );
+});
+
+/**
+ * @description Get full profile data for a specific customer
+ * @route GET /api/v1/coach/customer-details/:id
+ * @access Private (Coach)
+ */
+const getCustomerDetails = asyncHandler(async (req, res) => {
+    const customer = await CoachService.getCustomerDetails(req.params.id, req.user._id);
+
+    return res.status(200).json(
+        new ApiResponse(200, customer, "Customer details fetched successfully")
+    );
+});
+
+/**
+ * @description Fetch workout and nutrition logs for a specific customer
+ * @route GET /api/v1/coach/customer-logs/:id
+ * @access Private (Coach)
+ */
+const getCustomerLogs = asyncHandler(async (req, res) => {
+    const { type, page, limit } = req.query;
+    const logs = await CoachService.getCustomerLogs(req.params.id, req.user._id, { type, page, limit });
+
+    return res.status(200).json(
+        new ApiResponse(200, logs, "Customer logs fetched successfully")
+    );
+});
+
+/**
+ * @description Submit a weekly adherence score and feedback for a customer
+ * @route POST /api/v1/coach/adherence-score
+ * @access Private (Coach)
+ */
+const submitAdherenceScore = asyncHandler(async (req, res) => {
+    const { userId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = req.body;
+
+    if (!userId || !weekStartDate) {
+        throw new ApiError(400, "User ID and Week Start Date are required");
+    }
+
+    const score = await CoachService.submitAdherenceScore(req.user._id, {
+        userId,
+        weekStartDate,
+        workoutAdherence,
+        nutritionAdherence,
+        aiFeedback
+    });
+
+    return res.status(201).json(
+        new ApiResponse(201, score, "Adherence score submitted successfully")
+    );
+});
+
+/**
+ * @description Return quick stats for the coach dashboard
+ * @route GET /api/v1/coach/dashboard-summary
+ * @access Private (Coach)
+ */
+const getDashboardSummary = asyncHandler(async (req, res) => {
+    const summary = await CoachService.getDashboardSummary(req.user._id);
+
+    return res.status(200).json(
+        new ApiResponse(200, summary, "Dashboard summary fetched successfully")
+    );
+});
+
+/**
+ * @description Link a customer to the logged-in coach via email
+ * @route POST /api/v1/coach/link-customer
+ * @access Private (Coach)
+ */
+const linkCustomer = asyncHandler(async (req, res) => {
+    const { email } = req.body;
+    if (!email) throw new ApiError(400, "Customer email is required");
+
+    const customer = await CoachService.linkCustomer(req.user._id, email);
+
+    return res.status(200).json(
+        new ApiResponse(200, customer, "Customer linked successfully")
+    );
+});
+
+/**
+ * @description Specialized analytics route for Appsmith Charts
+ * @route GET /api/v1/coach/customer-progress/:id
+ */
+const getCustomerProgress = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const { period } = req.query;
+
+    const progress = await CoachService.getCustomerProgress(id, req.user._id, period);
+
+    return res.status(200).json(
+        new ApiResponse(200, progress, "Customer progress analytics fetched successfully")
+    );
+});
+
+export {
+    getMyCustomers,
+    getCustomerDetails,
+    getCustomerLogs,
+    submitAdherenceScore,
+    getDashboardSummary,
+    linkCustomer,
+    getCustomerProgress
+};

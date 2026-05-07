@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
@@ -31,8 +32,7 @@ const userSchema = new Schema(
             index: true
         },
         phoneNumber: {
-            type: String,
-            index: true
+            type: String
         },
         fullName: {
             type: String,
@@ -56,6 +56,11 @@ const userSchema = new Schema(
             type: String,
             enum: ["Customer", "Coach", "Admin"],
             default: "Customer"
+        },
+        coachId: {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+            index: true
         },
         addresses: [addressSchema],
         refreshToken: {
@@ -85,6 +90,7 @@ const userSchema = new Schema(
     }
 );
 
+userSchema.plugin(mongoosePaginate);
 userSchema.pre("save", async function () {
     if (!this.isModified("password")) return;
     this.password = await bcrypt.hash(this.password, 10);
@@ -93,7 +99,6 @@ userSchema.pre("save", async function () {
 userSchema.methods.isPasswordCorrect = async function (password) {
     return await bcrypt.compare(password, this.password);
 };
-
 userSchema.methods.generateAccessToken = function () {
     return jwt.sign(
         {
