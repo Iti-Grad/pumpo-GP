@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
 
 const workoutLogSchema = new Schema({
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
@@ -11,7 +12,15 @@ const workoutLogSchema = new Schema({
         weight: Number,
         notes: String
     }],
-    overallNotes: String
+    overallNotes: String,
+    status: { 
+        type: String, 
+        enum: ["pending", "reviewed"], 
+        default: "pending",
+        index: true 
+    }
 }, { timestamps: true });
+
+workoutLogSchema.plugin(mongoosePaginate);
 
 export const WorkoutLog = mongoose.model("WorkoutLog", workoutLogSchema);
