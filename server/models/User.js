@@ -74,6 +74,12 @@ const userSchema = new Schema(
         emailVerificationExpiry: Date,
         passwordResetToken: String,
         passwordResetExpiry: Date,
+        age: { type: Number },
+        weight: { type: Number }, // in kg
+        height: { type: Number }, // in cm
+        gender: { type: String, enum: ["Male", "Female", "Other"] },
+        medicalConditions: { type: String },
+        goals: { type: String },
         isDeleted: {
             type: Boolean,
             default: false,

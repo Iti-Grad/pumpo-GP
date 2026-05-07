@@ -2,6 +2,7 @@ import { User } from "../models/User.js";
 import { WorkoutLog } from "../models/WorkoutLog.js";
 import { NutritionLog } from "../models/NutritionLog.js";
 import { AdherenceScore } from "../models/Score.js";
+import Payment from "../models/Payment.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 
@@ -39,6 +40,43 @@ class CoachService {
      */
     static async getCustomerDetails(customerId, coachId) {
         const customer = await User.findOne({ _id: customerId, coachId }).select("-password -refreshToken");
+        if (!customer) throw new ApiError(404, "Customer not found or not assigned to you");
+        return customer;
+    }
+
+    /**
+     * @description Update a customer's fitness profile
+     */
+    static async updateCustomerProfile(customerId, coachId, updateData) {
+        const customer = await User.findOneAndUpdate(
+            { _id: customerId, coachId },
+            { 
+                $set: {
+                    age: updateData.age,
+                    weight: updateData.weight,
+                    height: updateData.height,
+                    gender: updateData.gender,
+                    medicalConditions: updateData.medicalConditions,
+                    goals: updateData.goals
+                } 
+            },
+            { new: true, runValidators: true }
+        ).select("-password -refreshToken");
+
+        if (!customer) throw new ApiError(404, "Customer not found or not assigned to you");
+        return customer;
+    }
+
+    /**
+     * @description Unlink a customer from a coach
+     */
+    static async unlinkCustomer(customerId, coachId) {
+        const customer = await User.findOneAndUpdate(
+            { _id: customerId, coachId },
+            { $unset: { coachId: 1 } },
+            { new: true }
+        );
+
         if (!customer) throw new ApiError(404, "Customer not found or not assigned to you");
         return customer;
     }
@@ -104,17 +142,14 @@ class CoachService {
         });
 
         // 3. Inactive Customers (No workout in last 3 days)
-        // Find customers linked to this coach
         const linkedCustomers = await User.find({ coachId, role: "Customer" }).select("_id");
         const linkedCustomerIds = linkedCustomers.map(c => c._id);
 
-        // Find customers who HAVE logged a workout in the last 3 days
         const activeWorkoutUserIds = await WorkoutLog.distinct("userId", {
             userId: { $in: linkedCustomerIds },
             date: { $gte: threeDaysAgo }
         });
 
-        // Inactive are those in linkedCustomerIds but NOT in activeWorkoutUserIds
         const inactiveCustomers = linkedCustomerIds.length - activeWorkoutUserIds.length;
 
         // 4. Pending Logs (Internal Metric)
@@ -128,11 +163,30 @@ class CoachService {
             status: "pending" 
         });
 
+        // 5. Total Revenue (Completed payments)
+        const revenueResult = await Payment.aggregate([
+            { $match: { coachId: coachObjectId, status: "completed" } },
+            { $group: { _id: null, total: { $sum: "$amount" } } }
+        ]);
+        const totalRevenue = revenueResult.length > 0 ? revenueResult[0].total : 0;
+
+        // 6. Active Plans (Customers with completed payments in last 30 days)
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        
+        const activePlansCount = await Payment.distinct("userId", {
+            coachId: coachObjectId,
+            status: "completed",
+            createdAt: { $gte: thirtyDaysAgo }
+        });
+
         return {
             totalCustomers,
             newCustomersLast7Days,
             inactiveCustomers: Math.max(0, inactiveCustomers),
-            pendingLogs: pendingWorkouts + pendingNutrition
+            pendingLogs: pendingWorkouts + pendingNutrition,
+            totalRevenue,
+            activePlansCount: activePlansCount.length
         };
     }
 
