@@ -12,6 +12,8 @@ import LandingFooter from '../components/landing/LandingFooter';
 export default function Landing() {
   return (
     <Box sx={{ bgcolor: '#0A0A0A', minHeight: '100vh', position: 'relative' }}>
+      {/* Invisible sentinel for reliable scroll detection */}
+      <Box id="scroll-sentinel" sx={{ position: 'absolute', top: 0, height: '10px', width: '100%', pointerEvents: 'none', zIndex: -1 }} />
       <LandingNavbar />
 
       <LandingHero />
