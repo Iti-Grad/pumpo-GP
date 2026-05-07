@@ -33,6 +33,12 @@ const schemas = {
             _id: Joi.string().optional() // for updates
         })
     },
+    fitness: {
+        knowledge: Joi.object({
+            title: Joi.string().required().min(5).max(100),
+            category: Joi.string().required().valid("Nutrition", "Training", "General")
+        })
+    }
 };
 
 export { schemas };
