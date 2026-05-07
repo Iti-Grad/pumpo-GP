@@ -5,6 +5,8 @@ import SocialProof from '../components/landing/SocialProof';
 import FeatureGrid from '../components/landing/FeatureGrid';
 import OnboardingSection from '../components/landing/OnboardingSection';
 import WorkoutLoggingSection from '../components/landing/WorkoutLoggingSection';
+import SocialFeedSection from '../components/landing/SocialFeedSection';
+import CTASection from '../components/landing/CTASection';
 import LandingFooter from '../components/landing/LandingFooter';
 
 export default function Landing() {
@@ -24,6 +26,10 @@ export default function Landing() {
       <OnboardingSection />
 
       <WorkoutLoggingSection />
+
+      <SocialFeedSection />
+
+      <CTASection />
 
       <LandingFooter />
     </Box>
