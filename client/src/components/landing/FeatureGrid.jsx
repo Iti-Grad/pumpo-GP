@@ -1,4 +1,4 @@
-import { Box, Typography, Container, Grid, Paper } from '@mui/material';
+import { Box, Typography, Container, Paper } from '@mui/material';
 import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
@@ -30,35 +30,51 @@ export default function FeatureGrid() {
           mb: 10,
           textTransform: 'uppercase',
           fontStyle: 'italic',
+          lineHeight: 1.1,
           fontSize: { xs: '2.5rem', md: '4rem' }
         }}>
           EVERYTHING YOU NEED <br /> IN ONE PLACE
         </Typography>
-        <Grid container spacing={4}>
+
+        {/* 
+            Replacing Grid with a Box using CSS Grid. 
+            This removes the "item" error and forces 3 columns.
+        */}
+        <Box sx={{
+          display: 'grid',
+          gap: 4, // This matches spacing={4}
+          gridTemplateColumns: {
+            xs: '1fr',           // 1 column on mobile
+            sm: 'repeat(2, 1fr)', // 2 columns on tablets (optional, looks better)
+            md: 'repeat(3, 1fr)'  // EXACTLY 3 columns on laptop/desktop
+          }
+        }}>
           {features.map((feature, index) => (
-            <Grid item xs={12} md={4} key={index}>
-              <Paper sx={{
-                p: 6,
-                height: '100%',
-                bgcolor: '#111111',
-                borderRadius: 8,
-                border: '1px solid rgba(255,255,255,0.05)',
-                transition: '0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                '&:hover': {
-                  borderColor: 'primary.main',
-                  transform: 'translateY(-10px)',
-                  bgcolor: '#151515'
-                }
-              }}>
-                <Box sx={{ mb: 4 }}>{feature.icon}</Box>
-                <Typography variant="h5" sx={{ fontWeight: 900, mb: 2, letterSpacing: 1 }}>{feature.title}</Typography>
-                <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1.7, fontSize: '1rem' }}>
-                  {feature.desc}
-                </Typography>
-              </Paper>
-            </Grid>
+            <Paper key={index} sx={{
+              p: 6,
+              height: '100%',
+              bgcolor: '#111111',
+              borderRadius: 8,
+              border: '1px solid rgba(255,255,255,0.05)',
+              transition: '0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              display: 'flex',
+              flexDirection: 'column',
+              '&:hover': {
+                borderColor: 'primary.main',
+                transform: 'translateY(-10px)',
+                bgcolor: '#151515'
+              }
+            }}>
+              <Box sx={{ mb: 4 }}>{feature.icon}</Box>
+              <Typography variant="h5" sx={{ fontWeight: 900, mb: 2, letterSpacing: 1 }}>
+                {feature.title}
+              </Typography>
+              <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1.7 }}>
+                {feature.desc}
+              </Typography>
+            </Paper>
           ))}
-        </Grid>
+        </Box>
       </Container>
     </Box>
   );
