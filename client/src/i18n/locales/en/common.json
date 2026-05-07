@@ -13,7 +13,8 @@
   "placeholders": {
     "email": "athlete@ironpulse.fit",
     "full_name": "John Doe",
-    "password": "••••••••"
+    "password": "••••••••",
+    "search": "Search anything..."
   },
   "buttons": {
     "login": "LOGIN NOW",
@@ -31,6 +32,33 @@
     "login_now_link": "Login Now",
     "or_continue_with": "OR CONTINUE WITH",
     "passwords_dont_match": "Passwords don't match"
+  },
+  "footer": {
+    "brand": "PUMPO",
+    "all_rights_reserved": "All rights reserved.",
+    "privacy_policy": "Privacy Policy",
+    "terms_of_service": "Terms of Service",
+    "contact_us": "Contact Us"
+  },
+  "navbar": {
+    "dashboard": "DASHBOARD",
+    "performance_view": "PERFORMANCE VIEW",
+    "tooltips": {
+      "light_mode": "Light Mode",
+      "dark_mode": "Dark Mode",
+      "language_ar": "عربي",
+      "language_en": "English"
+    }
+  },
+  "sidebar": {
+    "dashboard": "DASHBOARD",
+    "workouts": "WORKOUTS",
+    "nutrition": "NUTRITION",
+    "progress": "PROGRESS",
+    "analytics": "ANALYTICS",
+    "support": "SUPPORT",
+    "logout": "LOGOUT",
+    "start_session": "START SESSION"
   },
   "tagline": "YOUR FITNESS JOURNEY STARTS HERE",
   "zod": {
@@ -157,4 +185,3 @@
     }
   }
 }
-

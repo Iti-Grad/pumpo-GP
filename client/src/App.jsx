@@ -1,19 +1,33 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import LanguageSwitcher from './components/ui/LanguageSwitcher';
-import ThemeSwitcher from './components/ui/ThemeSwitcher';
+import MainLayout from './components/layout/MainLayout';
+import { useLanguage } from './context/LanguageContext';
+import { useThemeMode } from './context/ThemeContext';
+import { Box } from '@mui/material';
 
-export default function App() {
+function App() {
+  const { lang, setLang } = useLanguage();
+  const { mode, toggleTheme } = useThemeMode();
+
   return (
-    <>
-      <LanguageSwitcher />
-      <ThemeSwitcher />
-      <Routes>
-        <Route path="/" element={<Navigate to="/login" />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-      </Routes>
-    </>
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route
+        path="/dashboard"
+        element={
+          <MainLayout>
+            <Box sx={{ p: 3 }}>
+              <h2 style={{ color: 'var(--mui-palette-primary-main)' }}>Dashboard</h2>
+              <p>Welcome to your Pumpo dashboard.</p>
+            </Box>
+          </MainLayout>
+        }
+      />
+    </Routes>
   );
 }
+
+export default App;

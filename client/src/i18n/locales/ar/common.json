@@ -1,9 +1,9 @@
 {
-  "welcome": "مرحباً بكم في بومبو",
+  "welcome": "مرحباً بك في بومبو",
   "welcome_back": "مرحباً بعودتك",
-  "login_subtitle": "قم بتسجيل الدخول إلى لوحة التحكم الخاصة بك",
+  "login_subtitle": "سجل الدخول إلى لوحة التحكم الخاصة بك",
   "register_title": "إنشاء حساب",
-  "register_subtitle": "انضم إلى مجتمع بومبو. ابدأ رحلة لياقتك البدنية.",
+  "register_subtitle": "انضم إلى مجتمع بومبو. ابدأ رحلة اللياقة البدنية الخاصة بك.",
   "labels": {
     "email": "البريد الإلكتروني",
     "password": "كلمة المرور",
@@ -13,10 +13,11 @@
   "placeholders": {
     "email": "athlete@ironpulse.fit",
     "full_name": "جون دو",
-    "password": "••••••••"
+    "password": "••••••••",
+    "search": "ابحث عن أي شيء..."
   },
   "buttons": {
-    "login": "تسجيل الدخول الآن",
+    "login": "تسجيل الدخول",
     "create_account": "إنشاء حساب",
     "forgot_password": "نسيت كلمة المرور؟",
     "save": "حفظ التغييرات",
@@ -32,7 +33,34 @@
     "or_continue_with": "أو المتابعة باستخدام",
     "passwords_dont_match": "كلمات المرور غير متطابقة"
   },
-  "tagline": "رحلة لياقتك البدنية تبدأ من هنا",
+  "footer": {
+    "brand": "بومبو",
+    "all_rights_reserved": "جميع الحقوق محفوظة.",
+    "privacy_policy": "سياسة الخصوصية",
+    "terms_of_service": "شروط الخدمة",
+    "contact_us": "اتصل بنا"
+  },
+  "navbar": {
+    "dashboard": "لوحة التحكم",
+    "performance_view": "عرض الأداء",
+    "tooltips": {
+      "light_mode": "الوضع الفاتح",
+      "dark_mode": "الوضع الداكن",
+      "language_ar": "العربية",
+      "language_en": "الإنجليزية"
+    }
+  },
+  "sidebar": {
+    "dashboard": "لوحة التحكم",
+    "workouts": "التمارين",
+    "nutrition": "التغذية",
+    "progress": "التقدم",
+    "analytics": "التحليلات",
+    "support": "الدعم",
+    "logout": "تسجيل الخروج",
+    "start_session": "بدء الجلسة"
+  },
+  "tagline": "رحلتك في اللياقة البدنية تبدأ من هنا",
   "zod": {
     "errors": {
       "invalid_type": "المتوقع {{expected}}، المستلم {{received}}",
@@ -157,4 +185,3 @@
     }
   }
 }
-

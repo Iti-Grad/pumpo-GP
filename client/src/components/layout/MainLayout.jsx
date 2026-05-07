@@ -1,0 +1,63 @@
+import { Box, useMediaQuery, useTheme } from '@mui/material';
+import Sidebar from './Sidebar';
+import Navbar from './Navbar';
+import Footer from './Footer';
+import { useLanguage } from '../../context/LanguageContext';
+import { useThemeMode } from '../../context/ThemeContext';
+import { useState } from 'react';
+
+export default function MainLayout({ children }) {
+  const { isRTL, lang, setLang } = useLanguage();
+  const { mode, toggleTheme } = useThemeMode();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [isSidebarOpen, setIsSidebarOpen] = useState(!isMobile);
+
+  const handleToggleLang = () => {
+    setLang(lang === 'en' ? 'ar' : 'en');
+  };
+
+  return (
+    <Box sx={{
+      display: 'flex',
+      minHeight: '100vh',
+      bgcolor: 'background.default',
+      direction: isRTL ? 'rtl' : 'ltr',
+    }}>
+      <Sidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        isMobile={isMobile}
+      />
+
+      <Box sx={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        minWidth: 0,
+        width: '100%',
+      }}>
+        <Navbar
+          mode={mode}
+          onToggleMode={toggleTheme}
+          lang={lang}
+          onToggleLang={handleToggleLang}
+          onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)}
+        />
+
+        <Box
+          component="main"
+          sx={{
+            flex: 1,
+            p: { xs: 2, sm: 3, md: 4 },
+            overflowX: 'hidden',
+          }}
+        >
+          {children}
+        </Box>
+
+        <Footer />
+      </Box>
+    </Box>
+  );
+}
