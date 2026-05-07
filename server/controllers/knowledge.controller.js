@@ -32,8 +32,8 @@ const addKnowledge = asyncHandler(async (req, res) => {
             new ApiResponse(201, item, "Knowledge item added successfully")
         );
     } catch (error) {
-        // Ideally, we should delete the file from Supabase here if DB fails
-        // but for now we follow the user's focus on successful flow
+        // Rollback: Delete file from Supabase if DB save fails
+        await KnowledgeService.deleteFileFromSupabase(fileUrl);
         throw error;
     }
 });

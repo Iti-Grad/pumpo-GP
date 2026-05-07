@@ -12,6 +12,8 @@ import multer from "multer";
 
 import { ApiError } from "../../utils/ApiError.js";
 
+import { validate, schemas } from "../../middleware/validation.middleware.js";
+
 const router = Router();
 
 // Multer Config: Memory storage preserves the buffer and mimetype
@@ -31,7 +33,12 @@ const upload = multer({
 router.use(verifyJWT);
 
 router.route("/")
-    .post(authorizeRoles("Coach", "Admin"), upload.single("pdf"), addKnowledge)
+    .post(
+        authorizeRoles("Coach", "Admin"),
+        upload.single("pdf"),
+        validate(schemas.fitness.knowledge),
+        addKnowledge
+    )
     .get(getKnowledgeItems);
 
 router.route("/:id")
