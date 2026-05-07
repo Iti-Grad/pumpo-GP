@@ -1,6 +1,6 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { registerSchema } from '../../../shared/registerSchema';
+import { getRegisterSchema } from '../../../shared/validations/register.schema.js';
 import {
   Box, TextField, Button, Typography,
   InputAdornment, Divider, Link,
@@ -11,12 +11,18 @@ import { Link as RouterLink } from 'react-router-dom';
 import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
 import { useLanguage } from '../context/LanguageContext';
+import { useMemo, useEffect } from 'react';
 
 export default function Register() {
   const { t, isRTL } = useLanguage();
+
+  // Initialize the schema with the 't' function
+  const registerSchema = useMemo(() => getRegisterSchema(t), [t]);
+
   const {
     control,
     handleSubmit,
+    trigger,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(registerSchema),
@@ -28,6 +34,14 @@ export default function Register() {
       confirmPassword: '',
     },
   });
+
+  // Re-validate when language changes to update error messages
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      trigger();
+    }
+  }, [t, trigger]);
+
 
   const onSubmit = (data) => {
     console.log('Register data:', data);
@@ -75,7 +89,13 @@ export default function Register() {
               placeholder={t('placeholders.full_name')}
               error={!!errors.name}
               helperText={errors.name?.message}
-              sx={{ mt: 0.5, mb: 2 }}
+              sx={{
+                mt: 0.5,
+                mb: 2,
+                '& .MuiFormHelperText-root': {
+                  textAlign: isRTL ? 'right' : 'left',
+                }
+              }}
               slotProps={{
                 input: {
                   endAdornment: (
@@ -102,8 +122,17 @@ export default function Register() {
               placeholder={t('placeholders.email')}
               error={!!errors.email}
               helperText={errors.email?.message}
-              sx={{ mt: 0.5, mb: 2 }}
+              sx={{
+                mt: 0.5,
+                mb: 2,
+                '& .MuiFormHelperText-root': {
+                  textAlign: isRTL ? 'right' : 'left',
+                }
+              }}
               slotProps={{
+                helperText: {
+                  sx: { textAlign: isRTL ? 'right' : 'left' }
+                },
                 input: {
                   endAdornment: (
                     <InputAdornment position="end">
