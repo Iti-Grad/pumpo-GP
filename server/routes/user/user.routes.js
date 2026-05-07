@@ -3,6 +3,7 @@ import {
     getProfile,
     updateProfile,
     updateAddress,
+    requestCoach,
 
     getAllUsersAdmin,
     updateUserStatusAdmin
@@ -17,6 +18,7 @@ router.use(verifyJWT); // Secure all user routes
 router.route("/profile").get(getProfile);
 router.route("/update-profile").patch(validate(schemas.user.updateProfile), updateProfile);
 router.route("/address").post(validate(schemas.user.address), updateAddress);
+router.route("/request-coach").post(requestCoach);
 
 // Admin Routes
 router.route("/admin/all-users").get(authorizeRoles("Admin"), getAllUsersAdmin);

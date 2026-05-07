@@ -65,6 +65,22 @@ class UserService {
         await user.save();
         return user;
     }
+
+    /**
+     * @description Allow customer to request/link to a coach
+     */
+    static async requestCoach(userId, coachId) {
+        const user = await User.findById(userId);
+        if (!user) throw new ApiError(404, "User not found");
+        if (user.role !== "Customer") throw new ApiError(400, "Only customers can link to a coach");
+
+        const coach = await User.findOne({ _id: coachId, role: "Coach" });
+        if (!coach) throw new ApiError(404, "Coach not found");
+
+        user.coachId = coachId;
+        await user.save({ validateBeforeSave: false });
+        return user;
+    }
 }
 
 export { UserService };

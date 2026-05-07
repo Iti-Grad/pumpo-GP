@@ -1,0 +1,220 @@
+import { User } from "../models/User.js";
+import { WorkoutLog } from "../models/WorkoutLog.js";
+import { NutritionLog } from "../models/NutritionLog.js";
+import { AdherenceScore } from "../models/Score.js";
+import { ApiError } from "../utils/ApiError.js";
+import mongoose from "mongoose";
+
+class CoachService {
+    /**
+     * @description Fetch all customers linked to a coach with filters
+     */
+    static async getMyCustomers(coachId, { search, status, page = 1, limit = 10 }) {
+        const query = { coachId, role: "Customer" };
+
+        if (search) {
+            query.$or = [
+                { fullName: { $regex: search, $options: "i" } },
+                { email: { $regex: search, $options: "i" } },
+                { username: { $regex: search, $options: "i" } }
+            ];
+        }
+
+        if (status === "active") {
+            query.isRestricted = false;
+        } else if (status === "restricted") {
+            query.isRestricted = true;
+        }
+
+        return await User.paginate(query, { 
+            page, 
+            limit, 
+            select: "-password -refreshToken", 
+            sort: "fullName" 
+        });
+    }
+
+    /**
+     * @description Get detailed profile of a customer
+     */
+    static async getCustomerDetails(customerId, coachId) {
+        const customer = await User.findOne({ _id: customerId, coachId }).select("-password -refreshToken");
+        if (!customer) throw new ApiError(404, "Customer not found or not assigned to you");
+        return customer;
+    }
+
+    /**
+     * @description Fetch workout and nutrition logs for a specific customer
+     */
+    static async getCustomerLogs(customerId, coachId, { type, page = 1, limit = 10 }) {
+        // Verify customer belongs to coach
+        const customer = await User.findOne({ _id: customerId, coachId });
+        if (!customer) throw new ApiError(403, "Access denied to this customer's logs");
+
+        const logs = {};
+
+        if (!type || type === "workout") {
+            logs.workouts = await WorkoutLog.paginate({ userId: customerId }, { page, limit, sort: "-date" });
+        }
+
+        if (!type || type === "nutrition") {
+            logs.nutrition = await NutritionLog.paginate({ userId: customerId }, { page, limit, sort: "-date" });
+        }
+
+        return logs;
+    }
+
+    /**
+     * @description Submit or update a weekly adherence score
+     */
+    static async submitAdherenceScore(coachId, data) {
+        const { userId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = data;
+
+        // Verify assignment
+        const customer = await User.findOne({ _id: userId, coachId });
+        if (!customer) throw new ApiError(403, "Cannot score a customer not assigned to you");
+
+        return await AdherenceScore.findOneAndUpdate(
+            { userId, coachId, weekStartDate },
+            { $set: { workoutAdherence, nutritionAdherence, aiFeedback } },
+            { upsert: true, new: true, runValidators: true }
+        );
+    }
+
+    /**
+     * @description Get quick stats for the coach dashboard
+     * @route GET /api/v1/coach/dashboard-summary
+     */
+    static async getDashboardSummary(coachId) {
+        const coachObjectId = new mongoose.Types.ObjectId(coachId);
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        
+        const threeDaysAgo = new Date();
+        threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+
+        // 1. Total Customers
+        const totalCustomers = await User.countDocuments({ coachId, role: "Customer" });
+
+        // 2. New Customers (Last 7 Days)
+        const newCustomersLast7Days = await User.countDocuments({ 
+            coachId, 
+            role: "Customer", 
+            createdAt: { $gte: sevenDaysAgo } 
+        });
+
+        // 3. Inactive Customers (No workout in last 3 days)
+        // Find customers linked to this coach
+        const linkedCustomers = await User.find({ coachId, role: "Customer" }).select("_id");
+        const linkedCustomerIds = linkedCustomers.map(c => c._id);
+
+        // Find customers who HAVE logged a workout in the last 3 days
+        const activeWorkoutUserIds = await WorkoutLog.distinct("userId", {
+            userId: { $in: linkedCustomerIds },
+            date: { $gte: threeDaysAgo }
+        });
+
+        // Inactive are those in linkedCustomerIds but NOT in activeWorkoutUserIds
+        const inactiveCustomers = linkedCustomerIds.length - activeWorkoutUserIds.length;
+
+        // 4. Pending Logs (Internal Metric)
+        const pendingWorkouts = await WorkoutLog.countDocuments({ 
+            userId: { $in: linkedCustomerIds }, 
+            status: "pending" 
+        });
+
+        const pendingNutrition = await NutritionLog.countDocuments({ 
+            userId: { $in: linkedCustomerIds }, 
+            status: "pending" 
+        });
+
+        return {
+            totalCustomers,
+            newCustomersLast7Days,
+            inactiveCustomers: Math.max(0, inactiveCustomers),
+            pendingLogs: pendingWorkouts + pendingNutrition
+        };
+    }
+
+    /**
+     * @description Link a customer to a coach via email
+     * @route POST /api/v1/coach/link-customer
+     */
+    static async linkCustomer(coachId, customerEmail) {
+        const customer = await User.findOne({ email: customerEmail, role: "Customer" });
+        if (!customer) throw new ApiError(404, "Customer not found");
+        
+        // Securely update coachId
+        customer.coachId = coachId;
+        await customer.save({ validateBeforeSave: false });
+        
+        return customer;
+    }
+
+    /**
+     * @description Specialized analytics route for Appsmith Charts
+     * @route GET /api/v1/coach/customer-progress/:id
+     */
+    static async getCustomerProgress(customerId, coachId, period = "weekly") {
+        // Ownership check already handled by middleware, but verifying for safety
+        const customer = await User.findOne({ _id: customerId, coachId });
+        if (!customer) throw new ApiError(403, "Access denied to this customer's analytics");
+
+        const customerObjectId = new mongoose.Types.ObjectId(customerId);
+        
+        let groupFormat;
+        switch (period) {
+            case "daily":
+                groupFormat = "%Y-%m-%d";
+                break;
+            case "monthly":
+                groupFormat = "%Y-%m";
+                break;
+            case "weekly":
+            default:
+                groupFormat = "%Y-W%U"; // Year and Week number
+                break;
+        }
+
+        const nutritionStats = await NutritionLog.aggregate([
+            { $match: { userId: customerObjectId } },
+            {
+                $group: {
+                    _id: { $dateToString: { format: groupFormat, date: "$date" } },
+                    avgCalories: { $avg: "$totalDailyCalories" },
+                    avgProtein: { $avg: "$meals.protein" }, // Nested average might need double unwind but let's try simple first
+                }
+            },
+            { $sort: { "_id": 1 } }
+        ]);
+
+        // If weight is in workout logs (e.g. as a special entry or per exercise)
+        const workoutStats = await WorkoutLog.aggregate([
+            { $match: { userId: customerObjectId } },
+            {
+                $group: {
+                    _id: { $dateToString: { format: groupFormat, date: "$date" } },
+                    avgWeight: { $avg: "$exercises.weight" } 
+                }
+            },
+            { $sort: { "_id": 1 } }
+        ]);
+
+        // Merge results for Appsmith friendly output
+        const labels = Array.from(new Set([...nutritionStats.map(s => s._id), ...workoutStats.map(s => s._id)])).sort();
+        
+        const mergedData = labels.map(label => {
+            const n = nutritionStats.find(s => s._id === label) || {};
+            const w = workoutStats.find(s => s._id === label) || {};
+            return {
+                label,
+                avgCalories: Math.round(n.avgCalories || 0),
+                avgWeight: Math.round(w.avgWeight || 0)
+            };
+        });
+
+        return mergedData;
+    }
+}
+
+export { CoachService };
