@@ -112,6 +112,12 @@ All API responses follow this consistent structure:
   "email": "john@example.com",
   "username": "johndoe",
   "role": "Customer",
+  "age": 28,
+  "weight": 85,
+  "height": 180,
+  "gender": "Male",
+  "medicalConditions": "None",
+  "goals": "Muscle Gain",
   "addresses": []
 }
 ```
@@ -250,8 +256,10 @@ All API responses follow this consistent structure:
 {
   "totalCustomers": 25,
   "newCustomersLast7Days": 4,
-  "inactiveCustomers": 2, // No workout in 3 days
-  "pendingLogs": 12
+  "inactiveCustomers": 2,
+  "pendingLogs": 12,
+  "totalRevenue": 1500,
+  "activePlansCount": 18
 }
 ```
 
@@ -269,6 +277,22 @@ All API responses follow this consistent structure:
   { "label": "2024-W18", "avgCalories": 2200, "avgWeight": 85 }
 ]
 ```
+
+### 8. Update Customer Profile
+**Route:** `PATCH /customer-profile/:id` (Requires Ownership)
+**Body:**
+```json
+{
+  "age": 30,
+  "goals": "Fat Loss",
+  "medicalConditions": "Knee injury"
+}
+```
+**Response Data:** Updated User Object.
+
+### 9. Unlink Customer
+**Route:** `DELETE /unlink-customer/:id` (Requires Ownership)
+**Response Data:** `{}`
 
 ---
 
