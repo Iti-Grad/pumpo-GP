@@ -44,50 +44,41 @@ export default function Register() {
     }
   }, [t, trigger]);
 
-const navigate = useNavigate();
+  const navigate = useNavigate();
 
-const onSubmit = async (data) => {
-  const loadingToast = toast.loading('Creating your account...');
-  
-  try {
-    const formattedData = {
-      fullName: data.name,
-      username: data.email.split('@')[0] + Math.floor(Math.random() * 1000),
-      email: data.email,
-      password: data.password,
-      confirmPassword: data.confirmPassword,
-    };
+  const onSubmit = async (data) => {
+    const loadingToast = toast.loading(t('toast.creating_account'));
 
-    const response = await registerService(formattedData);
-    
-    toast.success('Registration successful! Please login.', {
-      id: loadingToast,
-    });
+    try {
+      const formattedData = {
+        fullName: data.name,
+        username: data.email.split('@')[0] + Math.floor(Math.random() * 1000),
+        email: data.email,
+        password: data.password,
+        confirmPassword: data.confirmPassword,
+      };
 
-    console.log('Register success:', response.data);
+      const response = await registerService(formattedData);
 
-    // Redirect to login after a short delay
-    setTimeout(() => {
-      navigate('/login');
-    }, 2000);
+      toast.success(t('toast.register_success'), { id: loadingToast });
 
-  } catch (error) {
-    const serverMessage = error.response?.data?.message || 'Registration failed';
-    
-    toast.error(serverMessage, {
-      id: loadingToast,
-    });
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
 
-    if (serverMessage.toLowerCase().includes('exists')) {
-      setError('email', {
-        type: 'manual',
-        message: serverMessage,
-      });
+    } catch (error) {
+      const serverMessage = error.response?.data?.message || t('toast.register_failed');
+
+      toast.error(serverMessage, { id: loadingToast });
+
+      if (serverMessage.toLowerCase().includes('exists')) {
+        setError('email', {
+          type: 'manual',
+          message: serverMessage,
+        });
+      }
     }
-    
-    console.error('Register failed:', serverMessage);
-  }
-};
+  };
 
   return (
     <Box sx={{

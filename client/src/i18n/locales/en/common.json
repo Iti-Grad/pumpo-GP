@@ -36,6 +36,16 @@
     "authentication_failed": "Authentication failed",
     "completing_authentication": "Completing authentication..."
   },
+
+  "toast": {
+  "logging_in": "Logging in...",
+  "welcome_back": "Welcome back!",
+  "login_failed": "Login failed",
+  "creating_account": "Creating your account...",
+  "register_success": "Registration successful! Please login.",
+  "register_failed": "Registration failed"
+},
+
   "footer": {
     "brand": "PUMPO",
     "all_rights_reserved": "All rights reserved.",

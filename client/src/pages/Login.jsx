@@ -19,7 +19,6 @@ import { useNavigate } from 'react-router-dom';
 export default function Login() {
   const { t, isRTL } = useLanguage();
 
-  // Initialize the schema with the 't' function
   const loginSchema = useMemo(() => getLoginSchema(t), [t]);
 
   const {
@@ -36,37 +35,34 @@ export default function Login() {
     },
   });
 
-  // Re-validate when language changes to update error messages
   useEffect(() => {
     if (Object.keys(errors).length > 0) {
       trigger();
     }
   }, [t, trigger]);
 
+  const navigate = useNavigate();
 
-const navigate = useNavigate();
+  const onSubmit = async (data) => {
+    const loadingToast = toast.loading(t('toast.logging_in'));
 
-const onSubmit = async (data) => { 
-  const loadingToast = toast.loading('Logging in...');
+    try {
+      const response = await loginService(data);
+      toast.success(t('toast.welcome_back'), { id: loadingToast });
 
-  try {
-    const response = await loginService(data);
-    
-    toast.success('Welcome back!', { id: loadingToast });
+      if (response.data.data?.accessToken) {
+        localStorage.setItem('token', response.data.data.accessToken);
+      }
 
-    if (response.data.data?.accessToken) {
-      localStorage.setItem('token', response.data.data.accessToken);
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 1500);
+
+    } catch (error) {
+      const serverMessage = error.response?.data?.message || t('toast.login_failed');
+      toast.error(serverMessage, { id: loadingToast });
     }
-
-    setTimeout(() => {
-      navigate('/dashboard'); 
-    }, 1500);
-
-  } catch (error) {
-    const serverMessage = error.response?.data?.message || 'Login failed';
-    toast.error(serverMessage, { id: loadingToast });
-  }
-};
+  };
 
   return (
     <Box dir="ltr" sx={{ minHeight: '100vh', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, bgcolor: 'background.default' }}>

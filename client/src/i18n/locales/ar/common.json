@@ -36,6 +36,14 @@
     "authentication_failed": "فشل المصادقة",
     "completing_authentication": "جاري إكمال المصادقة..."
   },
+  "toast": {
+    "logging_in": "جاري تسجيل الدخول...",
+    "welcome_back": "مرحباً بعودتك!",
+    "login_failed": "فشل تسجيل الدخول",
+    "creating_account": "جاري إنشاء حسابك...",
+    "register_success": "تم تسجيل الحساب بنجاح! يرجى تسجيل الدخول.",
+    "register_failed": "فشل التسجيل"
+  },
   "footer": {
     "brand": "بومبو",
     "all_rights_reserved": "جميع الحقوق محفوظة.",
