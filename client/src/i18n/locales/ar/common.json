@@ -31,7 +31,10 @@
     "already_member": "عضو بالفعل؟",
     "login_now_link": "سجل دخولك الآن",
     "or_continue_with": "أو المتابعة باستخدام",
-    "passwords_dont_match": "كلمات المرور غير متطابقة"
+    "passwords_dont_match": "كلمات المرور غير متطابقة",
+    "welcome": "مرحباً بك في بومبو!",
+    "authentication_failed": "فشل المصادقة",
+    "completing_authentication": "جاري إكمال المصادقة..."
   },
   "footer": {
     "brand": "بومبو",

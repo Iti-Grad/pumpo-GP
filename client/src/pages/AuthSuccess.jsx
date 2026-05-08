@@ -2,22 +2,30 @@ import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import toast from 'react-hot-toast';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function AuthSuccess() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
     const token = searchParams.get('token');
 
-    if (token) {
-      localStorage.setItem('token', token);
-      toast.success('Welcome to Pumpo!');
-      setTimeout(() => navigate('/dashboard'), 1500);
-    } else {
-      toast.error('Authentication failed');
+    if (!token) {
+      toast.error(t('auth.authentication_failed'));
       setTimeout(() => navigate('/login'), 1500);
+      return;
     }
+
+    if (localStorage.getItem('token') === token) {
+      navigate('/dashboard');
+      return;
+    }
+
+    localStorage.setItem('token', token);
+    toast.success(t('auth.welcome'));
+    setTimeout(() => navigate('/dashboard'), 1500);
   }, [navigate, searchParams]);
 
   return (
@@ -31,7 +39,7 @@ export default function AuthSuccess() {
       gap: 2,
     }}>
       <CircularProgress color="primary" />
-      <Typography color="text.secondary">Completing authentication...</Typography>
+      <Typography color="text.secondary">{t('auth.completing_authentication')}</Typography>
     </Box>
   );
 }

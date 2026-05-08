@@ -31,7 +31,10 @@
     "already_member": "Already a member?",
     "login_now_link": "Login Now",
     "or_continue_with": "OR CONTINUE WITH",
-    "passwords_dont_match": "Passwords don't match"
+    "passwords_dont_match": "Passwords don't match",
+    "welcome": "Welcome to Pumpo!",
+    "authentication_failed": "Authentication failed",
+    "completing_authentication": "Completing authentication..."
   },
   "footer": {
     "brand": "PUMPO",
