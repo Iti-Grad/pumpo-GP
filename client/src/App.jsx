@@ -6,6 +6,8 @@ import { useLanguage } from './context/LanguageContext';
 import { useThemeMode } from './context/ThemeContext';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
+import VerifyEmail from './pages/VerifyEmail';
+import AuthSuccess from './pages/AuthSuccess';
 
 function App() {
   const { lang, setLang } = useLanguage();
@@ -18,6 +20,8 @@ function App() {
         <Route path="/" element={<Navigate to="/login" />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/verify-email/:token" element={<VerifyEmail />} />
+        <Route path="/auth-success" element={<AuthSuccess />} />
         <Route
         path="/dashboard"
         element={

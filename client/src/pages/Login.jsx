@@ -54,8 +54,8 @@ const onSubmit = async (data) => {
     
     toast.success('Welcome back!', { id: loadingToast });
 
-    if (response.data.token) {
-      localStorage.setItem('token', response.data.token);
+    if (response.data.data?.accessToken) {
+      localStorage.setItem('token', response.data.data.accessToken);
     }
 
     setTimeout(() => {
