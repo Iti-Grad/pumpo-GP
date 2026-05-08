@@ -5,17 +5,20 @@ import MainLayout from './components/layout/MainLayout';
 import { useLanguage } from './context/LanguageContext';
 import { useThemeMode } from './context/ThemeContext';
 import { Box } from '@mui/material';
+import { Toaster } from 'react-hot-toast';
 
 function App() {
   const { lang, setLang } = useLanguage();
   const { mode, toggleTheme } = useThemeMode();
 
   return (
-    <Routes>
-      <Route path="/" element={<Navigate to="/login" />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route
+    <>
+      <Toaster position="top-center" reverseOrder={false} />
+      <Routes>
+        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route
         path="/dashboard"
         element={
           <MainLayout>
@@ -25,8 +28,9 @@ function App() {
             </Box>
           </MainLayout>
         }
-      />
-    </Routes>
+        />
+      </Routes>
+    </>
   );
 }
 

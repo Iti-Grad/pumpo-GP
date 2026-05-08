@@ -12,17 +12,20 @@ import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
 import { useLanguage } from '../context/LanguageContext';
 import { useMemo, useEffect } from 'react';
+import { registerService } from '../services/auth.service';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 
 export default function Register() {
   const { t, isRTL } = useLanguage();
 
-  // Initialize the schema with the 't' function
   const registerSchema = useMemo(() => getRegisterSchema(t), [t]);
 
   const {
     control,
     handleSubmit,
     trigger,
+    setError,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(registerSchema),
@@ -35,17 +38,56 @@ export default function Register() {
     },
   });
 
-  // Re-validate when language changes to update error messages
   useEffect(() => {
     if (Object.keys(errors).length > 0) {
       trigger();
     }
   }, [t, trigger]);
 
+const navigate = useNavigate();
 
-  const onSubmit = (data) => {
-    console.log('Register data:', data);
-  };
+const onSubmit = async (data) => {
+  const loadingToast = toast.loading('Creating your account...');
+  
+  try {
+    const formattedData = {
+      fullName: data.name,
+      username: data.email.split('@')[0] + Math.floor(Math.random() * 1000),
+      email: data.email,
+      password: data.password,
+      confirmPassword: data.confirmPassword,
+    };
+
+    const response = await registerService(formattedData);
+    
+    toast.success('Registration successful! Please login.', {
+      id: loadingToast,
+    });
+
+    console.log('Register success:', response.data);
+
+    // Redirect to login after a short delay
+    setTimeout(() => {
+      navigate('/login');
+    }, 2000);
+
+  } catch (error) {
+    const serverMessage = error.response?.data?.message || 'Registration failed';
+    
+    toast.error(serverMessage, {
+      id: loadingToast,
+    });
+
+    if (serverMessage.toLowerCase().includes('exists')) {
+      setError('email', {
+        type: 'manual',
+        message: serverMessage,
+      });
+    }
+    
+    console.error('Register failed:', serverMessage);
+  }
+};
 
   return (
     <Box sx={{
@@ -130,9 +172,6 @@ export default function Register() {
                 }
               }}
               slotProps={{
-                helperText: {
-                  sx: { textAlign: isRTL ? 'right' : 'left' }
-                },
                 input: {
                   endAdornment: (
                     <InputAdornment position="end">

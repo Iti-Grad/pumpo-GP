@@ -12,6 +12,9 @@ import PasswordField from '../components/ui/PasswordField';
 import LoginImage from '../components/auth/LoginImage';
 import { useLanguage } from '../context/LanguageContext';
 import { useMemo, useEffect } from 'react';
+import { loginService } from '../services/auth.service';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 
 export default function Login() {
   const { t, isRTL } = useLanguage();
@@ -41,9 +44,29 @@ export default function Login() {
   }, [t, trigger]);
 
 
-  const onSubmit = (data) => {
-    console.log('Login data:', data);
-  };
+const navigate = useNavigate();
+
+const onSubmit = async (data) => { 
+  const loadingToast = toast.loading('Logging in...');
+
+  try {
+    const response = await loginService(data);
+    
+    toast.success('Welcome back!', { id: loadingToast });
+
+    if (response.data.token) {
+      localStorage.setItem('token', response.data.token);
+    }
+
+    setTimeout(() => {
+      navigate('/dashboard'); 
+    }, 1500);
+
+  } catch (error) {
+    const serverMessage = error.response?.data?.message || 'Login failed';
+    toast.error(serverMessage, { id: loadingToast });
+  }
+};
 
   return (
     <Box dir="ltr" sx={{ minHeight: '100vh', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, bgcolor: 'background.default' }}>
