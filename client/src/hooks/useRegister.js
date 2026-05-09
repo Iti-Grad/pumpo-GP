@@ -18,6 +18,7 @@ export function useRegister() {
     handleSubmit,
     trigger,
     setError,
+    resetField,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(registerSchema),
@@ -59,11 +60,16 @@ export function useRegister() {
 
       toast.error(serverMessage, { id: loadingToast });
 
-      if (serverMessage.toLowerCase().includes('exists')) {
-        setError('email', {
-          type: 'manual',
-          message: serverMessage,
-        });
+      if (serverMessage.toLowerCase().includes('exists') || serverMessage.toLowerCase().includes('email')) {
+        setError('email', { type: 'manual', message: serverMessage });
+      } else if (serverMessage.toLowerCase().includes('password')) {
+        resetField('password');
+        resetField('confirmPassword');
+        setError('password', { type: 'manual', message: serverMessage });
+      } else if (serverMessage.toLowerCase().includes('username')) {
+        setError('name', { type: 'manual', message: serverMessage });
+      } else {
+        setError('email', { type: 'manual', message: serverMessage });
       }
     }
   };

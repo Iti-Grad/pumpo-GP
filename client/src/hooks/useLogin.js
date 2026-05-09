@@ -17,6 +17,8 @@ export function useLogin() {
     control,
     handleSubmit,
     trigger,
+    setError,
+    resetField,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
@@ -49,6 +51,16 @@ export function useLogin() {
     } catch (error) {
       const serverMessage = error.response?.data?.message || t('toast.login_failed');
       toast.error(serverMessage, { id: loadingToast });
+
+      if (serverMessage.toLowerCase().includes('password')) {
+        resetField('password');
+        setError('password', { type: 'manual', message: serverMessage });
+      } else if (serverMessage.toLowerCase().includes('email') || serverMessage.toLowerCase().includes('user')) {
+        setError('email', { type: 'manual', message: serverMessage });
+      } else {
+        setError('email', { type: 'manual', message: serverMessage });
+        resetField('password');
+      }
     }
   };
 

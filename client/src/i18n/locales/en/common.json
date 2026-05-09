@@ -91,6 +91,8 @@
       "passwords_dont_match": "Passwords don't match",
       "password_uppercase": "Must contain at least one uppercase letter",
       "password_number": "Must contain at least one number",
+      "password_max": "Password must be at most 20 characters",
+      "password_special": "Must contain at least one special character (!@#$%^&*)",
       "email_required": "Email is required",
       "invalid_email": "Invalid email address",
       "password_required": "Password is required",
