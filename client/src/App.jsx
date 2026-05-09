@@ -2,19 +2,20 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import MainLayout from './components/layout/MainLayout';
-import { useLanguage } from './context/LanguageContext';
-import { useThemeMode } from './context/ThemeContext';
+
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/VerifyEmail';
 import AuthSuccess from './pages/AuthSuccess';
+import LanguageSwitcher from './components/ui/LanguageSwitcher';
+import ThemeSwitcher from './components/ui/ThemeSwitcher';
 
 function App() {
-  const { lang, setLang } = useLanguage();
-  const { mode, toggleTheme } = useThemeMode();
 
   return (
     <>
+      <ThemeSwitcher />
+      <LanguageSwitcher />
       <Toaster position="top-center" reverseOrder={false} />
       <Routes>
         <Route path="/" element={<Navigate to="/login" />} />
@@ -23,15 +24,15 @@ function App() {
         <Route path="/verify-email/:token" element={<VerifyEmail />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
         <Route
-        path="/dashboard"
-        element={
-          <MainLayout>
-            <Box sx={{ p: 3 }}>
-              <h2 style={{ color: 'var(--mui-palette-primary-main)' }}>Dashboard</h2>
-              <p>Welcome to your Pumpo dashboard.</p>
-            </Box>
-          </MainLayout>
-        }
+          path="/dashboard"
+          element={
+            <MainLayout>
+              <Box sx={{ p: 3 }}>
+                <h2 style={{ color: 'var(--mui-palette-primary-main)' }}>Dashboard</h2>
+                <p>Welcome to your Pumpo dashboard.</p>
+              </Box>
+            </MainLayout>
+          }
         />
       </Routes>
     </>
