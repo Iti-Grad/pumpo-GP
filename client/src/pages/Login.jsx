@@ -1,68 +1,16 @@
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { getLoginSchema } from '../../../shared/validations/login.schema.js';
-import {
-  Box, TextField, Button, Typography,
-  InputAdornment, Divider, Link,
-} from '@mui/material';
+import { Box, TextField, Button, Typography, InputAdornment, Divider, Link } from '@mui/material';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import { Link as RouterLink } from 'react-router-dom';
+import { Controller } from 'react-hook-form';
 import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
 import LoginImage from '../components/auth/LoginImage';
 import { useLanguage } from '../context/LanguageContext';
-import { useMemo, useEffect } from 'react';
-import { loginService } from '../services/auth.service';
-import toast from 'react-hot-toast';
-import { useNavigate } from 'react-router-dom';
+import { useLogin } from '../hooks/useLogin';
 
 export default function Login() {
   const { t, isRTL } = useLanguage();
-
-  const loginSchema = useMemo(() => getLoginSchema(t), [t]);
-
-  const {
-    control,
-    handleSubmit,
-    trigger,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(loginSchema),
-    mode: 'onChange',
-    defaultValues: {
-      email: '',
-      password: '',
-    },
-  });
-
-  useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      trigger();
-    }
-  }, [t, trigger]);
-
-  const navigate = useNavigate();
-
-  const onSubmit = async (data) => {
-    const loadingToast = toast.loading(t('toast.logging_in'));
-
-    try {
-      const response = await loginService(data);
-      toast.success(t('toast.welcome_back'), { id: loadingToast });
-
-      if (response.data.data?.accessToken) {
-        localStorage.setItem('token', response.data.data.accessToken);
-      }
-
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 1500);
-
-    } catch (error) {
-      const serverMessage = error.response?.data?.message || t('toast.login_failed');
-      toast.error(serverMessage, { id: loadingToast });
-    }
-  };
+  const { control, handleSubmit, errors, onSubmit } = useLogin();
 
   return (
     <Box dir="ltr" sx={{ minHeight: '100vh', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, bgcolor: 'background.default' }}>

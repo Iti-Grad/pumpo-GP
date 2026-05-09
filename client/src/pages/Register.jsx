@@ -1,84 +1,16 @@
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { getRegisterSchema } from '../../../shared/validations/register.schema.js';
-import {
-  Box, TextField, Button, Typography,
-  InputAdornment, Divider, Link,
-} from '@mui/material';
+import { Box, TextField, Button, Typography, InputAdornment, Divider, Link } from '@mui/material';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import { Link as RouterLink } from 'react-router-dom';
+import { Controller } from 'react-hook-form';
 import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
 import { useLanguage } from '../context/LanguageContext';
-import { useMemo, useEffect } from 'react';
-import { registerService } from '../services/auth.service';
-import toast from 'react-hot-toast';
-import { useNavigate } from 'react-router-dom';
+import { useRegister } from '../hooks/useRegister';
 
 export default function Register() {
   const { t, isRTL } = useLanguage();
-
-  const registerSchema = useMemo(() => getRegisterSchema(t), [t]);
-
-  const {
-    control,
-    handleSubmit,
-    trigger,
-    setError,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(registerSchema),
-    mode: 'onChange',
-    defaultValues: {
-      name: '',
-      email: '',
-      password: '',
-      confirmPassword: '',
-    },
-  });
-
-  useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      trigger();
-    }
-  }, [t, trigger]);
-
-  const navigate = useNavigate();
-
-  const onSubmit = async (data) => {
-    const loadingToast = toast.loading(t('toast.creating_account'));
-
-    try {
-      const formattedData = {
-        fullName: data.name,
-        username: data.email.split('@')[0] + Math.floor(Math.random() * 1000),
-        email: data.email,
-        password: data.password,
-        confirmPassword: data.confirmPassword,
-      };
-
-      const response = await registerService(formattedData);
-
-      toast.success(t('toast.register_success'), { id: loadingToast });
-
-      setTimeout(() => {
-        navigate('/login');
-      }, 2000);
-
-    } catch (error) {
-      const serverMessage = error.response?.data?.message || t('toast.register_failed');
-
-      toast.error(serverMessage, { id: loadingToast });
-
-      if (serverMessage.toLowerCase().includes('exists')) {
-        setError('email', {
-          type: 'manual',
-          message: serverMessage,
-        });
-      }
-    }
-  };
+  const { control, handleSubmit, errors, onSubmit } = useRegister();
 
   return (
     <Box sx={{
