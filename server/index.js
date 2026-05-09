@@ -25,7 +25,7 @@ import workoutRouter from './routes/fitness/workout.routes.js';
 import nutritionRouter from './routes/fitness/nutrition.routes.js';
 import knowledgeRouter from './routes/fitness/knowledge.routes.js';
 import scoreRouter from './routes/fitness/score.routes.js';
-import coachRouter from './routes/coach.routes.js';
+import coachRouter from './routes/coach/coach.routes.js';
 
 dotenv.config();
 

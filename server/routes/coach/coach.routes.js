@@ -9,10 +9,10 @@ import {
     getCustomerProgress,
     updateCustomerProfile,
     unlinkCustomer
-} from "../controllers/coach.controller.js";
-import { verifyJWT } from "../middleware/auth.middleware.js";
-import { authorizeRoles } from "../middleware/role.middleware.js";
-import { checkCoachOwnership } from "../middleware/ownership.middleware.js";
+} from "../../controllers/coach.controller.js";
+import { verifyJWT } from "../../middleware/auth.middleware.js";
+import { authorizeRoles } from "../../middleware/role.middleware.js";
+import { checkCoachOwnership } from "../../middleware/ownership.middleware.js";
 
 const router = Router();
 

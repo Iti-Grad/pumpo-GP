@@ -1,4 +1,4 @@
-import { KnowledgeBase } from "../models/RAG.js";
+import { KnowledgeBase } from "../models/RAG.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { supabase } from "../config/supabase.js";
 

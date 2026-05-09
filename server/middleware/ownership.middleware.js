@@ -1,6 +1,6 @@
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/AsyncHandler.js";
-import { User } from "../models/User.js";
+import { User } from "../models/User.model.js";
 
 /**
  * @description Middleware to ensure the logged-in coach owns the customer resource

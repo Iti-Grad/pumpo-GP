@@ -1,4 +1,4 @@
-import { NutritionLog } from "../models/NutritionLog.js";
+import { NutritionLog } from "../models/NutritionLog.model.js";
 import { ApiError } from "../utils/ApiError.js";
 
 class NutritionService {

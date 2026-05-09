@@ -1,8 +1,8 @@
-import { User } from "../models/User.js";
-import { WorkoutLog } from "../models/WorkoutLog.js";
-import { NutritionLog } from "../models/NutritionLog.js";
-import { AdherenceScore } from "../models/Score.js";
-import Payment from "../models/Payment.js";
+import { User } from "../models/User.model.js";
+import { WorkoutLog } from "../models/WorkoutLog.model.js";
+import { NutritionLog } from "../models/NutritionLog.model.js";
+import { AdherenceScore } from "../models/Score.model.js";
+import Payment from "../models/Payment.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 
