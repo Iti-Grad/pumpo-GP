@@ -19,7 +19,7 @@ export default function AuthSuccess() {
     }
 
     if (localStorage.getItem('token') === token) {
-      navigate('/dashboard');
+      setTimeout(() => navigate('/dashboard'), 3000);
       return;
     }
 
