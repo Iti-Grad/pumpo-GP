@@ -1,49 +1,16 @@
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { getLoginSchema } from '../../../shared/validations/login.schema.js';
-import {
-  Box, TextField, Button, Typography,
-  InputAdornment, Divider, Link,
-} from '@mui/material';
+import { Box, TextField, Button, Typography, InputAdornment, Divider, Link } from '@mui/material';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import { Link as RouterLink } from 'react-router-dom';
+import { Controller } from 'react-hook-form';
 import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
 import LoginImage from '../components/auth/LoginImage';
 import { useLanguage } from '../context/LanguageContext';
-import { useMemo, useEffect } from 'react';
+import { useLogin } from '../hooks/useLogin';
 
 export default function Login() {
   const { t, isRTL } = useLanguage();
-
-  // Initialize the schema with the 't' function
-  const loginSchema = useMemo(() => getLoginSchema(t), [t]);
-
-  const {
-    control,
-    handleSubmit,
-    trigger,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(loginSchema),
-    mode: 'onChange',
-    defaultValues: {
-      email: '',
-      password: '',
-    },
-  });
-
-  // Re-validate when language changes to update error messages
-  useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      trigger();
-    }
-  }, [t, trigger]);
-
-
-  const onSubmit = (data) => {
-    console.log('Login data:', data);
-  };
+  const { control, handleSubmit, errors, onSubmit } = useLogin();
 
   return (
     <Box dir="ltr" sx={{ minHeight: '100vh', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, bgcolor: 'background.default' }}>
