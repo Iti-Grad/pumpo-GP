@@ -116,7 +116,6 @@ const startServer = async () => {
     //     `);
   });
   app.use('/api/v1/payments', paymentRouter);
-  app.use('/payment', paymentRouter);
   app.use('/api/v1/workout', workoutRouter);
   app.use('/api/v1/nutrition', nutritionRouter);
   app.use('/api/v1/coach', coachRouter);
