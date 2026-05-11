@@ -5,12 +5,12 @@ import dns from "dns";
 // Fix for DNS resolution issues in certain regions (e.g., Egypt)
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
-import { User } from "../models/User.js";
-import { WorkoutLog } from "../models/WorkoutLog.js";
-import { NutritionLog } from "../models/NutritionLog.js";
-import { AdherenceScore } from "../models/Score.js";
-import { KnowledgeBase } from "../models/RAG.js";
-import Payment from "../models/Payment.js";
+import { User } from "../models/User.model.js";
+import { WorkoutLog } from "../models/WorkoutLog.model.js";
+import { NutritionLog } from "../models/NutritionLog.model.js";
+import { AdherenceScore } from "../models/Score.model.js";
+import { KnowledgeBase } from "../models/RAG.model.js";
+import Payment from "../models/Payment.model.js";
 
 import { createUserFactory } from "./factories/user.factory.js";
 import { createWorkoutLogFactory, createNutritionLogFactory, createAdherenceScoreFactory } from "./factories/fitness.factory.js";

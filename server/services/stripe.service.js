@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import { ApiError } from '../utils/ApiError.js';
-import Payment from '../models/Payment.js';
+import Payment from '../models/Payment.model.js';
 
 class StripeService {
     // Lazy getter for Stripe to avoid initialization errors before dotenv loads
@@ -38,8 +38,8 @@ class StripeService {
             payment_method_types: ['card'],
             mode: 'payment',
             line_items: lineItems,
-            success_url: `${baseUrl}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${baseUrl}/payment/cancel`,
+            success_url: `${baseUrl}/api/v1/payments/success?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${baseUrl}/api/v1/payments/cancel`,
             metadata: {
                 coachId: coachId.toString(),
                 userId: userId ? userId.toString() : "guest",
@@ -47,6 +47,21 @@ class StripeService {
         });
 
         return session;
+    }
+
+
+    /**
+     * @description Retrieve a Stripe Checkout Session
+     */
+    static async getCheckoutSession(sessionId) {
+        const client = this.stripeClient;
+        if (!client) throw new ApiError(500, "Stripe configuration missing");
+
+        try {
+            return await client.checkout.sessions.retrieve(sessionId);
+        } catch (error) {
+            throw new ApiError(400, `Stripe Session Error: ${error.message}`);
+        }
     }
 
     /**
@@ -65,6 +80,7 @@ class StripeService {
                 process.env.STRIPE_WEBHOOK_SECRET
             );
         } catch (err) {
+            console.error("Stripe Webhook Error:", err.message);
             throw new ApiError(400, `Webhook Error: ${err.message}`);
         }
 
@@ -74,15 +90,18 @@ class StripeService {
             const coachId = session.metadata.coachId;
             const userId = session.metadata.userId;
 
-            // Create/Update Payment Record
-            await Payment.create({
-                userId,
-                coachId,
-                amount: session.amount_total / 100,
-                paymentMethod: "card",
-                status: "completed",
-                transactionId: session.payment_intent
-            });
+            // Create/Update Payment Record using upsert to avoid duplicates
+            await Payment.findOneAndUpdate(
+                { transactionId: session.payment_intent },
+                {
+                    userId,
+                    coachId,
+                    amount: session.amount_total / 100,
+                    paymentMethod: "card",
+                    status: "completed"
+                },
+                { upsert: true, new: true }
+            );
         }
 
         return { received: true };

@@ -1,4 +1,4 @@
-import { WorkoutLog } from "../models/WorkoutLog.js";
+import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { ApiError } from "../utils/ApiError.js";
 
 class WorkoutService {

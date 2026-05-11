@@ -1,4 +1,4 @@
-import { AdherenceScore } from "../models/Score.js";
+import { AdherenceScore } from "../models/Score.model.js";
 import { ApiError } from "../utils/ApiError.js";
 
 class ScoreService {

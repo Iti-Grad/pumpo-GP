@@ -1,7 +1,7 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { UserService } from "../services/user.service.js";
-import { User } from "../models/User.js";
+import { User } from "../models/User.model.js";
 
 /**
  * @description User Profile and Wishlist Controller

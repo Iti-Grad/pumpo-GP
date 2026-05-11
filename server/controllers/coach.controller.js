@@ -113,6 +113,32 @@ const getCustomerProgress = asyncHandler(async (req, res) => {
     );
 });
 
+/**
+ * @description Update a customer's fitness profile (age, goals, medical conditions, etc.)
+ * @route PATCH /api/v1/coach/customer-profile/:id
+ * @access Private (Coach)
+ */
+const updateCustomerProfile = asyncHandler(async (req, res) => {
+    const customer = await CoachService.updateCustomerProfile(req.params.id, req.user._id, req.body);
+
+    return res.status(200).json(
+        new ApiResponse(200, customer, "Customer profile updated successfully")
+    );
+});
+
+/**
+ * @description Remove a customer from the coach's roster
+ * @route DELETE /api/v1/coach/unlink-customer/:id
+ * @access Private (Coach)
+ */
+const unlinkCustomer = asyncHandler(async (req, res) => {
+    await CoachService.unlinkCustomer(req.params.id, req.user._id);
+
+    return res.status(200).json(
+        new ApiResponse(200, {}, "Customer unlinked successfully")
+    );
+});
+
 export {
     getMyCustomers,
     getCustomerDetails,
@@ -120,5 +146,7 @@ export {
     submitAdherenceScore,
     getDashboardSummary,
     linkCustomer,
-    getCustomerProgress
+    getCustomerProgress,
+    updateCustomerProfile,
+    unlinkCustomer
 };

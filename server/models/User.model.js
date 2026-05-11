@@ -74,6 +74,12 @@ const userSchema = new Schema(
         emailVerificationExpiry: Date,
         passwordResetToken: String,
         passwordResetExpiry: Date,
+        age: { type: Number },
+        weight: { type: Number }, // in kg
+        height: { type: Number }, // in cm
+        gender: { type: String, enum: ["Male", "Female", "Other"] },
+        medicalConditions: { type: String },
+        goals: { type: String },
         isDeleted: {
             type: Boolean,
             default: false,
@@ -86,7 +92,32 @@ const userSchema = new Schema(
         restrictionReason: String
     },
     {
-        timestamps: true
+        timestamps: true,
+        toJSON: {
+            transform: function (doc, ret) {
+                if (ret.createdAt) {
+                    ret.createdAtReadable = new Date(ret.createdAt).toLocaleString('en-GB', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: true
+                    });
+                }
+                if (ret.updatedAt) {
+                    ret.updatedAtReadable = new Date(ret.updatedAt).toLocaleString('en-GB', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: true
+                    });
+                }
+                return ret;
+            }
+        }
     }
 );
 

@@ -14,23 +14,35 @@ import middleware from 'i18next-http-middleware';
 import i18n from './i18n.js';
 import { connectDB } from './config/db.js';
 import { errorHandler } from './middleware/error.middleware.js';
-import mongoSanitize from 'express-mongo-sanitize';
-import xss from 'xss-clean';
 
 // Route imports
 import authRouter from './routes/user/auth.routes.js';
 import userRouter from './routes/user/user.routes.js';
 import paymentRouter from './routes/payment/payment.route.js';
+import { handleStripeWebhook } from './controllers/paymentController.js';
 import workoutRouter from './routes/fitness/workout.routes.js';
 import nutritionRouter from './routes/fitness/nutrition.routes.js';
+import coachRouter from './routes/coach/coach.routes.js';
 import knowledgeRouter from './routes/fitness/knowledge.routes.js';
 import scoreRouter from './routes/fitness/score.routes.js';
-import coachRouter from './routes/coach.routes.js';
 
 dotenv.config();
 
 const startServer = async () => {
   const app = express();
+  // Global Middleware - Must be early to capture raw body for Stripe
+  app.use(express.json({ 
+    limit: '16kb',
+    verify: (req, res, buf) => {
+      // Check both url and originalUrl to be safe
+      const url = req.originalUrl || req.url || "";
+      if (url.includes('webhook')) {
+        req.rawBody = buf;
+        console.log(`[Stripe Debug] Captured rawBody for: ${url} (${buf.length} bytes)`);
+      }
+    }
+  }));
+
   app.use(middleware.handle(i18n));
   const PORT = process.env.PORT || 4000;
 
@@ -44,7 +56,8 @@ const startServer = async () => {
     origin: process.env.CLIENT_URL,
     credentials: true,
   }));
-  app.use(express.json({ limit: '16kb' }));
+
+
   app.use(express.urlencoded({ extended: true, limit: '16kb' }));
   app.use(cookieParser());
 
@@ -57,20 +70,7 @@ const startServer = async () => {
   app.use(passport.initialize());
   app.use(passport.session());
   configurePassport();
-
-  // 1.1 Security: NoSQL Injection & XSS Protection
-  // Express 5 compatibility fix for express-mongo-sanitize
-  app.use((req, res, next) => {
-    Object.defineProperty(req, 'query', {
-      value: req.query,
-      writable: true,
-      enumerable: true,
-      configurable: true
-    });
-    next();
-  });
-  app.use(mongoSanitize());
-  app.use(xss());
+  // app.use(mongoSanitize()); // Removed due to Express 5 compatibility issues
 
   // Rate Limiting
   const limiter = rateLimit({
@@ -99,11 +99,6 @@ const startServer = async () => {
   // 3. Routes
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', userRouter);
-  app.use('/api/v1/workout', workoutRouter);
-  app.use('/api/v1/nutrition', nutritionRouter);
-  app.use('/api/v1/knowledge', knowledgeRouter);
-  app.use('/api/v1/scores', scoreRouter);
-  app.use('/api/v1/coach', coachRouter);
 
   // Temporary route for Google Auth testing
   app.get("/auth-success", (req, res) => {
@@ -121,6 +116,12 @@ const startServer = async () => {
     //     `);
   });
   app.use('/api/v1/payments', paymentRouter);
+  app.use('/payment', paymentRouter);
+  app.use('/api/v1/workout', workoutRouter);
+  app.use('/api/v1/nutrition', nutritionRouter);
+  app.use('/api/v1/coach', coachRouter);
+  app.use('/api/v1/knowledge', knowledgeRouter);
+  app.use('/api/v1/scores', scoreRouter);
 
   // GraphQL Endpoint
   app.use(

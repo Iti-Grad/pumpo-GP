@@ -1,4 +1,4 @@
-import { Router } from "express";
+import express from "express";
 import {
     createNutritionLog,
     getNutritionLogs,
@@ -9,17 +9,15 @@ import {
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 
-const router = Router();
+const router = express.Router();
 
 router.use(verifyJWT);
 
-router.route("/logs")
-    .post(authorizeRoles("Customer"), createNutritionLog)
-    .get(getNutritionLogs);
+router.post("/logs", authorizeRoles("Customer"), createNutritionLog);
+router.get("/logs", getNutritionLogs);
 
-router.route("/logs/:id")
-    .get(getNutritionLogById)
-    .patch(updateNutritionLog)
-    .delete(deleteNutritionLog);
+router.get("/logs/:id", getNutritionLogById);
+router.patch("/logs/:id", updateNutritionLog);
+router.delete("/logs/:id", deleteNutritionLog);
 
 export default router;
