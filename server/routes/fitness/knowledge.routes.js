@@ -1,4 +1,4 @@
-import { Router } from "express";
+import express from "express";
 import {
     addKnowledge,
     getKnowledgeItems,
@@ -14,7 +14,7 @@ import { ApiError } from "../../utils/ApiError.js";
 
 import { validate, schemas } from "../../middleware/validation.middleware.js";
 
-const router = Router();
+const router = express.Router();
 
 // Multer Config: Memory storage preserves the buffer and mimetype
 const storage = multer.memoryStorage();
@@ -32,18 +32,17 @@ const upload = multer({
 
 router.use(verifyJWT);
 
-router.route("/")
-    .post(
-        authorizeRoles("Coach", "Admin"),
-        upload.single("pdf"),
-        validate(schemas.fitness.knowledge),
-        addKnowledge
-    )
-    .get(getKnowledgeItems);
+router.post("/",
+    authorizeRoles("Coach", "Admin"),
+    upload.single("pdf"),
+    validate(schemas.fitness.knowledge),
+    addKnowledge
+);
 
-router.route("/:id")
-    .get(getKnowledgeById)
-    .patch(authorizeRoles("Coach", "Admin"), updateKnowledge)
-    .delete(authorizeRoles("Coach", "Admin"), deleteKnowledge);
+router.get("/", getKnowledgeItems);
+
+router.get("/:id", getKnowledgeById);
+router.patch("/:id", authorizeRoles("Coach", "Admin"), updateKnowledge);
+router.delete("/:id", authorizeRoles("Coach", "Admin"), deleteKnowledge);
 
 export default router;

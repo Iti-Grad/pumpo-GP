@@ -1,4 +1,4 @@
-import { Router } from "express";
+import express from "express";
 import {
     createWorkoutLog,
     getWorkoutLogs,
@@ -9,17 +9,16 @@ import {
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 
-const router = Router();
+const router = express.Router();
 
-router.use(verifyJWT); // All workout routes require authentication
+// All workout routes require authentication
+router.use(verifyJWT);
 
-router.route("/logs")
-    .post(authorizeRoles("Customer"), createWorkoutLog)
-    .get(getWorkoutLogs);
+router.post("/logs", authorizeRoles("Customer"), createWorkoutLog);
+router.get("/logs", getWorkoutLogs);
 
-router.route("/logs/:id")
-    .get(getWorkoutLogById)
-    .patch(updateWorkoutLog)
-    .delete(deleteWorkoutLog);
+router.get("/logs/:id", getWorkoutLogById);
+router.patch("/logs/:id", updateWorkoutLog);
+router.delete("/logs/:id", deleteWorkoutLog);
 
 export default router;

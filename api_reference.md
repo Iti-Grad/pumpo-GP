@@ -131,7 +131,16 @@ All API responses follow this consistent structure:
   "phoneNumber": "+0987654321"
 }
 ```
-**Response Data:** (Updated User Object)
+**Response Data:**
+```json
+{
+  "_id": "645a...",
+  "fullName": "John Updated",
+  "email": "john@example.com",
+  "phoneNumber": "+0987654321",
+  "updatedAt": "2024-05-11"
+}
+```
 
 ### 3. Update Address
 **Route:** `POST /address` (Requires JWT)
@@ -146,12 +155,29 @@ All API responses follow this consistent structure:
   "isDefault": true
 }
 ```
-**Response Data:** (Array of User's Addresses)
+**Response Data:**
+```json
+[
+  {
+    "addressLine1": "123 Main St",
+    "city": "New York",
+    "isDefault": true
+  }
+]
+```
 
 ### 4. Request/Link Coach
 **Route:** `POST /request-coach` (Requires Customer JWT)
 **Body:** `{"coachId": "645b..."}`
-**Response Data:** Updated User Object with `coachId`.
+**Response Data:**
+```json
+{
+  "_id": "645a...",
+  "fullName": "John Doe",
+  "coachId": "645b...",
+  "role": "Customer"
+}
+```
 
 ---
 
@@ -232,7 +258,13 @@ stripe listen --forward-to http://localhost:8000/api/payment/webhook
 
 ### 1. Get All Users
 **Route:** `GET /all-users` (Requires Admin JWT)
-**Response Data:** Array of User objects.
+**Response Data:**
+```json
+[
+  { "_id": "645a...", "fullName": "John Doe", "role": "Customer" },
+  { "_id": "645b...", "fullName": "Coach Mike", "role": "Coach" }
+]
+```
 
 ### 2. Update User Status
 **Route:** `PATCH /status/:userId` (Requires Admin JWT)
@@ -254,16 +286,58 @@ stripe listen --forward-to http://localhost:8000/api/payment/webhook
 ### 1. Get My Customers
 **Route:** `GET /my-customers`
 **Query Params:** `search`, `status`, `page`, `limit`
-**Response Data:** Paginated list of linked customers.
+**Response Data:**
+```json
+[
+  {
+    "_id": "645a...",
+    "fullName": "Marcus Chen",
+    "email": "marcus@example.com",
+    "status": "Active",
+    "lastLogDate": "2024-05-10"
+  },
+  {
+    "_id": "645b...",
+    "fullName": "Sarah Jenkins",
+    "email": "sarah@example.com",
+    "status": "Pending",
+    "lastLogDate": "N/A"
+  }
+]
+```
 
 ### 2. Get Customer Details
 **Route:** `GET /customer-details/:id` (Requires Ownership)
-**Response Data:** Full profile of the customer.
+**Response Data:**
+```json
+{
+  "_id": "645a...",
+  "fullName": "Marcus Chen",
+  "email": "marcus@example.com",
+  "age": 29,
+  "weight": 78,
+  "height": 175,
+  "medicalConditions": "None",
+  "goals": "Fat Loss",
+  "createdAt": "2024-01-15"
+}
+```
 
 ### 3. Get Customer Logs
 **Route:** `GET /customer-logs/:id` (Requires Ownership)
 **Query Params:** `type` (workout/nutrition), `page`, `limit`
-**Response Data:** Workout or nutrition logs for the specific customer.
+**Response Data:**
+```json
+[
+  {
+    "_id": "745c...",
+    "date": "2024-05-10",
+    "type": "workout",
+    "summary": "Lower Body Power - 8 exercises",
+    "status": "completed"
+  }
+]
+```
 
 ### 4. Submit Adherence Score
 **Route:** `POST /adherence-score` (Requires Ownership)
@@ -346,7 +420,18 @@ stripe listen --forward-to http://localhost:8000/api/payment/webhook
   "overallNotes": "Good session"
 }
 ```
-**Response Data:** (Created WorkoutLog Object)
+**Response Data:**
+```json
+{
+  "_id": "745c...",
+  "userId": "645a...",
+  "coachId": "645b...",
+  "date": "2024-05-05",
+  "exercises": [ ... ],
+  "status": "pending",
+  "createdAt": "2024-05-05T10:00:00Z"
+}
+```
 
 ### 2. Get All Logs
 **Route:** `GET /logs` (Requires JWT)
@@ -387,7 +472,17 @@ stripe listen --forward-to http://localhost:8000/api/payment/webhook
   "totalDailyCalories": 2200
 }
 ```
-**Response Data:** (Created NutritionLog Object)
+**Response Data:**
+```json
+{
+  "_id": "845d...",
+  "userId": "645a...",
+  "date": "2024-05-05",
+  "meals": [ ... ],
+  "totalDailyCalories": 2200,
+  "status": "pending"
+}
+```
 
 ### 2. Get All Logs
 **Route:** `GET /logs` (Requires JWT)
@@ -417,7 +512,16 @@ stripe listen --forward-to http://localhost:8000/api/payment/webhook
 - `category`: "Nutrition"
 - `pdf`: [File Upload (PDF)]
 
-**Response Data:** (Created KnowledgeBase Object)
+**Response Data:**
+```json
+{
+  "_id": "945e...",
+  "title": "Optimal Protein Intake",
+  "category": "Nutrition",
+  "fileUrl": "https://supabase.co/storage/v1/object/public/pdfs/protein.pdf",
+  "createdAt": "2024-05-11"
+}
+```
 
 ### 2. Get Knowledge Items
 **Route:** `GET /` (Requires JWT)
@@ -459,7 +563,17 @@ stripe listen --forward-to http://localhost:8000/api/payment/webhook
   "aiFeedback": "Excellent consistency!"
 }
 ```
-**Response Data:** (Created AdherenceScore Object)
+**Response Data:**
+```json
+{
+  "_id": "545f...",
+  "userId": "645a...",
+  "weekStartDate": "2024-05-01",
+  "workoutAdherence": 90,
+  "nutritionAdherence": 85,
+  "aiFeedback": "Excellent consistency!"
+}
+```
 
 ### 2. Get Scores
 **Route:** `GET /` (Requires JWT)

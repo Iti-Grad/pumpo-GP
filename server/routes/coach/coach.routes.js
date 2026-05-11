@@ -1,4 +1,4 @@
-import { Router } from "express";
+import express from "express";
 import {
     getMyCustomers,
     getCustomerDetails,
@@ -14,7 +14,7 @@ import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { checkCoachOwnership } from "../../middleware/ownership.middleware.js";
 
-const router = Router();
+const router = express.Router();
 
 // All coach routes require authentication and Coach role
 router.use(verifyJWT);
