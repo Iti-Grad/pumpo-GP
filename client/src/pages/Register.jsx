@@ -1,51 +1,16 @@
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { getRegisterSchema } from '../../../shared/validations/register.schema.js';
-import {
-  Box, TextField, Button, Typography,
-  InputAdornment, Divider, Link,
-} from '@mui/material';
+import { Box, TextField, Button, Typography, InputAdornment, Divider, Link } from '@mui/material';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import { Link as RouterLink } from 'react-router-dom';
+import { Controller } from 'react-hook-form';
 import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
 import { useLanguage } from '../context/LanguageContext';
-import { useMemo, useEffect } from 'react';
+import { useRegister } from '../hooks/useRegister';
 
 export default function Register() {
   const { t, isRTL } = useLanguage();
-
-  // Initialize the schema with the 't' function
-  const registerSchema = useMemo(() => getRegisterSchema(t), [t]);
-
-  const {
-    control,
-    handleSubmit,
-    trigger,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(registerSchema),
-    mode: 'onChange',
-    defaultValues: {
-      name: '',
-      email: '',
-      password: '',
-      confirmPassword: '',
-    },
-  });
-
-  // Re-validate when language changes to update error messages
-  useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      trigger();
-    }
-  }, [t, trigger]);
-
-
-  const onSubmit = (data) => {
-    console.log('Register data:', data);
-  };
+  const { control, handleSubmit, errors, onSubmit } = useRegister();
 
   return (
     <Box sx={{
@@ -130,9 +95,6 @@ export default function Register() {
                 }
               }}
               slotProps={{
-                helperText: {
-                  sx: { textAlign: isRTL ? 'right' : 'left' }
-                },
                 input: {
                   endAdornment: (
                     <InputAdornment position="end">

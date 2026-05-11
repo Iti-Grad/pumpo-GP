@@ -13,11 +13,27 @@ import {
   AccountCircle as AccountCircleIcon
 } from '@mui/icons-material';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { logoutService } from '../../services/auth.service';
+import toast from 'react-hot-toast';
 
 export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuClick }) {
   const { t, isRTL } = useLanguage();
   const [anchorEl, setAnchorEl] = useState(null);
+const navigate = useNavigate();
 
+const handleLogout = async () => {
+  handleMenuClose();
+  try {
+    await logoutService();
+    localStorage.removeItem('token');
+    toast.success('Logged out successfully');
+    navigate('/login');
+  } catch (error) {
+    const serverMessage = error.response?.data?.message || 'Logout failed';
+    toast.error(serverMessage);
+  }
+};
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
 
@@ -143,7 +159,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
           >
             <MenuItem onClick={handleMenuClose}>{t('sidebar.profile') || 'Profile'}</MenuItem>
             <MenuItem onClick={handleMenuClose}>{t('sidebar.settings') || 'Settings'}</MenuItem>
-            <MenuItem onClick={handleMenuClose} sx={{ color: 'error.main' }}>{t('sidebar.logout')}</MenuItem>
+            <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>{t('sidebar.logout')}</MenuItem>
           </Menu>
         </Box>
       </Toolbar>

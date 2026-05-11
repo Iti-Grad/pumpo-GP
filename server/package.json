@@ -8,7 +8,7 @@
     "seed": "node seeders/seed.js"
   },
   "dependencies": {
-    "@apollo/server": "^5.5.0",
+    "@apollo/server": "^4.13.0",
     "@pumpo/shared": "*",
     "@supabase/supabase-js": "^2.105.3",
     "bcrypt": "^6.0.0",
