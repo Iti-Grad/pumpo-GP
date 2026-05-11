@@ -1,8 +1,11 @@
-import { Drawer, Box, Divider, List, ListItem, ListItemIcon, ListItemText, Typography, Button, IconButton } from '@mui/material';
+import React from 'react';
+import { Drawer, Box, Divider, List, ListItem, ListItemIcon, ListItemText, Typography, Button, IconButton, Avatar } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
 import { useThemeMode } from '../../context/ThemeContext';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   Dashboard as DashboardIcon,
+  People as PeopleIcon,
   FitnessCenter as FitnessCenterIcon,
   Restaurant as RestaurantIcon,
   ShowChart as ShowChartIcon,
@@ -10,22 +13,34 @@ import {
   HelpOutlineOutlined as HelpOutlineIcon,
   Logout as LogoutIcon,
   ChevronLeft as ChevronLeftIcon,
-  ChevronRight as ChevronRightIcon
+  ChevronRight as ChevronRightIcon,
+  FactCheck as CheckInIcon
 } from '@mui/icons-material';
 
-const SIDEBAR_WIDTH = 240; // Slightly smaller for better fit on laptops
+const SIDEBAR_WIDTH = 240;
 
-export default function Sidebar({ isOpen, onClose, isMobile }) {
+export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }) {
   const { t, isRTL } = useLanguage();
   const { mode } = useThemeMode();
+  const location = useLocation();
 
-  const menuItems = [
-    { text: t('sidebar.dashboard'), icon: <DashboardIcon />, active: true },
-    { text: t('sidebar.workouts'), icon: <FitnessCenterIcon /> },
-    { text: t('sidebar.nutrition'), icon: <RestaurantIcon /> },
-    { text: t('sidebar.progress'), icon: <ShowChartIcon /> },
-    { text: t('sidebar.analytics'), icon: <AnalyticsIcon /> },
+  const athleteItems = [
+    { text: t('sidebar.dashboard'), icon: <DashboardIcon />, path: '/dashboard' },
+    { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/workouts' },
+    { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/nutrition' },
+    { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/progress' },
+    { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/analytics' },
   ];
+
+  const coachItems = [
+    { text: 'Overview', icon: <DashboardIcon />, path: '/coach/dashboard/overview' },
+    { text: 'Clients', icon: <PeopleIcon />, path: '/coach/dashboard/clients' },
+    { text: 'Workouts', icon: <FitnessCenterIcon />, path: '/coach/dashboard/workouts' },
+    { text: 'Nutrition', icon: <RestaurantIcon />, path: '/coach/dashboard/nutrition' },
+    { text: 'Check-ins', icon: <CheckInIcon />, path: '/coach/dashboard/check-ins' },
+  ];
+
+  const menuItems = role === 'coach' ? coachItems : athleteItems;
 
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
@@ -43,34 +58,52 @@ export default function Sidebar({ isOpen, onClose, isMobile }) {
 
       <Divider sx={{ mx: 2, opacity: 0.1 }} />
 
+      <Box sx={{ px: 2, py: 1 }}>
+        <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.5, letterSpacing: 1 }}>
+          PERFORMANCE ANALYTICS
+        </Typography>
+      </Box>
+
       {/* Navigation List */}
-      <List sx={{ px: 1.5, py: 1.5, flex: 1 }}>
-        {menuItems.map((item) => (
-          <ListItem 
-            button 
-            key={item.text}
-            sx={{
-              borderRadius: 1.5,
-              mb: 0.5,
-              py: 1, // Slightly tighter vertical spacing
-              backgroundColor: item.active ? 'primary.main' : 'transparent',
-              color: item.active ? 'primary.contrastText' : 'text.primary',
-              '&:hover': {
-                backgroundColor: item.active ? 'primary.main' : 'action.hover',
-              },
-              transition: 'all 0.2s ease'
-            }}
-          >
-            <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}>
-              {item.icon}
-            </ListItemIcon>
-            <ListItemText 
-              primary={item.text} 
-              primaryTypographyProps={{ fontSize: 13, fontWeight: item.active ? 700 : 500, letterSpacing: 0.3 }}
-              sx={{ textAlign: isRTL ? 'right' : 'left' }}
-            />
-          </ListItem>
-        ))}
+      <List sx={{ px: 1.5, py: 0.5, flex: 1 }}>
+        {menuItems.map((item) => {
+          const active = location.pathname === item.path;
+          return (
+            <ListItem
+              button
+              component={NavLink}
+              to={item.path}
+              key={item.text}
+              onClick={isMobile ? onClose : undefined}
+              sx={{
+                borderRadius: 1.5,
+                mb: 0.5,
+                py: 1, // Slightly tighter vertical spacing
+                backgroundColor: item.active ? 'primary.main' : 'transparent',
+                color: item.active ? 'primary.contrastText' : 'text.primary',
+                '&:hover': {
+                  backgroundColor: item.active ? 'primary.main' : 'action.hover',
+                  borderLeft: !active ? '5px solid' : 'none',
+                  borderColor: 'primary.main',
+                },
+                borderLeft: active ? '5px solid' : 'none',
+                borderColor: 'primary.main',
+                transition: 'all 0.2s ease'
+
+
+              }}
+            >
+              <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}>
+                {React.cloneElement(item.icon, { fontSize: 'small' })}
+              </ListItemIcon>
+              <ListItemText
+                primary={item.text}
+                primaryTypographyProps={{ fontSize: 13, fontWeight: active ? 700 : 500, letterSpacing: 0.3 }}
+                sx={{ textAlign: isRTL ? 'right' : 'left' }}
+              />
+            </ListItem>
+          );
+        })}
       </List>
 
       <Divider sx={{ mx: 2, opacity: 0.1 }} />
@@ -78,31 +111,23 @@ export default function Sidebar({ isOpen, onClose, isMobile }) {
       {/* Bottom Actions */}
       <Box sx={{ p: 1.5 }}>
         <List sx={{ mb: 1 }}>
-          <ListItem button sx={{ borderRadius: 1.5, color: 'text.secondary', mb: 0.2, py: 0.8 }}>
+          <ListItem
+            component={NavLink}
+            to="/settings"
+            sx={{ borderRadius: 1.5, color: 'text.secondary', mb: 0.2, py: 0.8, textDecoration: 'none' }}
+          >
             <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}><HelpOutlineIcon sx={{ fontSize: 18 }} /></ListItemIcon>
-            <ListItemText sx={{ textAlign: isRTL ? 'right' : 'left' }} primary={t('sidebar.support')} primaryTypographyProps={{ fontSize: 12 }} />
-          </ListItem>
-          <ListItem button sx={{ borderRadius: 1.5, color: 'error.main', py: 0.8 }}>
-            <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}><LogoutIcon sx={{ fontSize: 18 }} /></ListItemIcon>
-            <ListItemText sx={{ textAlign: isRTL ? 'right' : 'left' }} primary={t('sidebar.logout')} primaryTypographyProps={{ fontSize: 12 }} />
+            <ListItemText sx={{ textAlign: isRTL ? 'right' : 'left' }} primary={t('sidebar.support') || 'Help Center'} primaryTypographyProps={{ fontSize: 12 }} />
           </ListItem>
         </List>
 
-        <Button 
-          fullWidth 
-          variant="contained" 
-          color="primary"
-          sx={{ 
-            py: 1.2, 
-            fontWeight: 700,
-            borderRadius: 1.5,
-            fontSize: '0.8rem',
-            boxShadow: 'none',
-            '&:hover': { boxShadow: 'none', bgcolor: 'primary.dark' }
-          }}
-        >
-          {t('sidebar.start_session')}
-        </Button>
+        <Box sx={{ p: 1, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Avatar src="https://i.pravatar.cc/150?u=coach" sx={{ width: 32, height: 32 }} />
+          <Box>
+            <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', lineHeight: 1 }}>Alex Rivera</Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ fontSize: 10 }}>Head Coach</Typography>
+          </Box>
+        </Box>
       </Box>
     </Box>
   );
@@ -131,9 +156,9 @@ export default function Sidebar({ isOpen, onClose, isMobile }) {
         anchor={isRTL ? 'right' : 'left'}
         sx={{
           display: { xs: 'none', md: 'block' },
-          '& .MuiDrawer-paper': { 
-            boxSizing: 'border-box', 
-            width: SIDEBAR_WIDTH, 
+          '& .MuiDrawer-paper': {
+            boxSizing: 'border-box',
+            width: SIDEBAR_WIDTH,
             borderRight: isRTL ? 'none' : '1px solid',
             borderLeft: isRTL ? '1px solid' : 'none',
             borderColor: 'divider'
