@@ -7,7 +7,7 @@ import {
     handleStripeWebhook,
     handlePaymentSuccess,
     verifySession
-} from "../../controllers/paymentController.js";
+} from "../../controllers/payment.controller.js";
 import { optionalAuth } from "../../middleware/auth.middleware.js";
 
 const router = express.Router();

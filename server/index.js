@@ -19,7 +19,7 @@ import { errorHandler } from './middleware/error.middleware.js';
 import authRouter from './routes/user/auth.routes.js';
 import userRouter from './routes/user/user.routes.js';
 import paymentRouter from './routes/payment/payment.route.js';
-import { handleStripeWebhook } from './controllers/paymentController.js';
+import { handleStripeWebhook } from './controllers/payment.controller.js';
 import workoutRouter from './routes/fitness/workout.routes.js';
 import nutritionRouter from './routes/fitness/nutrition.routes.js';
 import coachRouter from './routes/coach/coach.routes.js';

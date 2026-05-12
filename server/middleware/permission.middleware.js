@@ -17,6 +17,7 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
     let resource;
     if (modelName === "WorkoutLog") resource = await WorkoutLog.findById(resourceId);
     if (modelName === "NutritionLog") resource = await NutritionLog.findById(resourceId);
+    if (modelName === "User") resource = await User.findById(resourceId);
 
     if (!resource) {
         throw new ApiError(404, `${modelName} not found`);
@@ -41,9 +42,11 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
         }
 
         // Option B: Fallback - check if the user who owns the resource is assigned to this coach
-        const owner = await User.findById(resource.userId);
-        if (owner?.coachId?.toString() === user._id.toString()) {
-            return next();
+        if (resource.userId) {
+            const owner = await User.findById(resource.userId);
+            if (owner?.coachId?.toString() === user._id.toString()) {
+                return next();
+            }
         }
 
         throw new ApiError(403, "This customer is not assigned to you");

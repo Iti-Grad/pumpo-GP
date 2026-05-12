@@ -2,12 +2,6 @@ import { User } from "../models/User.model.js";
 import { ApiError } from "../utils/ApiError.js";
 
 class UserService {
-    static async getProfile(userId) {
-        const user = await User.findById(userId).select("-password -refreshToken").lean();
-        if (!user) throw new ApiError(404, "User not found");
-        return user;
-    }
-
     static async updateProfile(userId, updateData) {
         const user = await User.findByIdAndUpdate(
             userId,

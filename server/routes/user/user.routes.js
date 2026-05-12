@@ -8,7 +8,8 @@ import {
     getAllUsersAdmin,
     updateUserStatusAdmin
 } from "../../controllers/user.controller.js";
-import { verifyJWT, authorizeRoles } from "../../middleware/auth.middleware.js";
+import { verifyJWT } from "../../middleware/auth.middleware.js";
+import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { validate, schemas } from "../../middleware/validation.middleware.js";
 
 const router = Router();
