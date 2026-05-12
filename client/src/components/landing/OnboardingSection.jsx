@@ -1,4 +1,7 @@
 import { Box, Typography, Container, Stack, Step, Stepper, StepLabel, Paper } from '@mui/material';
+import { motion } from 'framer-motion';
+
+const MotionBox = motion(Box);
 
 export default function OnboardingSection() {
   const steps = ['Identity (Required)', 'Health Profile (Skippable)', 'AI Plan Generation'];
@@ -6,8 +9,16 @@ export default function OnboardingSection() {
   return (
     <Box sx={{ py: { xs: 10, md: 15 }, bgcolor: '#0A0A0A' }}>
       <Container maxWidth="lg">
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={8} sx={{ alignItems: "center", gap: 3 }}>
-          <Box sx={{ flex: 1 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={8} sx={{ alignItems: 'center', gap: 3 }}>
+
+          {/* النص — بييجي من الشمال */}
+          <MotionBox
+            sx={{ flex: 1 }}
+            initial={{ opacity: 0, x: -60 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
+          >
             <Typography variant="overline" sx={{ color: 'primary.main', fontWeight: 900, letterSpacing: 3 }}>
               SEAMLESS ENTRY
             </Typography>
@@ -30,17 +41,25 @@ export default function OnboardingSection() {
                 </Step>
               ))}
             </Stepper>
-          </Box>
+          </MotionBox>
 
-          <Box sx={{ flex: 1, position: 'relative', width: '100%' }}>
+          {/* الـ Card — بييجي من اليمين */}
+          <MotionBox
+            sx={{ flex: 1, position: 'relative', width: '100%' }}
+            initial={{ opacity: 0, x: 60 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
+          >
             <Paper sx={{
               p: 4,
               bgcolor: '#111',
               borderRadius: 6,
-              border: '1px solid rgba(255,255,255,0.05)',
+              border: '1px solid rgba(198, 241, 53, 0.1)',
+              boxShadow: '20px 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(198, 241, 53, 0.3)',
               transform: { xs: 'none', md: 'perspective(1000px) rotateY(-10deg)' },
-              boxShadow: '20px 20px 60px rgba(0,0,0,0.5)',
-              mx: { xs: 2, md: 0 }
+              mx: { xs: 2, md: 0 },
+              transition: 'border-color 0.3s, box-shadow 0.3s',
             }}>
               <Typography variant="h6" sx={{ color: 'primary.main', mb: 3, fontWeight: 900 }}>MATH ENGINE OUTPUT</Typography>
               <Stack spacing={3}>
@@ -48,11 +67,18 @@ export default function OnboardingSection() {
                   { label: 'BMR (Basal Metabolic Rate)', value: '1,845 kcal' },
                   { label: 'TDEE (Total Daily Energy Expenditure)', value: '2,450 kcal' },
                   { label: 'Daily Calorie Target', value: '2,100 kcal' }
-                ].map((stat) => (
-                  <Box key={stat.label} sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 2 }}>
+                ].map((stat, i) => (
+                  <MotionBox
+                    key={stat.label}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: 0.4 + i * 0.1 }}
+                    sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 2 }}
+                  >
                     <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', display: 'block', mb: 1 }}>{stat.label}</Typography>
                     <Typography variant="h5" sx={{ fontWeight: 900, color: 'white' }}>{stat.value}</Typography>
-                  </Box>
+                  </MotionBox>
                 ))}
               </Stack>
             </Paper>
@@ -70,7 +96,8 @@ export default function OnboardingSection() {
               opacity: 0.05,
               zIndex: -1
             }} />
-          </Box>
+          </MotionBox>
+
         </Stack>
       </Container>
     </Box>

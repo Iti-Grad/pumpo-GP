@@ -2,71 +2,120 @@ import { Box, Typography, Stack, Container, Grid, Link, IconButton } from '@mui/
 import InstagramIcon from '@mui/icons-material/Instagram';
 import TwitterIcon from '@mui/icons-material/Twitter';
 import FacebookIcon from '@mui/icons-material/Facebook';
+import { motion } from 'framer-motion';
+
+const MotionBox = motion(Box);
 
 export default function LandingFooter() {
   return (
     <Box sx={{ py: { xs: 10, md: 15 }, borderTop: '1px solid rgba(255,255,255,0.05)', bgcolor: '#0A0A0A' }}>
       <Container maxWidth="lg">
         <Grid container spacing={8}>
+
+          {/* Column 1 — Brand */}
           <Grid item xs={12} md={4}>
-            <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 900, mb: 3, fontStyle: 'italic', letterSpacing: 1 }}>PUMPO</Typography>
-            <Typography sx={{ color: 'rgba(255,255,255,0.5)', mb: 4, lineHeight: 1.8, fontSize: '0.9rem' }}>
-              The world's most advanced AI-powered fitness platform. Built for athletes who demand excellence and precision in their training.
-            </Typography>
-            <Stack direction="row" spacing={2}>
-              <IconButton sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.05)', '&:hover': { bgcolor: 'primary.main', color: 'black' } }}><InstagramIcon /></IconButton>
-              <IconButton sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.05)', '&:hover': { bgcolor: 'primary.main', color: 'black' } }}><TwitterIcon /></IconButton>
-              <IconButton sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.05)', '&:hover': { bgcolor: 'primary.main', color: 'black' } }}><FacebookIcon /></IconButton>
-            </Stack>
+            <MotionBox
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.6, delay: 0, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 900, mb: 3, fontStyle: 'italic', letterSpacing: 1 }}>PUMPO</Typography>
+              <Typography sx={{ color: 'rgba(255,255,255,0.5)', mb: 4, lineHeight: 1.8, fontSize: '0.9rem' }}>
+                The world's most advanced AI-powered fitness platform. Built for athletes who demand excellence and precision in their training.
+              </Typography>
+              <Stack direction="row" spacing={2}>
+                <IconButton sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.05)', '&:hover': { bgcolor: 'primary.main', color: 'black' } }}><InstagramIcon /></IconButton>
+                <IconButton sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.05)', '&:hover': { bgcolor: 'primary.main', color: 'black' } }}><TwitterIcon /></IconButton>
+                <IconButton sx={{ color: 'white', bgcolor: 'rgba(255,255,255,0.05)', '&:hover': { bgcolor: 'primary.main', color: 'black' } }}><FacebookIcon /></IconButton>
+              </Stack>
+            </MotionBox>
           </Grid>
+
+          {/* Column 2 — Menu */}
           <Grid item xs={6} md={2}>
-            <Typography sx={{ fontWeight: 900, mb: 3, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>MENU</Typography>
-            <Stack spacing={2}>
-              {['Programs', 'Coaches', 'Pricing', 'About'].map((item) => (
-                <Link key={item} href="#" sx={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none', fontSize: '0.9rem', '&:hover': { color: 'white' } }}>{item}</Link>
-              ))}
-            </Stack>
+            <MotionBox
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.6, delay: 0.1, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <Typography sx={{ fontWeight: 900, mb: 3, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>MENU</Typography>
+              <Stack spacing={2}>
+                {['Programs', 'Coaches', 'Pricing', 'About'].map((item) => (
+                  <Link key={item} href="#" sx={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none', fontSize: '0.9rem', '&:hover': { color: 'white' } }}>{item}</Link>
+                ))}
+              </Stack>
+            </MotionBox>
           </Grid>
+
+          {/* Column 3 — Legal */}
           <Grid item xs={6} md={2}>
-            <Typography sx={{ fontWeight: 900, mb: 3, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>LEGAL</Typography>
-            <Stack spacing={2}>
-              {['Privacy', 'Terms', 'Cookies'].map((item) => (
-                <Link key={item} href="#" sx={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none', fontSize: '0.9rem', '&:hover': { color: 'white' } }}>{item}</Link>
-              ))}
-            </Stack>
+            <MotionBox
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.6, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <Typography sx={{ fontWeight: 900, mb: 3, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>LEGAL</Typography>
+              <Stack spacing={2}>
+                {['Privacy', 'Terms', 'Cookies'].map((item) => (
+                  <Link key={item} href="#" sx={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none', fontSize: '0.9rem', '&:hover': { color: 'white' } }}>{item}</Link>
+                ))}
+              </Stack>
+            </MotionBox>
           </Grid>
+
+          {/* Column 4 — Newsletter */}
           <Grid item xs={12} md={4}>
-            <Typography sx={{ fontWeight: 900, mb: 3, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>NEWSLETTER</Typography>
-            <Typography sx={{ color: 'rgba(255,255,255,0.5)', mb: 3, fontSize: '0.9rem' }}>Get the latest updates on performance and training techniques.</Typography>
-            <Box sx={{ 
-              p: 0.5, 
-              borderRadius: 10, 
-              display: 'flex', 
-              bgcolor: 'rgba(255,255,255,0.05)', 
-              border: '1px solid rgba(255,255,255,0.1)',
-              '&:focus-within': { borderColor: 'primary.main' }
-            }}>
-              <Box component="input" placeholder="Your email" sx={{ flex: 1, bgcolor: 'transparent', border: 'none', color: 'white', px: 2, outline: 'none', fontSize: '0.9rem' }} />
-              <Box component="button" sx={{ 
-                borderRadius: 10, 
-                bgcolor: 'primary.main', 
-                color: 'black', 
-                fontWeight: 900, 
-                px: 3, 
-                py: 1, 
-                border: 'none', 
-                cursor: 'pointer',
-                transition: '0.2s',
-                '&:hover': { opacity: 0.8 }
-              }}>JOIN</Box>
-            </Box>
+            <MotionBox
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.6, delay: 0.3, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <Typography sx={{ fontWeight: 900, mb: 3, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>NEWSLETTER</Typography>
+              <Typography sx={{ color: 'rgba(255,255,255,0.5)', mb: 3, fontSize: '0.9rem' }}>Get the latest updates on performance and training techniques.</Typography>
+              <Box sx={{
+                p: 0.5,
+                borderRadius: 10,
+                display: 'flex',
+                bgcolor: 'rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.1)',
+                '&:focus-within': { borderColor: 'primary.main' }
+              }}>
+                <Box component="input" placeholder="Your email" sx={{ flex: 1, bgcolor: 'transparent', border: 'none', color: 'white', px: 2, outline: 'none', fontSize: '0.9rem' }} />
+                <Box component="button" sx={{
+                  borderRadius: 10,
+                  bgcolor: 'primary.main',
+                  color: 'black',
+                  fontWeight: 900,
+                  px: 3,
+                  py: 1,
+                  border: 'none',
+                  cursor: 'pointer',
+                  transition: '0.2s',
+                  '&:hover': { opacity: 0.8 }
+                }}>JOIN</Box>
+              </Box>
+            </MotionBox>
           </Grid>
+
         </Grid>
-        <Box sx={{ mt: { xs: 10, md: 15 }, pt: 4, borderTop: '1px solid rgba(255,255,255,0.05)', textAlign: 'center' }}>
+
+        {/* Copyright */}
+        <MotionBox
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+          sx={{ mt: { xs: 10, md: 15 }, pt: 4, borderTop: '1px solid rgba(255,255,255,0.05)', textAlign: 'center' }}
+        >
           <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.3)', letterSpacing: 2, fontWeight: 700 }}>
             © 2026 PUMPO PERFORMANCE AI. ALL RIGHTS RESERVED.
           </Typography>
-        </Box>
+        </MotionBox>
+
       </Container>
     </Box>
   );

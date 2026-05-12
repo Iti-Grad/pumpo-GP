@@ -1,27 +1,67 @@
-import { Box, Typography, Container, Stack, Grid, Paper, LinearProgress } from '@mui/material';
+import { Box, Typography, Container, Stack, Paper, LinearProgress } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import { motion, useInView } from 'framer-motion';
+import { useRef, useEffect, useState } from 'react';
+
+const MotionBox = motion(Box);
+
+// Count up hook
+function useCountUp(target, isInView, duration = 1500) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!isInView) return;
+    let start = null;
+    const step = (timestamp) => {
+      if (!start) start = timestamp;
+      const elapsed = timestamp - start;
+      const current = Math.min(Math.round((elapsed / duration) * target), target);
+      setCount(current);
+      if (current < target) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [isInView, target, duration]);
+
+  return count;
+}
 
 export default function WorkoutLoggingSection() {
+  const volumeRef = useRef(null);
+  const isInView = useInView(volumeRef, { once: true, margin: '-80px' });
+  const count = useCountUp(8450, isInView);
+
   return (
     <Box sx={{ py: { xs: 10, md: 15 }, bgcolor: '#0A0A0A', borderTop: '1px solid rgba(255,255,255,0.03)' }}>
       <Container maxWidth="lg">
-        <Stack direction={{ xs: 'column-reverse', md: 'row' }} spacing={8} sx={{ alignItems: "center", gap: 3 }}>
-          <Box sx={{ flex: 1, width: '100%' }}>
+        <Stack direction={{ xs: 'column-reverse', md: 'row' }} spacing={8} sx={{ alignItems: 'center', gap: 3 }}>
+
+          {/* Left — Card */}
+          <MotionBox
+            sx={{ flex: 1, width: '100%' }}
+            initial={{ opacity: 0, x: -60 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
+          >
             <Paper sx={{
               p: 3,
               bgcolor: '#111',
               borderRadius: 6,
-              border: '1px solid rgba(255,255,255,0.05)',
+              border: '1px solid rgba(198, 241, 53, 0.1)',
+              boxShadow: '0 0 30px rgba(198, 241, 53, 0.3)',
+              transition: 'border-color 0.3s, box-shadow 0.3s',
+              '&:hover': {
+                borderColor: 'rgba(198, 241, 53, 0.4)',
+                boxShadow: '0 0 50px rgba(198, 241, 53, 0.15)',
+              }
             }}>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 900, color: 'white' }}>ACTIVE SESSION: PUSH DAY</Typography>
                 <Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 800 }}>65% COMPLETE</Typography>
               </Box>
               <LinearProgress variant="determinate" value={65} sx={{
-                height: 6,
-                borderRadius: 3,
-                bgcolor: 'rgba(255,255,255,0.05)',
-                mb: 4,
+                height: 6, borderRadius: 3,
+                bgcolor: 'rgba(255,255,255,0.05)', mb: 4,
                 '& .MuiLinearProgress-bar': { bgcolor: 'primary.main' }
               }} />
 
@@ -30,36 +70,55 @@ export default function WorkoutLoggingSection() {
                   { name: 'Bench Press', sets: '3/4', weight: '100kg', done: true },
                   { name: 'Incline DB Press', sets: '2/3', weight: '32kg', done: false },
                   { name: 'Lateral Raises', sets: '0/3', weight: '12kg', done: false }
-                ].map((ex) => (
-                  <Box key={ex.name} sx={{
-                    p: 2,
-                    borderRadius: 3,
-                    bgcolor: ex.done ? 'rgba(198, 241, 53, 0.05)' : 'rgba(255,255,255,0.02)',
-                    border: '1px solid',
-                    borderColor: ex.done ? 'rgba(198, 241, 53, 0.1)' : 'transparent',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
-                  }}>
-                    <Stack direction="row" spacing={2} sx={{ alignItems: "center", gap: 2 }}>
+                ].map((ex, i) => (
+                  <MotionBox
+                    key={ex.name}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: 0.3 + i * 0.1 }}
+                    sx={{
+                      p: 2, borderRadius: 3,
+                      bgcolor: ex.done ? 'rgba(198, 241, 53, 0.05)' : 'rgba(255,255,255,0.02)',
+                      border: '1px solid',
+                      borderColor: ex.done ? 'rgba(198, 241, 53, 0.1)' : 'transparent',
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+                    }}
+                  >
+                    <Stack direction="row" spacing={2} sx={{ alignItems: 'center', gap: 2 }}>
                       <CheckCircleIcon sx={{ color: ex.done ? 'primary.main' : 'rgba(255,255,255,0.1)' }} />
                       <Box>
                         <Typography variant="body2" sx={{ fontWeight: 800, color: 'white' }}>{ex.name}</Typography>
                         <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)' }}>{ex.sets} SETS • {ex.weight}</Typography>
                       </Box>
                     </Stack>
-                  </Box>
+                  </MotionBox>
                 ))}
               </Stack>
 
-              <Box sx={{ mt: 4, pt: 3, borderTop: '1px solid rgba(255,255,255,0.05)', textAlign: 'center' }}>
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', display: 'block', mb: 1 }}>SESSION VOLUME</Typography>
-                <Typography variant="h4" sx={{ fontWeight: 900, color: 'primary.main' }}>8,450 KG</Typography>
+              {/* Count Up Volume */}
+              <Box
+                ref={volumeRef}
+                sx={{ mt: 4, pt: 3, borderTop: '1px solid rgba(255,255,255,0.05)', textAlign: 'center' }}
+              >
+                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', display: 'block', mb: 1 }}>
+                  SESSION VOLUME
+                </Typography>
+                <Typography variant="h4" sx={{ fontWeight: 900, color: 'primary.main' }}>
+                  {count.toLocaleString()} KG
+                </Typography>
               </Box>
             </Paper>
-          </Box>
+          </MotionBox>
 
-          <Box sx={{ flex: 1 }}>
+          {/* Right — Text */}
+          <MotionBox
+            sx={{ flex: 1 }}
+            initial={{ opacity: 0, x: 60 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
+          >
             <Typography variant="overline" sx={{ color: 'primary.main', fontWeight: 900, letterSpacing: 3 }}>
               REAL-TIME LOGGING
             </Typography>
@@ -72,7 +131,8 @@ export default function WorkoutLoggingSection() {
                 V = Σ (sets × reps × weight)
               </Box>
             </Typography>
-          </Box>
+          </MotionBox>
+
         </Stack>
       </Container>
     </Box>

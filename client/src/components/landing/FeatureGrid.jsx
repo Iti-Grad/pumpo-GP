@@ -1,7 +1,12 @@
 import { Box, Typography, Container, Paper } from '@mui/material';
+import { motion, useInView } from 'framer-motion';
+import { useRef, useEffect, useState } from 'react';
 import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
+
+const MotionPaper = motion(Paper);
+const MotionBox = motion(Box);
 
 const features = [
   {
@@ -21,50 +26,153 @@ const features = [
   }
 ];
 
+// Stat Ring Component
+function StatRing({ value, label, size = 140 }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: '-80px' });
+  const [count, setCount] = useState(0);
+
+  const radius = 54;
+  const circumference = 2 * Math.PI * radius;
+  const progress = isInView ? (value / 100) * circumference : 0;
+
+  // Count up animation
+  useEffect(() => {
+    if (!isInView) return;
+    let start = 0;
+    const duration = 1500;
+    const step = (timestamp) => {
+      if (!start) start = timestamp;
+      const elapsed = timestamp - start;
+      const current = Math.min(Math.round((elapsed / duration) * value), value);
+      setCount(current);
+      if (current < value) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [isInView, value]);
+
+  return (
+    <Box ref={ref} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+      <Box sx={{ position: 'relative', width: size, height: size }}>
+        <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+          {/* Background circle */}
+          <circle
+            cx={size / 2} cy={size / 2} r={radius}
+            fill="none"
+            stroke="rgba(255,255,255,0.05)"
+            strokeWidth="8"
+          />
+          {/* Progress circle */}
+          <motion.circle
+            cx={size / 2} cy={size / 2} r={radius}
+            fill="none"
+            stroke="#C6F135"
+            strokeWidth="8"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            initial={{ strokeDashoffset: circumference }}
+            animate={{ strokeDashoffset: isInView ? circumference - progress : circumference }}
+            transition={{ duration: 1.5, ease: [0.4, 0, 0.2, 1] }}
+          />
+        </svg>
+
+        {/* Number in center */}
+        <Box sx={{
+          position: 'absolute', inset: 0,
+          display: 'flex', flexDirection: 'column',
+          alignItems: 'center', justifyContent: 'center'
+        }}>
+          <Typography sx={{ fontWeight: 900, fontSize: '1.6rem', color: 'white', lineHeight: 1 }}>
+            {count}%
+          </Typography>
+        </Box>
+      </Box>
+      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontWeight: 700, letterSpacing: 2, textAlign: 'center' }}>
+        {label}
+      </Typography>
+    </Box>
+  );
+}
+
 export default function FeatureGrid() {
   return (
     <Box sx={{ py: { xs: 10, md: 15 }, bgcolor: '#0A0A0A' }}>
       <Container maxWidth="lg">
-        <Typography variant="h2" align="center" sx={{
-          fontWeight: 900,
-          mb: 10,
-          textTransform: 'uppercase',
-          fontStyle: 'italic',
-          lineHeight: 1.1,
-          fontSize: { xs: '2.5rem', md: '4rem' }
-        }}>
-          EVERYTHING YOU NEED <br /> IN ONE PLACE
-        </Typography>
 
-        {/* 
-            Replacing Grid with a Box using CSS Grid. 
-            This removes the "item" error and forces 3 columns.
-        */}
+        {/* Title */}
+        <MotionBox
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
+        >
+          <Typography variant="h2" align="center" sx={{
+            fontWeight: 900,
+            mb: 6,
+            textTransform: 'uppercase',
+            fontStyle: 'italic',
+            lineHeight: 1.1,
+            fontSize: { xs: '2.5rem', md: '4rem' }
+          }}>
+            EVERYTHING YOU NEED <br /> IN ONE PLACE
+          </Typography>
+        </MotionBox>
+
+        {/* Stat Rings */}
+        <MotionBox
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.7, delay: 0.2 }}
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            gap: { xs: 4, md: 10 },
+            mb: 10,
+            flexWrap: 'wrap'
+          }}
+        >
+          <StatRing value={94} label="AI ACCURACY" />
+          <StatRing value={78} label="FASTER GAINS" />
+          <StatRing value={88} label="SATISFACTION" />
+        </MotionBox>
+
+        {/* Feature Cards */}
         <Box sx={{
           display: 'grid',
-          gap: 4, // This matches spacing={4}
+          gap: 4,
           gridTemplateColumns: {
-            xs: '1fr',           // 1 column on mobile
-            sm: 'repeat(2, 1fr)', // 2 columns on tablets (optional, looks better)
-            md: 'repeat(3, 1fr)'  // EXACTLY 3 columns on laptop/desktop
+            xs: '1fr',
+            sm: 'repeat(2, 1fr)',
+            md: 'repeat(3, 1fr)'
           }
         }}>
           {features.map((feature, index) => (
-            <Paper key={index} sx={{
-              p: 6,
-              height: '100%',
-              bgcolor: '#111111',
-              borderRadius: 8,
-              border: '1px solid rgba(255,255,255,0.05)',
-              transition: '0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-              display: 'flex',
-              flexDirection: 'column',
-              '&:hover': {
-                borderColor: 'primary.main',
-                transform: 'translateY(-10px)',
-                bgcolor: '#151515'
-              }
-            }}>
+            <MotionPaper
+              key={index}
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.6, delay: index * 0.15, ease: [0.4, 0, 0.2, 1] }}
+              whileHover={{ y: -10 }}
+              sx={{
+                p: 6,
+                height: '100%',
+                bgcolor: '#111111',
+                borderRadius: 8,
+                border: '1px solid rgba(198, 241, 53, 0.1)',
+                boxShadow: '0 0 20px rgba(198, 241, 53, 0.3)',
+                display: 'flex',
+                flexDirection: 'column',
+                cursor: 'default',
+                transition: 'border-color 0.3s, box-shadow 0.3s, background-color 0.3s',
+                '&:hover': {
+                  borderColor: 'rgba(198, 241, 53, 0.5)',
+                  boxShadow: '0 0 40px rgba(198, 241, 53, 0.15)',
+                  bgcolor: '#151515'
+                }
+              }}
+            >
               <Box sx={{ mb: 4 }}>{feature.icon}</Box>
               <Typography variant="h5" sx={{ fontWeight: 900, mb: 2, letterSpacing: 1 }}>
                 {feature.title}
@@ -72,9 +180,10 @@ export default function FeatureGrid() {
               <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1.7 }}>
                 {feature.desc}
               </Typography>
-            </Paper>
+            </MotionPaper>
           ))}
         </Box>
+
       </Container>
     </Box>
   );
