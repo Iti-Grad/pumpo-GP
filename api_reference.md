@@ -235,7 +235,7 @@ All API responses follow this consistent structure:
 
 ```bash
 stripe login
-stripe listen --forward-to http://localhost:8000/api/payment/webhook
+stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 ```
 
 ### 5. Create Payment (Manual)

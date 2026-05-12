@@ -1,21 +1,40 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { WorkoutService } from "../services/workout.service.js";
 import { ApiError } from "../utils/ApiError.js";
+import { WorkoutService } from "../services/workout.service.js";
+import { User } from "../models/User.model.js";
 
 /**
- * @description Create a new workout log
+ * @description Create a workout log
  * @route POST /api/v1/workout/logs
- * @access Private (Customer)
+ * @access Private (All Roles)
  */
 const createWorkoutLog = asyncHandler(async (req, res) => {
-    const { exercises, date, overallNotes } = req.body;
+    const { date, exercises, overallNotes, userId: targetUserId } = req.body;
+
+    // Determine whose log this is
+    // 1. If Admin/Coach specifies a userId, verify they can manage them
+    // 2. If Customer, force userId to their own ID
+    let finalUserId = req.user._id;
+
+    if (req.user.role !== "Customer" && targetUserId) {
+        // Verify coach/admin can manage this user
+        if (req.user.role === "Coach") {
+            const customer = await User.findOne({ _id: targetUserId, coachId: req.user._id });
+            if (!customer) throw new ApiError(403, "Cannot log for a customer not assigned to you");
+        }
+        finalUserId = targetUserId;
+    }
+
+    // Get coachId (from the target user's profile)
+    const owner = await User.findById(finalUserId);
+    const coachId = owner?.coachId || null;
 
     const log = await WorkoutService.createWorkoutLog({
-        userId: req.user._id,
-        coachId: req.user.coachId,
-        exercises,
+        userId: finalUserId,
+        coachId,
         date,
+        exercises,
         overallNotes
     });
 
@@ -25,87 +44,56 @@ const createWorkoutLog = asyncHandler(async (req, res) => {
 });
 
 /**
- * @description Get workout logs (Customer: own logs, Coach: logs of their customers)
+ * @description Get all workout logs with role-based filtering
  * @route GET /api/v1/workout/logs
- * @access Private
+ * @access Private (All Roles)
  */
 const getWorkoutLogs = asyncHandler(async (req, res) => {
+    const { userId, page, limit } = req.query;
     let filter = {};
-    
+
+    // RBAC Filtering Logic
     if (req.user.role === "Customer") {
         filter = { userId: req.user._id };
     } else if (req.user.role === "Coach") {
         filter = { coachId: req.user._id };
-        // If coach wants logs for a specific customer
-        if (req.query.userId) {
-            filter.userId = req.query.userId;
-        }
-    } else if (req.user.role === "Admin") {
-        if (req.query.userId) filter.userId = req.query.userId;
-        if (req.query.coachId) filter.coachId = req.query.coachId;
+        if (userId) filter.userId = userId; // Specific client
+    } else if (req.user.role === "Admin" && userId) {
+        filter = { userId };
     }
 
-    const logs = await WorkoutService.getWorkoutLogs(filter);
+    const logs = await WorkoutService.getWorkoutLogs(filter, { page, limit });
+
     return res.status(200).json(
         new ApiResponse(200, logs, "Workout logs retrieved successfully")
     );
 });
 
 /**
- * @description Get a specific workout log by ID
- * @route GET /api/v1/workout/logs/:id
- * @access Private
+ * @description Get log by ID (Permission handled by checkOwnership middleware)
  */
 const getWorkoutLogById = asyncHandler(async (req, res) => {
-    const log = await WorkoutService.getWorkoutLogById(req.params.id);
-
-    // Permission check
-    if (req.user.role === "Customer" && log.userId.toString() !== req.user._id.toString()) {
-        throw new ApiError(403, "Unauthorized to view this log");
-    }
-    if (req.user.role === "Coach" && log.coachId.toString() !== req.user._id.toString()) {
-        throw new ApiError(403, "Unauthorized to view this customer's log");
-    }
-
-    return res.status(200).json(
-        new ApiResponse(200, log, "Workout log retrieved successfully")
-    );
+    const id = req.params.id || req.query.id;
+    const log = await WorkoutService.getWorkoutLogById(id);
+    return res.status(200).json(new ApiResponse(200, log, "Success"));
 });
 
 /**
- * @description Update a workout log
- * @route PATCH /api/v1/workout/logs/:id
- * @access Private (Owner/Coach)
+ * @description Update log (Permission handled by checkOwnership middleware)
  */
 const updateWorkoutLog = asyncHandler(async (req, res) => {
-    const log = await WorkoutService.getWorkoutLogById(req.params.id);
-
-    if (log.userId.toString() !== req.user._id.toString() && req.user.role !== "Admin") {
-        throw new ApiError(403, "Only the owner can update this log");
-    }
-
-    const updatedLog = await WorkoutService.updateWorkoutLog(req.params.id, req.body);
-    return res.status(200).json(
-        new ApiResponse(200, updatedLog, "Workout log updated successfully")
-    );
+    const id = req.params.id || req.query.id;
+    const updatedLog = await WorkoutService.updateWorkoutLog(id, req.body);
+    return res.status(200).json(new ApiResponse(200, updatedLog, "Updated"));
 });
 
 /**
- * @description Delete a workout log
- * @route DELETE /api/v1/workout/logs/:id
- * @access Private (Owner/Admin)
+ * @description Delete log (Permission handled by checkOwnership middleware)
  */
 const deleteWorkoutLog = asyncHandler(async (req, res) => {
-    const log = await WorkoutService.getWorkoutLogById(req.params.id);
-
-    if (log.userId.toString() !== req.user._id.toString() && req.user.role !== "Admin") {
-        throw new ApiError(403, "Only the owner can delete this log");
-    }
-
-    await WorkoutService.deleteWorkoutLog(req.params.id);
-    return res.status(200).json(
-        new ApiResponse(200, {}, "Workout log deleted successfully")
-    );
+    const id = req.params.id || req.query.id;
+    await WorkoutService.deleteWorkoutLog(id);
+    return res.status(200).json(new ApiResponse(200, {}, "Deleted"));
 });
 
 export {

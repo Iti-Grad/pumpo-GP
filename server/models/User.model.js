@@ -2,6 +2,7 @@ import mongoose, { Schema } from "mongoose";
 import mongoosePaginate from "mongoose-paginate-v2";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
 const addressSchema = new Schema({
     addressLine1: { type: String, required: true },
@@ -92,34 +93,11 @@ const userSchema = new Schema(
         restrictionReason: String
     },
     {
-        timestamps: true,
-        toJSON: {
-            transform: function (doc, ret) {
-                if (ret.createdAt) {
-                    ret.createdAtReadable = new Date(ret.createdAt).toLocaleString('en-GB', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hour12: true
-                    });
-                }
-                if (ret.updatedAt) {
-                    ret.updatedAtReadable = new Date(ret.updatedAt).toLocaleString('en-GB', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hour12: true
-                    });
-                }
-                return ret;
-            }
-        }
+        timestamps: true
     }
 );
+
+applyGlobalTransform(userSchema);
 
 userSchema.plugin(mongoosePaginate);
 userSchema.pre("save", async function () {

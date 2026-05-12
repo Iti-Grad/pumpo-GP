@@ -7,17 +7,17 @@ import {
     deleteNutritionLog
 } from "../../controllers/nutrition.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
-import { authorizeRoles } from "../../middleware/role.middleware.js";
+import { checkOwnership } from "../../middleware/permission.middleware.js";
 
 const router = express.Router();
 
 router.use(verifyJWT);
 
-router.post("/logs", authorizeRoles("Customer"), createNutritionLog);
+router.post("/logs", createNutritionLog);
 router.get("/logs", getNutritionLogs);
 
-router.get("/logs/:id", getNutritionLogById);
-router.patch("/logs/:id", updateNutritionLog);
-router.delete("/logs/:id", deleteNutritionLog);
+router.get("/logs/:id", checkOwnership("NutritionLog"), getNutritionLogById);
+router.patch("/logs/:id", checkOwnership("NutritionLog"), updateNutritionLog);
+router.delete("/logs/:id", checkOwnership("NutritionLog"), deleteNutritionLog);
 
 export default router;
