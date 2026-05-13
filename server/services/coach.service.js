@@ -2,6 +2,7 @@ import { User } from "../models/User.model.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
+import { Notification } from "../models/Notification.model.js";
 import Payment from "../models/Payment.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
@@ -230,6 +231,12 @@ class CoachService {
             ? parseFloat(((adherenceStats[0].avgWorkout + adherenceStats[0].avgNutrition) / 2).toFixed(2))
             : 0;
 
+        // 7. Unread Notifications Count
+        const unreadNotificationsCount = await Notification.countDocuments({
+            recipientId: coachObjectId,
+            isRead: false
+        });
+
         return {
             totalCustomers,
             newCustomersLast7Days,
@@ -238,7 +245,8 @@ class CoachService {
             totalRevenue,
             revenueChangePercentage,
             activePlansCount,
-            averageAdherence
+            averageAdherence,
+            unreadNotificationsCount
         };
     }
 
