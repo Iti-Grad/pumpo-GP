@@ -5,10 +5,15 @@ import { useLanguage } from '../../context/LanguageContext';
 export default function GoogleButton() {
   const { t } = useLanguage();
 
+  const handleGoogleLogin = () => {
+    window.location.href = 'http://localhost:8000/api/v1/auth/google';
+  };
+
   return (
     <Button
       variant="outlined"
       startIcon={<GoogleIcon />}
+      onClick={handleGoogleLogin}
       sx={{
         flex: 1,
         bgcolor: '#1A1A1A',
@@ -18,14 +23,13 @@ export default function GoogleButton() {
         fontWeight: 700,
         letterSpacing: '1px',
         '&:hover': { bgcolor: '#222', borderColor: '#C6F135' },
-        // Ensure consistent spacing in RTL
         '& .MuiButton-startIcon': {
           marginInlineEnd: 1,
           marginInlineStart: -0.5,
         }
       }}
     >
-      GOOGLE
+      {t('buttons.google')}
     </Button>
   );
 }

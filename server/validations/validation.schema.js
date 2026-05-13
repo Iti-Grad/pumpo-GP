@@ -5,7 +5,7 @@ const schemas = {
         register: Joi.object({
             fullName: Joi.string().required().min(3).max(50),
             email: Joi.string().required().email(),
-            username: Joi.string().required().alphanum().min(3).max(30),
+            username: Joi.string().required().min(3).max(30),
             password: Joi.string().required().min(8),
             phoneNumber: Joi.string().optional(),
             role: Joi.string().valid("Customer", "Coach", "Admin").optional()
