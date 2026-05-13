@@ -163,22 +163,56 @@ class CoachService {
             status: "pending" 
         });
 
-        // 5. Total Revenue (Completed payments)
-        const revenueResult = await Payment.aggregate([
-            { $match: { coachId: coachObjectId, status: "completed" } },
-            { $group: { _id: null, total: { $sum: "$amount" } } }
-        ]);
-        const totalRevenue = revenueResult.length > 0 ? revenueResult[0].total : 0;
-
-        // 6. Active Plans (Customers with completed payments in last 30 days)
+        // 5. Revenue & Plan Metrics
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-        
-        const activePlansCount = await Payment.distinct("userId", {
-            coachId: coachObjectId,
-            status: "completed",
-            createdAt: { $gte: thirtyDaysAgo }
-        });
+
+        const sixtyDaysAgo = new Date();
+        sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
+
+        const paymentStats = await Payment.aggregate([
+            { $match: { coachId: coachObjectId, status: "completed" } },
+            {
+                $facet: {
+                    totalRevenue: [
+                        { $group: { _id: null, total: { $sum: "$amount" } } }
+                    ],
+                    growthMetrics: [
+                        { $match: { createdAt: { $gte: sixtyDaysAgo } } },
+                        {
+                            $group: {
+                                _id: null,
+                                currentPeriodRevenue: {
+                                    $sum: { $cond: [{ $gte: ["$createdAt", thirtyDaysAgo] }, "$amount", 0] }
+                                },
+                                previousPeriodRevenue: {
+                                    $sum: { $cond: [{ $lt: ["$createdAt", thirtyDaysAgo] }, "$amount", 0] }
+                                }
+                            }
+                        }
+                    ],
+                    activePlans: [
+                        { $match: { createdAt: { $gte: thirtyDaysAgo } } },
+                        { $group: { _id: "$userId" } },
+                        { $count: "count" }
+                    ]
+                }
+            }
+        ]);
+
+        const totalRevenue = paymentStats[0].totalRevenue[0]?.total || 0;
+        const currentPeriodRevenue = paymentStats[0].growthMetrics[0]?.currentPeriodRevenue || 0;
+        const previousPeriodRevenue = paymentStats[0].growthMetrics[0]?.previousPeriodRevenue || 0;
+        const activePlansCount = paymentStats[0].activePlans[0]?.count || 0;
+
+        let revenueChangePercentage = 0;
+        if (previousPeriodRevenue === 0) {
+            revenueChangePercentage = currentPeriodRevenue > 0 ? 100 : 0;
+        } else {
+            revenueChangePercentage = parseFloat(
+                ((currentPeriodRevenue - previousPeriodRevenue) / previousPeriodRevenue * 100).toFixed(2)
+            );
+        }
 
         return {
             totalCustomers,
@@ -186,7 +220,8 @@ class CoachService {
             inactiveCustomers: Math.max(0, inactiveCustomers),
             pendingLogs: pendingWorkouts + pendingNutrition,
             totalRevenue,
-            activePlansCount: activePlansCount.length
+            revenueChangePercentage,
+            activePlansCount
         };
     }
 
