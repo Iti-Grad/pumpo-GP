@@ -214,6 +214,22 @@ class CoachService {
             );
         }
 
+        // 6. Average Adherence Rate (Overall across all customers)
+        const adherenceStats = await AdherenceScore.aggregate([
+            { $match: { coachId: coachObjectId } },
+            {
+                $group: {
+                    _id: null,
+                    avgWorkout: { $avg: "$workoutAdherence" },
+                    avgNutrition: { $avg: "$nutritionAdherence" }
+                }
+            }
+        ]);
+
+        const averageAdherence = adherenceStats.length > 0 
+            ? parseFloat(((adherenceStats[0].avgWorkout + adherenceStats[0].avgNutrition) / 2).toFixed(2))
+            : 0;
+
         return {
             totalCustomers,
             newCustomersLast7Days,
@@ -221,7 +237,8 @@ class CoachService {
             pendingLogs: pendingWorkouts + pendingNutrition,
             totalRevenue,
             revenueChangePercentage,
-            activePlansCount
+            activePlansCount,
+            averageAdherence
         };
     }
 
