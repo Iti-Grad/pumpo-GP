@@ -7,7 +7,8 @@ import {
     getAllUsersAdmin, 
     updateUserStatusAdmin 
 } from "../../controllers/user.controller.js";
-import { verifyJWT, authorizeRoles } from "../../middleware/auth.middleware.js";
+import { verifyJWT } from "../../middleware/auth.middleware.js";
+import { authorizeRoles } from "../../middleware/role.middleware.js";
 
 const router = express.Router();
 

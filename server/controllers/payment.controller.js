@@ -3,6 +3,8 @@ import { ApiError } from "../utils/ApiError.js";
 import { StripeService } from "../services/stripe.service.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import Payment from "../models/Payment.model.js";
+import { Notification } from "../models/Notification.model.js";
+import { User } from "../models/User.model.js";
 
 const createCheckoutSession = asyncHandler(async (req, res) => {
     const { coachId, amount } = req.body;
@@ -59,6 +61,15 @@ const verifySession = asyncHandler(async (req, res) => {
             },
             { upsert: true, new: true }
         );
+
+        // Notify Coach
+        const user = await User.findById(userId);
+        await Notification.create({
+            recipientId: coachId,
+            senderId: userId,
+            type: 'PAYMENT_RECEIVED',
+            content: `Payment of $${session.amount_total / 100} received from ${user?.fullName || 'a customer'}.`
+        });
     }
 
     return res.status(200).json(
@@ -101,6 +112,15 @@ const handlePaymentSuccess = asyncHandler(async (req, res) => {
             },
             { upsert: true, new: true }
         );
+
+        // Notify Coach
+        const user = await User.findById(session.metadata.userId);
+        await Notification.create({
+            recipientId: session.metadata.coachId,
+            senderId: session.metadata.userId,
+            type: 'PAYMENT_RECEIVED',
+            content: `Payment of $${session.amount_total / 100} received from ${user?.fullName || 'a customer'}.`
+        });
     }
 
     // Return a premium success page
@@ -263,6 +283,16 @@ const createPayment = asyncHandler(async (req, res) => {
         status: status || "pending",
         transactionId
     });
+
+    if (payment.status === "completed") {
+        const user = await User.findById(userId);
+        await Notification.create({
+            recipientId: coachId,
+            senderId: userId,
+            type: 'PAYMENT_RECEIVED',
+            content: `Manual payment of $${amount} received from ${user?.fullName || 'a customer'}.`
+        });
+    }
 
     return res.status(201).json(
         new ApiResponse(201, payment, "Payment recorded successfully")
