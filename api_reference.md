@@ -254,20 +254,39 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 
 ---
 
-## 🛡 Admin Routes (`/api/v1/users/admin`)
+## 🛡 Admin Dashboard Routes (`/api/v1/admin`)
+*All routes require Admin role.*
 
-### 1. Get All Users
-**Route:** `GET /all-users` (Requires Admin JWT)
+### 1. Get Admin Summary
+**Route:** `GET /summary`
+**Description:** Get global statistics (Total users, revenue, etc.) and recent activity.
 **Response Data:**
 ```json
-[
-  { "_id": "645a...", "fullName": "John Doe", "role": "Customer" },
-  { "_id": "645b...", "fullName": "Coach Mike", "role": "Coach" }
-]
+{
+  "stats": {
+    "totalUsers": 150,
+    "totalCoaches": 12,
+    "totalCustomers": 138,
+    "totalRevenue": 4500.50
+  },
+  "recentActivity": {
+    "payments": [ ... ],
+    "users": [ ... ]
+  }
+}
 ```
 
-### 2. Update User Status
-**Route:** `PATCH /status/:userId` (Requires Admin JWT)
+### 2. Get All Payments
+**Route:** `GET /payments`
+**Query Params:** `page`, `limit`, `status`
+**Response Data:** Paginated list of all system payments.
+
+### 3. Get All Users
+**Route:** `GET /users`
+**Response Data:** Array of all user objects.
+
+### 4. Update User Status
+**Route:** `PATCH /user-status/:userId`
 **Body:**
 ```json
 {
@@ -443,8 +462,14 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 **Response Data:** (WorkoutLog Object)
 
 ### 4. Update Log
-**Route:** `PATCH /logs/:id` (Requires JWT)
-**Body:** Partial WorkoutLog fields.
+**Route:** `PATCH /logs/:id` (Requires JWT of coach)
+**Body:**
+```json
+{
+  "overallNotes": "Updated notes: Felt a bit tired but finished all sets.",
+  "status": "reviewed"
+}
+```
 
 ### 5. Delete Log
 **Route:** `DELETE /logs/:id` (Requires JWT)
@@ -495,7 +520,13 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 
 ### 4. Update Log
 **Route:** `PATCH /logs/:id` (Requires JWT)
-**Body:** Partial NutritionLog fields.
+**Body:**
+```json
+{
+  "totalDailyCalories": 2400,
+  "status": "reviewed"
+}
+```
 
 ### 5. Delete Log
 **Route:** `DELETE /logs/:id` (Requires JWT)
@@ -582,4 +613,10 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 
 ### 3. Update Score
 **Route:** `PATCH /:id` (Requires Coach/Admin JWT)
-**Body:** Partial AdherenceScore fields.
+**Body:**
+```json
+{
+  "workoutAdherence": 95,
+  "aiFeedback": "Revised feedback: Improved consistency in the second half of the week."
+}
+```

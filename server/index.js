@@ -25,6 +25,7 @@ import nutritionRouter from './routes/fitness/nutrition.routes.js';
 import coachRouter from './routes/coach/coach.routes.js';
 import knowledgeRouter from './routes/fitness/knowledge.routes.js';
 import scoreRouter from './routes/fitness/score.routes.js';
+import adminRouter from './routes/admin/admin.routes.js';
 
 dotenv.config();
 
@@ -121,6 +122,7 @@ const startServer = async () => {
   app.use('/api/v1/coach', coachRouter);
   app.use('/api/v1/knowledge', knowledgeRouter);
   app.use('/api/v1/scores', scoreRouter);
+  app.use('/api/v1/admin', adminRouter);
 
   // GraphQL Endpoint
   app.use(
