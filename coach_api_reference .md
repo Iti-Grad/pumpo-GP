@@ -84,7 +84,10 @@
   "inactiveCustomers": 2,
   "pendingLogs": 12,
   "totalRevenue": 1500,
-  "activePlansCount": 18
+  "revenueChangePercentage": 15.5,
+  "activePlansCount": 18,
+  "averageAdherence": 82.45,
+  "unreadNotificationsCount": 4
 }
 ```
 
@@ -118,6 +121,28 @@
 ### 9. Unlink Customer
 **Route:** `DELETE /unlink-customer/:id` (Requires Ownership)
 **Response Data:** `{}`
+
+### 10. Get Recent Activity
+**Route:** `GET /recent-activity`
+**Response Data:**
+```json
+[
+  {
+    "userName": "Marcus Chen",
+    "type": "payment",
+    "content": "Received payment of $99.",
+    "timestamp": "2024-05-13T15:30:00Z",
+    "status": "completed"
+  },
+  {
+    "userName": "Jordan Hayes",
+    "type": "workout",
+    "content": "Completed workout session with 6 exercises.",
+    "timestamp": "2024-05-13T14:45:00Z",
+    "status": "pending"
+  }
+]
+```
 
 ---
 

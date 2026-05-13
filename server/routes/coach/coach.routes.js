@@ -7,6 +7,7 @@ import {
     getDashboardSummary,
     linkCustomer,
     getCustomerProgress,
+    getRecentActivity,
     updateCustomerProfile,
     unlinkCustomer
 } from "../../controllers/coach.controller.js";
@@ -22,6 +23,7 @@ router.use(authorizeRoles("Coach"));
 
 router.get("/my-customers", getMyCustomers);
 router.get("/dashboard-summary", getDashboardSummary);
+router.get("/recent-activity", getRecentActivity);
 router.post("/link-customer", linkCustomer);
 
 // Resource-specific routes with ownership check

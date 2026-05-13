@@ -114,6 +114,19 @@ const getCustomerProgress = asyncHandler(async (req, res) => {
 });
 
 /**
+ * @description Fetch a unified feed of recent actions taken by the coach's clients
+ * @route GET /api/v1/coach/recent-activity
+ * @access Private (Coach)
+ */
+const getRecentActivity = asyncHandler(async (req, res) => {
+    const activities = await CoachService.getRecentActivity(req.user._id);
+
+    return res.status(200).json(
+        new ApiResponse(200, activities, "Recent activity fetched successfully")
+    );
+});
+
+/**
  * @description Update a customer's fitness profile (age, goals, medical conditions, etc.)
  * @route PATCH /api/v1/coach/customer-profile/:id
  * @access Private (Coach)
@@ -147,6 +160,7 @@ export {
     getDashboardSummary,
     linkCustomer,
     getCustomerProgress,
+    getRecentActivity,
     updateCustomerProfile,
     unlinkCustomer
 };

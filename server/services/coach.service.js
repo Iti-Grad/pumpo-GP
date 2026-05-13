@@ -321,6 +321,65 @@ class CoachService {
 
         return mergedData;
     }
+
+    /**
+     * @description Fetch recent activity (workouts, nutrition, payments) for coach's clients
+     * @route GET /api/v1/coach/recent-activity
+     */
+    static async getRecentActivity(coachId) {
+        const limit = 15;
+        
+        // Fetch recent workouts
+        const workouts = await WorkoutLog.find({ coachId })
+            .sort("-createdAt")
+            .limit(limit)
+            .populate("userId", "fullName username")
+            .lean();
+
+        // Fetch recent nutrition logs
+        const nutrition = await NutritionLog.find({ coachId })
+            .sort("-createdAt")
+            .limit(limit)
+            .populate("userId", "fullName username")
+            .lean();
+
+        // Fetch recent payments
+        const payments = await Payment.find({ coachId, status: "completed" })
+            .sort("-createdAt")
+            .limit(limit)
+            .populate("userId", "fullName username")
+            .lean();
+
+        // Map and merge
+        const activities = [
+            ...workouts.map(w => ({
+                userName: w.userId?.fullName || w.userId?.username || "Unknown Client",
+                type: "workout",
+                content: `Completed workout session with ${w.exercises?.length || 0} exercises.`,
+                timestamp: w.createdAt,
+                status: w.status
+            })),
+            ...nutrition.map(n => ({
+                userName: n.userId?.fullName || n.userId?.username || "Unknown Client",
+                type: "nutrition",
+                content: `Logged daily macros: ${n.totalDailyCalories || 0} kcal.`,
+                timestamp: n.createdAt,
+                status: n.status
+            })),
+            ...payments.map(p => ({
+                userName: p.userId?.fullName || p.userId?.username || "Unknown Client",
+                type: "payment",
+                content: `Received payment of $${p.amount}.`,
+                timestamp: p.createdAt,
+                status: p.status
+            }))
+        ];
+
+        // Sort globally and slice
+        return activities
+            .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+            .slice(0, limit);
+    }
 }
 
 export { CoachService };
