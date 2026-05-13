@@ -235,19 +235,17 @@ export default function LandingHero() {
       <Box sx={{
         position: 'absolute',
         bottom: 40,
-        left: '50%',
-        transform: 'translateX(-50%)',
+        right: 40,
         display: { xs: 'none', md: 'flex' },
         flexDirection: 'column',
         alignItems: 'center',
         gap: 1,
-        opacity: 0.4
       }}>
-        <Typography variant="caption" sx={{ color: 'white', fontWeight: 900, letterSpacing: 2 }}>SCROLL</Typography>
+        <Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 900, letterSpacing: 2 }}>SCROLL</Typography>
         <Box sx={{
           width: 2,
           height: 60,
-          bgcolor: 'rgba(255,255,255,0.1)',
+          bgcolor: 'rgba(255,255,255,0.2)',
           position: 'relative',
           overflow: 'hidden',
           borderRadius: 2,

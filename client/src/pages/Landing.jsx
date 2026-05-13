@@ -2,12 +2,13 @@ import { Box } from '@mui/material';
 import LandingNavbar from '../components/landing/LandingNavbar';
 import LandingHero from '../components/landing/LandingHero';
 import SocialProof from '../components/landing/SocialProof';
-import FeatureGrid from '../components/landing/FeatureGrid';
 import OnboardingSection from '../components/landing/OnboardingSection';
 import WorkoutLoggingSection from '../components/landing/WorkoutLoggingSection';
 import SocialFeedSection from '../components/landing/SocialFeedSection';
 import CTASection from '../components/landing/CTASection';
 import LandingFooter from '../components/landing/LandingFooter';
+import StatsSection from '../components/landing/StatsSection';
+import FlipCardsSection from '../components/landing/FlipCardsSection';
 
 export default function Landing() {
   return (
@@ -16,8 +17,9 @@ export default function Landing() {
       <LandingNavbar />
       <LandingHero />
       <SocialProof />
+      <StatsSection />
       <Box id="features">
-        <FeatureGrid />
+        <FlipCardsSection />
       </Box>
       <OnboardingSection />
       <WorkoutLoggingSection />
