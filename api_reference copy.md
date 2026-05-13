@@ -1,30 +1,5 @@
-# Admin API Data Reference
+# Coach Dashboard API Data Reference
 
-## 🛡 Admin Routes (`/api/v1/users/admin`)(stached)
-
-### 1. Get All Users
-**Route:** `GET /all-users` (Requires Admin JWT)
-**Response Data:**
-```json
-[
-  { "_id": "645a...", "fullName": "John Doe", "role": "Customer" },
-  { "_id": "645b...", "fullName": "Coach Mike", "role": "Coach" }
-]
-```
-
-### 2. Update User Status
-**Route:** `PATCH /status/:userId` (Requires Admin JWT)
-**Body:**
-```json
-{
-  "isDeleted": false,
-  "isRestricted": true,
-  "restrictionReason": "Violation of terms"
-}
-```
-**Response Data:** (Updated User Object)
-
----
 
 ## 📋 Coach Dashboard Routes (`/api/v1/coach`)
 *All routes require Coach role.*
