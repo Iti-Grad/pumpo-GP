@@ -1,12 +1,14 @@
 import React from 'react';
-import { Box, Typography, Grid, Button, Paper, Tabs, Tab, TextField, InputAdornment, useTheme } from '@mui/material';
+import { Box, Typography, Button, Tabs, Tab, useTheme } from '@mui/material';
 import { Search as SearchIcon, Add as AddIcon, FilterList as FilterIcon, FileDownload as ExportIcon } from '@mui/icons-material';
-import StatCard from '../../components/dashboard/StatCard';
-import ClientTable from '../../components/dashboard/ClientTable';
-import DashboardSection from '../../components/dashboard/DashboardSection';
+import StatCard from '../../components/dashboard/StatCard.jsx';
+import ClientTable from '../../components/dashboard/ClientTable.jsx';
+import DashboardSection from '../../components/dashboard/DashboardSection.jsx';
+import AddClientModal from '../../components/coach/AddClientModal.jsx';
 
 const Clients = () => {
   const [tab, setTab] = React.useState(0);
+  const [modalOpen, setModalOpen] = React.useState(false);
   const theme = useTheme();
 
   const clientStats = [
@@ -33,6 +35,7 @@ const Clients = () => {
         <Button
           variant="contained"
           startIcon={<AddIcon />}
+          onClick={() => setModalOpen(true)}
           sx={{
             bgcolor: 'primary.main',
             fontWeight: 800,
@@ -67,22 +70,15 @@ const Clients = () => {
             <Tab label="ARCHIVED" />
           </Tabs>
           <Box sx={{ display: 'flex', gap: 1.5 }}>
-            <TextField
-              size="small"
-              placeholder="Search athletes..."
-              sx={{
-                '& .MuiOutlinedInput-root': { borderRadius: 2, bgcolor: 'background.paper' }
-              }}
-              InputProps={{
-                startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>
-              }}
-            />
+            <Button size="small" variant="outlined" startIcon={<SearchIcon />} sx={{ borderRadius: 2, fontWeight: 700, borderColor: 'divider', color: 'text.secondary' }}>SEARCH</Button>
             <Button size="small" variant="outlined" startIcon={<FilterIcon />} sx={{ borderRadius: 2, fontWeight: 700, borderColor: 'divider', color: 'text.secondary' }}>FILTER</Button>
             <Button size="small" variant="outlined" startIcon={<ExportIcon />} sx={{ borderRadius: 2, fontWeight: 700, borderColor: 'divider', color: 'text.secondary' }}>EXPORT</Button>
           </Box>
         </Box>
         <ClientTable clients={clientsData} />
       </DashboardSection>
+
+      <AddClientModal open={modalOpen} onClose={() => setModalOpen(false)} />
     </Box>
   );
 };
