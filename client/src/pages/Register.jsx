@@ -1,7 +1,8 @@
 import { Box, TextField, Button, Typography, InputAdornment, Divider, Link } from '@mui/material';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
-import { Link as RouterLink } from 'react-router-dom';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Controller } from 'react-hook-form';
 import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
@@ -13,6 +14,7 @@ import ThemeSwitcher from '../components/ui/ThemeSwitcher';
 export default function Register() {
   const { t, isRTL } = useLanguage();
   const { control, handleSubmit, errors, onSubmit } = useRegister();
+  const navigate = useNavigate();
 
   return (
     <Box sx={{
@@ -24,6 +26,37 @@ export default function Register() {
       px: { xs: 3, sm: 6 },
       py: 4,
     }}>
+
+      {/* Back to Landing */}
+      <Box
+        onClick={() => navigate('/landing')}
+        sx={{
+          position: 'fixed',
+          top: 16,
+          left: 16,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.8,
+          px: 1.5,
+          py: 0.7,
+          cursor: 'pointer',
+          bgcolor: 'rgba(26, 26, 26, 0.7)',
+          backdropFilter: 'blur(10px)',
+          border: '1px solid rgba(255,255,255,0.1)',
+          borderRadius: '100px',
+          zIndex: 1300,
+          transition: 'all 0.2s ease',
+          '&:hover': {
+            borderColor: 'rgba(198, 241, 53, 0.4)',
+            bgcolor: 'rgba(35, 35, 35, 0.9)',
+          }
+        }}
+      >
+        <ArrowBackIcon sx={{ fontSize: '1rem', color: '#C6F135' }} />
+        <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#fff', letterSpacing: 0.5 }}>
+          HOME
+        </Typography>
+      </Box>
 
       {/* Floating Switchers */}
       <Box sx={{
