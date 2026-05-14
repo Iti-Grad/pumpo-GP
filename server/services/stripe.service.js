@@ -1,7 +1,7 @@
 import Stripe from 'stripe';
 import { ApiError } from '../utils/ApiError.js';
 import Payment from '../models/Payment.model.js';
-import { Notification } from '../models/Notification.model.js';
+import { NotificationService } from './notification.service.js';
 import { User } from '../models/User.model.js';
 
 class StripeService {
@@ -107,12 +107,12 @@ class StripeService {
 
             // Notify Coach
             const user = await User.findById(userId);
-            await Notification.create({
-                recipientId: coachId,
-                senderId: userId,
-                type: 'PAYMENT_RECEIVED',
-                content: `Payment of $${session.amount_total / 100} received from ${user?.fullName || 'a customer'}.`
-            });
+            await NotificationService.notifyCoach(
+                coachId,
+                userId,
+                'PAYMENT_RECEIVED',
+                `Payment of $${session.amount_total / 100} received from ${user?.fullName || 'a customer'}.`
+            );
         }
 
         return { received: true };

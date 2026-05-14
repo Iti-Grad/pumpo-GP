@@ -1,6 +1,7 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { NutritionService } from "../services/nutrition.service.js";
+import { NotificationService } from "../services/notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import { User } from "../models/User.model.js";
 
@@ -30,6 +31,16 @@ const createNutritionLog = asyncHandler(async (req, res) => {
         userId: finalUserId,
         coachId
     });
+
+    // Notify Coach
+    if (coachId) {
+        await NotificationService.notifyCoach(
+            coachId,
+            finalUserId,
+            'NUTRITION_LOG_SUBMITTED',
+            `${owner.fullName || owner.username} has logged their nutrition for ${log.date || 'today'}.`
+        );
+    }
 
     return res.status(201).json(
         new ApiResponse(201, log, "Nutrition log created successfully")

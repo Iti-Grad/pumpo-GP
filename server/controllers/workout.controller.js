@@ -2,6 +2,7 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import { WorkoutService } from "../services/workout.service.js";
+import { NotificationService } from "../services/notification.service.js";
 import { User } from "../models/User.model.js";
 
 /**
@@ -37,6 +38,21 @@ const createWorkoutLog = asyncHandler(async (req, res) => {
         exercises,
         overallNotes
     });
+
+    // Notify Coach
+    if (coachId) {
+        const workoutName = exercises?.[0]?.exerciseName || "Session";
+        const content = exercises?.length > 1 
+            ? `${owner.fullName || owner.username} completed a workout: ${workoutName} and ${exercises.length - 1} more.`
+            : `${owner.fullName || owner.username} completed a workout: ${workoutName}.`;
+
+        await NotificationService.notifyCoach(
+            coachId,
+            finalUserId,
+            'WORKOUT_LOG_SUBMITTED',
+            content
+        );
+    }
 
     return res.status(201).json(
         new ApiResponse(201, log, "Workout log created successfully")

@@ -6,7 +6,7 @@ const notificationSchema = new Schema({
     senderId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     type: { 
         type: String, 
-        enum: ['PAYMENT_RECEIVED', 'WORKOUT_COMPLETED', 'NEW_MESSAGE', 'CHECKIN_SUBMITTED'],
+        enum: ['PAYMENT_RECEIVED', 'WORKOUT_COMPLETED', 'NEW_MESSAGE', 'CHECKIN_SUBMITTED', 'NUTRITION_LOG_SUBMITTED', 'WORKOUT_LOG_SUBMITTED'],
         required: true 
     },
     content: { type: String, required: true },
