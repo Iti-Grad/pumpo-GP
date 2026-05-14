@@ -7,6 +7,8 @@ import PasswordField from '../components/ui/PasswordField';
 import LoginImage from '../components/auth/LoginImage';
 import { useLanguage } from '../context/LanguageContext';
 import { useLogin } from '../hooks/useLogin';
+import LanguageSwitcher from '../components/ui/LanguageSwitcher';
+import ThemeSwitcher from '../components/ui/ThemeSwitcher';
 
 export default function Login() {
   const { t, isRTL } = useLanguage();
@@ -14,6 +16,19 @@ export default function Login() {
 
   return (
     <Box dir="ltr" sx={{ minHeight: '100vh', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, bgcolor: 'background.default' }}>
+
+      {/* Floating Switchers */}
+      <Box sx={{
+        position: 'fixed',
+        top: 16,
+        right: 16,
+        display: 'flex',
+        gap: 1,
+        zIndex: 1300,
+      }}>
+        <LanguageSwitcher />
+        <ThemeSwitcher />
+      </Box>
 
       <LoginImage />
 

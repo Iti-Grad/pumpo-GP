@@ -18,7 +18,7 @@ const lightTheme = createTheme({
     },
   },
   typography: {
-    fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
+    fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
     h4: { fontWeight: 700, letterSpacing: '-0.5px' },
   },
   shape: { borderRadius: 4 },

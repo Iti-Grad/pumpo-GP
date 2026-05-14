@@ -2,13 +2,12 @@ import { Box, Typography, Container, Stack, Paper, LinearProgress } from '@mui/m
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { motion, useInView } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 const MotionBox = motion(Box);
 
-// Count up hook
 function useCountUp(target, isInView, duration = 1500) {
   const [count, setCount] = useState(0);
-
   useEffect(() => {
     if (!isInView) return;
     let start = null;
@@ -21,14 +20,20 @@ function useCountUp(target, isInView, duration = 1500) {
     };
     requestAnimationFrame(step);
   }, [isInView, target, duration]);
-
   return count;
 }
 
 export default function WorkoutLoggingSection() {
+  const { t } = useLanguage();
   const volumeRef = useRef(null);
   const isInView = useInView(volumeRef, { once: true, margin: '-80px' });
   const count = useCountUp(8450, isInView);
+
+  const exercises = [
+    { name: 'Bench Press', sets: '3/4', weight: '100kg', done: true },
+    { name: 'Incline DB Press', sets: '2/3', weight: '32kg', done: false },
+    { name: 'Lateral Raises', sets: '0/3', weight: '12kg', done: false }
+  ];
 
   return (
     <Box sx={{ py: { xs: 10, md: 15 }, bgcolor: '#0A0A0A', borderTop: '1px solid rgba(255,255,255,0.03)' }}>
@@ -44,21 +49,21 @@ export default function WorkoutLoggingSection() {
             transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
           >
             <Paper sx={{
-              p: 3,
-              bgcolor: '#111',
-              borderRadius: 6,
+              p: 3, bgcolor: '#111', borderRadius: 6,
               border: '1px solid rgba(198, 241, 53, 0.1)',
               boxShadow: '0 0 30px rgba(198, 241, 53, 0.3)',
               transition: 'border-color 0.3s, box-shadow 0.3s',
-              '&:hover': {
-                borderColor: 'rgba(198, 241, 53, 0.4)',
-                boxShadow: '0 0 50px rgba(198, 241, 53, 0.15)',
-              }
+              '&:hover': { borderColor: 'rgba(198, 241, 53, 0.4)', boxShadow: '0 0 50px rgba(198, 241, 53, 0.15)' }
             }}>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: 'white' }}>ACTIVE SESSION: PUSH DAY</Typography>
-                <Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 800 }}>65% COMPLETE</Typography>
+                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: 'white' }}>
+                  {t('landing.workout_logging.session_title')}
+                </Typography>
+                <Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 800 }}>
+                  65% {t('landing.workout_logging.complete')}
+                </Typography>
               </Box>
+
               <LinearProgress variant="determinate" value={65} sx={{
                 height: 6, borderRadius: 3,
                 bgcolor: 'rgba(255,255,255,0.05)', mb: 4,
@@ -66,11 +71,7 @@ export default function WorkoutLoggingSection() {
               }} />
 
               <Stack spacing={2}>
-                {[
-                  { name: 'Bench Press', sets: '3/4', weight: '100kg', done: true },
-                  { name: 'Incline DB Press', sets: '2/3', weight: '32kg', done: false },
-                  { name: 'Lateral Raises', sets: '0/3', weight: '12kg', done: false }
-                ].map((ex, i) => (
+                {exercises.map((ex, i) => (
                   <MotionBox
                     key={ex.name}
                     initial={{ opacity: 0, x: -20 }}
@@ -96,13 +97,9 @@ export default function WorkoutLoggingSection() {
                 ))}
               </Stack>
 
-              {/* Count Up Volume */}
-              <Box
-                ref={volumeRef}
-                sx={{ mt: 4, pt: 3, borderTop: '1px solid rgba(255,255,255,0.05)', textAlign: 'center' }}
-              >
+              <Box ref={volumeRef} sx={{ mt: 4, pt: 3, borderTop: '1px solid rgba(255,255,255,0.05)', textAlign: 'center' }}>
                 <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', display: 'block', mb: 1 }}>
-                  SESSION VOLUME
+                  {t('landing.workout_logging.session_volume')}
                 </Typography>
                 <Typography variant="h4" sx={{ fontWeight: 900, color: 'primary.main' }}>
                   {count.toLocaleString()} KG
@@ -120,13 +117,17 @@ export default function WorkoutLoggingSection() {
             transition={{ duration: 0.7, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
           >
             <Typography variant="overline" sx={{ color: 'primary.main', fontWeight: 900, letterSpacing: 3 }}>
-              REAL-TIME LOGGING
+              {t('landing.workout_logging.overline')}
             </Typography>
             <Typography variant="h2" sx={{ fontWeight: 900, mt: 2, mb: 4, textTransform: 'uppercase', lineHeight: 1 }}>
-              PRESCRIPTION <br /> VS <Box component="span" sx={{ color: 'primary.main' }}>REALITY</Box>
+              {t('landing.workout_logging.headline_1')} <br />
+              {t('landing.workout_logging.headline_2')}{' '}
+              <Box component="span" sx={{ color: 'primary.main' }}>
+                {t('landing.workout_logging.headline_3')}
+              </Box>
             </Typography>
             <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.7)', mb: 5, fontSize: '1.1rem', lineHeight: 1.8 }}>
-              Don't just train—measure. Our platform bridges the gap between your workout plan and your actual execution. Log every set in real-time with Optimistic UI updates. Our system automatically calculates Total Work Volume:
+              {t('landing.workout_logging.desc')}
               <Box component="code" sx={{ display: 'block', mt: 3, p: 2, bgcolor: 'rgba(255,255,255,0.05)', borderRadius: 2, color: 'primary.main', fontSize: '1.2rem', fontFamily: 'monospace' }}>
                 V = Σ (sets × reps × weight)
               </Box>

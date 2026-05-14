@@ -3,24 +3,19 @@ import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import MainLayout from './components/layout/MainLayout';
-
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/VerifyEmail';
 import AuthSuccess from './pages/AuthSuccess';
-import LanguageSwitcher from './components/ui/LanguageSwitcher';
-import ThemeSwitcher from './components/ui/ThemeSwitcher';
 import { toastConfig } from './theme/toastConfig';
 
 function App() {
-
   return (
     <>
-      <ThemeSwitcher />
-      <LanguageSwitcher />
       <Toaster {...toastConfig} />
       <Routes>
-        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="/" element={<Navigate to="/landing" />} />
+        <Route path="/landing" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email/:token" element={<VerifyEmail />} />

@@ -7,6 +7,8 @@ import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
 import { useLanguage } from '../context/LanguageContext';
 import { useRegister } from '../hooks/useRegister';
+import LanguageSwitcher from '../components/ui/LanguageSwitcher';
+import ThemeSwitcher from '../components/ui/ThemeSwitcher';
 
 export default function Register() {
   const { t, isRTL } = useLanguage();
@@ -22,6 +24,20 @@ export default function Register() {
       px: { xs: 3, sm: 6 },
       py: 4,
     }}>
+
+      {/* Floating Switchers */}
+      <Box sx={{
+        position: 'fixed',
+        top: 16,
+        right: 16,
+        display: 'flex',
+        gap: 1,
+        zIndex: 1300,
+      }}>
+        <LanguageSwitcher />
+        <ThemeSwitcher />
+      </Box>
+
       <Box
         component="form"
         onSubmit={handleSubmit(onSubmit)}
@@ -55,11 +71,8 @@ export default function Register() {
               error={!!errors.name}
               helperText={errors.name?.message}
               sx={{
-                mt: 0.5,
-                mb: 2,
-                '& .MuiFormHelperText-root': {
-                  textAlign: isRTL ? 'right' : 'left',
-                }
+                mt: 0.5, mb: 2,
+                '& .MuiFormHelperText-root': { textAlign: isRTL ? 'right' : 'left' }
               }}
               slotProps={{
                 input: {
@@ -88,11 +101,8 @@ export default function Register() {
               error={!!errors.email}
               helperText={errors.email?.message}
               sx={{
-                mt: 0.5,
-                mb: 2,
-                '& .MuiFormHelperText-root': {
-                  textAlign: isRTL ? 'right' : 'left',
-                }
+                mt: 0.5, mb: 2,
+                '& .MuiFormHelperText-root': { textAlign: isRTL ? 'right' : 'left' }
               }}
               slotProps={{
                 input: {
