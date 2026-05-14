@@ -53,14 +53,22 @@ export default function LandingNavbar() {
     }}>
 
       {/* Logo */}
-      <Typography variant="h6" sx={{
-        color: 'primary.main',
-        fontWeight: 900,
-        fontStyle: 'italic',
-        letterSpacing: 1,
-        fontSize: scrolled ? '1.9rem' : '2.1rem',
-        transition: '0.4s'
-      }}>
+      <Typography
+        component={RouterLink}
+        to="/landing"
+        variant="h6"
+        sx={{
+          color: 'primary.main',
+          fontWeight: 900,
+          fontStyle: 'italic',
+          letterSpacing: 1,
+          fontSize: scrolled ? '1.9rem' : '2.1rem',
+          transition: '0.4s',
+          textShadow: '0 0 20px rgba(198, 241, 53, 0.6), 0 0 40px rgba(198, 241, 53, 0.5)',
+          textDecoration: 'none',
+          cursor: 'pointer',
+        }}
+      >
         PUMPO
       </Typography>
 

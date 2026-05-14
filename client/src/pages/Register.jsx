@@ -80,7 +80,22 @@ export default function Register() {
           direction: isRTL ? 'rtl' : 'ltr',
         }}
       >
-        <Typography sx={{ color: 'primary.dark', fontStyle: 'italic', fontWeight: 900, fontSize: '1.5rem', mb: 0.5, textAlign: 'center' }}>
+        <Typography
+          component={RouterLink}
+          to="/landing"
+          sx={{
+            color: 'primary.dark',
+            fontStyle: 'italic',
+            fontWeight: 900,
+            fontSize: '2rem',
+            mb: 0.5,
+            textAlign: 'center',
+            textDecoration: 'none',
+            cursor: 'pointer',
+            display: 'block',
+            textShadow: '0 0 20px rgba(198, 241, 53, 0.6), 0 0 40px rgba(198, 241, 53, 0.5)',
+          }}
+        >
           Pumpo
         </Typography>
         <Typography variant="h4" sx={{ mb: 0.5, textAlign: 'center' }}>
@@ -178,7 +193,7 @@ export default function Register() {
 
         <Typography align="center" sx={{ mt: 3, fontSize: '0.9rem' }}>
           {t('auth.already_member')}{' '}
-          <Link component={RouterLink} to="/login" sx={{ color: 'primary.main', fontWeight: 700 }}>
+          <Link component={RouterLink} to="/login" sx={{ color: 'primary.main', fontWeight: 700, textShadow: '0 0 20px rgba(198, 241, 53, 0.6), 0 0 40px rgba(198, 241, 53, 0.5)', }}>
             {t('auth.login_now_link')}
           </Link>
         </Typography>
