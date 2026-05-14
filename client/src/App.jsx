@@ -9,8 +9,13 @@ import AuthSuccess from './pages/AuthSuccess';
 import LanguageSwitcher from './components/ui/LanguageSwitcher';
 import ThemeSwitcher from './components/ui/ThemeSwitcher';
 import { toastConfig } from './theme/toastConfig';
-import CoachDashboard from './pages/CoachDashboard/index';
-import Overview from './pages/CoachDashboard/Overview';
+import CoachDashboard from './pages/CoachDashboard/index.jsx';
+import Overview from './pages/CoachDashboard/Overview.jsx';
+import Clients from './pages/CoachDashboard/Clients.jsx';
+import Workouts from './pages/CoachDashboard/Workouts.jsx';
+import Nutrition from './pages/CoachDashboard/Nutrition.jsx';
+import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
+import AddClient from './pages/CoachDashboard/AddClient.jsx';
 
 
 function App() {
@@ -28,6 +33,12 @@ function App() {
         <Route path="/auth-success" element={<AuthSuccess />} />
         <Route path="/coach/dashboard" element={<CoachDashboard />}>
           <Route index element={<Navigate to="overview" />} />
+          <Route path="overview" element={<Overview />} />
+          <Route path="clients" element={<Clients />} />
+          <Route path="workouts" element={<Workouts />} />
+          <Route path="nutrition" element={<Nutrition />} />
+          <Route path="check-ins" element={<CheckIns />} />
+          <Route path="clients/add" element={<AddClient />} />
 
         </Route>
         <Route
