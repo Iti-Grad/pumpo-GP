@@ -2,7 +2,7 @@ import { Box, Typography, Container } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../context/LanguageContext';
 
-const brands = ['IRONPULSE', 'TITANFIT', 'COREBASE', 'LEVELUP', 'PUREPOWER', 'IRONPULSE', 'TITANFIT', 'COREBASE', 'LEVELUP', 'PUREPOWER'];
+const brands = ['PUMPO', 'TITANFIT', 'COREBASE', 'LEVELUP', 'PUREPOWER', 'PUMPO', 'TITANFIT', 'COREBASE', 'LEVELUP', 'PUREPOWER'];
 
 export default function SocialProof() {
   const { t } = useLanguage();
