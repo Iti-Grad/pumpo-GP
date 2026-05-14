@@ -28,8 +28,10 @@ import {
   Notifications as NotificationsIcon,
   Search as SearchIcon
 } from '@mui/icons-material';
+import { useLanguage } from '../../context/LanguageContext';
 
 const Nutrition = () => {
+  const { t, isRTL } = useLanguage();
   const theme = useTheme();
 
   const macros = [
@@ -59,12 +61,12 @@ const Nutrition = () => {
       }}>
         {/* Left Column: Macro & Micro Stats */}
         <Box sx={{ borderRight: `1px solid ${theme.palette.divider}`, p: 4, bgcolor: 'background.paper' }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1, letterSpacing: -0.5 }}>Daily Target</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500, mb: 4 }}>Macro-Cycle: Foundation I • Phase 2</Typography>
+          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1, letterSpacing: -0.5 }}>{t('daily_target')}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500, mb: 4 }}>{t('macro_cycle')}</Typography>
 
           <Box sx={{ mb: 5 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 2 }}>
-              <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', letterSpacing: 1 }}>CALORIES</Typography>
+              <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', letterSpacing: 1 }}>{t('calories')}</Typography>
               <Typography variant="h3" sx={{ fontWeight: 900, letterSpacing: -1 }}>2,850 kcal</Typography>
             </Box>
             <LinearProgress
@@ -113,16 +115,16 @@ const Nutrition = () => {
           }}>
             <CardContent sx={{ p: 3.5 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: 'primary.main', letterSpacing: 0.5 }}>Micronutrients</Typography>
+                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: 'primary.main', letterSpacing: 0.5 }}>{t('micronutrients')}</Typography>
                 <WaterIcon sx={{ color: 'primary.main', fontSize: 18 }} />
               </Box>
               <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
                 <Box>
-                  <Typography variant="caption" sx={{ opacity: 0.6, fontWeight: 800, display: 'block', mb: 1 }}>WATER</Typography>
+                  <Typography variant="caption" sx={{ opacity: 0.6, fontWeight: 800, display: 'block', mb: 1 }}>{t('water')}</Typography>
                   <Typography variant="h5" sx={{ fontWeight: 900 }}>4.5L</Typography>
                 </Box>
                 <Box>
-                  <Typography variant="caption" sx={{ opacity: 0.6, fontWeight: 800, display: 'block', mb: 1 }}>SODIUM</Typography>
+                  <Typography variant="caption" sx={{ opacity: 0.6, fontWeight: 800, display: 'block', mb: 1 }}>{t('sodium')}</Typography>
                   <Typography variant="h5" sx={{ fontWeight: 900 }}>2.3g</Typography>
                 </Box>
               </Box>
@@ -134,19 +136,19 @@ const Nutrition = () => {
         <Box sx={{ p: 4, bgcolor: 'background.default' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
             <Box>
-              <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -1 }}>Meal Plan Structure</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>Defining physiological demand and nutritional architecture.</Typography>
+              <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -1 }}>{t('meal_plan_structure')}</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>{t('defining_physiological_demand')}</Typography>
             </Box>
             <Box sx={{ display: 'flex', gap: 2 }}>
-              <Button variant="outlined" sx={{ borderRadius: 3, fontWeight: 800, px: 3, border: `1.5px solid ${theme.palette.divider}`, color: 'text.primary' }}>Save Draft</Button>
-              <Button variant="contained" startIcon={<PublishIcon />} sx={{ borderRadius: 3, fontWeight: 900, px: 3, bgcolor: 'primary.main', color: 'primary.contrastText', boxShadow: `0 8px 20px ${theme.palette.primary.main}40` }}>Deploy Plan</Button>
+              <Button variant="outlined" sx={{ borderRadius: 3, fontWeight: 800, px: 3, border: `1.5px solid ${theme.palette.divider}`, color: 'text.primary' }}>{t('save_draft')}</Button>
+              <Button variant="contained" startIcon={<PublishIcon />} sx={{ borderRadius: 3, fontWeight: 900, px: 3, gap: isRTL ? 3 : 1, bgcolor: 'primary.main', color: 'primary.contrastText', boxShadow: `0 8px 20px ${theme.palette.primary.main}40` }}>{t('deploy_plan')}</Button>
             </Box>
           </Box>
 
           <Paper sx={{ p: 0, borderRadius: 5, border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', overflow: 'hidden', mb: 4 }}>
             <Box sx={{ p: 3, bgcolor: 'background.default', borderBottom: `1px solid ${theme.palette.divider}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 900 }}>Meals Structure Builder</Typography>
-              <Button size="small" startIcon={<AddIcon />} sx={{ color: 'primary.main', fontWeight: 900 }}>Add Meal Slot</Button>
+              <Typography variant="subtitle1" sx={{ fontWeight: 900 }}>{t('meals_structure_builder')}</Typography>
+              <Button size="small" startIcon={<AddIcon />} sx={{ color: 'primary.main', fontWeight: 900, gap: isRTL ? 3 : 1 }}>{t('add_meal_slot')}</Button>
             </Box>
             <Box sx={{ p: 4, display: 'flex', flexDirection: 'column', gap: 4 }}>
               {meals.map((meal, i) => (
@@ -189,7 +191,7 @@ const Nutrition = () => {
           <Paper sx={{ borderRadius: 5, border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', overflow: 'hidden' }}>
             <Box sx={{ p: 2, borderBottom: `1px solid ${theme.palette.divider}`, display: 'flex', alignItems: 'center', gap: 2 }}>
               <EditIcon sx={{ fontSize: 18, color: 'text.secondary', ml: 1 }} />
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, flex: 1 }}>Coach's Nutritional Notes</Typography>
+              <Typography variant="subtitle2" sx={{ fontWeight: 900, flex: 1 }}>{t('coach_nutritional_notes')}</Typography>
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <IconButton size="small"><FormatBold fontSize="small" /></IconButton>
                 <IconButton size="small"><FormatItalic fontSize="small" /></IconButton>

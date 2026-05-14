@@ -273,7 +273,9 @@
         "fri": "جمعة",
         "sat": "سبت",
         "sun": "أحد"
-      }
+      },
+      "drop_exercise_here": "أسقط التمرين هنا",
+      "no_exercises_planned": "لا توجد تمارين مخططة"
     },
     "nutrition": {
       "plan_structure": "هيكل خطة الوجبات",
@@ -303,7 +305,9 @@
       "last_saved": "آخر حفظ: اليوم الساعة 02:45 مساءً",
       "auto_sync": "المزامنة التلقائية نشطة",
       "calories": "السعرات الحرارية",
-      "ratio": "نسبة"
+      "ratio": "نسبة",
+      "coach_nutritional_notes": "ملاحظات المدرب الغذائية",
+      "defining_physiological_demand": "تحديد الطلب الفسيولوجي والهندسة الغذائية."
     },
     "checkins": {
       "peak_phase": "الأسبوع 12: مراجعة مرحلة الذروة",

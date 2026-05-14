@@ -25,8 +25,9 @@ import {
   History as HistoryIcon,
   Notifications as NotificationsIcon
 } from '@mui/icons-material';
-
+import { useLanguage } from '../../context/LanguageContext';
 const Workouts = () => {
+  const { t, isRTL } = useLanguage();
   const theme = useTheme();
 
   const exercises = [
@@ -71,7 +72,7 @@ const Workouts = () => {
       }}>
         {/* Left Column: Exercise Library */}
         <Box sx={{ borderRight: `1px solid ${theme.palette.divider}`, p: 3, bgcolor: 'background.paper' }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1.5, letterSpacing: -0.5 }}>Exercise Library</Typography>
+          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1.5, letterSpacing: -0.5 }}>{t('exercise_library')}</Typography>
           <Box sx={{ display: 'flex', gap: 1, mb: 4 }}>
             {['Strength', 'Hypertrophy', 'Mobility'].map((type, i) => (
               <Chip
@@ -114,23 +115,23 @@ const Workouts = () => {
         <Box sx={{ p: 4, bgcolor: 'background.default' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
             <Box>
-              <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -1 }}>Weekly Periodization</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>Macro-Cycle: Foundation I • Week 3 of 12</Typography>
+              <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -1 }}>{t('weekly_periodization')}</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>{t('macro_cycle')}</Typography>
             </Box>
             <Box sx={{ display: 'flex', gap: 2 }}>
               <Button
                 variant="outlined"
                 startIcon={<SaveIcon />}
-                sx={{ fontWeight: 800, borderRadius: 3, border: `1.5px solid ${theme.palette.divider}`, color: 'text.primary' }}
+                sx={{ fontWeight: 800, borderRadius: 3, border: `1.5px solid ${theme.palette.divider}`, color: 'text.primary', gap: 1 }}
               >
-                Save as Template
+                {t('save_as_template')}
               </Button>
               <Button
                 variant="contained"
                 startIcon={<PublishIcon />}
-                sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 900, borderRadius: 3, px: 3 }}
+                sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 900, borderRadius: 3, px: 3, gap: 1 }}
               >
-                Publish Plan
+                {t('publish_plan')}
               </Button>
             </Box>
           </Box>
@@ -179,7 +180,7 @@ const Workouts = () => {
                           <Typography variant="subtitle2" sx={{ fontWeight: 900 }}>{w.name}</Typography>
                           <IconButton size="small" sx={{ color: 'error.main' }}><DeleteIcon sx={{ fontSize: 16 }} /></IconButton>
                         </Box>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2, fontWeight: 600 }}>Technique: {w.technique}</Typography>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2, fontWeight: 600 }}>{t('technique')}: {w.technique}</Typography>
 
                         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.5 }}>
                           {w.stats.map((stat, k) => (
@@ -204,7 +205,7 @@ const Workouts = () => {
                         '&:hover': { border: `2px dashed ${theme.palette.primary.main}`, bgcolor: 'transparent' }
                       }}
                     >
-                      + Drop Exercise Here
+                      + {t('drop_exercise_here')}
                     </Button>
                   </Box>
                 ) : (
@@ -219,16 +220,17 @@ const Workouts = () => {
                     gap: 2
                   }}>
                     <FitnessCenter sx={{ fontSize: 48, opacity: 0.1 }} />
-                    <Typography variant="body2" sx={{ fontWeight: 800, color: 'text.secondary', opacity: 0.5 }}>No Exercises Planned</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 800, color: 'text.secondary', opacity: 0.5 }}>{t('no_exercises_planned')}</Typography>
                     <Button
                       size="small"
                       sx={{
+                        gap: 1,
                         fontWeight: 900,
                         color: 'primary.main',
                         '&:hover': { bgcolor: 'primary.main', color: 'primary.contrastText' }
                       }}
                     >
-                      Add Session
+                      {t('add_session')}
                     </Button>
                   </Box>
                 )}

@@ -137,7 +137,10 @@
       "last_saved": "Last saved: Today at 02:45 PM",
       "auto_sync": "Auto-Sync Active",
       "calories": "CALORIES",
-      "ratio": "Ratio"
+      "ratio": "Ratio",
+      "coach_nutritional_notes": "Coach's Nutritional Notes",
+      "defining_physiological_demand": "Defining physiological demand and nutritional architecture.",
+      "meal_plan_structure": "Meal Plan Structure"
     },
     "checkins": {
       "peak_phase": "Week 12: Peak Phase Review",
