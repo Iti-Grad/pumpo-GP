@@ -33,11 +33,11 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
   ];
 
   const coachItems = [
-    { text: 'Overview', icon: <DashboardIcon />, path: '/coach/dashboard/overview' },
-    { text: 'Clients', icon: <PeopleIcon />, path: '/coach/dashboard/clients' },
-    { text: 'Workouts', icon: <FitnessCenterIcon />, path: '/coach/dashboard/workouts' },
-    { text: 'Nutrition', icon: <RestaurantIcon />, path: '/coach/dashboard/nutrition' },
-    { text: 'Check-ins', icon: <CheckInIcon />, path: '/coach/dashboard/check-ins' },
+    { text: t('sidebar.overview'), icon: <DashboardIcon />, path: '/coach/dashboard/overview' },
+    { text: t('sidebar.clients'), icon: <PeopleIcon />, path: '/coach/dashboard/clients' },
+    { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/coach/dashboard/workouts' },
+    { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/coach/dashboard/nutrition' },
+    { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/coach/dashboard/check-ins' },
   ];
 
   const menuItems = role === 'coach' ? coachItems : athleteItems;
@@ -60,7 +60,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
 
       <Box sx={{ px: 2, py: 1 }}>
         <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.5, letterSpacing: 1 }}>
-          PERFORMANCE ANALYTICS
+          {t('sidebar.performance_analytics')}
         </Typography>
       </Box>
 
@@ -83,10 +83,12 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
                 color: item.active ? 'primary.contrastText' : 'text.primary',
                 '&:hover': {
                   backgroundColor: item.active ? 'primary.main' : 'action.hover',
-                  borderLeft: !active ? '5px solid' : 'none',
+                  borderLeft: !active && !isRTL ? '5px solid' : 'none',
+                  borderRight: !active && isRTL ? '5px solid' : 'none',
                   borderColor: 'primary.main',
                 },
-                borderLeft: active ? '5px solid' : 'none',
+                borderLeft: active && !isRTL ? '5px solid' : 'none',
+                borderRight: active && isRTL ? '5px solid' : 'none',
                 borderColor: 'primary.main',
                 transition: 'all 0.2s ease'
 
