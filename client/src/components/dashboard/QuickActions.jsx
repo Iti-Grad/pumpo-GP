@@ -7,20 +7,21 @@ const QuickActions = ({ actions }) => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       {actions.map((action, index) => (
-        <Button 
+        <Button
           key={index}
-          fullWidth 
-          variant={action.variant || 'outlined'} 
+          fullWidth
+          variant={action.variant || 'outlined'}
           startIcon={action.icon}
           onClick={action.onClick}
-          sx={{ 
-            height: 50, 
-            borderRadius: 3, 
+          sx={{
+            height: 50,
+            borderRadius: 3,
             fontWeight: 800,
             letterSpacing: 1,
             fontSize: '0.75rem',
             justifyContent: 'flex-start',
             px: 3,
+            gap: 2,
             ...(action.variant === 'contained' ? {
               bgcolor: 'primary.main',
               color: 'primary.contrastText',
