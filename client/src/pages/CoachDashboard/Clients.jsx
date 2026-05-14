@@ -6,7 +6,10 @@ import ClientTable from '../../components/dashboard/ClientTable.jsx';
 import DashboardSection from '../../components/dashboard/DashboardSection.jsx';
 import AddClientModal from '../../components/coach/AddClientModal.jsx';
 
+import { useNavigate } from 'react-router-dom';
+
 const Clients = () => {
+  const navigate = useNavigate();
   const [tab, setTab] = React.useState(0);
   const [modalOpen, setModalOpen] = React.useState(false);
   const theme = useTheme();
@@ -35,7 +38,7 @@ const Clients = () => {
         <Button
           variant="contained"
           startIcon={<AddIcon />}
-          onClick={() => setModalOpen(true)}
+          onClick={() => navigate('/coach/dashboard/clients/add')}
           sx={{
             bgcolor: 'primary.main',
             fontWeight: 800,

@@ -6,8 +6,11 @@ import ActivityList from '../../components/dashboard/ActivityList';
 import QuickActions from '../../components/dashboard/QuickActions';
 import DashboardSection from '../../components/dashboard/DashboardSection';
 
+import { useNavigate } from 'react-router-dom';
+
 const Overview = () => {
   const theme = useTheme();
+  const navigate = useNavigate();
 
   const stats = [
     { title: 'Active Clients', value: '48', trend: '+12%', progress: 45 },
@@ -22,7 +25,7 @@ const Overview = () => {
   ];
 
   const actions = [
-    { label: 'Onboard New Client', icon: <AddIcon />, variant: 'contained' },
+    { label: 'Onboard New Client', icon: <AddIcon />, variant: 'contained', onClick: () => navigate('/coach/dashboard/clients/add') },
     { label: 'Schedule Workout', icon: <CalendarToday /> },
     { label: 'Generate Report', icon: <Assessment /> }
   ];
