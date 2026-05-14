@@ -24,7 +24,7 @@ function useCountUp(target, isInView, duration = 1500) {
 }
 
 export default function WorkoutLoggingSection() {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const volumeRef = useRef(null);
   const isInView = useInView(volumeRef, { once: true, margin: '-80px' });
   const count = useCountUp(8450, isInView);
@@ -36,9 +36,12 @@ export default function WorkoutLoggingSection() {
   ];
 
   return (
-    <Box sx={{ py: { xs: 10, md: 15 }, bgcolor: '#0A0A0A', borderTop: '1px solid rgba(255,255,255,0.03)' }}>
+    <Box dir={isRTL ? 'rtl' : 'ltr'} sx={{ py: { xs: 10, md: 15 }, bgcolor: '#0A0A0A', borderTop: '1px solid rgba(255,255,255,0.03)' }}>
       <Container maxWidth="lg">
-        <Stack direction={{ xs: 'column-reverse', md: 'row' }} spacing={8} sx={{ alignItems: 'center', gap: 3 }}>
+        <Stack
+          direction={{ xs: 'column-reverse', md: isRTL ? 'row' : 'row' }}
+          sx={{ alignItems: 'center', gap: { xs: 6, md: 12 } }}
+        >
 
           {/* Left — Card */}
           <MotionBox

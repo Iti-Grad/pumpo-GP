@@ -25,7 +25,7 @@ function useTypingEffect(text, isInView, speed = 35) {
 }
 
 export default function SocialFeedSection() {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const typingRef = useRef(null);
   const isInView = useInView(typingRef, { once: true, margin: '-80px' });
   const fullText = t('landing.social_feed.coach_caption');
@@ -37,9 +37,13 @@ export default function SocialFeedSection() {
   ];
 
   return (
-    <Box sx={{ py: { xs: 10, md: 15 }, bgcolor: '#0A0A0A', borderTop: '1px solid rgba(255,255,255,0.03)' }}>
+    <Box dir={isRTL ? 'rtl' : 'ltr'} sx={{ py: { xs: 10, md: 15 }, bgcolor: '#0A0A0A', borderTop: '1px solid rgba(255,255,255,0.03)' }}>
       <Container maxWidth="lg">
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={8} sx={{ alignItems: 'center', gap: 3 }}>
+        <Stack
+          direction={{ xs: 'column', md: isRTL ? 'row' : 'row' }}
+          spacing={8}
+          sx={{ alignItems: 'center', gap: { xs: 6, md: 12 } }}
+        >
 
           {/* Left — Text */}
           <MotionBox

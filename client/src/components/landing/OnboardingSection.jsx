@@ -23,8 +23,8 @@ export default function OnboardingSection() {
     <Box dir={isRTL ? 'rtl' : 'ltr'} sx={{ py: { xs: 10, md: 15 }, bgcolor: '#0A0A0A' }}>
       <Container maxWidth="lg">
         <Stack
-          direction={{ xs: 'column', md: isRTL ? 'row-reverse' : 'row' }}
-          sx={{ alignItems: 'center', gap: 6 }}
+          direction={{ xs: 'column', md: isRTL ? 'row' : 'row' }}
+          sx={{ alignItems: 'center', gap: { xs: 6, md: 12 } }}
         >
 
           {/* Text */}
