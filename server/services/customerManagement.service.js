@@ -25,7 +25,7 @@ export class CustomerManagementService {
         return await User.paginate(query, {
             page,
             limit,
-            select: "fullName email avatar status planType lastActivityAt performanceScore",
+            select: "fullName email avatar status planType lastActivityAt performanceScore createdAt updatedAt",
             sort: { lastActivityAt: -1 }
         });
     }

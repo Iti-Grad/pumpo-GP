@@ -13,13 +13,13 @@ export class ExportService {
 
         const headers = ["Full Name", "Email", "Status", "Plan Type", "Last Activity", "Performance Score", "Joined Date"];
         const rows = customers.map(c => [
-            c.fullName,
-            c.email,
-            c.status,
-            c.planType,
+            c.fullName || "N/A",
+            c.email || "N/A",
+            c.status || "ACTIVE",
+            c.planType || "FREE",
             c.lastActivityAt ? new Date(c.lastActivityAt).toISOString() : "N/A",
             c.performanceScore || 0,
-            new Date(c.createdAt).toISOString()
+            c.createdAt ? new Date(c.createdAt).toISOString() : "N/A"
         ]);
 
         const csvContent = [

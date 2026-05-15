@@ -30,9 +30,9 @@ export class CustomerLogService {
         if (!customer) throw new ApiError(404, "Customer not found");
 
         const [latestWorkout, latestNutrition, latestScore] = await Promise.all([
-            WorkoutLog.findOne({ userId: customerId }).sort("-date").lean(),
-            NutritionLog.findOne({ userId: customerId }).sort("-date").lean(),
-            AdherenceScore.findOne({ userId: customerId }).sort("-weekStartDate").lean()
+            WorkoutLog.findOne({ userId: customerId }).sort("-date"),
+            NutritionLog.findOne({ userId: customerId }).sort("-date"),
+            AdherenceScore.findOne({ userId: customerId }).sort("-weekStartDate")
         ]);
 
         return {

@@ -32,6 +32,18 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
 });
 
 /**
+ * @description Fetch a unified feed of recent actions across all customers
+ * @route GET /api/v1/coach/recent-activity
+ */
+const getRecentActivity = asyncHandler(async (req, res) => {
+    const activity = await AnalyticsService.getRecentActivity(req.user._id);
+
+    return res.status(200).json(
+        new ApiResponse(200, activity, "Recent activity fetched successfully")
+    );
+});
+
+/**
  * @description Export customer list to CSV
  * @route GET /api/v1/coach/export-customers
  */

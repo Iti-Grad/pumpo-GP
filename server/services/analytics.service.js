@@ -5,6 +5,7 @@ import { AdherenceScore } from "../models/Score.model.js";
 import Payment from "../models/Payment.model.js";
 import { Notification } from "../models/Notification.model.js";
 import mongoose from "mongoose";
+import { formatDate } from "../utils/SchemaHelper.js";
 
 export class AnalyticsService {
     /**
@@ -12,7 +13,7 @@ export class AnalyticsService {
      */
     static async getCoachDashboardStats(coachId) {
         const coachObjectId = new mongoose.Types.ObjectId(coachId);
-        
+
         const now = new Date();
         const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
         const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
@@ -42,7 +43,7 @@ export class AnalyticsService {
         const activeCount = clientStats[0].activeCount[0]?.count || 0;
         const inactiveCount = clientStats[0].inactiveCount[0]?.count || 0;
         const growthData = clientStats[0].growth[0] || { currentMonth: 0, previousMonth: 0 };
-        
+
         let growthPercentage = 0;
         if (growthData.previousMonth > 0) {
             growthPercentage = ((growthData.currentMonth - growthData.previousMonth) / growthData.previousMonth) * 100;
@@ -72,7 +73,7 @@ export class AnalyticsService {
             }
         ]);
 
-        const averageAdherence = adherenceStats.length > 0 
+        const averageAdherence = adherenceStats.length > 0
             ? ((adherenceStats[0].avgWorkout + adherenceStats[0].avgNutrition) / 2)
             : 0;
 
@@ -116,7 +117,7 @@ export class AnalyticsService {
      */
     static async getCustomerProgress(customerId, period = "weekly") {
         const customerObjectId = new mongoose.Types.ObjectId(customerId);
-        
+
         let groupFormat;
         switch (period) {
             case "daily": groupFormat = "%Y-%m-%d"; break;
@@ -141,7 +142,7 @@ export class AnalyticsService {
                 {
                     $group: {
                         _id: { $dateToString: { format: groupFormat, date: "$date" } },
-                        avgWeight: { $avg: { $avg: "$exercises.weight" } } 
+                        avgWeight: { $avg: { $avg: "$exercises.weight" } }
                     }
                 },
                 { $sort: { "_id": 1 } }
@@ -157,7 +158,7 @@ export class AnalyticsService {
     static async getRecentActivity(coachId) {
         const limit = 20;
         const coachObjectId = new mongoose.Types.ObjectId(coachId);
-        
+
         const [workouts, nutrition, payments, notifications] = await Promise.all([
             WorkoutLog.find({ coachId }).sort("-createdAt").limit(limit).populate("userId", "fullName username").lean(),
             NutritionLog.find({ coachId }).sort("-createdAt").limit(limit).populate("userId", "fullName username").lean(),
@@ -172,6 +173,7 @@ export class AnalyticsService {
                 type: "workout",
                 content: `Completed ${w.exercises?.[0]?.exerciseName || 'session'} workout.`,
                 timestamp: w.createdAt,
+                timestampReadable: formatDate(w.createdAt),
                 status: w.status
             })),
             ...nutrition.map(n => ({
@@ -180,6 +182,7 @@ export class AnalyticsService {
                 type: "nutrition",
                 content: `Logged macros: ${n.totalDailyCalories || 0} kcal.`,
                 timestamp: n.createdAt,
+                timestampReadable: formatDate(n.createdAt),
                 status: n.status
             })),
             ...payments.map(p => ({
@@ -188,6 +191,7 @@ export class AnalyticsService {
                 type: "payment",
                 content: `Subscription payment of $${p.amount} received.`,
                 timestamp: p.createdAt,
+                timestampReadable: formatDate(p.createdAt),
                 status: p.status
             })),
             ...notifications.map(n => ({
@@ -196,6 +200,7 @@ export class AnalyticsService {
                 type: "notification",
                 content: n.message,
                 timestamp: n.createdAt,
+                timestampReadable: formatDate(n.createdAt),
                 status: n.isRead ? "read" : "unread"
             }))
         ];
