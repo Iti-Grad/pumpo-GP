@@ -27,8 +27,8 @@ const StatCard = ({ title, value, trend, progress, color }) => {
               size="small"
               icon={trend.startsWith('+') ? <TrendingUp sx={{ fontSize: 14 }} /> : <TrendingDown sx={{ fontSize: 14 }} />}
               sx={{
-                bgcolor: trend.startsWith('+') ? 'success.light' : 'error.light',
-                color: trend.startsWith('+') ? 'success.dark' : 'error.dark',
+                bgcolor: trend.startsWith('+') ? 'rgba(198,241,53,0.15)' : trend.startsWith('-') ? 'error.light' : 'rgba(255,255,255,0.08)',
+                color: trend.startsWith('+') ? '#C6F135' : trend.startsWith('-') ? 'error.dark' : 'text.secondary',
                 fontWeight: 700,
                 fontSize: '0.65rem',
                 height: 20,
