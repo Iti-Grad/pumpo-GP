@@ -10,10 +10,11 @@ import {
   HelpOutlineOutlined as HelpOutlineIcon,
   Logout as LogoutIcon,
   ChevronLeft as ChevronLeftIcon,
-  ChevronRight as ChevronRightIcon
+  ChevronRight as ChevronRightIcon,
+  People as PeopleIcon,
 } from '@mui/icons-material';
 
-const SIDEBAR_WIDTH = 240; // Slightly smaller for better fit on laptops
+const SIDEBAR_WIDTH = 200;
 
 export default function Sidebar({ isOpen, onClose, isMobile }) {
   const { t, isRTL } = useLanguage();
@@ -25,13 +26,13 @@ export default function Sidebar({ isOpen, onClose, isMobile }) {
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon /> },
     { text: t('sidebar.progress'), icon: <ShowChartIcon /> },
     { text: t('sidebar.analytics'), icon: <AnalyticsIcon /> },
+    { text: t('sidebar.community'), icon: <PeopleIcon /> },
   ];
 
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
-      {/* Logo Area */}
-      <Box sx={{ p: { xs: 2, lg: 2.5 }, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 900, fontStyle: 'italic', letterSpacing: 1, fontSize: '1.1rem' }}>
+      <Box sx={{ p: { xs: 1.5, lg: 2 }, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 900, fontStyle: 'italic', letterSpacing: 1, fontSize: '0.8rem' }}>
           PUMPO
         </Typography>
         {isMobile && (
@@ -43,16 +44,15 @@ export default function Sidebar({ isOpen, onClose, isMobile }) {
 
       <Divider sx={{ mx: 2, opacity: 0.1 }} />
 
-      {/* Navigation List */}
-      <List sx={{ px: 1.5, py: 1.5, flex: 1 }}>
+      <List sx={{ px: 1, py: 1, flex: 1 }}>
         {menuItems.map((item) => (
-          <ListItem 
-            button 
+          <ListItem
+            button
             key={item.text}
             sx={{
-              borderRadius: 1.5,
-              mb: 0.5,
-              py: 1, // Slightly tighter vertical spacing
+              borderRadius: 1,
+              mb: 0.3,
+              py: 0.75,
               backgroundColor: item.active ? 'primary.main' : 'transparent',
               color: item.active ? 'primary.contrastText' : 'text.primary',
               '&:hover': {
@@ -61,12 +61,12 @@ export default function Sidebar({ isOpen, onClose, isMobile }) {
               transition: 'all 0.2s ease'
             }}
           >
-            <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}>
+            <ListItemIcon sx={{ color: 'inherit', minWidth: 32 }}>
               {item.icon}
             </ListItemIcon>
-            <ListItemText 
-              primary={item.text} 
-              primaryTypographyProps={{ fontSize: 13, fontWeight: item.active ? 700 : 500, letterSpacing: 0.3 }}
+            <ListItemText
+              primary={item.text}
+              primaryTypographyProps={{ fontSize: 10, fontWeight: item.active ? 700 : 500, letterSpacing: 0.2 }}
               sx={{ textAlign: isRTL ? 'right' : 'left' }}
             />
           </ListItem>
@@ -75,28 +75,27 @@ export default function Sidebar({ isOpen, onClose, isMobile }) {
 
       <Divider sx={{ mx: 2, opacity: 0.1 }} />
 
-      {/* Bottom Actions */}
-      <Box sx={{ p: 1.5 }}>
-        <List sx={{ mb: 1 }}>
-          <ListItem button sx={{ borderRadius: 1.5, color: 'text.secondary', mb: 0.2, py: 0.8 }}>
-            <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}><HelpOutlineIcon sx={{ fontSize: 18 }} /></ListItemIcon>
-            <ListItemText sx={{ textAlign: isRTL ? 'right' : 'left' }} primary={t('sidebar.support')} primaryTypographyProps={{ fontSize: 12 }} />
+      <Box sx={{ p: 1.25 }}>
+        <List sx={{ mb: 0.75 }}>
+          <ListItem button sx={{ borderRadius: 1, color: 'text.secondary', mb: 0.15, py: 0.6 }}>
+            <ListItemIcon sx={{ color: 'inherit', minWidth: 32 }}><HelpOutlineIcon sx={{ fontSize: 16 }} /></ListItemIcon>
+            <ListItemText sx={{ textAlign: isRTL ? 'right' : 'left' }} primary={t('sidebar.support')} primaryTypographyProps={{ fontSize: 9 }} />
           </ListItem>
-          <ListItem button sx={{ borderRadius: 1.5, color: 'error.main', py: 0.8 }}>
-            <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}><LogoutIcon sx={{ fontSize: 18 }} /></ListItemIcon>
-            <ListItemText sx={{ textAlign: isRTL ? 'right' : 'left' }} primary={t('sidebar.logout')} primaryTypographyProps={{ fontSize: 12 }} />
+          <ListItem button sx={{ borderRadius: 1, color: 'error.main', py: 0.6 }}>
+            <ListItemIcon sx={{ color: 'inherit', minWidth: 32 }}><LogoutIcon sx={{ fontSize: 16 }} /></ListItemIcon>
+            <ListItemText sx={{ textAlign: isRTL ? 'right' : 'left' }} primary={t('sidebar.logout')} primaryTypographyProps={{ fontSize: 9 }} />
           </ListItem>
         </List>
 
-        <Button 
-          fullWidth 
-          variant="contained" 
+        <Button
+          fullWidth
+          variant="contained"
           color="primary"
-          sx={{ 
-            py: 1.2, 
+          sx={{
+            py: 0.85,
             fontWeight: 700,
-            borderRadius: 1.5,
-            fontSize: '0.8rem',
+            borderRadius: 1,
+            fontSize: '0.65rem',
             boxShadow: 'none',
             '&:hover': { boxShadow: 'none', bgcolor: 'primary.dark' }
           }}
@@ -131,9 +130,9 @@ export default function Sidebar({ isOpen, onClose, isMobile }) {
         anchor={isRTL ? 'right' : 'left'}
         sx={{
           display: { xs: 'none', md: 'block' },
-          '& .MuiDrawer-paper': { 
-            boxSizing: 'border-box', 
-            width: SIDEBAR_WIDTH, 
+          '& .MuiDrawer-paper': {
+            boxSizing: 'border-box',
+            width: SIDEBAR_WIDTH,
             borderRight: isRTL ? 'none' : '1px solid',
             borderLeft: isRTL ? '1px solid' : 'none',
             borderColor: 'divider'
