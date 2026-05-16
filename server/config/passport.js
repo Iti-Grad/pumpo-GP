@@ -1,6 +1,6 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
-import { User } from '../models/User.js';
+import { User } from '../models/User.model.js';
 import { AuthService } from '../services/auth.service.js';
 
 const configurePassport = () => {

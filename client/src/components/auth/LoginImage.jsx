@@ -2,6 +2,7 @@ import { Box, Typography } from '@mui/material';
 import { useThemeMode } from '../../context/ThemeContext';
 import athleteImgDark from '../../assets/athlete.webp';
 import athleteImgLight from '../../assets/athlete-light.webp';
+import { Link as RouterLink } from 'react-router-dom';
 
 export default function LoginImage() {
   const { mode } = useThemeMode();
@@ -27,7 +28,19 @@ export default function LoginImage() {
           : 'linear-gradient(to right, rgba(255,255,255,0.1), rgba(255,255,255,0.4))',
       }} />
       <Box sx={{ position: 'absolute', bottom: 32, left: 32 }}>
-        <Typography sx={{ color: 'primary.dark', fontStyle: 'italic', fontWeight: 900, fontSize: '2rem' }}>
+        <Typography
+          component={RouterLink}
+          to="/landing"
+          sx={{
+            color: 'primary.dark',
+            fontStyle: 'italic',
+            fontWeight: 900,
+            fontSize: '2rem',
+            textDecoration: 'none',
+            cursor: 'pointer',
+            textShadow: '0 0 20px rgba(198, 241, 53, 0.6), 0 0 40px rgba(198, 241, 53, 0.5)',
+          }}
+        >
           Pumpo
         </Typography>
         <Typography sx={{ color: mode === 'dark' ? '#fff' : '#111', fontWeight: 700, letterSpacing: '2px', fontSize: '0.75rem' }}>

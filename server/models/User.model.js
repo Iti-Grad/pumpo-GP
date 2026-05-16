@@ -1,6 +1,8 @@
 import mongoose, { Schema } from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
 const addressSchema = new Schema({
     addressLine1: { type: String, required: true },
@@ -31,8 +33,7 @@ const userSchema = new Schema(
             index: true
         },
         phoneNumber: {
-            type: String,
-            index: true
+            type: String
         },
         fullName: {
             type: String,
@@ -57,6 +58,11 @@ const userSchema = new Schema(
             enum: ["Customer", "Coach", "Admin"],
             default: "Customer"
         },
+        coachId: {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+            index: true
+        },
         addresses: [addressSchema],
         refreshToken: {
             type: String
@@ -69,6 +75,12 @@ const userSchema = new Schema(
         emailVerificationExpiry: Date,
         passwordResetToken: String,
         passwordResetExpiry: Date,
+        age: { type: Number },
+        weight: { type: Number }, // in kg
+        height: { type: Number }, // in cm
+        gender: { type: String, enum: ["Male", "Female", "Other"] },
+        medicalConditions: { type: String },
+        goals: { type: String },
         isDeleted: {
             type: Boolean,
             default: false,
@@ -85,6 +97,9 @@ const userSchema = new Schema(
     }
 );
 
+applyGlobalTransform(userSchema);
+
+userSchema.plugin(mongoosePaginate);
 userSchema.pre("save", async function () {
     if (!this.isModified("password")) return;
     this.password = await bcrypt.hash(this.password, 10);
@@ -93,7 +108,6 @@ userSchema.pre("save", async function () {
 userSchema.methods.isPasswordCorrect = async function (password) {
     return await bcrypt.compare(password, this.password);
 };
-
 userSchema.methods.generateAccessToken = function () {
     return jwt.sign(
         {
