@@ -2,7 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import MainLayout from './components/layout/MainLayout';
-
+import Community from './pages/Community';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/VerifyEmail';
@@ -12,7 +12,6 @@ import ThemeSwitcher from './components/ui/ThemeSwitcher';
 import { toastConfig } from './theme/toastConfig';
 
 function App() {
-
   return (
     <>
       <ThemeSwitcher />
@@ -35,6 +34,7 @@ function App() {
             </MainLayout>
           }
         />
+        <Route path="/community" element={<Community />} />
       </Routes>
     </>
   );
