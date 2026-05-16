@@ -9,7 +9,7 @@ export default function Footer() {
     <Box
       component="footer"
       sx={{
-        py: 3,
+        py: 1.5,
         px: 2,
         mt: 'auto',
         backgroundColor: 'background.paper',
@@ -24,21 +24,21 @@ export default function Footer() {
             flexDirection: { xs: 'column', md: 'row' },
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: 2,
+            gap: 1.5,
           }}
         >
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
             © {currentYear} <span style={{ color: 'var(--mui-palette-primary-main)', fontWeight: 700 }}>PUMPO</span>. {t('footer.all_rights_reserved')}
           </Typography>
 
-          <Box sx={{ display: 'flex', gap: 3 }}>
-            <Link href="#" underline="none" variant="body2" sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}>
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Link href="#" underline="none" variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem', '&:hover': { color: 'primary.main' } }}>
               {t('footer.privacy_policy')}
             </Link>
-            <Link href="#" underline="none" variant="body2" sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}>
+            <Link href="#" underline="none" variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem', '&:hover': { color: 'primary.main' } }}>
               {t('footer.terms_of_service')}
             </Link>
-            <Link href="#" underline="none" variant="body2" sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}>
+            <Link href="#" underline="none" variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem', '&:hover': { color: 'primary.main' } }}>
               {t('footer.contact_us')}
             </Link>
           </Box>
