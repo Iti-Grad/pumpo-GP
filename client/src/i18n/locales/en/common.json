@@ -71,7 +71,8 @@
     "analytics": "ANALYTICS",
     "support": "SUPPORT",
     "logout": "LOGOUT",
-    "start_session": "START SESSION"
+    "start_session": "START SESSION",
+    "community": "Community"
   },
   "tagline": "YOUR FITNESS JOURNEY STARTS HERE",
   "zod": {
@@ -197,6 +198,50 @@
       "never": "never",
       "map": "map",
       "set": "set"
+    }
+  },
+  "community": {
+    "create_post": {
+      "placeholder": "Share your progress...",
+      "photo": "Photo",
+      "emoji": "Emoji",
+      "post": "POST"
+    },
+    "coaching_widget": {
+      "title": "COACHING INSIGHT",
+      "headline": "Mindset Over Matter",
+      "description": "The secret of any athlete is where the mental engine is built. When the body screams to stop, the elite mind pushes forward.",
+      "coach_name": "Coach Alex Vance",
+      "read_full": "READ FULL INSIGHT"
+    },
+    "stats_widget": {
+      "title": "GLOBAL PULSE",
+      "stats": {
+        "global_pulse": "Global Pulse",
+        "active_entries": "Active Entries",
+        "elite_engaged": "Elite Engaged (3h)",
+        "avg_heart_rate": "Avg Hterm Rank"
+      },
+      "challenges_title": "ACTIVE CHALLENGES",
+      "challenges": {
+        "challenge1_name": "Iron Lungs 30k",
+        "challenge1_desc": "Run 30k this month",
+        "challenge2_name": "Vertical Velocity",
+        "challenge2_desc": "Climb 1km total"
+      }
+    },
+    "posts": {
+      "minutes_ago": "Minutes Ago",
+      "post1": {
+        "name": "Marcus Chen",
+        "time": "5",
+        "text": "Finally broke the 4 minute barrier on my 1500m split. The high altitude training block is paying dividends. Fueling is dialed in. 🔥"
+      },
+      "post2": {
+        "name": "Sarah Smith",
+        "time": "20",
+        "text": "Never underestimate the power of mobility. Today's active recovery focused on hips and thoracic spine opening. Ready for the heavy loads tomorrow."
+      }
     }
   }
 }
