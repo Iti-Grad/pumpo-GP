@@ -50,28 +50,26 @@ const handleLogout = async () => {
         zIndex: (theme) => theme.zIndex.appBar,
       }}
     >
-      <Toolbar sx={{ justifyContent: 'space-between', gap: 2 }}>
-        {/* Left Side: Menu Toggle + Breadcrumb */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
+      <Toolbar sx={{ justifyContent: 'space-between', gap: 0.75, minHeight: '48px', py: 0.25, px: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.2, sm: 0.5 } }}>
           <IconButton
             color="inherit"
             aria-label="open drawer"
             edge="start"
             onClick={onMenuClick}
-            sx={{ display: { md: 'none' } }}
+            sx={{ display: { md: 'none' }, padding: '4px' }}
           >
-            <MenuIcon />
+            <MenuIcon sx={{ fontSize: '18px' }} />
           </IconButton>
 
           <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-            <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500, fontSize: '0.8rem' }}>
               {t('navbar.dashboard')} / <span style={{ color: 'var(--mui-palette-primary-main)', fontWeight: 700 }}>{t('navbar.performance_view')}</span>
             </Typography>
           </Box>
         </Box>
 
-        {/* Center: Search (Hidden on mobile) */}
-        <Box sx={{ flex: 1, maxWidth: 400, display: { xs: 'none', md: 'block' } }}>
+        <Box sx={{ flex: 1, maxWidth: 250, display: { xs: 'none', md: 'block' } }}>
           <TextField
             fullWidth
             size="small"
@@ -80,15 +78,17 @@ const handleLogout = async () => {
               input: {
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+                    <SearchIcon fontSize="small" sx={{ color: 'text.secondary', fontSize: '16px' }} />
                   </InputAdornment>
                 ),
               },
             }}
             sx={{ 
               '& .MuiOutlinedInput-root': {
-                borderRadius: 2,
+                borderRadius: 1.5,
                 backgroundColor: 'background.default',
+                padding: '4px 8px',
+                fontSize: '12px',
                 '& fieldset': { borderColor: 'transparent' },
               }
             }}
@@ -96,55 +96,54 @@ const handleLogout = async () => {
         </Box>
 
         {/* Right Side: Actions */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.2, sm: 0.5 } }}>
           <Tooltip title={lang === 'en' ? 'العربية' : 'English'}>
-            <IconButton onClick={onToggleLang} color="inherit">
-              <LanguageIcon fontSize="small" />
+            <IconButton onClick={onToggleLang} color="inherit" sx={{ padding: '4px' }}>
+              <LanguageIcon sx={{ fontSize: '18px' }} />
             </IconButton>
           </Tooltip>
 
           <Tooltip title={mode === 'dark' ? t('navbar.tooltips.light_mode') : t('navbar.tooltips.dark_mode')}>
-            <IconButton onClick={onToggleMode} color="inherit">
-              {mode === 'dark' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+            <IconButton onClick={onToggleMode} color="inherit" sx={{ padding: '4px' }}>
+              {mode === 'dark' ? <LightModeIcon sx={{ fontSize: '18px' }} /> : <DarkModeIcon sx={{ fontSize: '18px' }} />}
             </IconButton>
           </Tooltip>
 
-          <IconButton color="inherit" sx={{ display: { xs: 'none', sm: 'flex' } }}>
-            <NotificationsNoneIcon fontSize="small" />
+          <IconButton color="inherit" sx={{ display: { xs: 'none', sm: 'flex' }, padding: '4px' }}>
+            <NotificationsNoneIcon sx={{ fontSize: '18px' }} />
           </IconButton>
 
-          {/* User Profile */}
           <Box
             onClick={handleMenuOpen}
             sx={{ 
               display: 'flex', 
               alignItems: 'center', 
-              gap: 1, 
+              gap: 0.3, 
               cursor: 'pointer',
-              ml: isRTL ? 0 : 1,
-              mr: isRTL ? 1 : 0,
-              p: 0.5,
-              borderRadius: 2,
+              ml: isRTL ? 0 : 0.3,
+              mr: isRTL ? 0.3 : 0,
+              p: 0.2,
+              borderRadius: 1,
               '&:hover': { bgcolor: 'action.hover' }
             }}
           >
             <Avatar 
               sx={{ 
-                width: 32, 
-                height: 32, 
+                width: 24, 
+                height: 24, 
                 bgcolor: 'primary.main',
                 color: 'primary.contrastText',
-                fontSize: 14,
+                fontSize: 10,
                 fontWeight: 700
               }}
             >
               E
             </Avatar>
-            <Box sx={{ display: { xs: 'none', lg: 'block' } }}>
-              <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', lineHeight: 1 }}>
-                ELITE_01
+            <Box sx={{ display: { xs: 'none', lg: 'block' }, gap: 0 }}>
+              <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', lineHeight: 1, fontSize: '0.65rem' }}>
+                ELITE
               </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 10 }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.6rem' }}>
                 Athlete
               </Typography>
             </Box>
