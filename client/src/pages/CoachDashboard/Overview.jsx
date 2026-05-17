@@ -23,6 +23,7 @@ import QuickActions from '../../components/dashboard/QuickActions';
 import DashboardSection from '../../components/dashboard/DashboardSection';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
@@ -70,7 +71,7 @@ const Overview = () => {
   ];
 
   const topAthletes = [
-    { initials: 'JH', name: 'Jordan Hayes', metric: '115% intensity', color: '#C6F135' },
+    { initials: 'JH', name: 'Jordan Hayes', metric: '115% intensity', color: getAccentColor(isDark) },
     { initials: 'SM', name: 'Sarah Miller',  metric: '95% adherence',  color: '#3b82f6' },
     { initials: 'MC', name: 'Marcus Chen',   metric: '88% completion', color: '#f59e0b' },
   ];
@@ -102,8 +103,8 @@ const Overview = () => {
               width: 7,
               height: 7,
               borderRadius: '50%',
-              bgcolor: '#C6F135',
-              boxShadow: '0 0 8px rgba(198,241,53,0.8)',
+              bgcolor: getAccentColor(isDark),
+              boxShadow: `0 0 8px ${getAccentColor(isDark)}`,
               animation: 'pulse 2s infinite',
               '@keyframes pulse': {
                 '0%, 100%': { opacity: 1 },
@@ -117,7 +118,7 @@ const Overview = () => {
               fontWeight: 800,
               fontSize: '0.62rem',
               letterSpacing: 2,
-              color: '#C6F135',
+              color: getAccentColor(isDark),
               fontFamily: FONT,
               textTransform: 'uppercase',
             }}
@@ -161,6 +162,7 @@ const Overview = () => {
           {/* Top Performers */}
           <Box
             sx={{
+              ...getGlowStripe(isDark),
               mt: 3,
               p: 2.5,
               border: '1px solid rgba(198,241,53,0.1)',
@@ -250,8 +252,8 @@ const Overview = () => {
           >
             <CardContent sx={{ p: 2.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                <Box sx={{ p: 0.7, bgcolor: '#C6F135', borderRadius: 1.5, display: 'flex' }}>
-                  <BoltIcon sx={{ color: '#0A0A0A', fontSize: 16 }} />
+                <Box sx={{ p: 0.7, bgcolor: getAccentColor(isDark), borderRadius: 1.5, display: 'flex' }}>
+                  <BoltIcon sx={{ color: isDark ? '#0A0A0A' : 'white', fontSize: 16 }} />
                 </Box>
                 <Typography
                   variant="subtitle2"
@@ -261,7 +263,7 @@ const Overview = () => {
                     fontSize: '0.65rem',
                     fontFamily: FONT,
                     textTransform: 'uppercase',
-                    color: '#C6F135',
+                    color: getAccentColor(isDark),
                   }}
                 >
                   {t('coach.overview.priority_target')}
@@ -277,7 +279,7 @@ const Overview = () => {
                 endIcon={isRTL ? <ChevronLeft sx={{ fontSize: 14 }} /> : <ChevronRight sx={{ fontSize: 14 }} />}
                 sx={{
                   mt: 2,
-                  color: '#C6F135',
+                  color: isDark ? getAccentColor(isDark) : 'white',
                   fontWeight: 800,
                   fontSize: '0.65rem',
                   letterSpacing: 1.5,

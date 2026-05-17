@@ -11,7 +11,8 @@ import {
   IconButton,
   Avatar,
   useTheme,
-  TextField
+  TextField,
+  Divider,
 } from '@mui/material';
 import {
   Save as SaveIcon,
@@ -24,162 +25,361 @@ import {
   FormatItalic,
   FormatListBulleted,
   Link as LinkIcon,
-  History as HistoryIcon,
-  Notifications as NotificationsIcon,
-  Search as SearchIcon
 } from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';
+import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
+
+const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+
+const SectionLabel = ({ children, sx = {} }) => (
+  <Typography
+    variant="caption"
+    sx={{
+      fontWeight: 800,
+      color: 'text.disabled',
+      letterSpacing: 2.5,
+      fontSize: '0.62rem',
+      fontFamily: FONT,
+      textTransform: 'uppercase',
+      display: 'block',
+      mb: 1.5,
+      ...sx,
+    }}
+  >
+    {children}
+  </Typography>
+);
 
 const Nutrition = () => {
   const { t, isRTL } = useLanguage();
   const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
 
   const macros = [
-    { label: 'Protein', sub: 'GROWTH & REPAIR', value: '220g', ratio: '31% Ratio', color: 'primary.main' },
-    { label: 'Carbohydrates', sub: 'PERFORMANCE FUEL', value: '310g', ratio: '44% Ratio', color: 'text.secondary' },
-    { label: 'Fats', sub: 'HORMONAL SUPPORT', value: '80g', ratio: '25% Ratio', color: 'text.primary' }
+    { label: t('coach.nutrition.protein'), sub: t('coach.nutrition.growth_repair'), value: '220g', ratio: '31%', color: getAccentColor(isDark) },
+    { label: t('coach.nutrition.carbohydrates'), sub: t('coach.nutrition.performance_fuel'), value: '310g', ratio: '44%', color: '#3b82f6' },
+    { label: t('coach.nutrition.fats'), sub: t('coach.nutrition.hormonal_support'), value: '80g', ratio: '25%', color: '#f59e0b' },
   ];
 
   const meals = [
-    { num: 1, name: 'Early Morning Wake-up', time: '07:00 AM', tag: 'High Protein', sources: [{ label: 'PROTEIN SOURCE', val: 'Whey Isolate (40g)' }, { label: 'CARB SOURCE', val: 'Oatmeal (60g)' }, { label: 'ADD-ONS', val: 'Blueberries (50g)' }] },
-    { num: 2, name: 'Performance Window', time: '10:30 AM', tag: 'High GI Carbs', special: 'Intra-Workout Protocol', sources: [{ label: 'FUEL SOURCE', val: 'Cyclic Dextrin + EAAs Complex', full: true }] },
-    { num: 3, name: 'Post-Workout Re-feed', time: '12:30 PM', tag: 'Moderate Fats', sources: [{ label: 'PROTEIN SOURCE', val: 'Chicken Breast (200g)' }, { label: 'CARB SOURCE', val: 'Jasmine Rice (250g)' }, { label: 'VEGETABLES', val: 'Asparagus (100g)' }] }
+    {
+      num: 1, name: 'Early Morning Wake-up', time: '07:00 AM', tag: 'High Protein',
+      sources: [
+        { label: t('coach.nutrition.protein_source'), val: 'Whey Isolate (40g)' },
+        { label: t('coach.nutrition.carb_source'), val: 'Oatmeal (60g)' },
+        { label: t('coach.nutrition.addons'), val: 'Blueberries (50g)' },
+      ],
+    },
+    {
+      num: 2, name: 'Performance Window', time: '10:30 AM', tag: 'High GI Carbs', special: 'Intra-Workout Protocol',
+      sources: [{ label: t('coach.nutrition.fuel_source'), val: 'Cyclic Dextrin + EAAs Complex', full: true }],
+    },
+    {
+      num: 3, name: 'Post-Workout Re-feed', time: '12:30 PM', tag: 'Moderate Fats',
+      sources: [
+        { label: t('coach.nutrition.protein_source'), val: 'Chicken Breast (200g)' },
+        { label: t('coach.nutrition.carb_source'), val: 'Jasmine Rice (250g)' },
+        { label: 'VEGETABLES', val: 'Asparagus (100g)' },
+      ],
+    },
   ];
 
-  return (
-    <Box sx={{ bgcolor: 'background.default', minHeight: '100vh' }}>
+  const iconBtnSx = {
+    border: '1px solid',
+    borderColor: 'rgba(255,255,255,0.07)',
+    borderRadius: 1.5,
+    color: 'text.secondary',
+    transition: 'all 0.2s',
+    '&:hover': {
+      borderColor: 'primary.main',
+      color: 'primary.main',
+      bgcolor: 'rgba(198,241,53,0.06)',
+    },
+  };
 
-      {/* Main Grid Content */}
+  return (
+    <Box>
+      {/* ── Header ── */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
+        <Box>
+          <SectionLabel>Coach Dashboard</SectionLabel>
+          <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
+            {t('coach.nutrition.meal_plan_structure')}
+          </Typography>
+          <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5, fontFamily: FONT, letterSpacing: 0.5 }}>
+            {t('coach.nutrition.defining_physiological_demand')}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1.5 }}>
+          <Button
+            variant="outlined"
+            sx={{
+              fontWeight: 800,
+              fontFamily: FONT,
+              letterSpacing: 1.5,
+              fontSize: '0.72rem',
+              borderRadius: 1.5,
+              border: '1px solid rgba(255,255,255,0.07)',
+              color: 'text.secondary',
+              '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'rgba(198,241,53,0.06)' },
+            }}
+          >
+            {t('coach.nutrition.save_draft')}
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<PublishIcon />}
+            sx={{
+              bgcolor: 'primary.main',
+              color: isDark ? '#0A0A0A' : 'white',
+              fontWeight: 900,
+              fontFamily: FONT,
+              letterSpacing: 1.5,
+              fontSize: '0.72rem',
+              borderRadius: 1.5,
+              boxShadow: '0 8px 20px rgba(198,241,53,0.25)',
+              '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' },
+            }}
+          >
+            {t('coach.nutrition.deploy_plan')}
+          </Button>
+        </Box>
+      </Box>
+
+      {/* ── Main Grid ── */}
       <Box sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', lg: '380px 1fr' },
+        gridTemplateColumns: { xs: '1fr', lg: '320px 1fr' },
         gap: 0,
-        border: `1px solid ${theme.palette.divider}`,
-        borderRadius: 5,
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 3,
         overflow: 'hidden',
-        bgcolor: 'background.paper'
+        mb: 3,
       }}>
-        {/* Left Column: Macro & Micro Stats */}
-        <Box sx={{ borderRight: `1px solid ${theme.palette.divider}`, p: 4, bgcolor: 'background.paper' }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1, letterSpacing: -0.5 }}>{t('daily_target')}</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500, mb: 4 }}>{t('macro_cycle')}</Typography>
+        {/* Left: Macros */}
+        <Box sx={{ ...getGlowStripe(isDark), borderRight: '1px solid', borderColor: 'divider', p: 3, bgcolor: 'background.paper' }}>
+          <SectionLabel>{t('coach.nutrition.daily_target')}</SectionLabel>
 
-          <Box sx={{ mb: 5 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 2 }}>
-              <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', letterSpacing: 1 }}>{t('calories')}</Typography>
-              <Typography variant="h3" sx={{ fontWeight: 900, letterSpacing: -1 }}>2,850 kcal</Typography>
+          {/* Calories */}
+          <Box sx={{ mb: 4 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 1.5 }}>
+              <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontFamily: FONT, fontSize: '0.62rem' }}>
+                {t('coach.nutrition.calories')}
+              </Typography>
+              <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: -1, lineHeight: 1 }}>
+                2,850 <span style={{ fontSize: '0.9rem', opacity: 0.5 }}>kcal</span>
+              </Typography>
             </Box>
             <LinearProgress
               variant="determinate"
               value={100}
               sx={{
-                height: 10,
-                borderRadius: 5,
-                bgcolor: 'action.hover',
-                '& .MuiLinearProgress-bar': { bgcolor: 'primary.main' }
+                height: 4,
+                borderRadius: 2,
+                bgcolor: 'rgba(255,255,255,0.05)',
+                '& .MuiLinearProgress-bar': {
+                  background: `linear-gradient(90deg, ${getAccentColor(isDark)} 0%, ${getAccentColor(isDark)} 100%)`,
+                  borderRadius: 2,
+                  boxShadow: `0 0 8px ${getAccentColor(isDark)}`,
+                },
               }}
             />
           </Box>
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, mb: 6 }}>
+          {/* Macros */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 4 }}>
             {macros.map((macro, i) => (
-              <Card key={i} sx={{
-                p: 2.5,
-                borderRadius: 4,
-                bgcolor: 'background.default',
-                boxShadow: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                border: `1px solid ${theme.palette.divider}`
-              }}>
-                <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: macro.color }} />
+              <Box
+                key={i}
+                sx={{
+                  ...getGlowStripe(isDark),
+                  p: 1.5,
+                  borderRadius: 2,
+                  bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.5,
+                  transition: 'border-color 0.2s',
+                  '&:hover': { borderColor: `${macro.color}40` },
+                }}
+              >
+                <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: macro.color, boxShadow: `0 0 6px ${macro.color}80`, flexShrink: 0 }} />
                 <Box sx={{ flex: 1 }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.8rem' }}>{macro.label.toUpperCase()}</Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: 10 }}>{macro.sub}</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 900, fontSize: '0.72rem', fontFamily: FONT, letterSpacing: 0.5, display: 'block', lineHeight: 1.2 }}>
+                    {macro.label.toUpperCase()}
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>
+                    {macro.sub}
+                  </Typography>
                 </Box>
                 <Box sx={{ textAlign: 'right' }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 900 }}>{macro.value}</Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, fontSize: 10 }}>{macro.ratio}</Typography>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1.2 }}>
+                    {macro.value}
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: macro.color, fontSize: '0.6rem', fontWeight: 700, fontFamily: FONT }}>
+                    {macro.ratio}
+                  </Typography>
                 </Box>
-              </Card>
+              </Box>
             ))}
           </Box>
 
-          <Card sx={{
-            borderRadius: 5,
-            bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : '#0f172a',
-            color: 'white',
-            boxShadow: 'none',
-            border: 'none'
-          }}>
-            <CardContent sx={{ p: 3.5 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 900, color: 'primary.main', letterSpacing: 0.5 }}>{t('micronutrients')}</Typography>
-                <WaterIcon sx={{ color: 'primary.main', fontSize: 18 }} />
-              </Box>
-              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
-                <Box>
-                  <Typography variant="caption" sx={{ opacity: 0.6, fontWeight: 800, display: 'block', mb: 1 }}>{t('water')}</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 900 }}>4.5L</Typography>
-                </Box>
-                <Box>
-                  <Typography variant="caption" sx={{ opacity: 0.6, fontWeight: 800, display: 'block', mb: 1 }}>{t('sodium')}</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 900 }}>2.3g</Typography>
-                </Box>
-              </Box>
-            </CardContent>
-          </Card>
-        </Box>
-
-        {/* Right Column: Meal Builder & Notes */}
-        <Box sx={{ p: 4, bgcolor: 'background.default' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
-            <Box>
-              <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -1 }}>{t('meal_plan_structure')}</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>{t('defining_physiological_demand')}</Typography>
+          {/* Micronutrients */}
+          <Box
+            sx={{
+              ...getGlowStripe(isDark),
+              p: 2.5,
+              borderRadius: 2,
+              bgcolor: isDark ? 'rgba(198,241,53,0.03)' : '#0f172a',
+              border: '1px solid rgba(198,241,53,0.15)',
+              color: 'white',
+              transition: 'border-color 0.3s',
+              '&:hover': { borderColor: 'rgba(198,241,53,0.3)' },
+            }}
+          >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+              <Typography variant="caption" sx={{ fontWeight: 800, color: getAccentColor(isDark), letterSpacing: 1.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase' }}>
+                {t('coach.nutrition.micronutrients')}
+              </Typography>
+              <WaterIcon sx={{ color: getAccentColor(isDark), fontSize: 16 }} />
             </Box>
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <Button variant="outlined" sx={{ borderRadius: 3, fontWeight: 800, px: 3, border: `1.5px solid ${theme.palette.divider}`, color: 'text.primary' }}>{t('save_draft')}</Button>
-              <Button variant="contained" startIcon={<PublishIcon />} sx={{ borderRadius: 3, fontWeight: 900, px: 3, gap: isRTL ? 3 : 1, bgcolor: 'primary.main', color: 'primary.contrastText', boxShadow: `0 8px 20px ${theme.palette.primary.main}40` }}>{t('deploy_plan')}</Button>
+            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+              {[
+                { label: t('coach.nutrition.water'), value: '4.5L' },
+                { label: t('coach.nutrition.sodium'), value: '2.3g' },
+              ].map((item, i) => (
+                <Box key={i}>
+                  <Typography variant="caption" sx={{ opacity: 0.5, fontWeight: 800, display: 'block', mb: 0.5, fontFamily: FONT, letterSpacing: 1, fontSize: '0.62rem' }}>
+                    {item.label}
+                  </Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1 }}>
+                    {item.value}
+                  </Typography>
+                </Box>
+              ))}
             </Box>
           </Box>
+        </Box>
 
-          <Paper sx={{ p: 0, borderRadius: 5, border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', overflow: 'hidden', mb: 4 }}>
-            <Box sx={{ p: 3, bgcolor: 'background.default', borderBottom: `1px solid ${theme.palette.divider}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 900 }}>{t('meals_structure_builder')}</Typography>
-              <Button size="small" startIcon={<AddIcon />} sx={{ color: 'primary.main', fontWeight: 900, gap: isRTL ? 3 : 1 }}>{t('add_meal_slot')}</Button>
+        {/* Right: Meal Builder */}
+        <Box sx={{ p: 3, bgcolor: 'background.default' }}>
+          <Paper sx={{
+            ...getGlowStripe(isDark),
+            p: 0,
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+            overflow: 'hidden',
+            mb: 3,
+          }}>
+            <Box sx={{
+              p: 2,
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.5 }}>
+                {t('coach.nutrition.builder')}
+              </Typography>
+              <Button
+                size="small"
+                startIcon={<AddIcon />}
+                sx={{
+                  color: getAccentColor(isDark),
+                  fontWeight: 800,
+                  fontFamily: FONT,
+                  letterSpacing: 1.5,
+                  fontSize: '0.65rem',
+                  border: '1px solid rgba(198,241,53,0.2)',
+                  borderRadius: 1.5,
+                  '&:hover': { bgcolor: 'rgba(198,241,53,0.06)', borderColor: 'rgba(198,241,53,0.4)' },
+                }}
+              >
+                {t('coach.nutrition.add_meal')}
+              </Button>
             </Box>
-            <Box sx={{ p: 4, display: 'flex', flexDirection: 'column', gap: 4 }}>
+
+            <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
               {meals.map((meal, i) => (
-                <Box key={i} sx={{ display: 'flex', gap: 3 }}>
-                  <Avatar sx={{
-                    bgcolor: i === 1 ? 'primary.main' : 'background.default',
-                    color: i === 1 ? 'primary.contrastText' : 'text.primary',
-                    border: `1px solid ${theme.palette.divider}`,
-                    fontWeight: 900, width: 44, height: 44, fontSize: '1.1rem'
-                  }}>{meal.num}</Avatar>
+                <Box key={i} sx={{ display: 'flex', gap: 2 }}>
+                  <Avatar
+                    sx={{
+                      bgcolor: i === 1 ? getAccentColor(isDark) : 'rgba(255,255,255,0.04)',
+                      color: i === 1 ? '#0A0A0A' : 'text.secondary',
+                      border: '1px solid',
+                      borderColor: i === 1 ? getAccentColor(isDark) : 'divider',
+                      fontWeight: 900,
+                      fontFamily: FONT,
+                      width: 40,
+                      height: 40,
+                      fontSize: '1rem',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {meal.num}
+                  </Avatar>
                   <Box sx={{ flex: 1 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
                       <Box>
-                        <Typography variant="h6" sx={{ fontWeight: 900, lineHeight: 1 }}>{meal.name}</Typography>
-                        <Box sx={{ display: 'flex', gap: 1, mt: 1, alignItems: 'center' }}>
-                          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>{meal.time}</Typography>
-                          <Chip label={meal.tag} size="small" sx={{ height: 18, fontSize: 9, fontWeight: 900, bgcolor: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6', borderRadius: 1 }} />
+                        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.3, lineHeight: 1 }}>
+                          {meal.name}
+                        </Typography>
+                        <Box sx={{ display: 'flex', gap: 1, mt: 0.5, alignItems: 'center' }}>
+                          <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 700, fontFamily: FONT, fontSize: '0.62rem' }}>
+                            {meal.time}
+                          </Typography>
+                          <Chip
+                            label={meal.tag}
+                            size="small"
+                            sx={{
+                              height: 16,
+                              fontSize: '0.55rem',
+                              fontWeight: 800,
+                              fontFamily: FONT,
+                              letterSpacing: 0.5,
+                              borderRadius: 1,
+                              bgcolor: 'rgba(59,130,246,0.1)',
+                              color: '#3b82f6',
+                            }}
+                          />
                         </Box>
                       </Box>
-                      <IconButton size="small"><MoreIcon /></IconButton>
+                      <IconButton size="small" sx={iconBtnSx}><MoreIcon sx={{ fontSize: 16 }} /></IconButton>
                     </Box>
-                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2 }}>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3,1fr)' }, gap: 1.5 }}>
                       {meal.sources.map((s, j) => (
-                        <Paper key={j} variant="outlined" sx={{ p: 2, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.default', gridColumn: s.full ? 'span 3' : 'auto' }}>
-                          <Typography variant="caption" sx={{ fontSize: 9, fontWeight: 900, color: 'text.secondary', display: 'block', mb: 1, letterSpacing: 0.5 }}>{s.label}</Typography>
-                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{s.val}</Typography>
-                        </Paper>
+                        <Box
+                          key={j}
+                          sx={{
+                            p: 1.5,
+                            borderRadius: 2,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+                            gridColumn: s.full ? 'span 3' : 'auto',
+                            transition: 'border-color 0.2s',
+                            '&:hover': { borderColor: 'rgba(198,241,53,0.2)' },
+                          }}
+                        >
+                          <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, color: 'text.disabled', display: 'block', mb: 0.5, letterSpacing: 1, fontFamily: FONT }}>
+                            {s.label}
+                          </Typography>
+                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.82rem', fontFamily: FONT }}>
+                            {s.val}
+                          </Typography>
+                        </Box>
                       ))}
                     </Box>
                     {meal.special && (
-                      <Typography variant="caption" sx={{ display: 'block', textAlign: 'right', mt: 1, color: 'primary.main', fontWeight: 900, letterSpacing: 0.5 }}>{meal.special.toUpperCase()}</Typography>
+                      <Typography variant="caption" sx={{ display: 'block', textAlign: isRTL ? 'left' : 'right', mt: 1, color: getAccentColor(isDark), fontWeight: 800, letterSpacing: 1, fontFamily: FONT, fontSize: '0.62rem' }}>
+                        {meal.special.toUpperCase()}
+                      </Typography>
                     )}
                   </Box>
                 </Box>
@@ -188,23 +388,47 @@ const Nutrition = () => {
           </Paper>
 
           {/* Nutritional Notes */}
-          <Paper sx={{ borderRadius: 5, border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', overflow: 'hidden' }}>
-            <Box sx={{ p: 2, borderBottom: `1px solid ${theme.palette.divider}`, display: 'flex', alignItems: 'center', gap: 2 }}>
-              <EditIcon sx={{ fontSize: 18, color: 'text.secondary', ml: 1 }} />
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, flex: 1 }}>{t('coach_nutritional_notes')}</Typography>
-              <Box sx={{ display: 'flex', gap: 1 }}>
-                <IconButton size="small"><FormatBold fontSize="small" /></IconButton>
-                <IconButton size="small"><FormatItalic fontSize="small" /></IconButton>
-                <IconButton size="small"><FormatListBulleted fontSize="small" /></IconButton>
-                <IconButton size="small"><LinkIcon fontSize="small" /></IconButton>
+          <Paper sx={{
+            ...getGlowStripe(isDark),
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+            overflow: 'hidden',
+          }}>
+            <Box sx={{
+              p: 1.5,
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+            }}>
+              <EditIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
+              <Typography variant="subtitle2" sx={{ fontWeight: 900, flex: 1, fontFamily: FONT, letterSpacing: 0.5, fontSize: '0.82rem' }}>
+                {t('coach.nutrition.coach_nutritional_notes')}
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 0.5 }}>
+                {[<FormatBold />, <FormatItalic />, <FormatListBulleted />, <LinkIcon />].map((icon, i) => (
+                  <IconButton key={i} size="small" sx={iconBtnSx}>
+                    {React.cloneElement(icon, { sx: { fontSize: 14 } })}
+                  </IconButton>
+                ))}
               </Box>
             </Box>
-            <Box sx={{ p: 4, bgcolor: 'background.default' }}>
-              <Box sx={{ p: 3, borderRadius: 4, border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', lineHeight: 1.8 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', mb: 2 }}>
+            <Box sx={{ p: 3, bgcolor: 'background.default' }}>
+              <Box sx={{
+                p: 2.5,
+                borderRadius: 2,
+                border: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'background.paper',
+                lineHeight: 1.8,
+              }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, mb: 1.5, fontSize: '0.85rem' }}>
                   <strong>Metabolic Strategy:</strong> This phase focuses on glycogen supercompensation during the peri-workout window.
                 </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.85rem' }}>
                   <strong>Digestion Management:</strong> Monitor morning fasted weight for 3 days before requesting adjustments to the total calorie ceiling.
                 </Typography>
               </Box>
