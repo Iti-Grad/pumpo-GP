@@ -1,9 +1,14 @@
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { ActivityTracker } from "../utils/ActivityTracker.js";
 
 class WorkoutService {
     static async createWorkoutLog(data) {
-        return await WorkoutLog.create(data);
+        const log = await WorkoutLog.create(data);
+        if (log) {
+            await ActivityTracker.trackActivity(log.userId);
+        }
+        return log;
     }
 
     static async getWorkoutLogs(filter = {}) {

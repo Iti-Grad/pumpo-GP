@@ -51,7 +51,7 @@ All API responses follow this consistent structure:
 **Body:**
 ```json
 {
-  "email": "john@example.com", // Or username
+  "username": "krista20",
   "password": "password123"
 }
 ```
