@@ -62,6 +62,18 @@ const Clients = () => {
     { name: 'Sarah Miller', email: 's.miller@fitness.net', status: 'ACTIVE', last: 'Yesterday', plan: 'STRENGTH ONLY' },
     { name: 'Thomas Burke', email: 't.burke@webmail.com', status: 'INACTIVE', last: '14 days ago', plan: 'MAINTENANCE' },
     { name: 'Laura White', email: 'laura.w@pro.fitness', status: 'ACTIVE', last: '3 hours ago', plan: 'FAT LOSS PRO' },
+    { name: 'Marcus Chen', email: 'm.chen@athlete.com', status: 'ACTIVE', last: '1 hour ago', plan: 'ELITE PERFORMANCE' },
+    { name: 'Emma Johnson', email: 'e.johnson@fitness.net', status: 'ACTIVE', last: '5 hours ago', plan: 'FAT LOSS PRO' },
+    { name: 'Ryan Scott', email: 'r.scott@webmail.com', status: 'INACTIVE', last: '7 days ago', plan: 'MAINTENANCE' },
+    { name: 'Olivia Green', email: 'o.green@pro.fitness', status: 'ACTIVE', last: '22 minutes ago', plan: 'STRENGTH ONLY' },
+    { name: 'David Wilson', email: 'd.wilson@athlete.com', status: 'ACTIVE', last: '4 hours ago', plan: 'ELITE PERFORMANCE' },
+    { name: 'Sophia Martinez', email: 's.martinez@fitness.net', status: 'ACTIVE', last: '8 hours ago', plan: 'FAT LOSS PRO' },
+    { name: 'James Thompson', email: 'j.thompson@webmail.com', status: 'INACTIVE', last: '5 days ago', plan: 'MAINTENANCE' },
+    { name: 'Isabella Garcia', email: 'i.garcia@pro.fitness', status: 'ACTIVE', last: '1 hour ago', plan: 'ELITE PERFORMANCE' },
+    { name: 'Michael Rodriguez', email: 'm.rodriguez@athlete.com', status: 'ACTIVE', last: '30 minutes ago', plan: 'STRENGTH ONLY' },
+    { name: 'Mia Lopez', email: 'm.lopez@fitness.net', status: 'ACTIVE', last: '2 hours ago', plan: 'FAT LOSS PRO' },
+    { name: 'Daniel Lee', email: 'd.lee@webmail.com', status: 'INACTIVE', last: '12 days ago', plan: 'MAINTENANCE' },
+    { name: 'Charlotte Perez', email: 'c.perez@pro.fitness', status: 'ACTIVE', last: '6 hours ago', plan: 'ELITE PERFORMANCE' },
   ];
 
   const recentLogs = [
@@ -71,17 +83,17 @@ const Clients = () => {
   ];
 
   const iconBtnSx = {
-    border: '1px solid',
-    borderColor: 'rgba(255,255,255,0.07)',
-    borderRadius: 1.5,
-    color: 'text.secondary',
-    transition: 'all 0.2s',
-    '&:hover': {
-      borderColor: 'primary.main',
-      color: 'primary.main',
-      bgcolor: 'rgba(198,241,53,0.06)',
-    },
-  };
+  border: '1px solid',
+  borderColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.1)',
+  borderRadius: 1.5,
+  color: 'text.secondary',
+  transition: 'all 0.2s',
+  '&:hover': {
+    borderColor: getAccentColor(isDark),
+    color: getAccentColor(isDark),
+    bgcolor: getLimeAlpha(isDark, 0.06),
+  },
+};
 
   return (
     <Box>
