@@ -42,11 +42,28 @@ export function useLogin() {
       const response = await loginService(data);
       toast.success(t('toast.welcome_back'), { id: loadingToast });
 
-      if (response.data.data?.accessToken) {
-        localStorage.setItem('token', response.data.data.accessToken);
+      const { accessToken, user } = response.data.data;
+
+      // store token for auth requests
+      if (accessToken) {
+        localStorage.setItem('token', accessToken);
       }
 
-      setTimeout(() => navigate('/dashboard'), 1500);
+      // store user object so ProtectedRoute can check role
+      if (user) {
+        localStorage.setItem('user', JSON.stringify(user));
+      }
+
+      // redirect based on role
+      setTimeout(() => {
+        if (user?.role === 'Coach') {
+          navigate('/coach/dashboard');
+        } else if (user?.role === 'Admin') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/dashboard');
+        }
+      }, 1500);
 
     } catch (error) {
       const serverMessage = error.response?.data?.message || t('toast.login_failed');

@@ -15,20 +15,30 @@ import Workouts from './pages/CoachDashboard/Workouts.jsx';
 import Nutrition from './pages/CoachDashboard/Nutrition.jsx';
 import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import AddClient from './pages/CoachDashboard/AddClient.jsx';
-
+import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
 
 function App() {
   return (
     <>
       <Toaster {...toastConfig} />
       <Routes>
+        {/* public routes */}
         <Route path="/" element={<Navigate to="/landing" />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email/:token" element={<VerifyEmail />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
-        <Route path="/coach/dashboard" element={<CoachDashboard />}>
+
+        {/* coach protected routes */}
+        <Route
+          path="/coach/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['Coach']}>
+              <CoachDashboard />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={<Navigate to="overview" />} />
           <Route path="overview" element={<Overview />} />
           <Route path="clients" element={<Clients />} />
@@ -36,19 +46,25 @@ function App() {
           <Route path="nutrition" element={<Nutrition />} />
           <Route path="check-ins" element={<CheckIns />} />
           <Route path="clients/add" element={<AddClient />} />
-
         </Route>
+
+        {/* customer protected routes */}
         <Route
           path="/dashboard"
           element={
-            <MainLayout>
-              <Box sx={{ p: 3 }}>
-                <h2 style={{ color: 'var(--mui-palette-primary-main)' }}>Dashboard</h2>
-                <p>Welcome to your Pumpo dashboard.</p>
-              </Box>
-            </MainLayout>
+            <ProtectedRoute allowedRoles={['Customer']}>
+              <MainLayout>
+                <Box sx={{ p: 3 }}>
+                  <h2 style={{ color: 'var(--mui-palette-primary-main)' }}>Dashboard</h2>
+                  <p>Welcome to your Pumpo dashboard.</p>
+                </Box>
+              </MainLayout>
+            </ProtectedRoute>
           }
         />
+
+        {/* fallback */}
+        <Route path="*" element={<Navigate to="/landing" />} />
       </Routes>
     </>
   );
