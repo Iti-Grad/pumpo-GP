@@ -58,17 +58,6 @@ const userSchema = new Schema(
             enum: ["Customer", "Coach", "Admin"],
             default: "Customer"
         },
-        status: {
-            type: String,
-            enum: ["ACTIVE", "INACTIVE", "ARCHIVED"],
-            default: "ACTIVE",
-            index: true
-        },
-        planType: {
-            type: String,
-            default: "FREE",
-            index: true
-        },
         coachId: {
             type: Schema.Types.ObjectId,
             ref: "User",
@@ -92,16 +81,6 @@ const userSchema = new Schema(
         gender: { type: String, enum: ["Male", "Female", "Other"] },
         medicalConditions: { type: String },
         goals: { type: String },
-        lastActivityAt: {
-            type: Date,
-            default: Date.now,
-            index: true
-        },
-        performanceScore: {
-            type: Number,
-            default: 0,
-            index: true
-        },
         isDeleted: {
             type: Boolean,
             default: false,
@@ -117,10 +96,6 @@ const userSchema = new Schema(
         timestamps: true
     }
 );
-
-// Compound index for coach dashboard performance
-userSchema.index({ coachId: 1, status: 1, lastActivityAt: -1 });
-userSchema.index({ fullName: "text", email: "text" });
 
 applyGlobalTransform(userSchema);
 
