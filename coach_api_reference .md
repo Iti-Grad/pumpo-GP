@@ -3,10 +3,6 @@
 
 ## 📋 Coach Dashboard Routes (`/api/v1/coach`)
 *All routes require Coach role.*
-```json
-"username":"faith44"
-"password": "password123"
-```
 
 ### 1. Get My Customers
 **Route:** `GET /my-customers`

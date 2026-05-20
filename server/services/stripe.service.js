@@ -3,7 +3,6 @@ import { ApiError } from '../utils/ApiError.js';
 import Payment from '../models/Payment.model.js';
 import { NotificationService } from './notification.service.js';
 import { User } from '../models/User.model.js';
-import { ActivityTracker } from '../utils/ActivityTracker.js';
 
 class StripeService {
     // Lazy getter for Stripe to avoid initialization errors before dotenv loads
@@ -114,11 +113,6 @@ class StripeService {
                 'PAYMENT_RECEIVED',
                 `Payment of $${session.amount_total / 100} received from ${user?.fullName || 'a customer'}.`
             );
-
-            // Track Activity
-            if (userId && userId !== "guest") {
-                await ActivityTracker.trackActivity(userId);
-            }
         }
 
         return { received: true };

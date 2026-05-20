@@ -1,14 +1,9 @@
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { ApiError } from "../utils/ApiError.js";
-import { ActivityTracker } from "../utils/ActivityTracker.js";
 
 class NutritionService {
     static async createNutritionLog(data) {
-        const log = await NutritionLog.create(data);
-        if (log) {
-            await ActivityTracker.trackActivity(log.userId);
-        }
-        return log;
+        return await NutritionLog.create(data);
     }
 
     static async getNutritionLogs(filter = {}) {
