@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Drawer,
   Box,
@@ -26,6 +25,7 @@ import {
   ChevronRight as ChevronRightIcon,
   FactCheck as CheckInIcon,
 } from '@mui/icons-material';
+import { useUser } from '../../store/auth/authSelectors';
 
 const SIDEBAR_WIDTH = 240;
 
@@ -33,6 +33,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
   const { t, isRTL } = useLanguage();
   const { mode } = useThemeMode();
   const location = useLocation();
+  const user = useUser();
 
   const athleteItems = [
     { text: t('sidebar.dashboard'), icon: <DashboardIcon />, path: '/dashboard' },
@@ -139,7 +140,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
                 textDecoration: 'none',
                 color: active ? 'primary.main' : 'text.secondary',
                 bgcolor: active ? 'rgba(198,241,53,0.06)' : 'transparent',
-
                 '&::before': {
                   content: '""',
                   position: 'absolute',
@@ -152,23 +152,15 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
                   transition: 'width 0.2s ease',
                   boxShadow: '0 0 8px rgba(198,241,53,0.6)',
                 },
-
                 '&:hover': {
                   bgcolor: 'rgba(198,241,53,0.04)',
                   color: active ? 'primary.main' : 'text.primary',
                   '&::before': { width: '3px' },
                 },
-
                 transition: 'all 0.2s ease',
               }}
             >
-              <ListItemIcon
-                sx={{
-                  color: 'inherit',
-                  minWidth: 34,
-                  '& svg': { fontSize: '1.1rem' },
-                }}
-              >
+              <ListItemIcon sx={{ color: 'inherit', minWidth: 34, '& svg': { fontSize: '1.1rem' } }}>
                 {item.icon}
               </ListItemIcon>
               <ListItemText
@@ -187,7 +179,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
         })}
       </List>
 
-      {/* ─── Divider ─── */}
       <Divider sx={{ mx: 2, opacity: 0.08 }} />
 
       {/* ─── Help ─── */}
@@ -239,15 +230,21 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
         }}
       >
         <Avatar
-          src="https://i.pravatar.cc/150?u=coach"
           sx={{
             width: 34,
             height: 34,
             border: '1.5px solid',
             borderColor: 'primary.main',
             boxShadow: '0 0 8px rgba(198,241,53,0.3)',
+            bgcolor: 'rgba(198,241,53,0.12)',
+            color: 'primary.main',
+            fontWeight: 800,
+            fontSize: '0.8rem',
+            fontFamily: '"Barlow Condensed", sans-serif',
           }}
-        />
+        >
+          {user?.fullName?.charAt(0).toUpperCase() || 'U'}
+        </Avatar>
         <Box>
           <Typography
             variant="caption"
@@ -260,7 +257,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
               letterSpacing: 0.5,
             }}
           >
-            Alex Rivera
+            {user?.fullName || 'User'}
           </Typography>
           <Typography
             variant="caption"
@@ -273,7 +270,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
               fontFamily: '"Barlow Condensed", sans-serif',
             }}
           >
-            Head Coach
+            {user?.role || 'Guest'}
           </Typography>
         </Box>
       </Box>
@@ -281,11 +278,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
   );
 
   return (
-    <Box
-      component="nav"
-      sx={{ width: { md: SIDEBAR_WIDTH }, flexShrink: { md: 0 } }}
-    >
-      {/* Mobile Drawer */}
+    <Box component="nav" sx={{ width: { md: SIDEBAR_WIDTH }, flexShrink: { md: 0 } }}>
       <Drawer
         variant="temporary"
         anchor={isRTL ? 'right' : 'left'}
@@ -294,17 +287,12 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
         ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: 'block', md: 'none' },
-          '& .MuiDrawer-paper': {
-            boxSizing: 'border-box',
-            width: SIDEBAR_WIDTH,
-            border: 'none',
-          },
+          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: SIDEBAR_WIDTH, border: 'none' },
         }}
       >
         {drawerContent}
       </Drawer>
 
-      {/* Desktop Permanent Drawer */}
       <Drawer
         variant="permanent"
         anchor={isRTL ? 'right' : 'left'}

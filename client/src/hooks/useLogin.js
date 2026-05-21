@@ -5,11 +5,13 @@ import { getLoginSchema } from '../../../shared/validations/login.schema.js';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { loginService } from '../services/auth.service';
+import { useAuthActions } from '../store/auth/authSelectors';
 import toast from 'react-hot-toast';
 
 export function useLogin() {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const { setAuth } = useAuthActions();
 
   const loginSchema = useMemo(() => getLoginSchema(t), [t]);
 
@@ -44,15 +46,8 @@ export function useLogin() {
 
       const { accessToken, user } = response.data.data;
 
-      // store token for auth requests
-      if (accessToken) {
-        localStorage.setItem('token', accessToken);
-      }
-
-      // store user object so ProtectedRoute can check role
-      if (user) {
-        localStorage.setItem('user', JSON.stringify(user));
-      }
+      // save token and user in zustand store (persisted to localStorage)
+      setAuth(accessToken, user);
 
       // redirect based on role
       setTimeout(() => {

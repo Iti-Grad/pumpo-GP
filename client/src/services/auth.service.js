@@ -1,11 +1,12 @@
 import axios from 'axios';
+import useAuthStore from '../store/auth/authStore';
 
 const API = axios.create({
   baseURL: 'http://localhost:8000/api/v1',
   withCredentials: true,
 });
 
-// Refresh Token Interceptor
+// refresh token interceptor — retry failed requests after token refresh
 API.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -18,7 +19,8 @@ API.interceptors.response.use(
         await API.post('/auth/refresh-token');
         return API(originalRequest);
       } catch {
-        localStorage.removeItem('token');
+        // clear zustand store and redirect to login on refresh failure
+        useAuthStore.getState().clearAuth();
         window.location.href = '/login';
       }
     }
