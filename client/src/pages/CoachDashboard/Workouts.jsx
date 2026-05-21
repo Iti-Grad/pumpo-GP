@@ -7,33 +7,49 @@ import {
   Button,
   IconButton,
   Chip,
-  TextField,
-  InputAdornment,
   useTheme,
-  Avatar,
-  Divider,
-  Paper
+  Paper,
 } from '@mui/material';
 import {
-  Search as SearchIcon,
   Add as AddIcon,
   Delete as DeleteIcon,
   Save as SaveIcon,
   CheckCircle as PublishIcon,
   FitnessCenter,
-  MoreVert as MoreIcon,
-  History as HistoryIcon,
-  Notifications as NotificationsIcon
 } from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';
+import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
+
+const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+
+const SectionLabel = ({ children, sx = {} }) => (
+  <Typography
+    variant="caption"
+    sx={{
+      fontWeight: 800,
+      color: 'text.disabled',
+      letterSpacing: 2.5,
+      fontSize: '0.62rem',
+      fontFamily: FONT,
+      textTransform: 'uppercase',
+      display: 'block',
+      mb: 1.5,
+      ...sx,
+    }}
+  >
+    {children}
+  </Typography>
+);
+
 const Workouts = () => {
   const { t, isRTL } = useLanguage();
   const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
 
   const exercises = [
     { name: 'Back Squat', target: 'Lower Body / Compound', img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=200' },
     { name: 'Bench Press', target: 'Upper Body / Push', img: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&q=80&w=200' },
-    { name: 'Dumbbell Row', target: 'Upper Body / Pull', img: 'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&q=80&w=200' }
+    { name: 'Dumbbell Row', target: 'Upper Body / Pull', img: 'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&q=80&w=200' },
   ];
 
   const days = [
@@ -42,195 +58,286 @@ const Workouts = () => {
       tag: 'Primary Session',
       workouts: [
         { name: 'Back Squat', technique: 'Tempo 3-1-0-1', stats: [{ label: 'Sets', val: '4' }, { label: 'Reps', val: '6-8' }, { label: 'Intensity (%)', val: '75%' }, { label: 'Rest (Min)', val: '3' }] },
-        { name: 'Bulgarian Split Squat', technique: 'Unilateral Accessory', stats: [{ label: 'Sets', val: '3' }, { label: 'Reps', val: '10/ea' }, { label: 'RPE', val: '8' }, { label: 'Rest (Sec)', val: '90' }] }
-      ]
+        { name: 'Bulgarian Split Squat', technique: 'Unilateral Accessory', stats: [{ label: 'Sets', val: '3' }, { label: 'Reps', val: '10/ea' }, { label: 'RPE', val: '8' }, { label: 'Rest (Sec)', val: '90' }] },
+      ],
     },
-    {
-      day: 'Tuesday',
-      tag: 'Active Recovery',
-      workouts: []
-    },
-    {
-      day: 'Wednesday',
-      tag: 'Push Volume',
-      workouts: []
-    }
+    { day: 'Tuesday', tag: 'Active Recovery', workouts: [] },
+    { day: 'Wednesday', tag: 'Push Volume', workouts: [] },
   ];
 
-  return (
-    <Box sx={{ bgcolor: 'background.default', minHeight: '100vh' }}>
+  const iconBtnSx = {
+    border: '1px solid',
+    borderColor: 'rgba(255,255,255,0.07)',
+    borderRadius: 1.5,
+    color: 'text.secondary',
+    transition: 'all 0.2s',
+    '&:hover': {
+      borderColor: 'primary.main',
+      color: 'primary.main',
+      bgcolor: 'rgba(198,241,53,0.06)',
+    },
+  };
 
-      {/* Main Grid Content */}
+  return (
+    <Box>
+      {/* ── Header ── */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
+        <Box>
+          <SectionLabel>Coach Dashboard</SectionLabel>
+          <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
+            {t('coach.workouts.periodization')}
+          </Typography>
+          <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5, fontFamily: FONT, letterSpacing: 0.5 }}>
+            {t('coach.workouts.macro_cycle')}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1.5 }}>
+          <Button
+            variant="outlined"
+            startIcon={<SaveIcon />}
+            sx={{
+              fontWeight: 800,
+              fontFamily: FONT,
+              letterSpacing: 1.5,
+              fontSize: '0.72rem',
+              borderRadius: 1.5,
+              border: '1px solid rgba(255,255,255,0.07)',
+              color: 'text.secondary',
+              '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'rgba(198,241,53,0.06)' },
+            }}
+          >
+            {t('coach.workouts.save_template')}
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<PublishIcon />}
+            sx={{
+              bgcolor: 'primary.main',
+              color: isDark ? '#0A0A0A' : 'white',
+              fontWeight: 900,
+              fontFamily: FONT,
+              letterSpacing: 1.5,
+              fontSize: '0.72rem',
+              borderRadius: 1.5,
+              boxShadow: '0 8px 20px rgba(198,241,53,0.25)',
+              '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' },
+            }}
+          >
+            {t('coach.workouts.publish_plan')}
+          </Button>
+        </Box>
+      </Box>
+
+      {/* ── Main Grid ── */}
       <Box sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', lg: '350px 1fr' },
+        gridTemplateColumns: { xs: '1fr', lg: '300px 1fr' },
         gap: 0,
-        border: `1px solid ${theme.palette.divider}`,
-        borderRadius: 5,
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 3,
         overflow: 'hidden',
-        bgcolor: 'background.paper'
       }}>
-        {/* Left Column: Exercise Library */}
-        <Box sx={{ borderRight: `1px solid ${theme.palette.divider}`, p: 3, bgcolor: 'background.paper' }}>
-          <Typography variant="h5" sx={{ fontWeight: 900, mb: 1.5, letterSpacing: -0.5 }}>{t('exercise_library')}</Typography>
-          <Box sx={{ display: 'flex', gap: 1, mb: 4 }}>
-            {['Strength', 'Hypertrophy', 'Mobility'].map((type, i) => (
+
+        {/* Left: Exercise Library */}
+        <Box sx={{ ...getGlowStripe(isDark), borderRight: '1px solid', borderColor: 'divider', p: 3, bgcolor: 'background.paper' }}>
+          <SectionLabel>{t('coach.workouts.library')}</SectionLabel>
+
+          <Box sx={{ display: 'flex', gap: 1, mb: 3, flexWrap: 'wrap' }}>
+            {[t('coach.workouts.strength'), t('coach.workouts.hypertrophy'), t('coach.workouts.mobility')].map((type, i) => (
               <Chip
                 key={i}
                 label={type}
                 size="small"
                 sx={{
                   fontWeight: 800,
-                  fontSize: 10,
-                  bgcolor: i === 0 ? 'text.primary' : 'action.hover',
-                  color: i === 0 ? 'background.paper' : 'text.primary',
-                  cursor: 'pointer'
+                  fontSize: '0.62rem',
+                  fontFamily: FONT,
+                  letterSpacing: 1,
+                  borderRadius: 1,
+                  bgcolor: i === 0 ? getAccentColor(isDark) : 'rgba(255,255,255,0.05)',
+                  color: i === 0 ? '#0A0A0A' : 'text.secondary',
+                  cursor: 'pointer',
+                  '&:hover': { bgcolor: i === 0 ? getAccentColor(isDark) : 'rgba(198,241,53,0.08)', color: i === 0 ? '#0A0A0A' : 'primary.main' },
                 }}
               />
             ))}
           </Box>
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
             {exercises.map((ex, i) => (
-              <Card key={i} sx={{
-                borderRadius: 4,
-                border: `1px solid ${theme.palette.divider}`,
-                boxShadow: 'none',
-                cursor: 'pointer',
-                '&:hover': { border: `1px solid ${theme.palette.primary.main}` }
-              }}>
-                <CardContent sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 2, '&:last-child': { pb: 2 } }}>
-                  <Box component="img" src={ex.img} sx={{ width: 56, height: 56, borderRadius: 2.5, objectFit: 'cover' }} />
-                  <Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, lineHeight: 1.2 }}>{ex.name}</Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>{ex.target}</Typography>
-                  </Box>
-                </CardContent>
-              </Card>
+              <Box
+                key={i}
+                sx={{
+                  ...getGlowStripe(isDark),
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.5,
+                  p: 1.5,
+                  borderRadius: 2,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                  '&:hover': {
+                    borderColor: 'rgba(198,241,53,0.3)',
+                    bgcolor: 'rgba(198,241,53,0.03)',
+                    boxShadow: '0 0 16px rgba(198,241,53,0.06)',
+                  },
+                }}
+              >
+                <Box
+                  component="img"
+                  src={ex.img}
+                  sx={{ width: 48, height: 48, borderRadius: 1.5, objectFit: 'cover' }}
+                />
+                <Box>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.8rem', lineHeight: 1.2 }}>
+                    {ex.name}
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT }}>
+                    {ex.target}
+                  </Typography>
+                </Box>
+              </Box>
             ))}
           </Box>
         </Box>
 
-        {/* Right Column: Planner Area */}
-        <Box sx={{ p: 4, bgcolor: 'background.default' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
-            <Box>
-              <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -1 }}>{t('weekly_periodization')}</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>{t('macro_cycle')}</Typography>
-            </Box>
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <Button
-                variant="outlined"
-                startIcon={<SaveIcon />}
-                sx={{ fontWeight: 800, borderRadius: 3, border: `1.5px solid ${theme.palette.divider}`, color: 'text.primary', gap: 1 }}
-              >
-                {t('save_as_template')}
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<PublishIcon />}
-                sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 900, borderRadius: 3, px: 3, gap: 1 }}
-              >
-                {t('publish_plan')}
-              </Button>
-            </Box>
-          </Box>
-
-          {/* Daily Schedule Grid */}
+        {/* Right: Planner */}
+        <Box sx={{ p: 3, bgcolor: 'background.default' }}>
           <Box sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)', xl: 'repeat(3, 1fr)' },
-            gap: 3
+            gridTemplateColumns: { xs: '1fr', md: 'repeat(2,1fr)', xl: 'repeat(3,1fr)' },
+            gap: 2.5,
           }}>
             {days.map((session, i) => (
-              <Paper key={i} sx={{
-                p: 3,
-                borderRadius: 5,
-                bgcolor: 'background.paper',
-                border: `1px solid ${theme.palette.divider}`,
-                boxShadow: 'none',
-                minHeight: 500
-              }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 900, letterSpacing: -0.5 }}>{session.day}</Typography>
+              <Paper
+                key={i}
+                sx={{
+                  ...getGlowStripe(isDark),
+                  p: 2.5,
+                  borderRadius: 3,
+                  bgcolor: 'background.paper',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  boxShadow: 'none',
+                  minHeight: 460,
+                  transition: 'border-color 0.3s',
+                  '&:hover': { borderColor: 'rgba(198,241,53,0.2)' },
+                }}
+              >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
+                  <Typography variant="h6" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.5 }}>
+                    {session.day.toUpperCase()}
+                  </Typography>
                   <Chip
                     label={session.tag}
                     size="small"
                     sx={{
-                      fontSize: 9,
-                      fontWeight: 900,
-                      bgcolor: session.workouts.length ? 'rgba(198, 241, 53, 0.1)' : 'rgba(59, 130, 246, 0.1)',
-                      color: session.workouts.length ? 'primary.main' : '#3b82f6',
-                      letterSpacing: 0.5
+                      fontSize: '0.6rem',
+                      fontWeight: 800,
+                      fontFamily: FONT,
+                      letterSpacing: 0.5,
+                      borderRadius: 1,
+                      bgcolor: session.workouts.length ? 'rgba(198,241,53,0.1)' : 'rgba(59,130,246,0.1)',
+                      color: session.workouts.length ? getAccentColor(isDark) : '#3b82f6',
                     }}
                   />
                 </Box>
 
                 {session.workouts.length > 0 ? (
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     {session.workouts.map((w, j) => (
-                      <Card key={j} sx={{
-                        p: 2,
-                        borderRadius: 4,
-                        boxShadow: 'none',
-                        border: `1px solid ${theme.palette.divider}`,
-                        bgcolor: 'background.default'
-                      }}>
+                      <Box
+                        key={j}
+                        sx={{
+                          ...getGlowStripe(isDark),
+                          p: 2,
+                          borderRadius: 2,
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          bgcolor: 'background.default',
+                          transition: 'border-color 0.2s',
+                          '&:hover': { borderColor: 'rgba(198,241,53,0.2)' },
+                        }}
+                      >
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 900 }}>{w.name}</Typography>
-                          <IconButton size="small" sx={{ color: 'error.main' }}><DeleteIcon sx={{ fontSize: 16 }} /></IconButton>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.8rem' }}>
+                            {w.name}
+                          </Typography>
+                          <IconButton size="small" sx={{ color: 'error.main', p: 0.3 }}>
+                            <DeleteIcon sx={{ fontSize: 14 }} />
+                          </IconButton>
                         </Box>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2, fontWeight: 600 }}>{t('technique')}: {w.technique}</Typography>
-
-                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.5 }}>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mb: 1.5, fontFamily: FONT, fontSize: '0.62rem', letterSpacing: 0.5 }}>
+                          {t('coach.workouts.technique')}: {w.technique}
+                        </Typography>
+                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 1 }}>
                           {w.stats.map((stat, k) => (
-                            <Box key={k} sx={{ p: 1, bgcolor: 'action.hover', borderRadius: 2, textAlign: 'center' }}>
-                              <Typography variant="caption" sx={{ fontSize: 8, fontWeight: 800, display: 'block', opacity: 0.6, letterSpacing: 0.5 }}>{stat.label.toUpperCase()}</Typography>
-                              <Typography variant="body2" sx={{ fontWeight: 900 }}>{stat.val}</Typography>
+                            <Box key={k} sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
+                              <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1, fontFamily: FONT }}>
+                                {stat.label.toUpperCase()}
+                              </Typography>
+                              <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT }}>
+                                {stat.val}
+                              </Typography>
                             </Box>
                           ))}
                         </Box>
-                      </Card>
+                      </Box>
                     ))}
                     <Button
                       fullWidth
                       sx={{
-                        border: `2px dashed ${theme.palette.divider}`,
-                        borderRadius: 4,
-                        py: 2,
-                        color: 'text.secondary',
+                        border: '2px dashed',
+                        borderColor: 'divider',
+                        borderRadius: 2,
+                        py: 1.5,
+                        color: 'text.disabled',
                         fontWeight: 800,
-                        fontSize: 12,
-                        textTransform: 'none',
-                        '&:hover': { border: `2px dashed ${theme.palette.primary.main}`, bgcolor: 'transparent' }
+                        fontFamily: FONT,
+                        fontSize: '0.72rem',
+                        letterSpacing: 1,
+                        '&:hover': { borderColor: getAccentColor(isDark), color: getAccentColor(isDark), bgcolor: 'rgba(198,241,53,0.03)' },
                       }}
                     >
-                      + {t('drop_exercise_here')}
+                      {t('coach.workouts.drop_exercise')}
                     </Button>
                   </Box>
                 ) : (
                   <Box sx={{
-                    height: 350,
+                    height: 340,
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    border: `2px dashed ${theme.palette.divider}`,
-                    borderRadius: 5,
-                    gap: 2
+                    border: '2px dashed',
+                    borderColor: 'divider',
+                    borderRadius: 2,
+                    gap: 2,
+                    transition: 'border-color 0.2s',
+                    '&:hover': { borderColor: 'rgba(198,241,53,0.3)' },
                   }}>
-                    <FitnessCenter sx={{ fontSize: 48, opacity: 0.1 }} />
-                    <Typography variant="body2" sx={{ fontWeight: 800, color: 'text.secondary', opacity: 0.5 }}>{t('no_exercises_planned')}</Typography>
+                    <FitnessCenter sx={{ fontSize: 40, opacity: 0.08 }} />
+                    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, fontSize: '0.65rem' }}>
+                      {t('coach.workouts.no_exercises')}
+                    </Typography>
                     <Button
                       size="small"
                       sx={{
-                        gap: 1,
                         fontWeight: 900,
-                        color: 'primary.main',
-                        '&:hover': { bgcolor: 'primary.main', color: 'primary.contrastText' }
+                        fontFamily: FONT,
+                        letterSpacing: 1.5,
+                        fontSize: '0.65rem',
+                        color: getAccentColor(isDark),
+                        border: '1px solid rgba(198,241,53,0.2)',
+                        borderRadius: 1.5,
+                        px: 2,
+                        '&:hover': { bgcolor: 'rgba(198,241,53,0.06)', borderColor: 'rgba(198,241,53,0.4)' },
                       }}
                     >
-                      {t('add_session')}
+                      {t('coach.workouts.add_session')}
                     </Button>
                   </Box>
                 )}

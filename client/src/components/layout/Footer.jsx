@@ -2,19 +2,31 @@ import { Box, Typography, Link, Container } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function Footer() {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const currentYear = new Date().getFullYear();
 
   return (
     <Box
       component="footer"
       sx={{
-        py: 3,
+        py: 2,
         px: 2,
         mt: 'auto',
         backgroundColor: 'background.paper',
-        borderTop: 1,
+        borderTop: '1px solid',
         borderColor: 'divider',
+        position: 'relative',
+        // نفس الـ power stripe بتاع الـ Navbar بس في الأسفل
+        '&::after': {
+          content: '""',
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: '2px',
+          background: 'linear-gradient(90deg, transparent 0%, rgba(198,241,53,0.6) 50%, transparent 100%)',
+          pointerEvents: 'none',
+        },
       }}
     >
       <Container maxWidth="lg">
@@ -24,23 +36,65 @@ export default function Footer() {
             flexDirection: { xs: 'column', md: 'row' },
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: 2,
+            gap: 1.5,
           }}
         >
-          <Typography variant="body2" color="text.secondary">
-            © {currentYear} <span style={{ color: 'var(--mui-palette-primary-main)', fontWeight: 700 }}>PUMPO</span>. {t('footer.all_rights_reserved')}
+          {/* Copyright */}
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.disabled',
+              fontWeight: 700,
+              letterSpacing: 1.5,
+              fontSize: '0.65rem',
+              fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
+              textTransform: 'uppercase',
+              textAlign: isRTL ? 'right' : 'left',
+            }}
+          >
+            © {currentYear}{' '}
+            <Box
+              component="span"
+              sx={{
+                color: 'primary.main',
+                fontWeight: 900,
+                fontStyle: 'italic',
+                textShadow: '0 0 12px rgba(198,241,53,0.35)',
+              }}
+            >
+              PUMPO
+            </Box>
+            {'. '}
+            {t('footer.all_rights_reserved')}
           </Typography>
 
+          {/* Links */}
           <Box sx={{ display: 'flex', gap: 3 }}>
-            <Link href="#" underline="none" variant="body2" sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}>
-              {t('footer.privacy_policy')}
-            </Link>
-            <Link href="#" underline="none" variant="body2" sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}>
-              {t('footer.terms_of_service')}
-            </Link>
-            <Link href="#" underline="none" variant="body2" sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}>
-              {t('footer.contact_us')}
-            </Link>
+            {[
+              { label: t('footer.privacy_policy'), href: '#' },
+              { label: t('footer.terms_of_service'), href: '#' },
+              { label: t('footer.contact_us'), href: '#' },
+            ].map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                underline="none"
+                sx={{
+                  color: 'text.disabled',
+                  fontWeight: 700,
+                  fontSize: '0.65rem',
+                  letterSpacing: 1.5,
+                  fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
+                  textTransform: 'uppercase',
+                  transition: 'color 0.2s ease',
+                  '&:hover': {
+                    color: 'primary.main',
+                  },
+                }}
+              >
+                {link.label}
+              </Link>
+            ))}
           </Box>
         </Box>
       </Container>

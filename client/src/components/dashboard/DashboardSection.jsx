@@ -31,7 +31,7 @@ const DashboardSection = ({ title, actionLabel, onActionClick, children, sx }) =
       <Paper
         sx={{
           borderRadius: 4,
-          overflow: 'hidden',
+          overflow: 'visible',
           boxShadow: theme.palette.mode === 'light' ? '0 10px 40px rgba(0,0,0,0.03)' : 'none',
           border: theme.palette.mode === 'dark' ? '1px solid rgba(255,255,255,0.05)' : 'none',
           bgcolor: 'background.paper'

@@ -24,7 +24,13 @@
     "cancel": "Cancel",
     "google": "GOOGLE",
     "apple": "APPLE",
-    "view_all": "View All"
+    "view_all": "View All",
+    "priority": "Priority",
+    "recent": "Recent",
+    "view_profile": "View Profile"
+  },
+  "common": {
+    "recent": "Recent"
   },
   "auth": {
     "new_to_pumpo": "New to the Pumpo?",
