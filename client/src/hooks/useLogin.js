@@ -1,4 +1,4 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { getLoginSchema } from '../../../shared/validations/login.schema.js';
@@ -18,7 +18,6 @@ export function useLogin() {
   const {
     control,
     handleSubmit,
-    trigger,
     setError,
     resetField,
     formState: { errors },
@@ -31,11 +30,6 @@ export function useLogin() {
     },
   });
 
-  useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      trigger();
-    }
-  }, [t, trigger]);
 
   const onSubmit = async (data) => {
     const loadingToast = toast.loading(t('toast.logging_in'));
@@ -54,7 +48,7 @@ export function useLogin() {
         if (user?.role === 'Coach') {
           navigate('/coach/dashboard');
         } else if (user?.role === 'Admin') {
-          navigate('/admin/dashboard');
+          navigate('/coach/dashboard');
         } else {
           navigate('/dashboard');
         }

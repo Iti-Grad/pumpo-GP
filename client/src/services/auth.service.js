@@ -6,6 +6,21 @@ const API = axios.create({
   withCredentials: true,
 });
 
+API.interceptors.request.use(
+  (config) => {
+    const token = useAuthStore.getState().token;
+    
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 // refresh token interceptor — retry failed requests after token refresh
 API.interceptors.response.use(
   (response) => response,
