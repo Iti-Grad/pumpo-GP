@@ -75,7 +75,7 @@ const Overview = () => {
     fetchRecentActivity();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── stats — من الـ API لو موجودة، fallback للـ hardcoded ──
+  // ── stats — from the API fallback to the hardcoded ──
   const stats = [
     {
       title: t('coach.overview.active_clients'),
@@ -97,7 +97,7 @@ const Overview = () => {
     },
   ];
 
-  // ── activity — من الـ API لو موجودة، fallback للـ hardcoded ──
+  // ── activity — from the API fallback to the hardcoded ──
   const activities = recentActivity.length > 0 ? recentActivity : [
     { name: 'Jordan Hayes', action: 'completed Leg Power B session', time: '25 minutes ago', detail: '115% intensity target met', color: 'success.main' },
     { name: 'Sarah Miller', action: 'missed Morning Macro Check-in', time: '2 hours ago', detail: 'Streak broken (12 days)', color: 'error.main' },

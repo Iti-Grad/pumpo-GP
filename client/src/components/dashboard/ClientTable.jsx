@@ -11,16 +11,50 @@ import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 const ROWS_PER_PAGE = 5;
 
-const ClientTable = ({ clients }) => {
+const ClientTable = ({ clients, page, totalPages, onPageChange, useBackendPagination = false }) => {
   const theme = useTheme();
   const { t, isRTL } = useLanguage();
   const navigate = useNavigate();
   const isDark = theme.palette.mode === 'dark';
   const accent = getAccentColor(isDark);
 
-  const [page, setPage] = React.useState(0);
-  const totalPages = Math.ceil(clients.length / ROWS_PER_PAGE);
-  const paginated = clients.slice(page * ROWS_PER_PAGE, page * ROWS_PER_PAGE + ROWS_PER_PAGE);
+  // frontend pagination state — only used when useBackendPagination is false
+  const [localPage, setLocalPage] = React.useState(0);
+
+  const isBackend = useBackendPagination;
+
+  // decide which data to display
+  const displayedClients = isBackend
+    ? clients
+    : clients.slice(localPage * ROWS_PER_PAGE, localPage * ROWS_PER_PAGE + ROWS_PER_PAGE);
+
+  const totalPagesCount = isBackend ? totalPages : Math.ceil(clients.length / ROWS_PER_PAGE);
+  const totalCount = isBackend ? (totalPages * ROWS_PER_PAGE) : clients.length; // approximate for backend
+
+  const handlePrev = () => {
+    if (isBackend) {
+      onPageChange(page - 1);
+    } else {
+      setLocalPage(p => p - 1);
+    }
+  };
+
+  const handleNext = () => {
+    if (isBackend) {
+      onPageChange(page + 1);
+    } else {
+      setLocalPage(p => p + 1);
+    }
+  };
+
+  const isPrevDisabled = isBackend ? page <= 1 : localPage === 0;
+  const isNextDisabled = isBackend ? page >= totalPages : localPage >= totalPagesCount - 1;
+
+  // display label
+  const fromCount = isBackend ? ((page - 1) * ROWS_PER_PAGE + 1) : (localPage * ROWS_PER_PAGE + 1);
+  const toCount = isBackend
+    ? (page - 1) * ROWS_PER_PAGE + displayedClients.length
+    : Math.min((localPage + 1) * ROWS_PER_PAGE, clients.length);
 
   return (
     <Box>
@@ -48,9 +82,9 @@ const ClientTable = ({ clients }) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {paginated.map((row, index) => (
+            {displayedClients.map((row, index) => (
               <TableRow
-                key={index}
+                key={row._id || index}
                 sx={{
                   '&:last-child td': { border: 0 },
                   '&:hover': { bgcolor: getLimeAlpha(isDark, 0.03) },
@@ -72,11 +106,11 @@ const ClientTable = ({ clients }) => {
                         border: `1px solid ${getLimeAlpha(isDark, 0.2)}`,
                       }}
                     >
-                      {row.name.split(' ').map(n => n[0]).join('')}
+                      {(row.fullName || row.name)?.split(' ').map(n => n[0]).join('') || '?'}
                     </Avatar>
                     <Box>
                       <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.82rem' }}>
-                        {row.name}
+                        {row.fullName || row.name}
                       </Typography>
                       <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.65rem' }}>
                         {row.email}
@@ -104,7 +138,7 @@ const ClientTable = ({ clients }) => {
 
                 <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>
                   <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', fontFamily: FONT }}>
-                    {row.last}
+                    {row.last || row.lastCheckIn || '—'}
                   </Typography>
                 </TableCell>
 
@@ -123,7 +157,7 @@ const ClientTable = ({ clients }) => {
                       borderRadius: 1,
                     }}
                   >
-                    {row.plan.toUpperCase()}
+                    {(row.plan || row.planType || 'N/A').toUpperCase()}
                   </Typography>
                 </TableCell>
 
@@ -163,7 +197,7 @@ const ClientTable = ({ clients }) => {
       </TableContainer>
 
       {/* ── Pagination ── */}
-      {totalPages > 1 && (
+      {totalPagesCount > 1 && (
         <Box sx={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -174,18 +208,18 @@ const ClientTable = ({ clients }) => {
           borderColor: 'divider',
         }}>
           <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 1 }}>
-            {page * ROWS_PER_PAGE + 1}–{Math.min((page + 1) * ROWS_PER_PAGE, clients.length)} of {clients.length}
+            {fromCount}–{toCount} {isBackend ? '' : `of ${totalCount}`}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1 }}>
             <IconButton
               size="small"
-              disabled={page === 0}
-              onClick={() => setPage(p => p - 1)}
+              disabled={isPrevDisabled}
+              onClick={handlePrev}
               sx={{
                 border: '1px solid',
-                borderColor: page === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.07)',
+                borderColor: isPrevDisabled ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.07)',
                 borderRadius: 1.5,
-                color: page === 0 ? 'text.disabled' : 'text.secondary',
+                color: isPrevDisabled ? 'text.disabled' : 'text.secondary',
                 transition: 'all 0.2s',
                 '&:hover:not(:disabled)': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) },
               }}
@@ -194,13 +228,13 @@ const ClientTable = ({ clients }) => {
             </IconButton>
             <IconButton
               size="small"
-              disabled={page === totalPages - 1}
-              onClick={() => setPage(p => p + 1)}
+              disabled={isNextDisabled}
+              onClick={handleNext}
               sx={{
                 border: '1px solid',
-                borderColor: page === totalPages - 1 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.07)',
+                borderColor: isNextDisabled ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.07)',
                 borderRadius: 1.5,
-                color: page === totalPages - 1 ? 'text.disabled' : 'text.secondary',
+                color: isNextDisabled ? 'text.disabled' : 'text.secondary',
                 transition: 'all 0.2s',
                 '&:hover:not(:disabled)': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) },
               }}
