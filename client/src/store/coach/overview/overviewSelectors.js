@@ -6,8 +6,7 @@ export const useIsLoadingSummary = () => useOverviewStore((state) => state.isLoa
 export const useIsLoadingActivity = () => useOverviewStore((state) => state.isLoadingActivity);
 export const useOverviewError = () => useOverviewStore((state) => state.error);
 
-export const useOverviewActions = () => useOverviewStore((state) => ({
-  fetchDashboardSummary: state.fetchDashboardSummary,
-  fetchRecentActivity: state.fetchRecentActivity,
-  clearError: state.clearError,
-}));
+// each action as a separate selector to avoid infinite loop
+export const useFetchDashboardSummary = () => useOverviewStore((state) => state.fetchDashboardSummary);
+export const useFetchRecentActivity = () => useOverviewStore((state) => state.fetchRecentActivity);
+export const useClearOverviewError = () => useOverviewStore((state) => state.clearError);
