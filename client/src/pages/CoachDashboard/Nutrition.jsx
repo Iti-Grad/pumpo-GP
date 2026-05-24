@@ -67,7 +67,7 @@ const Nutrition = () => {
     fetchNutritionLogs({ userId: activeClient?._id || '' });
   }, [activeClient?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── latest log — من الـ API أو fallback ──
+  // ── latest log — API fallback ──
   const latestLog = nutritionLogs?.[0];
 
   const macros = [
@@ -96,7 +96,7 @@ const Nutrition = () => {
 
   const totalCalories = latestLog?.totalCalories || 2850;
 
-  // ── meals — من الـ API أو fallback ──
+  // ── meals — API fallback ──
   const meals = latestLog?.meals?.length > 0
     ? latestLog.meals.map((meal, i) => ({
         num: i + 1,

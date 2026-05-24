@@ -61,14 +61,14 @@ const Workouts = () => {
     fetchWorkoutLogs({ userId: activeClient?._id || '' });
   }, [activeClient?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── static exercise library — hardcoded مؤقتاً ──
+  // ── static exercise library — hardcoded for now ──
   const exercises = [
     { name: 'Back Squat', target: 'Lower Body / Compound', img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=200' },
     { name: 'Bench Press', target: 'Upper Body / Push', img: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&q=80&w=200' },
     { name: 'Dumbbell Row', target: 'Upper Body / Pull', img: 'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&q=80&w=200' },
   ];
 
-  // ── map workout logs to days or fallback to hardcoded ──
+  // ── map workout logs to days or fallback to hardcoded for now ──
   const days = workoutLogs.length > 0
     ? workoutLogs.slice(0, 3).map((log) => ({
         _id: log._id,
