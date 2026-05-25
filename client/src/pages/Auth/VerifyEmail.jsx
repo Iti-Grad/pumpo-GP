@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Box, Typography, CircularProgress } from '@mui/material';
-import { verifyEmailService } from '../services/auth.service';
+import { verifyEmailService } from '../../services/auth.service';
 import toast from 'react-hot-toast';
 
 export default function VerifyEmail() {

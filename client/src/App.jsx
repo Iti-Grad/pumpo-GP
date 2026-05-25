@@ -1,13 +1,13 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import MainLayout from './components/layout/MainLayout';
+import Landing from './pages/Landing.jsx';
+import Login from './pages/Auth/Login.jsx';
+import Register from './pages/Auth/Register.jsx';
+import MainLayout from './components/layout/MainLayout.jsx';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
-import VerifyEmail from './pages/VerifyEmail';
-import AuthSuccess from './pages/AuthSuccess';
-import { toastConfig } from './theme/toastConfig';
+import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
+import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
+import { toastConfig } from './theme/toastConfig.js';
 import CoachDashboard from './pages/CoachDashboard/index.jsx';
 import Overview from './pages/CoachDashboard/Overview.jsx';
 import Clients from './pages/CoachDashboard/Clients.jsx';
@@ -15,20 +15,30 @@ import Workouts from './pages/CoachDashboard/Workouts.jsx';
 import Nutrition from './pages/CoachDashboard/Nutrition.jsx';
 import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import AddClient from './pages/CoachDashboard/AddClient.jsx';
-
+import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
 
 function App() {
   return (
     <>
       <Toaster {...toastConfig} />
       <Routes>
+        {/* public routes */}
         <Route path="/" element={<Navigate to="/landing" />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email/:token" element={<VerifyEmail />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
-        <Route path="/coach/dashboard" element={<CoachDashboard />}>
+
+        {/* coach protected routes */}
+        <Route
+          path="/coach/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['Coach']}>
+              <CoachDashboard />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={<Navigate to="overview" />} />
           <Route path="overview" element={<Overview />} />
           <Route path="clients" element={<Clients />} />
@@ -36,19 +46,25 @@ function App() {
           <Route path="nutrition" element={<Nutrition />} />
           <Route path="check-ins" element={<CheckIns />} />
           <Route path="clients/add" element={<AddClient />} />
-
         </Route>
+
+        {/* customer protected routes */}
         <Route
           path="/dashboard"
           element={
-            <MainLayout>
-              <Box sx={{ p: 3 }}>
-                <h2 style={{ color: 'var(--mui-palette-primary-main)' }}>Dashboard</h2>
-                <p>Welcome to your Pumpo dashboard.</p>
-              </Box>
-            </MainLayout>
+            <ProtectedRoute allowedRoles={['Customer']}>
+              <MainLayout>
+                <Box sx={{ p: 3 }}>
+                  <h2 style={{ color: 'var(--mui-palette-primary-main)' }}>Dashboard</h2>
+                  <p>Welcome to your Pumpo dashboard.</p>
+                </Box>
+              </MainLayout>
+            </ProtectedRoute>
           }
         />
+
+        {/* fallback */}
+        <Route path="*" element={<Navigate to="/landing" />} />
       </Routes>
     </>
   );
