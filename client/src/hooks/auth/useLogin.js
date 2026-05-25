@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { getLoginSchema } from '../../../shared/validations/login.schema.js';
+import { getLoginSchema } from '../../../../shared/validations/login.schema.js';
 import { useNavigate } from 'react-router-dom';
-import { useLanguage } from '../context/LanguageContext';
-import { loginService } from '../services/auth.service';
-import { useAuthActions } from '../store/auth/authSelectors';
+import { useLanguage } from '../../context/LanguageContext';
+import { loginService } from '../../services/auth.service';
+import { useAuthActions } from '../../store/auth/authSelectors';
 import toast from 'react-hot-toast';
 
 export function useLogin() {
