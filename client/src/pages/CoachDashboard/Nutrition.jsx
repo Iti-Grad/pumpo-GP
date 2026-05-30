@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Typography,
@@ -10,6 +10,8 @@ import {
   Avatar,
   useTheme,
   Skeleton,
+  TextField,
+  Tooltip,
 } from '@mui/material';
 import {
   CheckCircle as PublishIcon,
@@ -21,6 +23,8 @@ import {
   FormatItalic,
   FormatListBulleted,
   Link as LinkIcon,
+  Check as CheckIcon,
+  Close as CloseIcon,
 } from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
@@ -48,6 +52,96 @@ const SectionLabel = ({ children, sx = {} }) => (
   </Typography>
 );
 
+// ── Inline editable field ──
+const InlineEditField = ({ value, unit, onSave, isDark, typographyProps = {}, inputWidth = 80 }) => {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+
+  const handleSave = () => {
+    onSave(draft);
+    setEditing(false);
+  };
+
+  const handleCancel = () => {
+    setDraft(value);
+    setEditing(false);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') handleSave();
+    if (e.key === 'Escape') handleCancel();
+  };
+
+  if (editing) {
+    return (
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <TextField
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={handleKeyDown}
+          autoFocus
+          size="small"
+          variant="outlined"
+          sx={{
+            width: inputWidth,
+            '& .MuiOutlinedInput-root': {
+              fontFamily: FONT,
+              fontWeight: 900,
+              fontSize: typographyProps.fontSize || '1.2rem',
+              height: 36,
+              '& fieldset': { borderColor: getAccentColor(isDark) },
+              '&:hover fieldset': { borderColor: getAccentColor(isDark) },
+              '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
+            },
+            '& input': { p: '6px 8px', color: 'text.primary' },
+          }}
+        />
+        {unit && (
+          <Typography variant="caption" sx={{ opacity: 0.5, fontFamily: FONT, fontWeight: 700 }}>
+            {unit}
+          </Typography>
+        )}
+        <Tooltip title="Save">
+          <IconButton size="small" onClick={handleSave} sx={{ color: getAccentColor(isDark), p: 0.4 }}>
+            <CheckIcon sx={{ fontSize: 14 }} />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Cancel">
+          <IconButton size="small" onClick={handleCancel} sx={{ color: 'text.disabled', p: 0.4 }}>
+            <CloseIcon sx={{ fontSize: 14 }} />
+          </IconButton>
+        </Tooltip>
+      </Box>
+    );
+  }
+
+  return (
+    <Tooltip title="Click to edit">
+      <Box
+        onClick={() => setEditing(true)}
+        sx={{
+          display: 'inline-flex', alignItems: 'baseline', gap: 0.5,
+          cursor: 'pointer', borderRadius: 1,
+          px: 0.5, mx: -0.5,
+          transition: 'background 0.15s',
+          '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06) },
+          '&:hover .edit-hint': { opacity: 1 },
+        }}
+      >
+        <Typography {...typographyProps}>
+          {value}
+        </Typography>
+        {unit && (
+          <Typography variant="caption" sx={{ opacity: 0.5, fontFamily: FONT, fontWeight: 700, fontSize: typographyProps.fontSize ? `calc(${typographyProps.fontSize} * 0.55)` : '0.7rem' }}>
+            {unit}
+          </Typography>
+        )}
+        <EditIcon className="edit-hint" sx={{ fontSize: 11, color: getAccentColor(isDark), opacity: 0, transition: 'opacity 0.15s', ml: 0.5, mb: 0.2 }} />
+      </Box>
+    </Tooltip>
+  );
+};
+
 const Nutrition = () => {
   const { t, isRTL } = useLanguage();
   const theme = useTheme();
@@ -67,34 +161,75 @@ const Nutrition = () => {
     fetchNutritionLogs({ userId: activeClient?._id || '' });
   }, [activeClient?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── latest log — API fallback ──
   const latestLog = nutritionLogs?.[0];
+
+  // ── editable daily target state ──
+  // ── base targets — API data takes priority over fallback ──
+  const apiTargets = latestLog
+    ? {
+      calories: latestLog.totalCalories || 2850,
+      protein: latestLog.protein || 220,
+      carbs: latestLog.carbs || 310,
+      fats: latestLog.fats || 80,
+      water: latestLog.water || 4.5,
+      sodium: latestLog.sodium || 2.3,
+    }
+  : null;
+
+  const [overrides, setOverrides] = useState({});
+
+  const targets = {
+    calories: overrides.calories ?? apiTargets?.calories ?? 2850,
+    protein: overrides.protein ?? apiTargets?.protein ?? 220,
+    carbs: overrides.carbs ?? apiTargets?.carbs ?? 310,
+    fats: overrides.fats ?? apiTargets?.fats ?? 80,
+    water: overrides.water ?? apiTargets?.water ?? 4.5,
+    sodium: overrides.sodium ?? apiTargets?.sodium ?? 2.3,
+  };
+
+  // ── update a single target field ──
+  const updateTarget = (field, rawValue) => {
+    const parsed = parseFloat(rawValue);
+    if (isNaN(parsed)) return;
+    setOverrides((prev) => ({ ...prev, [field]: parsed }));
+    // TODO: call backend endpoint when ready
+  };
+
+  // ── compute macro ratios dynamically ──
+  const totalCalFromMacros = targets.protein * 4 + targets.carbs * 4 + targets.fats * 9;
+  const proteinRatio = totalCalFromMacros > 0 ? Math.round((targets.protein * 4 / totalCalFromMacros) * 100) : 31;
+  const carbsRatio = totalCalFromMacros > 0 ? Math.round((targets.carbs * 4 / totalCalFromMacros) * 100) : 44;
+  const fatsRatio = totalCalFromMacros > 0 ? Math.round((targets.fats * 9 / totalCalFromMacros) * 100) : 25;
 
   const macros = [
     {
+      key: 'protein',
       label: t('coach.nutrition.protein'),
       sub: t('coach.nutrition.growth_repair'),
-      value: latestLog?.protein ? `${latestLog.protein}g` : '220g',
-      ratio: '31%',
+      value: targets.protein,
+      unit: 'g',
+      ratio: `${proteinRatio}%`,
       color: getAccentColor(isDark),
     },
     {
+      key: 'carbs',
       label: t('coach.nutrition.carbohydrates'),
       sub: t('coach.nutrition.performance_fuel'),
-      value: latestLog?.carbs ? `${latestLog.carbs}g` : '310g',
-      ratio: '44%',
+      value: targets.carbs,
+      unit: 'g',
+      ratio: `${carbsRatio}%`,
       color: '#3b82f6',
     },
     {
+      key: 'fats',
       label: t('coach.nutrition.fats'),
       sub: t('coach.nutrition.hormonal_support'),
-      value: latestLog?.fats ? `${latestLog.fats}g` : '80g',
-      ratio: '25%',
+      value: targets.fats,
+      unit: 'g',
+      ratio: `${fatsRatio}%`,
       color: '#f59e0b',
     },
   ];
-
-  const totalCalories = latestLog?.totalCalories || 2850;
 
   // ── meals — API fallback ──
   const meals = latestLog?.meals?.length > 0
@@ -183,9 +318,14 @@ const Nutrition = () => {
       {/* ── Main Grid ── */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '320px 1fr' }, gap: 0, border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden', mb: 3 }}>
 
-        {/* Left: Macros */}
+        {/* ── Left: Macros ── */}
         <Box sx={{ ...getGlowStripe(isDark), borderRight: '1px solid', borderColor: 'divider', p: 3, bgcolor: 'background.paper' }}>
-          <SectionLabel>{t('coach.nutrition.daily_target')}</SectionLabel>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+            <SectionLabel sx={{ mb: 0 }}>{t('coach.nutrition.daily_target')}</SectionLabel>
+            <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.58rem', letterSpacing: 1 }}>
+              CLICK ANY VALUE TO EDIT
+            </Typography>
+          </Box>
 
           {/* Calories */}
           <Box sx={{ mb: 4 }}>
@@ -193,12 +333,21 @@ const Nutrition = () => {
               <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontFamily: FONT, fontSize: '0.62rem' }}>
                 {t('coach.nutrition.calories')}
               </Typography>
-              {isLoadingLogs
-                ? <Skeleton variant="text" width={80} sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
-                : <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: -1, lineHeight: 1 }}>
-                    {totalCalories.toLocaleString()} <span style={{ fontSize: '0.9rem', opacity: 0.5 }}>kcal</span>
-                  </Typography>
-              }
+              {isLoadingLogs ? (
+                <Skeleton variant="text" width={80} sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
+              ) : (
+                <InlineEditField
+                  value={String(targets.calories)}
+                  unit="kcal"
+                  isDark={isDark}
+                  inputWidth={90}
+                  onSave={(v) => updateTarget('calories', v)}
+                  typographyProps={{
+                    variant: 'h4',
+                    sx: { fontWeight: 900, fontFamily: FONT, letterSpacing: -1, lineHeight: 1 },
+                  }}
+                />
+              )}
             </Box>
             <LinearProgress
               variant="determinate"
@@ -216,9 +365,9 @@ const Nutrition = () => {
               ? [0, 1, 2].map((i) => (
                   <Skeleton key={i} variant="rounded" height={56} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />
                 ))
-              : macros.map((macro, i) => (
+              : macros.map((macro) => (
                   <Box
-                    key={i}
+                    key={macro.key}
                     sx={{
                       ...getGlowStripe(isDark),
                       p: 1.5, borderRadius: 2,
@@ -239,8 +388,20 @@ const Nutrition = () => {
                       </Typography>
                     </Box>
                     <Box sx={{ textAlign: 'right' }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1.2 }}>{macro.value}</Typography>
-                      <Typography variant="caption" sx={{ color: macro.color, fontSize: '0.6rem', fontWeight: 700, fontFamily: FONT }}>{macro.ratio}</Typography>
+                      <InlineEditField
+                        value={String(macro.value)}
+                        unit={macro.unit}
+                        isDark={isDark}
+                        inputWidth={60}
+                        onSave={(v) => updateTarget(macro.key, v)}
+                        typographyProps={{
+                          variant: 'subtitle2',
+                          sx: { fontWeight: 900, fontFamily: FONT, lineHeight: 1.2 },
+                        }}
+                      />
+                      <Typography variant="caption" sx={{ color: macro.color, fontSize: '0.6rem', fontWeight: 700, fontFamily: FONT }}>
+                        {macro.ratio}
+                      </Typography>
                     </Box>
                   </Box>
                 ))
@@ -265,21 +426,31 @@ const Nutrition = () => {
             </Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
               {[
-                { label: t('coach.nutrition.water'), value: latestLog?.water ? `${latestLog.water}L` : '4.5L' },
-                { label: t('coach.nutrition.sodium'), value: latestLog?.sodium ? `${latestLog.sodium}g` : '2.3g' },
-              ].map((item, i) => (
-                <Box key={i}>
+                { key: 'water', label: t('coach.nutrition.water'), unit: 'L' },
+                { key: 'sodium', label: t('coach.nutrition.sodium'), unit: 'g' },
+              ].map((item) => (
+                <Box key={item.key}>
                   <Typography variant="caption" sx={{ opacity: 0.5, fontWeight: 800, display: 'block', mb: 0.5, fontFamily: FONT, letterSpacing: 1, fontSize: '0.62rem' }}>
                     {item.label}
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1 }}>{item.value}</Typography>
+                  <InlineEditField
+                    value={String(targets[item.key])}
+                    unit={item.unit}
+                    isDark={isDark}
+                    inputWidth={60}
+                    onSave={(v) => updateTarget(item.key, v)}
+                    typographyProps={{
+                      variant: 'h5',
+                      sx: { fontWeight: 900, fontFamily: FONT, lineHeight: 1, color: 'white' },
+                    }}
+                  />
                 </Box>
               ))}
             </Box>
           </Box>
         </Box>
 
-        {/* Right: Meal Builder */}
+        {/* ── Right: Meal Builder ── */}
         <Box sx={{ p: 3, bgcolor: 'background.default' }}>
           <Paper sx={{ ...getGlowStripe(isDark), p: 0, borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflow: 'hidden', mb: 3 }}>
             <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
