@@ -1,7 +1,7 @@
 import { Box, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
-import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha } from '../theme/glowStripe';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
