@@ -32,8 +32,9 @@ const ActivityList = ({ activities }) => {
                   variant="subtitle2"
                   sx={{ fontWeight: 600, textAlign: isRTL ? 'right' : 'left', display: 'block' }}
                 >
-                  <strong>{item.name}</strong> {item.action}
+                  <strong>{item.userName}</strong>
                 </Typography>
+
               }
               secondary={
                 <Box
@@ -41,7 +42,7 @@ const ActivityList = ({ activities }) => {
                   sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}
                 >
                   <Typography component="span" variant="caption" color="text.secondary">
-                    {item.time}
+                    {new Date(item.timestamp).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
                   </Typography>
                   <Box
                     component="span"
@@ -52,7 +53,7 @@ const ActivityList = ({ activities }) => {
                     variant="caption"
                     sx={{ color: item.color || 'text.secondary', fontWeight: 600 }}
                   >
-                    {item.detail}
+                    {item.content}
                   </Typography>
                 </Box>
               }
