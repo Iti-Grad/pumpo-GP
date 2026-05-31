@@ -28,11 +28,11 @@ class CoachService {
             query.isRestricted = true;
         }
 
-        return await User.paginate(query, { 
-            page, 
-            limit, 
-            select: "-password -refreshToken", 
-            sort: "fullName" 
+        return await User.paginate(query, {
+            page,
+            limit,
+            select: "-password -refreshToken",
+            sort: "fullName"
         });
     }
 
@@ -51,7 +51,7 @@ class CoachService {
     static async updateCustomerProfile(customerId, coachId, updateData) {
         const customer = await User.findOneAndUpdate(
             { _id: customerId, coachId },
-            { 
+            {
                 $set: {
                     age: updateData.age,
                     weight: updateData.weight,
@@ -59,7 +59,7 @@ class CoachService {
                     gender: updateData.gender,
                     medicalConditions: updateData.medicalConditions,
                     goals: updateData.goals
-                } 
+                }
             },
             { new: true, runValidators: true }
         ).select("-password -refreshToken");
@@ -128,7 +128,7 @@ class CoachService {
         const coachObjectId = new mongoose.Types.ObjectId(coachId);
         const sevenDaysAgo = new Date();
         sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-        
+
         const threeDaysAgo = new Date();
         threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
 
@@ -136,10 +136,10 @@ class CoachService {
         const totalCustomers = await User.countDocuments({ coachId, role: "Customer" });
 
         // 2. New Customers (Last 7 Days)
-        const newCustomersLast7Days = await User.countDocuments({ 
-            coachId, 
-            role: "Customer", 
-            createdAt: { $gte: sevenDaysAgo } 
+        const newCustomersLast7Days = await User.countDocuments({
+            coachId,
+            role: "Customer",
+            createdAt: { $gte: sevenDaysAgo }
         });
 
         // 3. Inactive Customers (No workout in last 3 days)
@@ -153,15 +153,16 @@ class CoachService {
 
         const inactiveCustomers = linkedCustomerIds.length - activeWorkoutUserIds.length;
 
+        const activeCustomers = totalCustomers - inactiveCustomers;
         // 4. Pending Logs (Internal Metric)
-        const pendingWorkouts = await WorkoutLog.countDocuments({ 
-            userId: { $in: linkedCustomerIds }, 
-            status: "pending" 
+        const pendingWorkouts = await WorkoutLog.countDocuments({
+            userId: { $in: linkedCustomerIds },
+            status: "pending"
         });
 
-        const pendingNutrition = await NutritionLog.countDocuments({ 
-            userId: { $in: linkedCustomerIds }, 
-            status: "pending" 
+        const pendingNutrition = await NutritionLog.countDocuments({
+            userId: { $in: linkedCustomerIds },
+            status: "pending"
         });
 
         // 5. Revenue & Plan Metrics
@@ -227,7 +228,7 @@ class CoachService {
             }
         ]);
 
-        const averageAdherence = adherenceStats.length > 0 
+        const averageAdherence = adherenceStats.length > 0
             ? parseFloat(((adherenceStats[0].avgWorkout + adherenceStats[0].avgNutrition) / 2).toFixed(2))
             : 0;
 
@@ -241,6 +242,7 @@ class CoachService {
             totalCustomers,
             newCustomersLast7Days,
             inactiveCustomers: Math.max(0, inactiveCustomers),
+            activeCustomers: activeCustomers,
             pendingLogs: pendingWorkouts + pendingNutrition,
             totalRevenue,
             revenueChangePercentage,
@@ -257,11 +259,11 @@ class CoachService {
     static async linkCustomer(coachId, customerEmail) {
         const customer = await User.findOne({ email: customerEmail, role: "Customer" });
         if (!customer) throw new ApiError(404, "Customer not found");
-        
+
         // Securely update coachId
         customer.coachId = coachId;
         await customer.save({ validateBeforeSave: false });
-        
+
         return customer;
     }
 
@@ -275,7 +277,7 @@ class CoachService {
         if (!customer) throw new ApiError(403, "Access denied to this customer's analytics");
 
         const customerObjectId = new mongoose.Types.ObjectId(customerId);
-        
+
         let groupFormat;
         switch (period) {
             case "daily":
@@ -308,7 +310,7 @@ class CoachService {
             {
                 $group: {
                     _id: { $dateToString: { format: groupFormat, date: "$date" } },
-                    avgWeight: { $avg: "$exercises.weight" } 
+                    avgWeight: { $avg: "$exercises.weight" }
                 }
             },
             { $sort: { "_id": 1 } }
@@ -316,7 +318,7 @@ class CoachService {
 
         // Merge results for Appsmith friendly output
         const labels = Array.from(new Set([...nutritionStats.map(s => s._id), ...workoutStats.map(s => s._id)])).sort();
-        
+
         const mergedData = labels.map(label => {
             const n = nutritionStats.find(s => s._id === label) || {};
             const w = workoutStats.find(s => s._id === label) || {};
@@ -336,7 +338,7 @@ class CoachService {
      */
     static async getRecentActivity(coachId) {
         const limit = 15;
-        
+
         // Fetch recent workouts
         const workouts = await WorkoutLog.find({ coachId })
             .sort("-createdAt")

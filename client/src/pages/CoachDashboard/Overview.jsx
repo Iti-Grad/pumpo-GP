@@ -79,7 +79,7 @@ const Overview = () => {
   const stats = [
     {
       title: t('coach.overview.active_clients'),
-      value: summary?.activeClients ?? '—',
+      value: summary?.activeCustomers ?? '—',
       trend: summary?.clientsTrend ?? '+0%',
       progress: summary?.clientsProgress ?? 0,
     },
@@ -98,11 +98,11 @@ const Overview = () => {
   ];
 
   // ── activity — from the API fallback to the hardcoded ──
-  const activities = recentActivity.length > 0 ? recentActivity : [
-    { name: 'Jordan Hayes', action: 'completed Leg Power B session', time: '25 minutes ago', detail: '115% intensity target met', color: 'success.main' },
-    { name: 'Sarah Miller', action: 'missed Morning Macro Check-in', time: '2 hours ago', detail: 'Streak broken (12 days)', color: 'error.main' },
-    { name: 'Marcus Chen', action: 'sent a message about Supplement Protocol', time: '4 hours ago', detail: 'Need clarification on magnesium dose...', color: 'primary.main' },
-  ];
+  // const activities = recentActivity.length > 0 ? recentActivity : [
+  //   { name: 'Jordan Hayes', action: 'completed Leg Power B session', time: '25 minutes ago', detail: '115% intensity target met', color: 'success.main' },
+  //   { name: 'Sarah Miller', action: 'missed Morning Macro Check-in', time: '2 hours ago', detail: 'Streak broken (12 days)', color: 'error.main' },
+  //   { name: 'Marcus Chen', action: 'sent a message about Supplement Protocol', time: '4 hours ago', detail: 'Need clarification on magnesium dose...', color: 'primary.main' },
+  // ];
 
   const actions = [
     { label: t('coach.overview.onboard_client'), icon: <AddIcon />, variant: 'contained', onClick: () => navigate('/coach/dashboard/clients/add') },
@@ -166,8 +166,8 @@ const Overview = () => {
       >
         {isLoadingSummary
           ? [0, 1, 2].map((i) => (
-              <Skeleton key={i} variant="rounded" height={120} sx={{ borderRadius: 3, bgcolor: getLimeAlpha(isDark, 0.05) }} />
-            ))
+            <Skeleton key={i} variant="rounded" height={120} sx={{ borderRadius: 3, bgcolor: getLimeAlpha(isDark, 0.05) }} />
+          ))
           : stats.map((stat, i) => <StatCard key={i} {...stat} />)
         }
       </Box>
@@ -180,15 +180,15 @@ const Overview = () => {
           <DashboardSection title={t('coach.overview.activity_feed')} actionLabel={t('buttons.view_all')}>
             {isLoadingActivity
               ? [0, 1, 2].map((i) => (
-                  <Box key={i} sx={{ display: 'flex', gap: 2, p: 2 }}>
-                    <Skeleton variant="circular" width={44} height={44} sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
-                    <Box sx={{ flex: 1 }}>
-                      <Skeleton variant="text" width="60%" sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
-                      <Skeleton variant="text" width="40%" sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
-                    </Box>
+                <Box key={i} sx={{ display: 'flex', gap: 2, p: 2 }}>
+                  <Skeleton variant="circular" width={44} height={44} sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
+                  <Box sx={{ flex: 1 }}>
+                    <Skeleton variant="text" width="60%" sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
+                    <Skeleton variant="text" width="40%" sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
                   </Box>
-                ))
-              : <ActivityList activities={activities} />
+                </Box>
+              ))
+              : <ActivityList activities={recentActivity} />
             }
           </DashboardSection>
 
