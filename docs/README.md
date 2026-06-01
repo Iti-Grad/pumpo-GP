@@ -20,3 +20,7 @@ Explore the directories below to understand the technical components of the appl
 
 5.  ### 🔐 [Authentication Documentation](file:///e:/pumpo-GP/docs/authentication.md)
     In-depth guide on security protocols, token lifecycle (JWT Access/Refresh token rotation), Google OAuth callback setups, email verification, and Dynamic Attribute-Based Access Control (ABAC) rules.
+
+6.  ### 📊 [Unified Modeling Language (UML) Diagrams](file:///e:/pumpo-GP/docs/uml.md)
+    Detailed class structure modeling, sequence diagrams for core flows, and system-wide state machine transitions.
+
