@@ -17,50 +17,65 @@ export default function Community() {
       name: t('community.posts.post1.name'),
       time: `${t('community.posts.post1.time')} ${t('community.posts.minutes_ago')}`,
       text: t('community.posts.post1.text'),
-      image: null,
-      likes: 126,
-      comments: 34,
+      hasImage: true,
+      likes: 1200,
+      comments: 84,
+      isPro: true,
     },
     {
       id: 2,
       name: t('community.posts.post2.name'),
       time: `${t('community.posts.post2.time')} ${t('community.posts.minutes_ago')}`,
       text: t('community.posts.post2.text'),
-      image: null,
-      likes: 43,
-      comments: 11,
+      hasImage: false,
+      likes: 463,
+      comments: 12,
+      isPro: false,
     },
   ];
 
   return (
     <MainLayout>
-      <Box sx={{ p: 1, maxWidth: 1000, mx: 'auto', direction: isRTL ? 'rtl' : 'ltr' }}>
+      
+      <Box
+        sx={{
+          mx: { xs: -2, sm: -3, md: -4 },
+          px: { xs: 1, sm: 1.5, md: 2 },
+          direction: isRTL ? 'rtl' : 'ltr',
+        }}
+      >
         <Grid
           container
-          spacing={1}
+          spacing={2}
+          alignItems="flex-start"
           sx={{
             flexDirection: {
               xs: 'column',
-              md: isRTL ? 'row-reverse' : 'row'
-            }
+              md: isRTL ? 'row-reverse' : 'row',
+            },
+            flexWrap: 'nowrap',         
           }}
         >
-          {/* Feed */}
-          <Grid item xs={12} md={6}>
+          {/* ── Feed ── */}
+          <Grid item xs={12} md={7} sx={{ minWidth: 0, flex: '1 1 auto' }}>
             <CreatePost />
             {POSTS.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
           </Grid>
 
-          {/* Stats Widget */}
-          <Grid item xs={12} md={3}>
-            <StatsWidget />
-          </Grid>
-
-          {/* Coaching Widget */}
-          <Grid item xs={12} md={3}>
+          {/* ── Right panel ── */}
+          <Grid
+            item
+            md={5}
+            sx={{
+              display: { xs: 'none', md: 'block' },  
+              flex: '0 0 320px',                      
+              maxWidth: 320,
+            }}
+          >
             <CoachingWidget />
+            <StatsWidget />
           </Grid>
         </Grid>
       </Box>
