@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Avatar, Box, Typography, Chip, IconButton, useTheme, Button,
+  Avatar, Box, Typography, Chip, IconButton, useTheme,
 } from '@mui/material';
 import { Visibility as ViewIcon, Edit as EditIcon, ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';

@@ -3,13 +3,13 @@ import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Controller } from 'react-hook-form';
-import SocialButtons from '../components/ui/SocialButtons';
-import PasswordField from '../components/ui/PasswordField';
-import LoginImage from '../components/auth/LoginImage';
-import { useLanguage } from '../context/LanguageContext';
-import { useLogin } from '../hooks/useLogin';
-import LanguageSwitcher from '../components/ui/LanguageSwitcher';
-import ThemeSwitcher from '../components/ui/ThemeSwitcher';
+import SocialButtons from '../../components/ui/SocialButtons.jsx';
+import PasswordField from '../../components/ui/PasswordField.jsx';
+import LoginImage from '../../components/auth/LoginImage.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
+import { useLogin } from '../../hooks/auth/useLogin.js';
+import LanguageSwitcher from '../../components/ui/LanguageSwitcher.jsx';
+import ThemeSwitcher from '../../components/ui/ThemeSwitcher.jsx';
 
 export default function Login() {
   const { t, isRTL } = useLanguage();

@@ -23,4 +23,6 @@ Explore the directories below to understand the technical components of the appl
 
 6.  ### 📊 [Unified Modeling Language (UML) Diagrams](file:///e:/pumpo-GP/docs/uml.md)
     Detailed class structure modeling, sequence diagrams for core flows, and system-wide state machine transitions.
+7.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
+    Detailed functional and non-functional requirements specifications for the Pumpo platform, defining the operational criteria and constraints.
 

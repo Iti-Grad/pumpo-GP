@@ -24,18 +24,21 @@ import {
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { logoutService } from '../../services/auth.service';
+import { useUser, useAuthActions } from '../../store/auth/authSelectors';
 import toast from 'react-hot-toast';
 
 export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuClick }) {
   const { t, isRTL } = useLanguage();
   const [anchorEl, setAnchorEl] = useState(null);
   const navigate = useNavigate();
+  const user = useUser();
+  const { clearAuth } = useAuthActions();
 
   const handleLogout = async () => {
     handleMenuClose();
     try {
       await logoutService();
-      localStorage.removeItem('token');
+      clearAuth(); // clear zustand store and localStorage
       toast.success('Logged out successfully');
       navigate('/login');
     } catch (error) {
@@ -47,7 +50,6 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
 
-  // shared style for the icon action buttons — bordered, like landing nav icons
   const iconBtnSx = {
     width: 34,
     height: 34,
@@ -68,14 +70,12 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
       position="sticky"
       elevation={0}
       sx={{
-        // same dark bg as landing navbar
         backgroundColor: 'background.paper',
         borderBottom: '1px solid',
         borderColor: 'divider',
         color: 'text.primary',
         top: 0,
         zIndex: (theme) => theme.zIndex.appBar,
-        // subtle top lime line — like a "power stripe"
         '&::before': {
           content: '""',
           position: 'absolute',
@@ -95,10 +95,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
           <IconButton
             color="inherit"
             onClick={onMenuClick}
-            sx={{
-              ...iconBtnSx,
-              display: { md: 'none' },
-            }}
+            sx={{ ...iconBtnSx, display: { md: 'none' } }}
           >
             <MenuIcon sx={{ fontSize: '1.1rem' }} />
           </IconButton>
@@ -117,13 +114,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
             >
               {t('navbar.dashboard')}
               {' / '}
-              <Box
-                component="span"
-                sx={{
-                  color: 'primary.main',
-                  fontWeight: 800,
-                }}
-              >
+              <Box component="span" sx={{ color: 'primary.main', fontWeight: 800 }}>
                 {t('navbar.performance_view')}
               </Box>
             </Typography>
@@ -154,16 +145,8 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
                 letterSpacing: 0.5,
                 fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
                 fontWeight: 600,
-                // default border
-                '& fieldset': {
-                  borderColor: 'rgba(255,255,255,0.06)',
-                  borderWidth: '1px',
-                },
-                // hover
-                '&:hover fieldset': {
-                  borderColor: 'rgba(198,241,53,0.25)',
-                },
-                // focus — lime glow like landing inputs
+                '& fieldset': { borderColor: 'rgba(255,255,255,0.06)', borderWidth: '1px' },
+                '&:hover fieldset': { borderColor: 'rgba(198,241,53,0.25)' },
                 '&.Mui-focused fieldset': {
                   borderColor: 'primary.main',
                   borderWidth: '1px',
@@ -205,7 +188,6 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
             <IconButton sx={iconBtnSx}>
               <NotificationsNoneIcon sx={{ fontSize: '1rem' }} />
             </IconButton>
-            {/* notification dot */}
             <Box
               sx={{
                 position: 'absolute',
@@ -221,10 +203,9 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
             />
           </Box>
 
-          {/* Divider */}
           <Divider orientation="vertical" flexItem sx={{ mx: 0.5, opacity: 0.1 }} />
 
-          {/* Profile — styled like landing "LOGIN" button area */}
+          {/* Profile */}
           <Box
             onClick={handleMenuOpen}
             sx={{
@@ -257,7 +238,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
                 fontFamily: '"Barlow Condensed", sans-serif',
               }}
             >
-              E
+              {user?.fullName?.charAt(0).toUpperCase() || 'U'}
             </Avatar>
             <Box sx={{ display: { xs: 'none', lg: 'block' } }}>
               <Typography
@@ -273,7 +254,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
                   textTransform: 'uppercase',
                 }}
               >
-                ELITE_01
+                {user?.username?.toUpperCase() || 'USER'}
               </Typography>
               <Typography
                 variant="caption"
@@ -286,7 +267,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
                   fontFamily: '"Barlow Condensed", sans-serif',
                 }}
               >
-                Athlete
+                {user?.role || 'Guest'}
               </Typography>
             </Box>
           </Box>
