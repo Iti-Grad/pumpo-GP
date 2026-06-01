@@ -23,4 +23,6 @@ Explore the directories below to understand the technical components of the appl
 
 6.  ### 📊 [Database Entity Relationship Diagram (ERD)](file:///e:/pumpo-GP/docs/erd.md)
     Visual and structured entity-relationship definitions, mapping Mongoose tables, schemas, cardinality, and field references.
+7.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
+    Detailed functional and non-functional requirements specifications for the Pumpo platform, defining the operational criteria and constraints.
 
