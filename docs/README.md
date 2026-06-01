@@ -20,3 +20,7 @@ Explore the directories below to understand the technical components of the appl
 
 5.  ### 🔐 [Authentication Documentation](file:///e:/pumpo-GP/docs/authentication.md)
     In-depth guide on security protocols, token lifecycle (JWT Access/Refresh token rotation), Google OAuth callback setups, email verification, and Dynamic Attribute-Based Access Control (ABAC) rules.
+
+6.  ### 📊 [Database Entity Relationship Diagram (ERD)](file:///e:/pumpo-GP/docs/erd.md)
+    Visual and structured entity-relationship definitions, mapping Mongoose tables, schemas, cardinality, and field references.
+
