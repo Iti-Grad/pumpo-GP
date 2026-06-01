@@ -1,10 +1,10 @@
 import { useMemo, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { getRegisterSchema } from '../../../shared/validations/register.schema.js';
+import { getRegisterSchema } from '../../../../shared/validations/register.schema.js';
 import { useNavigate } from 'react-router-dom';
-import { useLanguage } from '../context/LanguageContext';
-import { registerService } from '../services/auth.service';
+import { useLanguage } from '../../context/LanguageContext.jsx'
+import { registerService } from '../../services/auth.service.js';
 import toast from 'react-hot-toast';
 
 export function useRegister() {

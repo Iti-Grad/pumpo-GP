@@ -23,4 +23,6 @@ Explore the directories below to understand the technical components of the appl
 
 6.  ### 🔄 [Use Cases](file:///e:/pumpo-GP/docs/use-cases.md)
     Detailed scenarios outlining actor-system interactions, flows, alternative flows, and postconditions.
+7.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
+    Detailed functional and non-functional requirements specifications for the Pumpo platform, defining the operational criteria and constraints.
 

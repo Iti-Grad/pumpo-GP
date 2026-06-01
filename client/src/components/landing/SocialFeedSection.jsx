@@ -6,21 +6,25 @@ import { motion, useInView } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
 function useTypingEffect(text, isInView, speed = 35) {
   const [displayed, setDisplayed] = useState('');
+
   useEffect(() => {
     if (!isInView) return;
-    setDisplayed('');
     let i = 0;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDisplayed('');
+
     const interval = setInterval(() => {
-      setDisplayed(text.slice(0, i + 1));
       i++;
-      if (i >= text.length) clearInterval(interval);
+      setDisplayed(text.slice(0, i));
     }, speed);
     return () => clearInterval(interval);
   }, [isInView, text, speed]);
+
   return displayed;
 }
 

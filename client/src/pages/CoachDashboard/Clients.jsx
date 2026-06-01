@@ -7,12 +7,8 @@ import {
   Tab,
   useTheme,
   Avatar,
-  Card,
-  CardContent,
   IconButton,
-  Chip,
   LinearProgress,
-  Paper,
 } from '@mui/material';
 import {
   Add as AddIcon,

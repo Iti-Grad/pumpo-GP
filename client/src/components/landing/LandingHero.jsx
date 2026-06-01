@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -81,10 +81,9 @@ export default function LandingHero() {
       minHeight: { xs: '100vh', md: 800 },
       display: 'flex',
       alignItems: 'center',
-      background: 'linear-gradient(to right, rgba(10,10,10,0.9) 10%, rgba(10,10,10,0.1)), url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop") center/cover no-repeat',
       background: isRTL
-  ? 'linear-gradient(to left, rgba(10,10,10,0.9) 10%, rgba(10,10,10,0.1)), url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop") center/cover no-repeat'
-  : 'linear-gradient(to right, rgba(10,10,10,0.9) 10%, rgba(10,10,10,0.1)), url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop") center/cover no-repeat',
+        ? 'linear-gradient(to left, rgba(10,10,10,0.9) 10%, rgba(10,10,10,0.1)), url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop") center/cover no-repeat'
+        : 'linear-gradient(to right, rgba(10,10,10,0.9) 10%, rgba(10,10,10,0.1)), url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop") center/cover no-repeat',
       pt: { xs: 12, md: 0 },
       pb: { xs: 10, md: 0 },
       overflow: 'hidden'

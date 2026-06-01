@@ -5,7 +5,7 @@ import FacebookIcon from '@mui/icons-material/Facebook';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../context/LanguageContext';
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
 export default function LandingFooter() {
   const { t } = useLanguage();

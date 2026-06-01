@@ -1,4 +1,3 @@
-import React from 'react';
 import { Box, Typography, Button, Paper, useTheme } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
 
