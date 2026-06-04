@@ -24,3 +24,5 @@ Explore the directories below to understand the technical components of the appl
 6.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
     Detailed functional and non-functional requirements specifications for the Pumpo platform, defining the operational criteria and constraints.
 
+7.  ### 👥 [User Stories](file:///e:/pumpo-GP/docs/user-stories.md)
+    Agile user stories mapped to system epics, outlining functional features and acceptance criteria.
