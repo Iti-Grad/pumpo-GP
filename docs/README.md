@@ -23,10 +23,12 @@ Explore the directories below to understand the technical components of the appl
 
 6.  ### 📊 [Database Entity Relationship Diagram (ERD)](file:///e:/pumpo-GP/docs/erd.md)
     Visual and structured entity-relationship definitions, mapping Mongoose tables, schemas, cardinality, and field references.
-7.  ### 🔄 [Use Cases](file:///e:/pumpo-GP/docs/use-cases.md)
+7.  ### 📊 [Unified Modeling Language (UML) Diagrams](file:///e:/pumpo-GP/docs/uml.md)
+    Detailed class structure modeling, sequence diagrams for core flows, and system-wide state machine transitions.
+8.  ### 🔄 [Use Cases](file:///e:/pumpo-GP/docs/use-cases.md)
     Detailed scenarios outlining actor-system interactions, flows, alternative flows, and postconditions.
-8.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
+9.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
     Detailed functional and non-functional requirements specifications for the Pumpo platform, defining the operational criteria and constraints.
 
-9.  ### 👥 [User Stories](file:///e:/pumpo-GP/docs/user-stories.md)
+10.  ### 👥 [User Stories](file:///e:/pumpo-GP/docs/user-stories.md)
     Agile user stories mapped to system epics, outlining functional features and acceptance criteria.
