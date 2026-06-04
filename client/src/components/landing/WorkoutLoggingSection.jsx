@@ -4,7 +4,7 @@ import { motion, useInView } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
 function useCountUp(target, isInView, duration = 1500) {
   const [count, setCount] = useState(0);

@@ -2,7 +2,7 @@ import { Box, Typography, Container, Stack, Step, Stepper, StepLabel, Paper } fr
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../context/LanguageContext';
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
 export default function OnboardingSection() {
   const { t, isRTL } = useLanguage();

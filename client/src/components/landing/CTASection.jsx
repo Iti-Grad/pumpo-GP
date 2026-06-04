@@ -3,7 +3,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../context/LanguageContext';
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
 export default function CTASection() {
   const { t } = useLanguage();

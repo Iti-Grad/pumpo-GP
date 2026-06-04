@@ -16,7 +16,7 @@ const ActivityList = ({ activities }) => {
               py: 2.5,
               px: 3,
               '&:hover': { bgcolor: 'action.hover' },
-              transition: 'background-color 0.2s ease'
+              transition: 'background-color 0.2s ease',
             }}
           >
             <ListItemAvatar>
@@ -27,24 +27,40 @@ const ActivityList = ({ activities }) => {
             </ListItemAvatar>
             <ListItemText
               primary={
-                <Typography variant="subtitle2" sx={{ fontWeight: 600, textAlign: isRTL ? 'right' : 'left' }}>
+                <Typography
+                  component="span"
+                  variant="subtitle2"
+                  sx={{ fontWeight: 600, textAlign: isRTL ? 'right' : 'left', display: 'block' }}
+                >
                   <strong>{item.name}</strong> {item.action}
                 </Typography>
               }
               secondary={
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5, textAlign: isRTL ? 'right' : 'left' }}>
-                  <Typography variant="caption" color="text.secondary">
+                <Box
+                  component="span"
+                  sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}
+                >
+                  <Typography component="span" variant="caption" color="text.secondary">
                     {item.time}
                   </Typography>
-                  <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: 'text.disabled' }} />
-                  <Typography variant="caption" sx={{ color: item.color || 'text.secondary', fontWeight: 600 }}>
+                  <Box
+                    component="span"
+                    sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: 'text.disabled', display: 'inline-block' }}
+                  />
+                  <Typography
+                    component="span"
+                    variant="caption"
+                    sx={{ color: item.color || 'text.secondary', fontWeight: 600 }}
+                  >
                     {item.detail}
                   </Typography>
                 </Box>
               }
             />
             <IconButton size="small">
-              {isRTL ? <ChevronLeft sx={{ color: 'text.disabled' }} /> : <ChevronRight sx={{ color: 'text.disabled' }} />}
+              {isRTL
+                ? <ChevronLeft sx={{ color: 'text.disabled' }} />
+                : <ChevronRight sx={{ color: 'text.disabled' }} />}
             </IconButton>
           </ListItem>
           {index < activities.length - 1 && <Divider sx={{ opacity: 0.05 }} />}
