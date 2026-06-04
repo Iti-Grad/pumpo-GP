@@ -1,7 +1,7 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { ApiError } from "../utils/ApiError.js";
 import { UserService } from "../services/user.service.js";
-import { User } from "../models/User.model.js";
 
 /**
  * @description User Profile and Wishlist Controller
@@ -22,18 +22,6 @@ const updateAddress = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, addresses, "Address updated successfully"));
 });
 
-const getAllUsersAdmin = asyncHandler(async (req, res) => {
-    const users = await UserService.getAllUsersAdmin();
-    return res.status(200).json(new ApiResponse(200, users, "All users fetched for admin"));
-});
-
-const updateUserStatusAdmin = asyncHandler(async (req, res) => {
-    const { userId } = req.params;
-    const { isDeleted, isRestricted, restrictionReason } = req.body;
-    const user = await UserService.updateUserStatusAdmin(userId, { isDeleted, isRestricted, restrictionReason });
-    return res.status(200).json(new ApiResponse(200, user, "User status updated"));
-});
-
 const requestCoach = asyncHandler(async (req, res) => {
     const { coachId } = req.body;
     if (!coachId) throw new ApiError(400, "Coach ID is required");
@@ -46,8 +34,5 @@ export {
     getProfile,
     updateProfile,
     updateAddress,
-    requestCoach,
-
-    getAllUsersAdmin,
-    updateUserStatusAdmin
+    requestCoach
 };

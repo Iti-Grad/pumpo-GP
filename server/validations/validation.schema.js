@@ -38,6 +38,13 @@ const schemas = {
             title: Joi.string().required().min(5).max(100),
             category: Joi.string().required().valid("Nutrition", "Training", "General")
         })
+    },
+    admin: {
+        updateStatus: Joi.object({
+            isDeleted: Joi.boolean().optional(),
+            isRestricted: Joi.boolean().optional(),
+            restrictionReason: Joi.string().optional().allow("").max(300)
+        }).or("isDeleted", "isRestricted", "restrictionReason")
     }
 };
 
