@@ -21,10 +21,12 @@ Explore the directories below to understand the technical components of the appl
 5.  ### 🔐 [Authentication Documentation](file:///e:/pumpo-GP/docs/authentication.md)
     In-depth guide on security protocols, token lifecycle (JWT Access/Refresh token rotation), Google OAuth callback setups, email verification, and Dynamic Attribute-Based Access Control (ABAC) rules.
 
-6.  ### 🔄 [Use Cases](file:///e:/pumpo-GP/docs/use-cases.md)
+6.  ### 📊 [Unified Modeling Language (UML) Diagrams](file:///e:/pumpo-GP/docs/uml.md)
+    Detailed class structure modeling, sequence diagrams for core flows, and system-wide state machine transitions.
+7.  ### 🔄 [Use Cases](file:///e:/pumpo-GP/docs/use-cases.md)
     Detailed scenarios outlining actor-system interactions, flows, alternative flows, and postconditions.
-7.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
+8.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
     Detailed functional and non-functional requirements specifications for the Pumpo platform, defining the operational criteria and constraints.
 
-7.  ### 👥 [User Stories](file:///e:/pumpo-GP/docs/user-stories.md)
+9.  ### 👥 [User Stories](file:///e:/pumpo-GP/docs/user-stories.md)
     Agile user stories mapped to system epics, outlining functional features and acceptance criteria.
