@@ -21,7 +21,9 @@ Explore the directories below to understand the technical components of the appl
 5.  ### 🔐 [Authentication Documentation](file:///e:/pumpo-GP/docs/authentication.md)
     In-depth guide on security protocols, token lifecycle (JWT Access/Refresh token rotation), Google OAuth callback setups, email verification, and Dynamic Attribute-Based Access Control (ABAC) rules.
 
-6.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
+6.  ### 🔄 [Use Cases](file:///e:/pumpo-GP/docs/use-cases.md)
+    Detailed scenarios outlining actor-system interactions, flows, alternative flows, and postconditions.
+7.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
     Detailed functional and non-functional requirements specifications for the Pumpo platform, defining the operational criteria and constraints.
 
 7.  ### 👥 [User Stories](file:///e:/pumpo-GP/docs/user-stories.md)
