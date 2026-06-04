@@ -51,12 +51,12 @@ const startServer = async () => {
   await connectDB();
 
   // 1. Global Middleware
-  app.use(helmet()); // Security headers
-  app.use(morgan('dev')); // Logging
   app.use(cors({
     origin: process.env.CLIENT_URL,
     credentials: true,
   }));
+  app.use(helmet()); // Security headers
+  app.use(morgan('dev')); // Logging
 
 
   app.use(express.urlencoded({ extended: true, limit: '16kb' }));
