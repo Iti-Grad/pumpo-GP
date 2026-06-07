@@ -125,3 +125,44 @@ body {
 .mat-mdc-dialog-container {
   font-family: var(--font-primary) !important;
 }
+
+/* ── Dialog (pumpo-dialog panel class) ── */
+.pumpo-dialog .mat-mdc-dialog-container {
+  --mdc-dialog-container-color: var(--bg-paper);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg) !important;
+}
+
+/* ── Snackbar ── */
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: var(--bg-paper);
+  --mdc-snackbar-supporting-text-color: var(--text-primary);
+  border: 1px solid var(--divider);
+}
+
+/* ── Select / Option ── */
+.mat-mdc-option {
+  font-family: var(--font-primary) !important;
+  font-size: 0.82rem !important;
+}
+
+.mat-mdc-select-panel {
+  background: var(--bg-paper) !important;
+  border: 1px solid var(--divider) !important;
+}
+
+/* ── Form fields ── */
+.mat-mdc-form-field {
+  font-family: var(--font-primary) !important;
+}
+
+.mat-mdc-text-field-wrapper {
+  background-color: var(--bg-input) !important;
+}
+
+/* ── Paginator ── */
+.mat-mdc-paginator {
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  font-family: var(--font-primary) !important;
+}
