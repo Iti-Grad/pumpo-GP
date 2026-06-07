@@ -19,11 +19,31 @@ import { errorHandler } from './middleware/error.middleware.js';
 import authRouter from './routes/user/auth.routes.js';
 import userRouter from './routes/user/user.routes.js';
 import paymentRouter from './routes/payment/payment.route.js';
+import { handleStripeWebhook } from './controllers/payment.controller.js';
+import workoutRouter from './routes/fitness/workout.routes.js';
+import nutritionRouter from './routes/fitness/nutrition.routes.js';
+import coachRouter from './routes/coach/coach.routes.js';
+import knowledgeRouter from './routes/fitness/knowledge.routes.js';
+import scoreRouter from './routes/fitness/score.routes.js';
+import adminRouter from './routes/admin/admin.routes.js';
 
 dotenv.config();
 
 const startServer = async () => {
   const app = express();
+  // Global Middleware - Must be early to capture raw body for Stripe
+  app.use(express.json({ 
+    limit: '16kb',
+    verify: (req, res, buf) => {
+      // Check both url and originalUrl to be safe
+      const url = req.originalUrl || req.url || "";
+      if (url.includes('webhook')) {
+        req.rawBody = buf;
+        console.log(`[Stripe Debug] Captured rawBody for: ${url} (${buf.length} bytes)`);
+      }
+    }
+  }));
+
   app.use(middleware.handle(i18n));
   const PORT = process.env.PORT || 4000;
 
@@ -37,7 +57,8 @@ const startServer = async () => {
     origin: process.env.CLIENT_URL,
     credentials: true,
   }));
-  app.use(express.json({ limit: '16kb' }));
+
+
   app.use(express.urlencoded({ extended: true, limit: '16kb' }));
   app.use(cookieParser());
 
@@ -96,6 +117,12 @@ const startServer = async () => {
     //     `);
   });
   app.use('/api/v1/payments', paymentRouter);
+  app.use('/api/v1/workout', workoutRouter);
+  app.use('/api/v1/nutrition', nutritionRouter);
+  app.use('/api/v1/coach', coachRouter);
+  app.use('/api/v1/knowledge', knowledgeRouter);
+  app.use('/api/v1/scores', scoreRouter);
+  app.use('/api/v1/admin', adminRouter);
 
   // GraphQL Endpoint
   app.use(

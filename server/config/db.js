@@ -1,4 +1,8 @@
 import mongoose from 'mongoose';
+import dns from 'dns';
+
+// Fix for DNS resolution issues (e.g., Egypt DNS blocking +srv)
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 export const connectDB = async () => {
   try {

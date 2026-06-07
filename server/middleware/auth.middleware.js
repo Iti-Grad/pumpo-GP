@@ -1,7 +1,7 @@
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import jwt from "jsonwebtoken";
-import { User } from "../models/User.js";
+import { User } from "../models/User.model.js";
 
 export const verifyJWT = asyncHandler(async (req, res, next) => {
     try {
@@ -58,14 +58,3 @@ export const optionalAuth = asyncHandler(async (req, res, next) => {
     }
 });
 
-export const authorizeRoles = (...roles) => {
-    return (req, res, next) => {
-        if (!roles.includes(req.user.role)) {
-            throw new ApiError(
-                403,
-                `Role: ${req.user.role} is not allowed to access this resource`
-            );
-        }
-        next();
-    };
-};

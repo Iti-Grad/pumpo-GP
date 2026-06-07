@@ -6,7 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useThemeMode } from '../../context/ThemeContext';
 import { useState } from 'react';
 
-export default function MainLayout({ children }) {
+export default function MainLayout({ children, role = 'coach' }) {
   const { isRTL, lang, setLang } = useLanguage();
   const { mode, toggleTheme } = useThemeMode();
   const theme = useTheme();
@@ -28,6 +28,7 @@ export default function MainLayout({ children }) {
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         isMobile={isMobile}
+        role={role}
       />
 
       <Box sx={{
@@ -36,6 +37,8 @@ export default function MainLayout({ children }) {
         flexDirection: 'column',
         minWidth: 0,
         width: '100%',
+        height: '100vh',
+        overflow: 'hidden',
       }}>
         <Navbar
           mode={mode}
@@ -51,6 +54,10 @@ export default function MainLayout({ children }) {
             flex: 1,
             p: { xs: 2, sm: 3, md: 4 },
             overflowX: 'hidden',
+            overflowY: 'auto',
+            bgcolor: 'background.default',
+            display: 'flex',
+            flexDirection: 'column',
           }}
         >
           {children}
@@ -58,6 +65,7 @@ export default function MainLayout({ children }) {
 
         <Footer />
       </Box>
+
     </Box>
   );
 }

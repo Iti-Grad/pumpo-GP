@@ -1,16 +1,20 @@
 import { Box, TextField, Button, Typography, InputAdornment, Divider, Link } from '@mui/material';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
-import { Link as RouterLink } from 'react-router-dom';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Controller } from 'react-hook-form';
 import SocialButtons from '../components/ui/SocialButtons';
 import PasswordField from '../components/ui/PasswordField';
 import { useLanguage } from '../context/LanguageContext';
 import { useRegister } from '../hooks/useRegister';
+import LanguageSwitcher from '../components/ui/LanguageSwitcher';
+import ThemeSwitcher from '../components/ui/ThemeSwitcher';
 
 export default function Register() {
   const { t, isRTL } = useLanguage();
   const { control, handleSubmit, errors, onSubmit } = useRegister();
+  const navigate = useNavigate();
 
   return (
     <Box sx={{
@@ -22,6 +26,51 @@ export default function Register() {
       px: { xs: 3, sm: 6 },
       py: 4,
     }}>
+
+      {/* Back to Landing */}
+      <Box
+        onClick={() => navigate('/landing')}
+        sx={{
+          position: 'fixed',
+          top: 16,
+          left: 16,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.8,
+          px: 1.5,
+          py: 0.7,
+          cursor: 'pointer',
+          bgcolor: 'rgba(26, 26, 26, 0.7)',
+          backdropFilter: 'blur(10px)',
+          border: '1px solid rgba(255,255,255,0.1)',
+          borderRadius: '100px',
+          zIndex: 1300,
+          transition: 'all 0.2s ease',
+          '&:hover': {
+            borderColor: 'rgba(198, 241, 53, 0.4)',
+            bgcolor: 'rgba(35, 35, 35, 0.9)',
+          }
+        }}
+      >
+        <ArrowBackIcon sx={{ fontSize: '1rem', color: '#C6F135' }} />
+        <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#fff', letterSpacing: 0.5 }}>
+          HOME
+        </Typography>
+      </Box>
+
+      {/* Floating Switchers */}
+      <Box sx={{
+        position: 'fixed',
+        top: 16,
+        right: 16,
+        display: 'flex',
+        gap: 1,
+        zIndex: 1300,
+      }}>
+        <LanguageSwitcher />
+        <ThemeSwitcher />
+      </Box>
+
       <Box
         component="form"
         onSubmit={handleSubmit(onSubmit)}
@@ -31,7 +80,22 @@ export default function Register() {
           direction: isRTL ? 'rtl' : 'ltr',
         }}
       >
-        <Typography sx={{ color: 'primary.dark', fontStyle: 'italic', fontWeight: 900, fontSize: '1.5rem', mb: 0.5, textAlign: 'center' }}>
+        <Typography
+          component={RouterLink}
+          to="/landing"
+          sx={{
+            color: 'primary.dark',
+            fontStyle: 'italic',
+            fontWeight: 900,
+            fontSize: '2rem',
+            mb: 0.5,
+            textAlign: 'center',
+            textDecoration: 'none',
+            cursor: 'pointer',
+            display: 'block',
+            textShadow: '0 0 20px rgba(198, 241, 53, 0.6), 0 0 40px rgba(198, 241, 53, 0.5)',
+          }}
+        >
           Pumpo
         </Typography>
         <Typography variant="h4" sx={{ mb: 0.5, textAlign: 'center' }}>
@@ -55,11 +119,8 @@ export default function Register() {
               error={!!errors.name}
               helperText={errors.name?.message}
               sx={{
-                mt: 0.5,
-                mb: 2,
-                '& .MuiFormHelperText-root': {
-                  textAlign: isRTL ? 'right' : 'left',
-                }
+                mt: 0.5, mb: 2,
+                '& .MuiFormHelperText-root': { textAlign: isRTL ? 'right' : 'left' }
               }}
               slotProps={{
                 input: {
@@ -88,11 +149,8 @@ export default function Register() {
               error={!!errors.email}
               helperText={errors.email?.message}
               sx={{
-                mt: 0.5,
-                mb: 2,
-                '& .MuiFormHelperText-root': {
-                  textAlign: isRTL ? 'right' : 'left',
-                }
+                mt: 0.5, mb: 2,
+                '& .MuiFormHelperText-root': { textAlign: isRTL ? 'right' : 'left' }
               }}
               slotProps={{
                 input: {
@@ -135,7 +193,7 @@ export default function Register() {
 
         <Typography align="center" sx={{ mt: 3, fontSize: '0.9rem' }}>
           {t('auth.already_member')}{' '}
-          <Link component={RouterLink} to="/login" sx={{ color: 'primary.main', fontWeight: 700 }}>
+          <Link component={RouterLink} to="/login" sx={{ color: 'primary.main', fontWeight: 700, textShadow: '0 0 20px rgba(198, 241, 53, 0.6), 0 0 40px rgba(198, 241, 53, 0.5)', }}>
             {t('auth.login_now_link')}
           </Link>
         </Typography>

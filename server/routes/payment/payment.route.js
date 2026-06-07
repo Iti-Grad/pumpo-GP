@@ -3,21 +3,23 @@ import {
     createPayment,
     getAllPayments,
     getPaymentById,
-    updatePaymentStatus,
     createCheckoutSession,
-    handleStripeWebhook
-} from "../../controllers/paymentController.js";
+    handleStripeWebhook,
+    handlePaymentSuccess,
+    verifySession
+} from "../../controllers/payment.controller.js";
 import { optionalAuth } from "../../middleware/auth.middleware.js";
 
 const router = express.Router();
 
 router.post("/create-checkout-session", optionalAuth, createCheckoutSession);
 router.post("/webhook", handleStripeWebhook);
+router.get("/success", handlePaymentSuccess);
+router.get("/verify-session/:id", verifySession);
 
 router.post("/create", createPayment);
 router.get("/all", getAllPayments);
 router.get("/:id", getPaymentById);
-router.put("/:id/status", updatePaymentStatus);
 
 
 export default router;
