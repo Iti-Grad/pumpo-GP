@@ -9,7 +9,7 @@ import { SearchBoxComponent } from '../../../../shared/components/search-box/sea
     <div class="filters-bar">
       <app-search-box
         class="search-grow"
-        placeholder="Search by name, email or username..."
+        placeholderKey="coaches.searchPlaceholder"
         [value]="search()"
         (valueChange)="searchChange.emit($event)">
       </app-search-box>

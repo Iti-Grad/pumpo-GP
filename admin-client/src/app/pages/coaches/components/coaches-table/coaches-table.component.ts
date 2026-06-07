@@ -1,5 +1,6 @@
 import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,7 +17,7 @@ import { AdherenceBarComponent } from '../../../../shared/components/adherence-b
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule, CurrencyPipe, DatePipe,
+    CommonModule, CurrencyPipe, DatePipe, TranslocoPipe,
     MatTableModule, MatPaginatorModule, MatIconModule,
     MatButtonModule, MatTooltipModule, MatProgressSpinnerModule,
     StatusBadgeComponent, UserAvatarComponent, AdherenceBarComponent,
