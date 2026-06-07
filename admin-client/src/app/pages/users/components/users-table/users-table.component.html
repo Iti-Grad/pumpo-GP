@@ -14,7 +14,7 @@
       </ng-container>
 
       <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef>USER</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.columns.user' | transloco }}</th>
         <td mat-cell *matCellDef="let u">
           <div class="cell-name">
             <span class="name">{{ u.fullName }}</span>
@@ -24,14 +24,14 @@
       </ng-container>
 
       <ng-container matColumnDef="role">
-        <th mat-header-cell *matHeaderCellDef>ROLE</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.columns.role' | transloco }}</th>
         <td mat-cell *matCellDef="let u">
           <app-role-badge [role]="u.role" />
         </td>
       </ng-container>
 
       <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef>STATUS</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.columns.status' | transloco }}</th>
         <td mat-cell *matCellDef="let u">
           <app-status-badge
             [isDeleted]="u.isDeleted"
@@ -42,14 +42,14 @@
       </ng-container>
 
       <ng-container matColumnDef="coach">
-        <th mat-header-cell *matHeaderCellDef>COACH</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.columns.coach' | transloco }}</th>
         <td mat-cell *matCellDef="let u" class="muted-cell">
           {{ u.coachId?.fullName || '—' }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="joined">
-        <th mat-header-cell *matHeaderCellDef>JOINED</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.columns.joined' | transloco }}</th>
         <td mat-cell *matCellDef="let u" class="muted-cell">
           {{ u.createdAt | date:'MMM d, y' }}
         </td>
@@ -61,14 +61,15 @@
           <div class="actions">
             @if (!u.isDeleted) {
               <button mat-icon-button
-                [matTooltip]="u.isRestricted ? 'Unrestrict' : 'Restrict'"
+                [matTooltip]="(u.isRestricted ? 'actions.unrestrict' : 'actions.restrict') | transloco"
                 [class.warn-btn]="!u.isRestricted"
                 [class.ok-btn]="u.isRestricted"
                 (click)="restrictUser.emit(u)">
                 <mat-icon>{{ u.isRestricted ? 'lock_open' : 'block' }}</mat-icon>
               </button>
               <button mat-icon-button class="delete-btn"
-                matTooltip="Soft delete" (click)="deleteUser.emit(u)">
+                [matTooltip]="'actions.delete' | transloco"
+                (click)="deleteUser.emit(u)">
                 <mat-icon>delete_outline</mat-icon>
               </button>
             }
@@ -80,7 +81,7 @@
       <tr mat-row *matRowDef="let row; columns: cols;" [class.row-deleted]="row.isDeleted"></tr>
       <tr class="mat-mdc-no-data-row" *matNoDataRow>
         <td [attr.colspan]="cols.length" class="no-data">
-          @if (!loading()) { No users found }
+          @if (!loading()) { {{ 'users.noUsers' | transloco }} }
         </td>
       </tr>
     </table>
