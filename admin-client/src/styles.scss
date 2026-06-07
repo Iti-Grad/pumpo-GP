@@ -25,6 +25,7 @@
   /* Typography */
   --font-primary: "Barlow Condensed", "Oswald", sans-serif;
   --font-body: "Barlow Condensed", "Oswald", sans-serif;
+  --font-arabic: "Cairo", sans-serif;
 
   /* Spacing */
   --radius-sm: 4px;
@@ -165,4 +166,38 @@ body {
   background: transparent !important;
   color: var(--text-secondary) !important;
   font-family: var(--font-primary) !important;
+}
+
+/* ── RTL / Arabic ─────────────────────────────────────────── */
+[dir="rtl"] {
+  /* Switch to Cairo for all text in RTL mode */
+  --font-primary: "Cairo", sans-serif;
+  --font-body:    "Cairo", sans-serif;
+
+  /* Flip sidebar border from right to left */
+  .shell-sidebar aside {
+    border-right: none;
+    border-left: 1px solid var(--divider);
+  }
+
+  /* Flip the active-indicator bar (left→right) */
+  .nav-item::before {
+    left: auto;
+    right: 0;
+    border-radius: 2px 0 0 2px;
+  }
+
+  /* Flip glow-stripe in navbar */
+  .glow-stripe { transform: scaleX(-1); }
+
+  /* Flip chevron icons in paginator */
+  .mat-mdc-paginator-navigation-previous mat-icon,
+  .mat-mdc-paginator-navigation-next     mat-icon { transform: scaleX(-1); }
+
+  /* RTL-aware table header/cell alignment */
+  .mat-mdc-header-cell,
+  .mat-mdc-cell { text-align: right; }
+
+  /* Flip search icon margin */
+  .search-box .search-icon { margin-left: 0; margin-right: 0; }
 }
