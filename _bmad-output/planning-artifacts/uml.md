@@ -68,12 +68,26 @@ classDiagram
         +String username
         +String email
         +String role
-        +ObjectId coachId
         +Boolean isEmailVerified
         +Boolean isRestricted
         +isPasswordCorrect(password) Boolean
         +generateAccessToken() String
         +generateRefreshToken() String
+    }
+
+    class UserProfile {
+        +ObjectId userId
+        +String fullName
+        +String phoneNumber
+        +String avatar
+        +ObjectId coachId
+        +Array addresses
+        +Number age
+        +Number weight
+        +Number height
+        +String gender
+        +String medicalConditions
+        +String goals
     }
 
     class WorkoutLog {
@@ -97,9 +111,11 @@ classDiagram
     PaymentController --> StripeService : delegates to
 
     AuthService --> User : manages / queries
-    CoachService --> User : queries / updates
+    CoachService --> UserProfile : queries / updates
+    CoachService --> User : checks credentials
     CoachService --> WorkoutLog : queries / scores
     StripeService --> Payment : manages / updates
+    User "1" -- "1" UserProfile : owns
 ```
 
 ---
@@ -117,7 +133,7 @@ sequenceDiagram
     participant AS as AuthService
     participant M as User Model
     database DB as MongoDB
-
+ 
     Client->>AC: POST /api/v1/auth/login (email, password)
     activate AC
     AC->>AS: loginUser({email, password})
@@ -249,6 +265,10 @@ User accounts can toggle between states depending on verification checks and adm
 stateDiagram-v2
     [*] --> Unverified : Registration Completed
     
+    state Unverified {
+        [*] --> NormalAccess
+    }
+
     Unverified --> Active : Email verified (token check success)
     Unverified --> [*] : Token expiration (24h timeout)
     

@@ -14,25 +14,15 @@ erDiagram
         ObjectId _id PK
         string username UK
         string email UK
-        string fullName
         string password
-        string phoneNumber
         string googleId UK
-        string avatar
         string role
-        ObjectId coachId FK
         string refreshToken
         boolean isEmailVerified
         string emailVerificationToken
         Date emailVerificationExpiry
         string passwordResetToken
         Date passwordResetExpiry
-        number age
-        number weight
-        number height
-        string gender
-        string medicalConditions
-        string goals
         boolean isDeleted
         boolean isRestricted
         string restrictionReason
@@ -40,9 +30,27 @@ erDiagram
         Date updatedAt
     }
 
-    User ||--o{ User : "coachId (Many-to-One self-reference)"
+    UserProfile {
+        ObjectId _id PK
+        ObjectId userId FK
+        string fullName
+        string phoneNumber
+        string avatar
+        ObjectId coachId FK
+        number age
+        number weight
+        number height
+        string gender
+        string medicalConditions
+        string goals
+        Date createdAt
+        Date updatedAt
+    }
 
-    User ||--o{ Address : "addresses (One-to-Many embedded)"
+    User ||--|| UserProfile : "userId (One-to-One)"
+    User ||--o{ UserProfile : "coachId (Many-to-One)"
+
+    UserProfile ||--o{ Address : "addresses (One-to-Many embedded)"
     Address {
         string addressLine1
         string addressLine2
@@ -156,41 +164,51 @@ erDiagram
 ## 2. Collection Schemas
 
 ### 2.1 Users Collection (`users`)
-Stores profile settings, login credentials, bio characteristics, and addresses for Customers, Coaches, and Admins.
+Stores login credentials, security flags, and tokens for Customers, Coaches, and Admins.
 
 | Field | Type | Constraints | Description |
 | :--- | :--- | :--- | :--- |
 | `_id` | ObjectId | Primary Key | Auto-generated document ID. |
 | `username` | String | Required, Unique, Indexed | Lowercase, trimmed username. |
 | `email` | String | Required, Unique, Indexed | Lowercase, trimmed email address. |
-| `phoneNumber` | String | Optional | Contact number. |
-| `fullName` | String | Required | Trimmed full name of the user. |
 | `password` | String | Required (Standard login) | Hashed password via bcrypt. |
 | `googleId` | String | Unique, Sparse, Indexed | Unique ID from Google OAuth. |
-| `avatar` | String | Optional | URL to avatar image. |
 | `role` | String | Required, Enum | Options: `"Customer"`, `"Coach"`, `"Admin"`. Defaults to `"Customer"`. |
-| `coachId` | ObjectId | Reference (`User`), Indexed | FK referencing the assigned Coach. |
-| `addresses` | Array | Embedded Subdocuments | Embedded array of Address subdocuments (detailed below). |
 | `refreshToken` | String | Optional | Rotated refresh token hash. |
 | `isEmailVerified`| Boolean | Default: `false` | True when verified via verification email. |
 | `emailVerificationToken` | String | Optional | Random email verification token. |
 | `emailVerificationExpiry`| Date | Optional, Indexed | TTL expiry for verification token. |
 | `passwordResetToken` | String | Optional | Token for password reset. |
 | `passwordResetExpiry`| Date | Optional | Expiry of password reset token. |
-| `age` | Number | Optional | Customer's age (positive integer). |
-| `weight` | Number | Optional | Customer's weight (in kg). |
-| `height` | Number | Optional | Customer's height (in cm). |
-| `gender` | String | Optional, Enum | Options: `"Male"`, `"Female"`, `"Other"`. |
-| `medicalConditions`| String | Optional | Health notes provided by client. |
-| `goals` | String | Optional | Client training objectives. |
 | `isDeleted` | Boolean | Default: `false` (hidden) | Soft deletion flag. |
 | `isRestricted` | Boolean | Default: `false` | Block flag managed by Admin. |
 | `restrictionReason`| String | Optional | Admin's audit log message for suspension. |
 | `createdAt` | Date | Auto-generated | Timestamp of registration. |
 | `updatedAt` | Date | Auto-generated | Timestamp of last modification. |
 
+### 2.2 User Profiles Collection (`profiles`)
+Stores personal characteristics, health/fitness biometrics, and addresses for users (Customers and Coaches).
+
+| Field | Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `_id` | ObjectId | Primary Key | Unique document identifier. |
+| `userId` | ObjectId | Required, Unique, Reference (`User`), Indexed | FK referencing the core credential user. |
+| `fullName` | String | Required | Trimmed full name of the user. |
+| `phoneNumber` | String | Optional | Contact number. |
+| `avatar` | String | Optional | URL to avatar image. |
+| `coachId` | ObjectId | Reference (`User`), Indexed | FK referencing the assigned Coach. |
+| `addresses` | Array | Embedded Subdocuments | Embedded array of Address subdocuments (detailed below). |
+| `age` | Number | Optional | Customer's age (positive integer). |
+| `weight` | Number | Optional | Customer's weight (in kg). |
+| `height` | Number | Optional | Customer's height (in cm). |
+| `gender` | String | Optional, Enum | Options: `"Male"`, `"Female"`, `"Other"`. |
+| `medicalConditions`| String | Optional | Health notes provided by client. |
+| `goals` | String | Optional | Client training objectives. |
+| `createdAt` | Date | Auto-generated | Timestamp of profile creation. |
+| `updatedAt` | Date | Auto-generated | Timestamp of last modification. |
+
 #### Embedded Schema: Address
-Embedded array under `addresses` in the User document.
+Embedded array under `addresses` in the UserProfile document.
 *   `addressLine1` (String, Required): Street address details.
 *   `addressLine2` (String, Optional): Apartment/suite details.
 *   `city` (String, Required): City name.

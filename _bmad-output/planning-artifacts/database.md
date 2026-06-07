@@ -8,6 +8,7 @@ This document describes the MongoDB database schemas implemented using the **Mon
 
 ```mermaid
 erDiagram
+    USER ||--|| PROFILE : "has profile"
     USER ||--o{ WORKOUTLOG : logs
     USER ||--o{ NUTRITIONLOG : logs
     USER ||--o{ PAYMENT : pays
@@ -22,14 +23,25 @@ erDiagram
         String password "Hashed"
         String googleId "Sparse, Indexed"
         String role "Customer | Coach | Admin"
+        Boolean isEmailVerified
+        Boolean isRestricted
+        Boolean isDeleted
+    }
+
+    PROFILE {
+        ObjectId id PK
+        ObjectId userId FK "References USER (1:1)"
+        String fullName
+        String phoneNumber
+        String avatar
         ObjectId coachId FK "References USER (Coach)"
         Array addresses "Embedded addressSchema"
-        Boolean isEmailVerified
         Number age
         Number weight
         Number height
-        Boolean isRestricted
-        Boolean isDeleted
+        String gender
+        String medicalConditions
+        String goals
     }
 
     WORKOUTLOG {
@@ -96,18 +108,32 @@ erDiagram
 
 ### 1. User Model (`User.model.js`)
 *   **Database Collection:** `users`
-*   **Plugins:** `mongoose-paginate-v2` for pagination.
 *   **Pre-save Hook:** Hashes `password` using `bcrypt` (10 salt rounds) if it is modified.
 *   **Fields:**
     *   `username` (String, required, unique, lowercase, trimmed, indexed)
     *   `email` (String, required, unique, lowercase, trimmed, indexed)
-    *   `phoneNumber` (String)
-    *   `fullName` (String, required, trimmed)
     *   `password` (String, optional - not required for Google OAuth users)
     *   `googleId` (String, unique, sparse index)
-    *   `avatar` (String)
     *   `role` (String, enum: `["Customer", "Coach", "Admin"]`, default: `"Customer"`)
-    *   `coachId` (ObjectId, ref: `"User"`, indexed) - Links customer to their coach.
+    *   `refreshToken` (String)
+    *   `isEmailVerified` (Boolean, default: `false`)
+    *   `emailVerificationToken` (String)
+    *   `emailVerificationExpiry` (Date)
+    *   `passwordResetToken` (String)
+    *   `passwordResetExpiry` (Date)
+    *   `isDeleted` (Boolean, default: `false`, hidden from default select)
+    *   `isRestricted` (Boolean, default: `false`)
+    *   `restrictionReason` (String)
+
+### 2. User Profile Model (`Profile.model.js`)
+*   **Database Collection:** `profiles`
+*   **Plugins:** `mongoose-paginate-v2` for pagination.
+*   **Fields:**
+    *   `userId` (ObjectId, ref: `"User"`, required, unique, indexed) - Links profile to core User credential.
+    *   `fullName` (String, required, trimmed)
+    *   `phoneNumber` (String)
+    *   `avatar` (String)
+    *   `coachId` (ObjectId, ref: `"User"`, indexed) - Links customer to their assigned coach.
     *   `addresses` (Sub-document Array of `addressSchema`):
         *   `addressLine1` (String, required)
         *   `addressLine2` (String)
@@ -116,21 +142,12 @@ erDiagram
         *   `postalCode` (String, required)
         *   `country` (String, required)
         *   `isDefault` (Boolean, default: `false`)
-    *   `refreshToken` (String)
-    *   `isEmailVerified` (Boolean, default: `false`)
-    *   `emailVerificationToken` (String)
-    *   `emailVerificationExpiry` (Date)
-    *   `passwordResetToken` (String)
-    *   `passwordResetExpiry` (Date)
     *   `age` (Number)
     *   `weight` (Number, in kg)
     *   `height` (Number, in cm)
     *   `gender` (String, enum: `["Male", "Female", "Other"]`)
     *   `medicalConditions` (String)
     *   `goals` (String)
-    *   `isDeleted` (Boolean, default: `false`, hidden from default select)
-    *   `isRestricted` (Boolean, default: `false`)
-    *   `restrictionReason` (String)
 
 ### 2. Workout Log Model (`WorkoutLog.model.js`)
 *   **Database Collection:** `workoutlogs`
