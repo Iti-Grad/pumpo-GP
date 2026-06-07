@@ -26,9 +26,9 @@ This document provides a detailed breakdown of the functional modules comprising
     *   [user.controller.js](file:///e:/pumpo-GP/server/controllers/user.controller.js)
     *   [user.service.js](file:///e:/pumpo-GP/server/services/user.service.js)
 *   **Key Operations:**
-    1.  **Profile Tracking:** Manages user details including age, weight, height, gender, medical conditions, and fitness goals.
-    2.  **Sub-Document Addresses:** Handles user address arrays inside the User document, including default toggles (`isDefault = true`) to easily identify primary billing/shipping targets.
-    3.  **Coach Linking Initiation:** Allows customers to select a coach by passing a `coachId` via `/request-coach`.
+    1.  **Decoupled Profile Tracking:** Manages user health and physical details (age, weight, height, gender, medical conditions, and fitness goals) inside a dedicated `UserProfile` collection, separated from the authentication credentials model.
+    2.  **Sub-Document Addresses:** Handles address lists inside the `UserProfile` document as embedded sub-documents, including default toggles (`isDefault = true`) to easily identify primary billing/shipping targets.
+    3.  **Coach Linking Initiation:** Allows customers to select a coach by passing a `coachId` via `/request-coach`, stored in the customer's profile.
 
 ---
 

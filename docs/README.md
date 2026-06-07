@@ -6,29 +6,29 @@ Welcome to the official technical documentation for **Pumpo**, a premium fitness
 
 Explore the directories below to understand the technical components of the application:
 
-1.  ### 🌐 [System Overview](file:///e:/pumpo-GP/docs/system-overview.md)
+1.  ### 🌐 [System Overview](./system-overview.md)
     An architectural summary of the application, including the target personas, technical stacks, high-level structural diagram, and basic development conventions.
 
-2.  ### 📦 [Module Documentation](file:///e:/pumpo-GP/docs/modules.md)
+2.  ### 📦 [Module Documentation](./modules.md)
     Deep dive into the operational modules of Pumpo, detailing client-coach relationships, fitness log workflows, payment structures, knowledge sharing, and admin dashboards.
 
-3.  ### 🔌 [API Documentation](file:///e:/pumpo-GP/docs/api.md)
+3.  ### 🔌 [API Documentation](./api.md)
     Detailed directory of REST endpoints and GraphQL queries, containing request payloads, response data schemas, validation constraints, and role requirements.
 
-4.  ### 🗄️ [Database Documentation](file:///e:/pumpo-GP/docs/database.md)
+4.  ### 🗄️ [Database Documentation](../_bmad-output/planning-artifacts/database.md)
     Comprehensive catalog of Mongoose schema definitions, field types, constraints, index topologies, and relationship models.
 
-5.  ### 🔐 [Authentication Documentation](file:///e:/pumpo-GP/docs/authentication.md)
+5.  ### 🔐 [Authentication Documentation](./authentication.md)
     In-depth guide on security protocols, token lifecycle (JWT Access/Refresh token rotation), Google OAuth callback setups, email verification, and Dynamic Attribute-Based Access Control (ABAC) rules.
 
-6.  ### 📊 [Database Entity Relationship Diagram (ERD)](file:///e:/pumpo-GP/docs/erd.md)
+6.  ### 📊 [Database Entity Relationship Diagram (ERD)](../_bmad-output/planning-artifacts/erd.md)
     Visual and structured entity-relationship definitions, mapping Mongoose tables, schemas, cardinality, and field references.
-7.  ### 📊 [Unified Modeling Language (UML) Diagrams](file:///e:/pumpo-GP/docs/uml.md)
+7.  ### 📊 [Unified Modeling Language (UML) Diagrams](../_bmad-output/planning-artifacts/uml.md)
     Detailed class structure modeling, sequence diagrams for core flows, and system-wide state machine transitions.
-8.  ### 🔄 [Use Cases](file:///e:/pumpo-GP/docs/use-cases.md)
+8.  ### 🔄 [Use Cases](./use-cases.md)
     Detailed scenarios outlining actor-system interactions, flows, alternative flows, and postconditions.
-9.  ### 📝 [Software Requirements Specification (SRS)](file:///e:/pumpo-GP/docs/srs.md)
+9.  ### 📝 [Software Requirements Specification (SRS)](./srs.md)
     Detailed functional and non-functional requirements specifications for the Pumpo platform, defining the operational criteria and constraints.
 
-10.  ### 👥 [User Stories](file:///e:/pumpo-GP/docs/user-stories.md)
+10.  ### 👥 [User Stories](./user-stories.md)
     Agile user stories mapped to system epics, outlining functional features and acceptance criteria.
