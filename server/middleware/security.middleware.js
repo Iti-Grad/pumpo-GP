@@ -1,7 +1,4 @@
 import rateLimit from "express-rate-limit";
-import mongoSanitize from "express-mongo-sanitize";
-
-
 
 // Rate limiting for auth routes
 const authRateLimiter = rateLimit({
@@ -21,8 +18,26 @@ const apiRateLimiter = rateLimit({
     legacyHeaders: false,
 });
 
-// Sanitize MongoDB queries
-const sanitizeMiddleware = mongoSanitize();
+// Recursively remove any keys starting with '$' to prevent NoSQL injection attacks
+const sanitizeObject = (obj) => {
+    if (obj && typeof obj === "object") {
+        for (const key in obj) {
+            if (key.startsWith("$")) {
+                delete obj[key];
+            } else {
+                sanitizeObject(obj[key]);
+            }
+        }
+    }
+};
+
+// Sanitize MongoDB queries middleware
+const sanitizeMiddleware = (req, res, next) => {
+    if (req.body) sanitizeObject(req.body);
+    if (req.query) sanitizeObject(req.query);
+    if (req.params) sanitizeObject(req.params);
+    next();
+};
 
 export {
     authRateLimiter,
