@@ -3,6 +3,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { NutritionService } from "../services/nutrition.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import { User } from "../models/User.model.js";
+import { Profile } from "../models/Profile.model.js";
 
 /**
  * @description Create a new nutrition log
@@ -16,14 +17,14 @@ const createNutritionLog = asyncHandler(async (req, res) => {
     let finalUserId = req.user._id;
     if (req.user.role !== "Customer" && targetUserId) {
         if (req.user.role === "Coach") {
-            const customer = await User.findOne({ _id: targetUserId, coachId: req.user._id });
-            if (!customer) throw new ApiError(403, "Cannot log for a customer not assigned to you");
+            const customerProfile = await Profile.findOne({ userId: targetUserId, coachId: req.user._id });
+            if (!customerProfile) throw new ApiError(403, "Cannot log for a customer not assigned to you");
         }
         finalUserId = targetUserId;
     }
 
-    const owner = await User.findById(finalUserId);
-    const coachId = owner?.coachId || null;
+    const ownerProfile = await Profile.findOne({ userId: finalUserId });
+    const coachId = ownerProfile?.coachId || null;
 
     const log = await NutritionService.createNutritionLog({
         ...req.body,
