@@ -1,0 +1,97 @@
+<div class="table-card">
+  @if (loading()) {
+    <div class="loading-overlay"><mat-spinner diameter="36"></mat-spinner></div>
+  }
+
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="users()" class="pumpo-table">
+
+      <ng-container matColumnDef="avatar">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let u">
+          <app-user-avatar [name]="u.fullName" type="user" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>USER</th>
+        <td mat-cell *matCellDef="let u">
+          <div class="cell-name">
+            <span class="name">{{ u.fullName }}</span>
+            <span class="email">{{ u.email }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>ROLE</th>
+        <td mat-cell *matCellDef="let u">
+          <app-role-badge [role]="u.role" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>STATUS</th>
+        <td mat-cell *matCellDef="let u">
+          <app-status-badge
+            [isDeleted]="u.isDeleted"
+            [isRestricted]="u.isRestricted"
+            [restrictionReason]="u.restrictionReason ?? ''">
+          </app-status-badge>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="coach">
+        <th mat-header-cell *matHeaderCellDef>COACH</th>
+        <td mat-cell *matCellDef="let u" class="muted-cell">
+          {{ u.coachId?.fullName || '—' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="joined">
+        <th mat-header-cell *matHeaderCellDef>JOINED</th>
+        <td mat-cell *matCellDef="let u" class="muted-cell">
+          {{ u.createdAt | date:'MMM d, y' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let u">
+          <div class="actions">
+            @if (!u.isDeleted) {
+              <button mat-icon-button
+                [matTooltip]="u.isRestricted ? 'Unrestrict' : 'Restrict'"
+                [class.warn-btn]="!u.isRestricted"
+                [class.ok-btn]="u.isRestricted"
+                (click)="restrictUser.emit(u)">
+                <mat-icon>{{ u.isRestricted ? 'lock_open' : 'block' }}</mat-icon>
+              </button>
+              <button mat-icon-button class="delete-btn"
+                matTooltip="Soft delete" (click)="deleteUser.emit(u)">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="cols"></tr>
+      <tr mat-row *matRowDef="let row; columns: cols;" [class.row-deleted]="row.isDeleted"></tr>
+      <tr class="mat-mdc-no-data-row" *matNoDataRow>
+        <td [attr.colspan]="cols.length" class="no-data">
+          @if (!loading()) { No users found }
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="totalItems()"
+    [pageSize]="pageSize()"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="[10, 25, 50]"
+    (page)="pageChange.emit($event)"
+    class="pumpo-paginator">
+  </mat-paginator>
+</div>
