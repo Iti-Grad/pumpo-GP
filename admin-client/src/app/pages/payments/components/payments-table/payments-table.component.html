@@ -7,7 +7,7 @@
     <table mat-table [dataSource]="payments()" class="pumpo-table">
 
       <ng-container matColumnDef="user">
-        <th mat-header-cell *matHeaderCellDef>USER</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'payments.columns.user' | transloco }}</th>
         <td mat-cell *matCellDef="let p">
           <div class="cell-name">
             <span class="name">{{ p.userId?.fullName || '—' }}</span>
@@ -17,7 +17,7 @@
       </ng-container>
 
       <ng-container matColumnDef="coach">
-        <th mat-header-cell *matHeaderCellDef>COACH</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'payments.columns.coach' | transloco }}</th>
         <td mat-cell *matCellDef="let p">
           <div class="cell-name">
             <span class="name">{{ p.coachId?.fullName || '—' }}</span>
@@ -27,21 +27,23 @@
       </ng-container>
 
       <ng-container matColumnDef="amount">
-        <th mat-header-cell *matHeaderCellDef>AMOUNT</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'payments.columns.amount' | transloco }}</th>
         <td mat-cell *matCellDef="let p">
           <span class="amount-value">{{ p.amount | currency:'USD':'symbol':'1.0-2' }}</span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef>STATUS</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'payments.columns.status' | transloco }}</th>
         <td mat-cell *matCellDef="let p">
-          <span class="status-badge" [class]="'badge-' + p.status">{{ p.status }}</span>
+          <span class="status-badge" [class]="'badge-' + p.status">
+            {{ 'paymentStatus.' + p.status | transloco }}
+          </span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="date">
-        <th mat-header-cell *matHeaderCellDef>DATE</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'payments.columns.date' | transloco }}</th>
         <td mat-cell *matCellDef="let p" class="muted-cell">
           {{ p.createdAt | date:'MMM d, y, h:mm a' }}
         </td>
@@ -51,7 +53,7 @@
       <tr mat-row *matRowDef="let row; columns: cols;"></tr>
       <tr class="mat-mdc-no-data-row" *matNoDataRow>
         <td [attr.colspan]="cols.length" class="no-data">
-          @if (!loading()) { No payments found }
+          @if (!loading()) { {{ 'payments.noPayments' | transloco }} }
         </td>
       </tr>
     </table>
