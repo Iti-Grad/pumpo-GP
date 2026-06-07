@@ -2,58 +2,44 @@
   <div class="glow-stripe"></div>
 
   <div class="navbar-content">
-    <!-- Left: Hamburger + Breadcrumb -->
+    <!-- Hamburger -->
     <div class="left-section">
-      <button mat-icon-button class="menu-btn icon-btn" (click)="menuClick.emit()">
+      @if (isMobile()) {
+      <button mat-icon-button class="icon-btn" (click)="menuClick.emit()">
         <mat-icon>menu</mat-icon>
       </button>
-
-      <div class="breadcrumb">
-        <span class="breadcrumb-path">DASHBOARD / </span>
-        <span class="breadcrumb-current accent-text">PERFORMANCE VIEW</span>
-      </div>
-    </div>
-
-    <!-- Center: Search -->
-    <div class="center-section">
-      <div class="search-box">
-        <mat-icon class="search-icon">search</mat-icon>
-        <input type="text" placeholder="SEARCH..." class="search-input">
-      </div>
+      }
     </div>
 
     <!-- Right: Actions -->
     <div class="right-section">
-      
-      <!-- Theme Toggle -->
-      <button mat-icon-button class="icon-btn" (click)="toggleTheme()">
-        <mat-icon>{{ themeService.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+
+      <!-- Theme toggle -->
+      <button mat-icon-button class="icon-btn" [matTooltip]="theme.mode() === 'dark' ? 'Light mode' : 'Dark mode'"
+        (click)="theme.toggleTheme()">
+        <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
       </button>
 
-      <!-- Notifications -->
-      <div class="notification-wrapper">
-        <button mat-icon-button class="icon-btn">
-          <mat-icon>notifications_none</mat-icon>
-        </button>
-        <div class="notification-badge"></div>
-      </div>
+      <!-- Language toggle -->
+      <button mat-icon-button class="icon-btn lang-btn"
+        [matTooltip]="lang.lang() === 'en' ? 'Switch to Arabic' : 'التحويل للإنجليزية'" (click)="lang.toggle()">
+        <mat-icon>language</mat-icon>
+        <!-- <span class="lang-label">{{ lang.lang() === 'en' ? 'ع' : 'EN' }}</span> -->
+      </button>
 
       <div class="divider-vertical"></div>
 
-      <!-- Profile -->
+      <!-- Profile menu -->
       <div class="profile-btn" [matMenuTriggerFor]="profileMenu">
         <div class="avatar">A</div>
         <div class="profile-info">
-          <span class="profile-name">ADMIN</span>
+          <span class="profile-name">{{ 'nav.adminUser' | transloco }}</span>
           <span class="profile-role accent-text">Admin</span>
         </div>
       </div>
 
       <mat-menu #profileMenu="matMenu" class="profile-menu">
-        <button mat-menu-item>PROFILE</button>
-        <button mat-menu-item>SETTINGS</button>
-        <mat-divider></mat-divider>
-        <button mat-menu-item class="logout-btn">LOGOUT</button>
+        <button mat-menu-item>{{ 'nav.signOut' | transloco }}</button>
       </mat-menu>
 
     </div>

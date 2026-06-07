@@ -130,6 +130,15 @@
   gap: 8px;
 }
 
+.lang-btn {
+  .lang-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    font-family: var(--font-arabic);
+  }
+}
+
 .icon-btn {
   width: 34px !important;
   height: 34px !important;
