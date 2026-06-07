@@ -1,11 +1,15 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { UserRole } from '../../../core/models/admin.models';
 
 @Component({
   selector: 'app-role-badge',
   standalone: true,
+  imports: [TranslocoPipe],
   template: `
-    <span class="role-badge" [class]="'role-' + role().toLowerCase()">{{ role() }}</span>
+    <span class="role-badge" [class]="'role-' + role().toLowerCase()">
+      {{ roleKey() | transloco }}
+    </span>
   `,
   styles: [`
     .role-badge {
@@ -18,5 +22,6 @@ import { UserRole } from '../../../core/models/admin.models';
   `]
 })
 export class RoleBadgeComponent {
-  role = input.required<UserRole>();
+  role    = input.required<UserRole>();
+  roleKey = computed(() => `role.${this.role().toLowerCase()}`);
 }

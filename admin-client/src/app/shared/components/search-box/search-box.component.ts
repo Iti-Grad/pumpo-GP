@@ -1,17 +1,18 @@
 import { Component, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-search-box',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [MatIconModule, TranslocoPipe],
   template: `
     <div class="search-box">
       <mat-icon class="search-icon">search</mat-icon>
       <input
         class="search-input"
         type="text"
-        [placeholder]="placeholder()"
+        [placeholder]="placeholderKey() | transloco"
         [value]="value()"
         (input)="valueChange.emit($any($event.target).value)"
       />
@@ -35,7 +36,7 @@ import { MatIconModule } from '@angular/material/icon';
   `]
 })
 export class SearchBoxComponent {
-  value       = input<string>('');
-  placeholder = input<string>('Search...');
-  valueChange = output<string>();
+  value          = input<string>('');
+  placeholderKey = input<string>('common.search');
+  valueChange    = output<string>();
 }

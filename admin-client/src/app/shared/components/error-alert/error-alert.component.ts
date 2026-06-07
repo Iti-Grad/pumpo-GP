@@ -1,17 +1,18 @@
 import { Component, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-error-alert',
   standalone: true,
-  imports: [MatIconModule, MatButtonModule],
+  imports: [MatIconModule, MatButtonModule, TranslocoPipe],
   template: `
     <div class="error-alert">
       <mat-icon>warning</mat-icon>
       <span>{{ message() }}</span>
       @if (showRetry()) {
-        <button mat-button (click)="retry.emit()">Retry</button>
+        <button mat-button (click)="retry.emit()">{{ 'common.retry' | transloco }}</button>
       }
     </div>
   `,

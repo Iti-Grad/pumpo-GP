@@ -1,13 +1,15 @@
 import { Component, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-page-header',
   standalone: true,
+  imports: [TranslocoPipe],
   template: `
     <div class="page-header">
-      <h1 class="page-title">{{ title() }}</h1>
-      @if (subtitle()) {
-        <p class="page-subtitle">{{ subtitle() }}</p>
+      <h1 class="page-title">{{ titleKey() | transloco }}</h1>
+      @if (subtitleKey()) {
+        <p class="page-subtitle">{{ subtitleKey() | transloco }}</p>
       }
     </div>
   `,
@@ -18,6 +20,6 @@ import { Component, input } from '@angular/core';
   `]
 })
 export class PageHeaderComponent {
-  title    = input.required<string>();
-  subtitle = input<string>('');
+  titleKey    = input.required<string>();
+  subtitleKey = input<string>('');
 }

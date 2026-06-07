@@ -1,12 +1,15 @@
 import { Component, computed, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-status-badge',
   standalone: true,
-  imports: [MatTooltipModule],
+  imports: [TranslocoPipe, MatTooltipModule],
   template: `
-    <span [class]="cls()" [matTooltip]="tooltip()">{{ label() }}</span>
+    <span [class]="cls()" [matTooltip]="tooltip()">
+      {{ labelKey() | transloco }}
+    </span>
   `,
   styles: [`
     span {
@@ -23,7 +26,7 @@ export class StatusBadgeComponent {
   isRestricted      = input<boolean>(false);
   restrictionReason = input<string>('');
 
-  cls     = computed(() => this.isDeleted() ? 'badge-deleted' : this.isRestricted() ? 'badge-restricted' : 'badge-active');
-  label   = computed(() => this.isDeleted() ? 'Deleted'      : this.isRestricted() ? 'Restricted'       : 'Active');
-  tooltip = computed(() => this.isRestricted() ? this.restrictionReason() : '');
+  cls      = computed(() => this.isDeleted() ? 'badge-deleted' : this.isRestricted() ? 'badge-restricted' : 'badge-active');
+  labelKey = computed(() => this.isDeleted() ? 'status.deleted' : this.isRestricted() ? 'status.restricted' : 'status.active');
+  tooltip  = computed(() => this.isRestricted() ? this.restrictionReason() : '');
 }
