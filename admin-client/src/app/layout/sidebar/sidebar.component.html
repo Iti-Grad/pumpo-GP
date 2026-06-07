@@ -1,50 +1,42 @@
-<mat-sidenav-container class="sidenav-container" [hasBackdrop]="isMobile">
-  <mat-sidenav
-    [mode]="isMobile ? 'over' : 'side'"
-    [opened]="isOpen"
-    (closed)="close.emit()"
-    class="sidenav"
-  >
-    <div class="sidebar-content">
-      
-      <!-- Logo -->
-      <div class="sidebar-header">
-        <h2 class="logo glow-text" routerLink="/">PUMPO</h2>
-        <button mat-icon-button *ngIf="isMobile" (click)="close.emit()">
-          <mat-icon>chevron_left</mat-icon>
-        </button>
-      </div>
+<aside class="sidebar" [class.collapsed]="!isOpen">
 
-      <div class="section-label">ADMINISTRATION</div>
+  <!-- Logo -->
+  <div class="sidebar-header">
+    <h2 class="logo glow-text">PUMPO</h2>
+    <button class="close-btn" *ngIf="isMobile" (click)="close.emit()">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+  </div>
 
-      <!-- Nav Items -->
-      <div class="nav-list">
-        <a
-          *ngFor="let item of navItems"
-          [routerLink]="item.path"
-          routerLinkActive="active"
-          (click)="onNavItemClick()"
-          class="nav-item"
-        >
-          <div class="nav-item-content">
-            <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
-            <span class="nav-text">{{ item.text }}</span>
-          </div>
-        </a>
-      </div>
+  <div class="section-label">ADMINISTRATION</div>
 
-      <div class="spacer"></div>
-      <div class="divider"></div>
+  <!-- Nav Items -->
+  <nav class="nav-list">
+    <a
+      *ngFor="let item of navItems"
+      [routerLink]="item.path"
+      routerLinkActive="active"
+      (click)="onNavItemClick()"
+      class="nav-item"
+    >
+      <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+      <span class="nav-text">{{ item.text }}</span>
+    </a>
+  </nav>
 
-      <!-- User Profile Footer -->
-      <div class="profile-footer">
-        <div class="avatar">A</div>
-        <div class="user-info">
-          <span class="user-name">Admin User</span>
-          <span class="user-role accent-text">Admin</span>
-        </div>
-      </div>
+  <div class="spacer"></div>
+  <div class="divider"></div>
 
+  <!-- User Profile Footer -->
+  <div class="profile-footer">
+    <div class="avatar">A</div>
+    <div class="user-info">
+      <span class="user-name">Admin User</span>
+      <span class="user-role accent-text">Admin</span>
     </div>
-  </mat-sidenav>
-</mat-sidenav-container>
+  </div>
+
+</aside>
+
+<!-- Mobile overlay -->
+<div class="overlay" *ngIf="isMobile && isOpen" (click)="close.emit()"></div>
