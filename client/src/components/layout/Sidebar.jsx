@@ -1,8 +1,19 @@
-import React from 'react';
-import { Drawer, Box, Divider, List, ListItem, ListItemIcon, ListItemText, Typography, Button, IconButton, Avatar } from '@mui/material';
+import {
+  Drawer,
+  Box,
+  Divider,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Typography,
+  IconButton,
+  Avatar,
+} from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
 import { useThemeMode } from '../../context/ThemeContext';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Dashboard as DashboardIcon,
   People as PeopleIcon,
@@ -11,11 +22,11 @@ import {
   ShowChart as ShowChartIcon,
   Analytics as AnalyticsIcon,
   HelpOutlineOutlined as HelpOutlineIcon,
-  Logout as LogoutIcon,
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
-  FactCheck as CheckInIcon
+  FactCheck as CheckInIcon,
 } from '@mui/icons-material';
+import { useUser } from '../../store/auth/authSelectors';
 
 const SIDEBAR_WIDTH = 240;
 
@@ -23,6 +34,8 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
   const { t, isRTL } = useLanguage();
   const { mode } = useThemeMode();
   const location = useLocation();
+  const user = useUser();
+  const navigate = useNavigate();
 
   const athleteItems = [
     { text: t('sidebar.dashboard'), icon: <DashboardIcon />, path: '/dashboard' },
@@ -43,104 +56,248 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/coach/dashboard/community' },
   ];
 
+  // لو لسه عايزة تعرضي سكاشن الكوتش إجبارياً بغض النظر عن الباكيند، سيبيه كوتش دايماً مؤقتاً
   const menuItems = role === 'coach' ? coachItems : athleteItems;
 
   const drawerContent = (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
-      <Box sx={{ p: { xs: 1.5, lg: 2 }, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 900, fontStyle: 'italic', letterSpacing: 1, fontSize: '0.8rem' }}>
+    <Box
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        bgcolor: 'background.paper',
+        backgroundImage:
+          mode === 'dark'
+            ? 'repeating-linear-gradient(0deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 4px)'
+            : 'none',
+      }}
+    >
+      {/* ─── Logo ─── */}
+      <Box
+        sx={{
+          px: 3,
+          py: 2.5,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
+        <Typography
+          variant="h6"
+          sx={{
+            color: 'primary.main',
+            fontWeight: 900,
+            fontStyle: 'italic',
+            letterSpacing: 2,
+            fontSize: '1.25rem',
+            fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
+            textShadow: '0 0 20px rgba(198,241,53,0.35)',
+            cursor: 'pointer',
+            userSelect: 'none',
+          }}
+          onClick={() => navigate('/landing')}
+        >
           PUMPO
         </Typography>
+
         {isMobile && (
-          <IconButton onClick={onClose} size="small">
+          <IconButton onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
             {isRTL ? <ChevronRightIcon /> : <ChevronLeftIcon />}
           </IconButton>
         )}
       </Box>
 
-      <Divider sx={{ mx: 2, opacity: 0.1 }} />
-
-      <Box sx={{ px: 2, py: 1 }}>
-        <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.5, letterSpacing: 1 }}>
+      {/* ─── Section Label ─── */}
+      <Box sx={{ px: 3, pt: 2.5, pb: 1 }}>
+        <Typography
+          variant="caption"
+          sx={{
+            fontWeight: 800,
+            color: 'text.disabled',
+            letterSpacing: 2.5,
+            fontSize: '0.65rem',
+            fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
+          }}
+        >
           {t('sidebar.performance_analytics')}
         </Typography>
       </Box>
 
-      {/* Navigation List */}
-      <List sx={{ px: 1.5, py: 0.5, flex: 1 }}>
+      {/* ─── Nav Items ─── */}
+      <List sx={{ px: 1.5, py: 0.5, flex: 1, disablePadding: true }}>
         {menuItems.map((item) => {
           const active = location.pathname === item.path;
           return (
-            <ListItem
-              button
-              component={NavLink}
-              to={item.path}
-              key={item.text}
-              onClick={isMobile ? onClose : undefined}
-              sx={{
-                borderRadius: 1.5,
-                mb: 0.5,
-                py: 1, // Slightly tighter vertical spacing
-                backgroundColor: item.active ? 'primary.main' : 'transparent',
-                color: item.active ? 'primary.contrastText' : 'text.primary',
-                '&:hover': {
-                  backgroundColor: item.active ? 'primary.main' : 'action.hover',
-                  borderLeft: !active && !isRTL ? '5px solid' : 'none',
-                  borderRight: !active && isRTL ? '5px solid' : 'none',
-                  borderColor: 'primary.main',
-                },
-                borderLeft: active && !isRTL ? '5px solid' : 'none',
-                borderRight: active && isRTL ? '5px solid' : 'none',
-                borderColor: 'primary.main',
-                transition: 'all 0.2s ease'
-
-
-              }}
-            >
-              <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}>
-                {React.cloneElement(item.icon, { fontSize: 'small' })}
-              </ListItemIcon>
-              <ListItemText
-                primary={item.text}
-                primaryTypographyProps={{ fontSize: 13, fontWeight: active ? 700 : 500, letterSpacing: 0.3 }}
-                sx={{ textAlign: isRTL ? 'right' : 'left' }}
-              />
+            <ListItem key={item.text} disablePadding>
+              <ListItemButton
+                component={NavLink}
+                to={item.path}
+                onClick={isMobile ? onClose : undefined}
+                sx={{
+                  borderRadius: 1,
+                  mb: 0.5,
+                  py: 1.1,
+                  px: 1.5,
+                  position: 'relative',
+                  overflow: 'hidden',
+                  textDecoration: 'none',
+                  color: active ? 'primary.main' : 'text.secondary',
+                  bgcolor: active ? 'rgba(198,241,53,0.06)' : 'transparent',
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    [isRTL ? 'right' : 'left']: 0,
+                    top: '20%',
+                    height: '60%',
+                    width: active ? '3px' : '0px',
+                    bgcolor: 'primary.main',
+                    borderRadius: '0 2px 2px 0',
+                    transition: 'width 0.2s ease',
+                    boxShadow: '0 0 8px rgba(198,241,53,0.6)',
+                  },
+                  '&:hover': {
+                    bgcolor: 'rgba(198,241,53,0.04)',
+                    color: active ? 'primary.main' : 'text.primary',
+                    '&::before': { width: '3px' },
+                  },
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <ListItemIcon sx={{ color: 'inherit', minWidth: 34, '& svg': { fontSize: '1.1rem' } }}>
+                  {item.icon}
+                </ListItemIcon>
+                
+                {/* 🟢 استخدام slotProps يمنع تماماً الـ Prop Leakage والـ Warnings */}
+                <ListItemText
+                  primary={item.text}
+                  slotProps={{
+                    primary: {
+                      sx: {
+                        fontSize: '0.72rem',
+                        fontWeight: active ? 800 : 600,
+                        letterSpacing: isRTL ? 0 : 1.5,
+                        fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
+                        textTransform: 'uppercase',
+                        textAlign: isRTL ? 'right' : 'left',
+                      }
+                    }
+                  }}
+                />
+              </ListItemButton>
             </ListItem>
           );
         })}
       </List>
 
-      <Divider sx={{ mx: 2, opacity: 0.1 }} />
+      <Divider sx={{ mx: 2, opacity: 0.08 }} />
 
-      {/* Bottom Actions */}
-      <Box sx={{ p: 1.5 }}>
-        <List sx={{ mb: 1 }}>
-          <ListItem
+      {/* ─── Help / Support ─── */}
+      <Box sx={{ px: 1.5, py: 1 }}>
+        <ListItem disablePadding>
+          <ListItemButton
             component={NavLink}
             to="/settings"
-            sx={{ borderRadius: 1.5, color: 'text.secondary', mb: 0.2, py: 0.8, textDecoration: 'none' }}
+            sx={{
+              borderRadius: 1,
+              color: 'text.disabled',
+              py: 0.8,
+              textDecoration: 'none',
+              '&:hover': { color: 'primary.main', bgcolor: 'rgba(198,241,53,0.04)' },
+              transition: 'all 0.2s',
+            }}
           >
-            <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}><HelpOutlineIcon sx={{ fontSize: 18 }} /></ListItemIcon>
-            <ListItemText sx={{ textAlign: isRTL ? 'right' : 'left' }} primary={t('sidebar.support') || 'Help Center'} primaryTypographyProps={{ fontSize: 12 }} />
-          </ListItem>
-        </List>
+            <ListItemIcon sx={{ color: 'inherit', minWidth: 34 }}>
+              <HelpOutlineIcon sx={{ fontSize: '1rem' }} />
+            </ListItemIcon>
+            <ListItemText
+              primary={t('sidebar.support') || 'Help Center'}
+              slotProps={{
+                primary: {
+                  sx: {
+                    fontSize: '0.7rem',
+                    fontWeight: 600,
+                    letterSpacing: isRTL ? 0 : 1,
+                    fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
+                    textTransform: 'uppercase',
+                    textAlign: isRTL ? 'right' : 'left',
+                  }
+                }
+              }}
+            />
+          </ListItemButton>
+        </ListItem>
+      </Box>
 
-        <Box sx={{ p: 1, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Avatar src="https://i.pravatar.cc/150?u=coach" sx={{ width: 32, height: 32 }} />
-          <Box>
-            <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', lineHeight: 1 }}>Alex Rivera</Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ fontSize: 10 }}>Head Coach</Typography>
-          </Box>
+      {/* ─── User Profile Footer ─── */}
+      <Box
+        sx={{
+          mx: 1.5,
+          mb: 1.5,
+          p: 1.5,
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'rgba(198,241,53,0.1)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          bgcolor: 'rgba(198,241,53,0.03)',
+          transition: 'border-color 0.3s',
+          '&:hover': { borderColor: 'rgba(198,241,53,0.25)' },
+        }}
+      >
+        <Avatar
+          sx={{
+            width: 34,
+            height: 34,
+            border: '1.5px solid',
+            borderColor: 'primary.main',
+            boxShadow: '0 0 8px rgba(198,241,53,0.3)',
+            bgcolor: 'rgba(198,241,53,0.12)',
+            color: 'primary.main',
+            fontWeight: 800,
+            fontSize: '0.8rem',
+            fontFamily: '"Barlow Condensed", sans-serif',
+          }}
+        >
+          {user?.fullName?.charAt(0).toUpperCase() || 'U'}
+        </Avatar>
+        <Box>
+          <Typography
+            variant="caption"
+            sx={{
+              fontWeight: 800,
+              display: 'block',
+              lineHeight: 1.2,
+              color: 'text.primary',
+              fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
+              letterSpacing: 0.5,
+            }}
+          >
+            {user?.fullName || 'User'}
+          </Typography>
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'primary.main',
+              fontSize: '0.6rem',
+              fontWeight: 700,
+              letterSpacing: 1.5,
+              textTransform: 'uppercase',
+              fontFamily: '"Barlow Condensed", sans-serif',
+            }}
+          >
+            {user?.role || 'Guest'}
+          </Typography>
         </Box>
       </Box>
     </Box>
   );
 
   return (
-    <Box
-      component="nav"
-      sx={{ width: { md: SIDEBAR_WIDTH }, flexShrink: { md: 0 } }}
-    >
+    <Box component="nav" sx={{ width: { md: SIDEBAR_WIDTH }, flexShrink: { md: 0 } }}>
+      {/* Temporary Drawer for mobile */}
       <Drawer
         variant="temporary"
         anchor={isRTL ? 'right' : 'left'}
@@ -155,6 +312,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
         {drawerContent}
       </Drawer>
 
+      {/* Permanent Drawer for desktop */}
       <Drawer
         variant="permanent"
         anchor={isRTL ? 'right' : 'left'}
@@ -165,7 +323,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
             width: SIDEBAR_WIDTH,
             borderRight: isRTL ? 'none' : '1px solid',
             borderLeft: isRTL ? '1px solid' : 'none',
-            borderColor: 'divider'
+            borderColor: 'divider',
           },
         }}
         open

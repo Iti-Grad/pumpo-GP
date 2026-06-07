@@ -1,32 +1,30 @@
-import { Box, Typography, Stack, Button, Link } from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
+import { Box, Typography, Button, Link, Avatar, Menu, MenuItem, Divider } from '@mui/material';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import LanguageIcon from '@mui/icons-material/Language';
+import { useIsAuthenticated, useUser, useAuthActions } from '../../store/auth/authSelectors';
+import { logoutService } from '../../services/auth.service';
+import toast from 'react-hot-toast';
 
 export default function LandingNavbar() {
   const { t, lang, setLang, isRTL } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const navigate = useNavigate();
+
+  const isAuthenticated = useIsAuthenticated();
+  const user = useUser();
+  const { clearAuth } = useAuthActions();
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { setScrolled(!entry.isIntersecting); },
-      { threshold: [0] }
-    );
-    const sentinel = document.querySelector('#scroll-sentinel');
-    if (sentinel) observer.observe(sentinel);
-
     const handleScroll = () => {
       const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
       if (scrollPos > 20) setScrolled(true);
       else if (scrollPos === 0) setScrolled(false);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
-
-    return () => {
-      if (sentinel) observer.unobserve(sentinel);
-      window.removeEventListener('scroll', handleScroll);
-    };
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const navItems = [
@@ -35,6 +33,31 @@ export default function LandingNavbar() {
     { key: 'coaches', label: t('landing.navbar.coaches') },
     { key: 'pricing', label: t('landing.navbar.pricing') },
   ];
+
+  const handleMenuOpen = (e) => setAnchorEl(e.currentTarget);
+  const handleMenuClose = () => setAnchorEl(null);
+
+  const handleLogout = async () => {
+    handleMenuClose();
+    try {
+      await logoutService();
+      clearAuth();
+      toast.success('Logged out successfully');
+      navigate('/landing');
+    } catch (err) {
+      const message = err?.response?.data?.message || 'Logout failed';
+      toast.error(message);
+    }
+  };
+
+  const handleGoToDashboard = () => {
+    handleMenuClose();
+    if (user?.role === 'Coach' || user?.role === 'Admin') {
+      navigate('/coach/dashboard');
+    } else {
+      navigate('/dashboard');
+    }
+  };
 
   return (
     <Box dir={isRTL ? 'rtl' : 'ltr'} sx={{
@@ -73,11 +96,7 @@ export default function LandingNavbar() {
       </Typography>
 
       {/* Nav Items */}
-      <Box sx={{
-        display: { xs: 'none', md: 'flex' },
-        alignItems: 'center',
-        gap: 4,
-      }}>
+      <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 4 }}>
         {navItems.map((item) => (
           <Link key={item.key} href={`#${item.key}`} underline="none" sx={{
             color: 'white',
@@ -111,7 +130,6 @@ export default function LandingNavbar() {
             backdropFilter: 'blur(10px)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
             borderRadius: '100px',
-            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
             userSelect: 'none',
             transition: 'all 0.2s ease',
             '&:hover': {
@@ -132,46 +150,144 @@ export default function LandingNavbar() {
           </Typography>
         </Box>
 
-        {/* Login */}
-        <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', height: '40px' }}>
-          <Link
-            component={RouterLink}
-            to="/login"
-            underline="none"
-            sx={{
-              color: 'white',
-              fontWeight: 800,
-              fontSize: '0.75rem',
-              letterSpacing: 1,
-              opacity: 0.8,
-              whiteSpace: 'nowrap',
-              '&:hover': { opacity: 1 }
-            }}
-          >
-            {t('landing.navbar.login')}
-          </Link>
-        </Box>
+        {isAuthenticated && user ? (
+          // ── Logged In: show user avatar + dropdown ──
+          <>
+            <Box
+              onClick={handleMenuOpen}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                cursor: 'pointer',
+                px: 1.5,
+                py: 0.6,
+                borderRadius: '100px',
+                border: '1px solid rgba(198,241,53,0.2)',
+                bgcolor: 'rgba(198,241,53,0.05)',
+                transition: 'all 0.2s',
+                '&:hover': {
+                  borderColor: 'rgba(198,241,53,0.5)',
+                  bgcolor: 'rgba(198,241,53,0.1)',
+                },
+              }}
+            >
+              <Avatar
+                sx={{
+                  width: 28,
+                  height: 28,
+                  bgcolor: '#C6F135',
+                  color: '#0A0A0A',
+                  fontSize: '0.75rem',
+                  fontWeight: 900,
+                }}
+              >
+                {user?.fullName?.charAt(0).toUpperCase() || 'U'}
+              </Avatar>
+              <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+                <Typography sx={{
+                  fontSize: '0.7rem',
+                  fontWeight: 800,
+                  color: 'white',
+                  letterSpacing: 1,
+                  lineHeight: 1,
+                  textTransform: 'uppercase',
+                }}>
+                  {user?.username?.toUpperCase() || 'USER'}
+                </Typography>
+                <Typography sx={{
+                  fontSize: '0.55rem',
+                  fontWeight: 700,
+                  color: '#C6F135',
+                  letterSpacing: 1.5,
+                  textTransform: 'uppercase',
+                }}>
+                  {user?.role}
+                </Typography>
+              </Box>
+            </Box>
 
-        {/* Join Now */}
-        <Button
-          component={RouterLink}
-          to="/register"
-          variant="contained"
-          sx={{
-            borderRadius: 10,
-            px: scrolled ? 2.5 : 3.5,
-            py: scrolled ? 0.8 : 1.2,
-            bgcolor: 'primary.main',
-            color: 'black',
-            fontWeight: 900,
-            fontSize: '0.75rem',
-            whiteSpace: 'nowrap',
-            transition: '0.4s',
-            '&:hover': { bgcolor: 'white' }
-          }}
-        >
-          {t('landing.navbar.join_now')}
-        </Button>
+            {/* Dropdown Menu */}
+            <Menu
+              anchorEl={anchorEl}
+              open={Boolean(anchorEl)}
+              onClose={handleMenuClose}
+              transformOrigin={{ horizontal: isRTL ? 'left' : 'right', vertical: 'top' }}
+              anchorOrigin={{ horizontal: isRTL ? 'left' : 'right', vertical: 'bottom' }}
+              PaperProps={{
+                sx: {
+                  mt: 1,
+                  bgcolor: '#111',
+                  border: '1px solid rgba(198,241,53,0.15)',
+                  borderRadius: 2,
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+                  minWidth: 180,
+                  '& .MuiMenuItem-root': {
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    letterSpacing: 1,
+                    color: 'rgba(255,255,255,0.8)',
+                    py: 1,
+                    '&:hover': {
+                      bgcolor: 'rgba(198,241,53,0.08)',
+                      color: '#C6F135',
+                    },
+                  },
+                },
+              }}
+            >
+              <MenuItem onClick={handleGoToDashboard}>Dashboard</MenuItem>
+              <MenuItem onClick={handleMenuClose}>Profile</MenuItem>
+              <MenuItem onClick={handleMenuClose}>Settings</MenuItem>
+              <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)' }} />
+              <MenuItem onClick={handleLogout} sx={{ color: '#f87171 !important' }}>
+                Logout
+              </MenuItem>
+            </Menu>
+          </>
+        ) : (
+          // ── Not Logged In: show Login + Join Now ──
+          <>
+            <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', height: '40px' }}>
+              <Link
+                component={RouterLink}
+                to="/login"
+                underline="none"
+                sx={{
+                  color: 'white',
+                  fontWeight: 800,
+                  fontSize: '0.75rem',
+                  letterSpacing: 1,
+                  opacity: 0.8,
+                  whiteSpace: 'nowrap',
+                  '&:hover': { opacity: 1 }
+                }}
+              >
+                {t('landing.navbar.login')}
+              </Link>
+            </Box>
+
+            <Button
+              component={RouterLink}
+              to="/register"
+              variant="contained"
+              sx={{
+                borderRadius: 10,
+                px: scrolled ? 2.5 : 3.5,
+                py: scrolled ? 0.8 : 1.2,
+                bgcolor: 'primary.main',
+                color: 'black',
+                fontWeight: 900,
+                fontSize: '0.75rem',
+                whiteSpace: 'nowrap',
+                transition: '0.4s',
+                '&:hover': { bgcolor: 'white' }
+              }}
+            >
+              {t('landing.navbar.join_now')}
+            </Button>
+          </>
+        )}
       </Box>
     </Box>
   );

@@ -24,7 +24,11 @@
     "cancel": "إلغاء",
     "google": "جوجل",
     "apple": "أبل",
-    "view_all": "عرض الكل"
+    "view_all": "عرض الكل",
+    "priority": "أولوية"
+  },
+  "common": {
+    "recent": "حديث"
   },
   "auth": {
     "new_to_pumpo": "جديد في بومبو؟",

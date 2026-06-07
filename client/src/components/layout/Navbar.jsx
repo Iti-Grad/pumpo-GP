@@ -1,6 +1,16 @@
 import {
-  AppBar, Toolbar, Box, Typography,
-  IconButton, Tooltip, InputAdornment, TextField, Menu, MenuItem, Avatar
+  AppBar,
+  Toolbar,
+  Box,
+  Typography,
+  IconButton,
+  Tooltip,
+  InputAdornment,
+  TextField,
+  Menu,
+  MenuItem,
+  Avatar,
+  Divider,
 } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -10,66 +20,109 @@ import {
   DarkMode as DarkModeIcon,
   Language as LanguageIcon,
   Menu as MenuIcon,
-  AccountCircle as AccountCircleIcon
 } from '@mui/icons-material';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { logoutService } from '../../services/auth.service';
+import { useUser, useAuthActions } from '../../store/auth/authSelectors';
 import toast from 'react-hot-toast';
 
 export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuClick }) {
   const { t, isRTL } = useLanguage();
   const [anchorEl, setAnchorEl] = useState(null);
-const navigate = useNavigate();
+  const navigate = useNavigate();
+  const user = useUser();
+  const { clearAuth } = useAuthActions();
 
-const handleLogout = async () => {
-  handleMenuClose();
-  try {
-    await logoutService();
-    localStorage.removeItem('token');
-    toast.success('Logged out successfully');
-    navigate('/login');
-  } catch (error) {
-    const serverMessage = error.response?.data?.message || 'Logout failed';
-    toast.error(serverMessage);
-  }
-};
+  const handleLogout = async () => {
+    handleMenuClose();
+    try {
+      await logoutService();
+      clearAuth(); // clear zustand store and localStorage
+      toast.success('Logged out successfully');
+      navigate('/login');
+    } catch (error) {
+      const serverMessage = error.response?.data?.message || 'Logout failed';
+      toast.error(serverMessage);
+    }
+  };
+
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
+
+  const iconBtnSx = {
+    width: 34,
+    height: 34,
+    borderRadius: 1.5,
+    border: '1px solid',
+    borderColor: 'rgba(255,255,255,0.07)',
+    color: 'text.secondary',
+    transition: 'all 0.2s ease',
+    '&:hover': {
+      borderColor: 'primary.main',
+      color: 'primary.main',
+      bgcolor: 'rgba(198,241,53,0.06)',
+    },
+  };
 
   return (
     <AppBar
       position="sticky"
+      elevation={0}
       sx={{
         backgroundColor: 'background.paper',
-        borderBottom: 1,
+        borderBottom: '1px solid',
         borderColor: 'divider',
-        boxShadow: 'none',
         color: 'text.primary',
         top: 0,
         zIndex: (theme) => theme.zIndex.appBar,
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '2px',
+          background: 'linear-gradient(90deg, transparent 0%, rgba(198,241,53,0.6) 50%, transparent 100%)',
+          pointerEvents: 'none',
+        },
       }}
     >
-      <Toolbar sx={{ justifyContent: 'space-between', gap: 0.75, minHeight: '48px', py: 0.25, px: 1 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.2, sm: 0.5 } }}>
+      <Toolbar sx={{ justifyContent: 'space-between', gap: 2, minHeight: '56px !important', px: { xs: 2, md: 3 } }}>
+
+        {/* ─── Left: Hamburger + Breadcrumb ─── */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <IconButton
             color="inherit"
-            aria-label="open drawer"
-            edge="start"
             onClick={onMenuClick}
-            sx={{ display: { md: 'none' }, padding: '4px' }}
+            sx={{ ...iconBtnSx, display: { md: 'none' } }}
           >
-            <MenuIcon sx={{ fontSize: '18px' }} />
+            <MenuIcon sx={{ fontSize: '1.1rem' }} />
           </IconButton>
 
           <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-            <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500, fontSize: '0.8rem' }}>
-              {t('navbar.dashboard')} / <span style={{ color: 'var(--mui-palette-primary-main)', fontWeight: 700 }}>{t('navbar.performance_view')}</span>
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.disabled',
+                fontWeight: 700,
+                letterSpacing: 1.5,
+                fontSize: '0.65rem',
+                fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
+                textTransform: 'uppercase',
+              }}
+            >
+              {t('navbar.dashboard')}
+              {' / '}
+              <Box component="span" sx={{ color: 'primary.main', fontWeight: 800 }}>
+                {t('navbar.performance_view')}
+              </Box>
             </Typography>
           </Box>
         </Box>
 
-        <Box sx={{ flex: 1, maxWidth: 250, display: { xs: 'none', md: 'block' } }}>
+        {/* ─── Center: Search ─── */}
+        <Box sx={{ flex: 1, maxWidth: 340, display: { xs: 'none', md: 'block' } }}>
           <TextField
             fullWidth
             size="small"
@@ -78,87 +131,183 @@ const handleLogout = async () => {
               input: {
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon fontSize="small" sx={{ color: 'text.secondary', fontSize: '16px' }} />
+                    <SearchIcon fontSize="small" sx={{ color: 'text.disabled', fontSize: '0.9rem' }} />
                   </InputAdornment>
                 ),
               },
             }}
-            sx={{ 
+            sx={{
               '& .MuiOutlinedInput-root': {
                 borderRadius: 1.5,
                 backgroundColor: 'background.default',
-                padding: '4px 8px',
-                fontSize: '12px',
-                '& fieldset': { borderColor: 'transparent' },
-              }
+                height: 34,
+                fontSize: '0.78rem',
+                letterSpacing: 0.5,
+                fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
+                fontWeight: 600,
+                '& fieldset': { borderColor: 'rgba(255,255,255,0.06)', borderWidth: '1px' },
+                '&:hover fieldset': { borderColor: 'rgba(198,241,53,0.25)' },
+                '&.Mui-focused fieldset': {
+                  borderColor: 'primary.main',
+                  borderWidth: '1px',
+                  boxShadow: '0 0 0 3px rgba(198,241,53,0.08)',
+                },
+              },
+              '& input::placeholder': {
+                color: 'text.disabled',
+                opacity: 1,
+                fontSize: '0.75rem',
+                letterSpacing: 1,
+                textTransform: 'uppercase',
+              },
             }}
           />
         </Box>
 
-        {/* Right Side: Actions */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.2, sm: 0.5 } }}>
+        {/* ─── Right: Actions ─── */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+
+          {/* Language Toggle */}
           <Tooltip title={lang === 'en' ? 'العربية' : 'English'}>
-            <IconButton onClick={onToggleLang} color="inherit" sx={{ padding: '4px' }}>
-              <LanguageIcon sx={{ fontSize: '18px' }} />
+            <IconButton onClick={onToggleLang} sx={iconBtnSx}>
+              <LanguageIcon sx={{ fontSize: '1rem' }} />
             </IconButton>
           </Tooltip>
 
+          {/* Theme Toggle */}
           <Tooltip title={mode === 'dark' ? t('navbar.tooltips.light_mode') : t('navbar.tooltips.dark_mode')}>
-            <IconButton onClick={onToggleMode} color="inherit" sx={{ padding: '4px' }}>
-              {mode === 'dark' ? <LightModeIcon sx={{ fontSize: '18px' }} /> : <DarkModeIcon sx={{ fontSize: '18px' }} />}
+            <IconButton onClick={onToggleMode} sx={iconBtnSx}>
+              {mode === 'dark'
+                ? <LightModeIcon sx={{ fontSize: '1rem' }} />
+                : <DarkModeIcon sx={{ fontSize: '1rem' }} />}
             </IconButton>
           </Tooltip>
 
-          <IconButton color="inherit" sx={{ display: { xs: 'none', sm: 'flex' }, padding: '4px' }}>
-            <NotificationsNoneIcon sx={{ fontSize: '18px' }} />
-          </IconButton>
+          {/* Notifications */}
+          <Box sx={{ position: 'relative', display: { xs: 'none', sm: 'block' } }}>
+            <IconButton sx={iconBtnSx}>
+              <NotificationsNoneIcon sx={{ fontSize: '1rem' }} />
+            </IconButton>
+            <Box
+              sx={{
+                position: 'absolute',
+                top: 6,
+                right: 6,
+                width: 6,
+                height: 6,
+                borderRadius: '50%',
+                bgcolor: 'primary.main',
+                boxShadow: '0 0 6px rgba(198,241,53,0.8)',
+                pointerEvents: 'none',
+              }}
+            />
+          </Box>
 
+          <Divider orientation="vertical" flexItem sx={{ mx: 0.5, opacity: 0.1 }} />
+
+          {/* Profile */}
           <Box
             onClick={handleMenuOpen}
-            sx={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 0.3, 
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
               cursor: 'pointer',
-              ml: isRTL ? 0 : 0.3,
-              mr: isRTL ? 0.3 : 0,
-              p: 0.2,
-              borderRadius: 1,
-              '&:hover': { bgcolor: 'action.hover' }
+              px: 1.5,
+              py: 0.6,
+              borderRadius: 1.5,
+              border: '1px solid',
+              borderColor: 'rgba(198,241,53,0.15)',
+              bgcolor: 'rgba(198,241,53,0.04)',
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                borderColor: 'primary.main',
+                bgcolor: 'rgba(198,241,53,0.08)',
+                boxShadow: '0 0 12px rgba(198,241,53,0.12)',
+              },
             }}
           >
-            <Avatar 
-              sx={{ 
-                width: 24, 
-                height: 24, 
+            <Avatar
+              sx={{
+                width: 26,
+                height: 26,
                 bgcolor: 'primary.main',
-                color: 'primary.contrastText',
-                fontSize: 10,
-                fontWeight: 700
+                color: '#0A0A0A',
+                fontSize: '0.7rem',
+                fontWeight: 800,
+                fontFamily: '"Barlow Condensed", sans-serif',
               }}
             >
-              E
+              {user?.fullName?.charAt(0).toUpperCase() || 'U'}
             </Avatar>
-            <Box sx={{ display: { xs: 'none', lg: 'block' }, gap: 0 }}>
-              <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', lineHeight: 1, fontSize: '0.65rem' }}>
-                ELITE
+            <Box sx={{ display: { xs: 'none', lg: 'block' } }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  fontWeight: 800,
+                  display: 'block',
+                  lineHeight: 1,
+                  color: 'text.primary',
+                  letterSpacing: 1,
+                  fontSize: '0.65rem',
+                  fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
+                  textTransform: 'uppercase',
+                }}
+              >
+                {user?.username?.toUpperCase() || 'USER'}
               </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.6rem' }}>
-                Athlete
+              <Typography
+                variant="caption"
+                sx={{
+                  color: 'primary.main',
+                  fontSize: '0.55rem',
+                  fontWeight: 700,
+                  letterSpacing: 1.5,
+                  textTransform: 'uppercase',
+                  fontFamily: '"Barlow Condensed", sans-serif',
+                }}
+              >
+                {user?.role || 'Guest'}
               </Typography>
             </Box>
           </Box>
 
+          {/* Dropdown Menu */}
           <Menu
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}
             onClose={handleMenuClose}
             transformOrigin={{ horizontal: isRTL ? 'left' : 'right', vertical: 'top' }}
             anchorOrigin={{ horizontal: isRTL ? 'left' : 'right', vertical: 'bottom' }}
+            PaperProps={{
+              sx: {
+                mt: 1,
+                border: '1px solid rgba(198,241,53,0.15)',
+                bgcolor: 'background.paper',
+                borderRadius: 2,
+                boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+                minWidth: 160,
+                '& .MuiMenuItem-root': {
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  letterSpacing: 1,
+                  fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
+                  textTransform: 'uppercase',
+                  py: 1,
+                  '&:hover': {
+                    bgcolor: 'rgba(198,241,53,0.06)',
+                    color: 'primary.main',
+                  },
+                },
+              },
+            }}
           >
             <MenuItem onClick={handleMenuClose}>{t('sidebar.profile') || 'Profile'}</MenuItem>
             <MenuItem onClick={handleMenuClose}>{t('sidebar.settings') || 'Settings'}</MenuItem>
-            <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>{t('sidebar.logout')}</MenuItem>
+            <Divider sx={{ opacity: 0.1 }} />
+            <MenuItem onClick={handleLogout} sx={{ color: 'error.main !important' }}>
+              {t('sidebar.logout')}
+            </MenuItem>
           </Menu>
         </Box>
       </Toolbar>
