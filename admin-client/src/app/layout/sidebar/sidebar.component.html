@@ -18,10 +18,9 @@
       <div class="section-label">ADMINISTRATION</div>
 
       <!-- Nav Items -->
-      <mat-nav-list class="nav-list">
+      <div class="nav-list">
         <a
           *ngFor="let item of navItems"
-          mat-list-item
           [routerLink]="item.path"
           routerLinkActive="active"
           (click)="onNavItemClick()"
@@ -32,7 +31,7 @@
             <span class="nav-text">{{ item.text }}</span>
           </div>
         </a>
-      </mat-nav-list>
+      </div>
 
       <div class="spacer"></div>
       <div class="divider"></div>

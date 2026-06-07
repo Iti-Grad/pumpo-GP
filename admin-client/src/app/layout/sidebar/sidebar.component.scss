@@ -22,7 +22,7 @@
   border-right: 1px solid var(--divider);
   
   /* Matrix/grid subtle pattern like in coach dashboard */
-  [data-theme="dark"] & {
+  :host-context([data-theme="dark"]) & {
     background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 4px);
   }
 }
@@ -50,6 +50,7 @@
   margin: 0;
   cursor: pointer;
   user-select: none;
+  font-family: var(--font-primary) !important;
 }
 
 .section-label {
@@ -59,20 +60,26 @@
   letter-spacing: 2.5px;
   font-size: 0.65rem;
   text-transform: uppercase;
+  font-family: var(--font-primary) !important;
 }
 
 .nav-list {
   padding: 4px 12px;
+  display: flex;
+  flex-direction: column;
 }
 
 .nav-item {
   border-radius: var(--radius-sm);
   margin-bottom: 4px;
+  padding: 8.8px 12px;
   position: relative;
   overflow: hidden;
   color: var(--text-secondary);
+  text-decoration: none;
   transition: all 0.2s ease;
-  height: 48px;
+  display: block;
+  cursor: pointer;
 
   &::before {
     content: "";
@@ -122,6 +129,7 @@
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
+  font-family: var(--font-primary) !important;
 }
 
 .spacer {
@@ -176,6 +184,7 @@
   color: var(--text-primary);
   letter-spacing: 0.5px;
   font-size: 0.75rem;
+  font-family: var(--font-primary) !important;
 }
 
 .user-role {
@@ -183,4 +192,5 @@
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
+  font-family: var(--font-primary) !important;
 }

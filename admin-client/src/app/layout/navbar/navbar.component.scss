@@ -54,6 +54,7 @@
   letter-spacing: 1.5px;
   font-weight: 700;
   color: var(--text-disabled);
+  font-family: var(--font-primary) !important;
   
   @media (min-width: 600px) {
     display: block;
@@ -84,7 +85,7 @@
   width: 100%;
   transition: all 0.2s ease;
 
-  [data-theme="light"] & {
+  :host-context([data-theme="light"]) & {
     border-color: var(--border-color);
   }
 
@@ -141,7 +142,7 @@
   align-items: center;
   justify-content: center;
 
-  [data-theme="light"] & {
+  :host-context([data-theme="light"]) & {
     border-color: var(--border-color) !important;
   }
 
@@ -232,6 +233,7 @@
   font-weight: 800;
   font-size: 0.65rem;
   letter-spacing: 1px;
+  font-family: var(--font-primary) !important;
 }
 
 .profile-role {
@@ -239,6 +241,7 @@
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
+  font-family: var(--font-primary) !important;
 }
 
 ::ng-deep .profile-menu {
