@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith } from 'rxjs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -21,7 +22,7 @@ interface SummaryVm {
   selector: 'app-overview',
   standalone: true,
   imports: [
-    CommonModule, CurrencyPipe,
+    CommonModule, CurrencyPipe, TranslocoPipe,
     MatProgressSpinnerModule,
     StatCardComponent,
     PageHeaderComponent,
@@ -52,10 +53,10 @@ export class OverviewComponent {
     const s = this.vm()?.data?.stats;
     if (!s) return [];
     return [
-      { title: 'TOTAL REVENUE',   value: s.totalRevenue,   icon: 'payments',       isCurrency: true  },
-      { title: 'TOTAL USERS',     value: s.totalUsers,     icon: 'people',         isCurrency: false },
-      { title: 'ACTIVE COACHES',  value: s.totalCoaches,   icon: 'sports',         isCurrency: false },
-      { title: 'ACTIVE ATHLETES', value: s.totalCustomers, icon: 'fitness_center', isCurrency: false },
+      { titleKey: 'overview.totalRevenue',   value: s.totalRevenue,   icon: 'payments',       isCurrency: true  },
+      { titleKey: 'overview.totalUsers',     value: s.totalUsers,     icon: 'people',         isCurrency: false },
+      { titleKey: 'overview.activeCoaches',  value: s.totalCoaches,   icon: 'sports',         isCurrency: false },
+      { titleKey: 'overview.activeAthletes', value: s.totalCustomers, icon: 'fitness_center', isCurrency: false },
     ];
   });
 

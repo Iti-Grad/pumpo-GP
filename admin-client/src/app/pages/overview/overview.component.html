@@ -1,6 +1,6 @@
 <app-page-header
-  title="PLATFORM OVERVIEW"
-  subtitle="Real-time statistics and recent activity across the platform">
+  titleKey="overview.title"
+  subtitleKey="overview.subtitle">
 </app-page-header>
 
 @if (vm()?.error) {
@@ -15,9 +15,9 @@
 
 @if (vm()?.data) {
   <div class="stats-grid">
-    @for (card of statCards(); track card.title) {
+    @for (card of statCards(); track card.titleKey) {
       <app-stat-card
-        [title]="card.title"
+        [title]="card.titleKey | transloco"
         [value]="card.isCurrency ? ((card.value | currency:'USD':'symbol':'1.0-0') ?? '') : card.value"
         [icon]="card.icon">
       </app-stat-card>
