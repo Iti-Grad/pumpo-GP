@@ -1,17 +1,13 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
-import { MatTableModule } from '@angular/material/table';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { PageEvent } from '@angular/material/paginator';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { PaymentsResult, PaymentStatus } from '../../core/models/admin.models';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { ErrorAlertComponent } from '../../shared/components/error-alert/error-alert.component';
+import { PaymentFiltersComponent } from './components/payment-filters/payment-filters.component';
+import { PaymentsTableComponent } from './components/payments-table/payments-table.component';
 
 interface PaymentsVm {
   data:    PaymentsResult | null;
@@ -24,10 +20,10 @@ interface PaymentsVm {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule, FormsModule, CurrencyPipe, DatePipe,
-    MatTableModule, MatPaginatorModule, MatIconModule,
-    MatButtonModule, MatFormFieldModule, MatSelectModule,
-    MatProgressSpinnerModule,
+    PageHeaderComponent,
+    ErrorAlertComponent,
+    PaymentFiltersComponent,
+    PaymentsTableComponent,
   ],
   templateUrl: './payments.component.html',
   styleUrl:    './payments.component.scss'
@@ -35,16 +31,11 @@ interface PaymentsVm {
 export class PaymentsComponent {
   private api = inject(AdminApiService);
 
-  // ── Query params (all in one signal) ──────────────────────────────────────────
-  readonly params = signal({ page: 1, limit: 10, status: '' as PaymentStatus | '' });
-
-  // Bumping this triggers a fresh fetch without changing other params (post-mutation reload)
+  readonly params  = signal({ page: 1, limit: 10, status: '' as PaymentStatus | '' });
   private readonly refresh = signal(0);
 
-  // Combined query signal — vm reacts whenever this changes
   private readonly query = computed(() => ({ ...this.params(), _r: this.refresh() }));
 
-  // ── Single vm signal (loading / error / data) ─────────────────────────────────
   readonly vm = toSignal<PaymentsVm>(
     toObservable(this.query).pipe(
       switchMap(({ _r, ...p }) =>
@@ -57,21 +48,9 @@ export class PaymentsComponent {
     )
   );
 
-  // ── Convenience accessors ─────────────────────────────────────────────────────
-  readonly payments   = computed(() => this.vm()?.data?.payments     ?? []);
+  readonly payments   = computed(() => this.vm()?.data?.payments          ?? []);
   readonly totalItems = computed(() => this.vm()?.data?.pagination?.total ?? 0);
 
-  readonly displayedColumns = ['user', 'coach', 'amount', 'status', 'date'];
-
-  readonly statusOptions: Array<{ label: string; value: PaymentStatus | '' }> = [
-    { label: 'All',       value: ''          },
-    { label: 'Completed', value: 'completed' },
-    { label: 'Pending',   value: 'pending'   },
-    { label: 'Failed',    value: 'failed'    },
-    { label: 'Refunded',  value: 'refunded'  },
-  ];
-
-  // ── Event handlers ────────────────────────────────────────────────────────────
   setStatus(status: PaymentStatus | '') {
     this.params.update(p => ({ ...p, status, page: 1 }));
   }
