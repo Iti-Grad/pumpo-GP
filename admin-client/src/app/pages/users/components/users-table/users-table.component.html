@@ -87,12 +87,22 @@
     </table>
   </div>
 
-  <mat-paginator
-    [length]="totalItems()"
-    [pageSize]="pageSize()"
-    [pageIndex]="pageIndex()"
-    [pageSizeOptions]="[10, 25, 50]"
-    (page)="pageChange.emit($event)"
-    class="pumpo-paginator">
-  </mat-paginator>
+  <div class="paginator-row">
+    <div class="page-size-group">
+      <span class="page-size-label">Rows</span>
+      @for (size of pageSizeOptions; track size) {
+        <button class="size-btn" [class.active]="pageSize() === size" (click)="onPageSize(size)">
+          {{ size }}
+        </button>
+      }
+    </div>
+    <mat-paginator
+      [hidePageSize]="true"
+      [length]="totalItems()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageIndex()"
+      (page)="pageChange.emit($event)"
+      class="pumpo-paginator">
+    </mat-paginator>
+  </div>
 </div>

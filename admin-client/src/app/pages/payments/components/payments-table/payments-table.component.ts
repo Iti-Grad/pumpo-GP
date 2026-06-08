@@ -27,4 +27,9 @@ export class PaymentsTableComponent {
   pageChange = output<PageEvent>();
 
   readonly cols = ['user', 'coach', 'amount', 'status', 'date'];
+  readonly pageSizeOptions = [10, 25, 50];
+
+  onPageSize(size: number): void {
+    this.pageChange.emit({ pageIndex: 0, pageSize: size, length: this.totalItems() });
+  }
 }

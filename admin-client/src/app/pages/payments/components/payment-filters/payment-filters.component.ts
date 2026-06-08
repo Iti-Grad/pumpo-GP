@@ -1,31 +1,58 @@
 import { Component, input, output } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { PaymentStatus } from '../../../../core/models/admin.models';
 
 @Component({
   selector: 'app-payment-filters',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, MatFormFieldModule, MatSelectModule],
+  imports: [TranslocoPipe],
   template: `
     <div class="filters-bar">
-      <mat-form-field appearance="outline" class="status-select">
-        <mat-label>{{ 'payments.statusFilter' | transloco }}</mat-label>
-        <mat-select [ngModel]="status()" (ngModelChange)="statusChange.emit($event)">
-          @for (opt of statusKeys; track opt.value) {
-            <mat-option [value]="opt.value">{{ opt.key | transloco }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+      <div class="status-buttons">
+        @for (opt of statusKeys; track opt.value) {
+          <button
+            class="status-btn"
+            [class.active]="status() === opt.value"
+            (click)="statusChange.emit(opt.value)">
+            {{ opt.key | transloco }}
+          </button>
+        }
+      </div>
     </div>
   `,
   styles: [`
     .filters-bar { display: flex; }
-    .status-select {
-      width: 180px;
-      ::ng-deep .mat-mdc-form-field-subscript-wrapper { display: none; }
+
+    .status-buttons {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .status-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s ease;
+
+      &:hover {
+        border-color: rgba(var(--accent-rgb), 0.5);
+        color: var(--text-primary);
+      }
+
+      &.active {
+        background: rgba(var(--accent-rgb), 0.12);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
     }
   `]
 })

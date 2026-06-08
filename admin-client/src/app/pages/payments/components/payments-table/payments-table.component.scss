@@ -47,8 +47,57 @@
   text-align: center; padding: 48px !important;
   color: var(--text-disabled); font-size: 0.85rem; font-weight: 600;
 }
+.paginator-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--divider);
+  padding-left: 16px;
+}
+
+.page-size-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.page-size-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-disabled);
+  font-family: var(--font-primary);
+  margin-right: 4px;
+}
+
+.size-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: rgba(var(--accent-rgb), 0.5);
+    color: var(--text-primary);
+  }
+
+  &.active {
+    background: rgba(var(--accent-rgb), 0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
 .pumpo-paginator {
-  border-top: 1px solid var(--divider); background: transparent !important;
+  background: transparent !important;
   ::ng-deep {
     .mat-mdc-paginator-container { font-family: var(--font-primary) !important; color: var(--text-secondary); }
     .mat-mdc-icon-button { color: var(--text-secondary); }

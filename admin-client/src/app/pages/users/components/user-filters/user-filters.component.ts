@@ -1,14 +1,11 @@
 import { Component, input, output } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { SearchBoxComponent } from '../../../../shared/components/search-box/search-box.component';
 
 @Component({
   selector: 'app-user-filters',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, MatFormFieldModule, MatSelectModule, SearchBoxComponent],
+  imports: [TranslocoPipe, SearchBoxComponent],
   template: `
     <div class="filters-bar">
       <app-search-box
@@ -18,22 +15,52 @@ import { SearchBoxComponent } from '../../../../shared/components/search-box/sea
         (valueChange)="searchChange.emit($event)">
       </app-search-box>
 
-      <mat-form-field appearance="outline" class="role-select">
-        <mat-label>{{ 'users.roleFilter' | transloco }}</mat-label>
-        <mat-select [ngModel]="role() || 'All'" (ngModelChange)="roleChange.emit($event)">
-          @for (r of roleKeys; track r.value) {
-            <mat-option [value]="r.value">{{ r.key | transloco }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+      <div class="role-buttons">
+        @for (r of roleKeys; track r.value) {
+          <button
+            class="role-btn"
+            [class.active]="(role() || 'All') === r.value"
+            (click)="roleChange.emit(r.value)">
+            {{ r.key | transloco }}
+          </button>
+        }
+      </div>
     </div>
   `,
   styles: [`
-    .filters-bar { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+    .filters-bar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
     .search-grow { flex: 1; min-width: 240px; display: block; }
-    .role-select {
-      width: 160px;
-      ::ng-deep .mat-mdc-form-field-subscript-wrapper { display: none; }
+
+    .role-buttons {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .role-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s ease;
+
+      &:hover {
+        border-color: rgba(var(--accent-rgb), 0.5);
+        color: var(--text-primary);
+      }
+
+      &.active {
+        background: rgba(var(--accent-rgb), 0.12);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
     }
   `]
 })
