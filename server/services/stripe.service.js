@@ -106,7 +106,7 @@ class StripeService {
             );
 
             // Notify Coach
-            const user = await User.findById(userId);
+            const user = await User.findById(userId).populate("profile");
             await NotificationService.notifyCoach(
                 coachId,
                 userId,

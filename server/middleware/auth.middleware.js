@@ -13,7 +13,7 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
 
         const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
 
-        const user = await User.findById(decodedToken?._id).select("-password -refreshToken +isDeleted");
+        const user = await User.findById(decodedToken?._id).select("-password -refreshToken +isDeleted").populate("profile");
 
         if (!user) {
             throw new ApiError(401, "Invalid Access Token");
@@ -48,7 +48,7 @@ export const optionalAuth = asyncHandler(async (req, res, next) => {
         }
 
         const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-        const user = await User.findById(decodedToken?._id).select("-password -refreshToken");
+        const user = await User.findById(decodedToken?._id).select("-password -refreshToken").populate("profile");
 
         req.user = user || null;
         next();

@@ -1,4 +1,5 @@
 import { User } from "../models/User.model.js";
+import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
@@ -43,17 +44,21 @@ class AuthService {
         const hashedToken = crypto.createHash("sha256").update(verificationToken).digest("hex");
 
         const user = await User.create({
-            fullName,
             email,
             username,
             password,
-            phoneNumber,
             role: role || "Customer",
             emailVerificationToken: hashedToken,
             emailVerificationExpiry: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
         });
 
-        const createdUser = await User.findById(user._id).select("-password -refreshToken");
+        await Profile.create({
+            userId: user._id,
+            fullName: fullName || username,
+            phoneNumber
+        });
+
+        const createdUser = await User.findById(user._id).select("-password -refreshToken").populate("profile");
 
         if (!createdUser) {
             throw new ApiError(500, "Something went wrong while registering the user");
@@ -168,7 +173,7 @@ class AuthService {
 
         const { accessToken, refreshToken } = await this.generateAccessAndRefreshTokens(user._id);
 
-        const loggedInUser = await User.findById(user._id).select("-password -refreshToken");
+        const loggedInUser = await User.findById(user._id).select("-password -refreshToken").populate("profile");
 
         return { user: loggedInUser, accessToken, refreshToken };
     }
