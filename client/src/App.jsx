@@ -16,7 +16,8 @@ import Workouts from './pages/CoachDashboard/Workouts.jsx';
 import Nutrition from './pages/CoachDashboard/Nutrition.jsx';
 import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import AddClient from './pages/CoachDashboard/AddClient.jsx';
-
+import CoachesPage from './pages/CoachesPage';
+import CoachDetailsPage from './pages/CoachDetailsPage';
 
 function App() {
   return (
@@ -29,6 +30,12 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email/:token" element={<VerifyEmail />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
+
+        {/* Coaches */}
+        <Route path="/coaches" element={<CoachesPage />} />
+        <Route path="/coaches/:id" element={<CoachDetailsPage />} />
+
+        {/* Coach Dashboard */}
         <Route path="/coach/dashboard" element={<CoachDashboard />}>
           <Route index element={<Navigate to="overview" />} />
           <Route path="overview" element={<Overview />} />
@@ -37,8 +44,9 @@ function App() {
           <Route path="nutrition" element={<Nutrition />} />
           <Route path="check-ins" element={<CheckIns />} />
           <Route path="clients/add" element={<AddClient />} />
-
         </Route>
+
+        {/* User Dashboard */}
         <Route
           path="/dashboard"
           element={
@@ -50,6 +58,7 @@ function App() {
             </MainLayout>
           }
         />
+
         <Route path="/community" element={<Community />} />
       </Routes>
     </>
