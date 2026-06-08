@@ -3,6 +3,7 @@ import { ApiError } from '../utils/ApiError.js';
 import Payment from '../models/Payment.model.js';
 import { NotificationService } from './notification.service.js';
 import { User } from '../models/User.model.js';
+import { Profile } from '../models/Profile.model.js';
 
 class StripeService {
     // Lazy getter for Stripe to avoid initialization errors before dotenv loads
@@ -106,12 +107,12 @@ class StripeService {
             );
 
             // Notify Coach
-            const user = await User.findById(userId).populate("profile");
+            const profile = await Profile.findOne({ userId });
             await NotificationService.notifyCoach(
                 coachId,
                 userId,
                 'PAYMENT_RECEIVED',
-                `Payment of $${session.amount_total / 100} received from ${user?.fullName || 'a customer'}.`
+                `Payment of $${session.amount_total / 100} received from ${profile?.fullName || 'a customer'}.`
             );
         }
 

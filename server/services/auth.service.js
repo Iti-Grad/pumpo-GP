@@ -150,7 +150,7 @@ class AuthService {
                 { username: username || "" },
                 { phoneNumber: phoneNumber || "" }
             ]
-        });
+        }).select("+isDeleted");
 
         if (!user) {
             throw new ApiError(404, "User does not exist");
@@ -205,10 +205,18 @@ class AuthService {
                 process.env.REFRESH_TOKEN_SECRET
             );
 
-            const user = await User.findById(decodedToken?._id);
+            const user = await User.findById(decodedToken?._id).select("+isDeleted");
 
             if (!user) {
                 throw new ApiError(401, "Invalid refresh token");
+            }
+
+            if (user.isDeleted) {
+                throw new ApiError(403, "This account has been deactivated");
+            }
+
+            if (user.isRestricted) {
+                throw new ApiError(403, `This account is restricted. Reason: ${user.restrictionReason || "Violation of Terms"}`);
             }
 
             if (oldRefreshToken !== user?.refreshToken) {

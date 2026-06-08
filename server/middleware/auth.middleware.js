@@ -48,9 +48,13 @@ export const optionalAuth = asyncHandler(async (req, res, next) => {
         }
 
         const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-        const user = await User.findById(decodedToken?._id).select("-password -refreshToken").populate("profile");
+        const user = await User.findById(decodedToken?._id).select("-password -refreshToken +isDeleted").populate("profile");
 
-        req.user = user || null;
+        if (user && (user.isDeleted || user.isRestricted)) {
+            req.user = null;
+        } else {
+            req.user = user || null;
+        }
         next();
     } catch (error) {
         req.user = null;
