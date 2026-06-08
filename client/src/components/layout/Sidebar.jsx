@@ -27,6 +27,8 @@ import {
   FactCheck as CheckInIcon,
 } from '@mui/icons-material';
 import { useUser } from '../../store/auth/authSelectors';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
+
 
 const SIDEBAR_WIDTH = 240;
 
@@ -168,7 +170,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
                 <ListItemIcon sx={{ color: 'inherit', minWidth: 34, '& svg': { fontSize: '1.1rem' } }}>
                   {item.icon}
                 </ListItemIcon>
-                
+
                 {/* 🟢 استخدام slotProps يمنع تماماً الـ Prop Leakage والـ Warnings */}
                 <ListItemText
                   primary={item.text}
