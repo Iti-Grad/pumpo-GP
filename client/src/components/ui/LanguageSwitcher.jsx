@@ -6,9 +6,10 @@ import { useThemeMode } from '../../context/ThemeContext';
 export default function LanguageSwitcher() {
     const { lang, setLang } = useLanguage();
     const { mode } = useThemeMode();
+    const isEnglish = lang.toLowerCase().startsWith('en');
 
     const toggleLanguage = () => {
-        setLang(lang === 'en' ? 'ar' : 'en');
+        setLang(isEnglish ? 'ar' : 'en');
     };
 
     return (
@@ -59,7 +60,7 @@ export default function LanguageSwitcher() {
                         color: mode === 'light' ? '#f7f5f5ff' : '#fff',
                     }}
                 >
-                    {lang === 'en' ? 'AR' : 'EN'}
+                    {isEnglish ? 'AR' : 'EN'}
                 </Typography>
             </ButtonBase>
         </Box>
