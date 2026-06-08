@@ -3,12 +3,17 @@ import { useTranslation } from 'react-i18next';
 
 const LanguageContext = createContext();
 
+const normalizeLang = (langValue) => {
+  if (!langValue) return 'en';
+  return langValue.toLowerCase().startsWith('ar') ? 'ar' : 'en';
+};
+
 export const LanguageProvider = ({ children }) => {
   const { t, i18n } = useTranslation();
-  const [lang, setLangState] = useState(i18n.language || 'en');
+  const [lang, setLangState] = useState(normalizeLang(i18n.language));
 
   useEffect(() => {
-    const currentLang = i18n.language || 'en';
+    const currentLang = normalizeLang(i18n.language);
     setLangState(currentLang);
 
     // Update document direction and lang attribute
@@ -17,8 +22,11 @@ export const LanguageProvider = ({ children }) => {
     document.documentElement.lang = currentLang;
   }, [i18n.language]);
 
-  const setLang = (newLang) => {
-    i18n.changeLanguage(newLang);
+  const setLang = async (newLang) => {
+    const normalized = normalizeLang(newLang);
+    await i18n.changeLanguage(normalized);
+    setLangState(normalized);
+    localStorage.setItem('i18nextLng', normalized);
   };
 
   const values = {
