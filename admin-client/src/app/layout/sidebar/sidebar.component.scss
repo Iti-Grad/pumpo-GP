@@ -5,7 +5,8 @@
   position: sticky;
   top: 0;
   background-color: var(--bg-paper);
-  border-right: 1px solid var(--divider);
+  border-right: 1px solid rgba(var(--accent-rgb), 0.15);
+  box-shadow: 2px 0 20px rgba(var(--accent-rgb), 0.05);
   display: flex;
   flex-direction: column;
   transition: transform 0.25s ease, width 0.25s ease;
@@ -122,14 +123,17 @@
 
   &.active {
     color: var(--accent);
-    background-color: rgba(var(--accent-rgb), 0.06);
+    background-color: rgba(var(--accent-rgb), 0.08);
+    box-shadow: inset 0 0 20px rgba(var(--accent-rgb), 0.04);
 
     &::before {
       width: 3px;
-      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.6);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.8),
+                  0 0 24px rgba(var(--accent-rgb), 0.4);
     }
 
     .nav-text { font-weight: 800; }
+    .nav-icon { color: var(--accent); filter: drop-shadow(0 0 4px rgba(var(--accent-rgb), 0.5)); }
   }
 }
 

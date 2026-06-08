@@ -110,6 +110,14 @@ body {
   text-shadow: 0 0 20px rgba(var(--accent-rgb), 0.35);
 }
 
+/* ── Glow card — always-on accent border ── */
+.glow-card {
+  border: 1px solid rgba(var(--accent-rgb), 0.15);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.06),
+              0 4px 24px rgba(0, 0, 0, 0.2);
+}
+
 /* ── Angular Material Overrides ── */
 .mat-mdc-card {
   background-color: var(--bg-paper) !important;
@@ -127,11 +135,13 @@ body {
   font-family: var(--font-primary) !important;
 }
 
-/* ── Dialog (pumpo-dialog panel class) ── */
+/* ── Dialog ── */
 .pumpo-dialog .mat-mdc-dialog-container {
   --mdc-dialog-container-color: var(--bg-paper);
-  border: 1px solid var(--divider);
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
   border-radius: var(--radius-lg) !important;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.08),
+              0 24px 48px rgba(0, 0, 0, 0.5);
 }
 
 /* ── Snackbar ── */
@@ -139,6 +149,7 @@ body {
   --mdc-snackbar-container-color: var(--bg-paper);
   --mdc-snackbar-supporting-text-color: var(--text-primary);
   border: 1px solid var(--divider);
+  border-radius: var(--radius-md) !important;
 }
 
 /* ── Select / Option ── */
@@ -149,12 +160,31 @@ body {
 
 .mat-mdc-select-panel {
   background: var(--bg-paper) !important;
-  border: 1px solid var(--divider) !important;
+  border: 1px solid rgba(var(--accent-rgb), 0.2) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
 }
 
-/* ── Form fields ── */
+/* ── Form fields — always accent outline + glow on focus ── */
 .mat-mdc-form-field {
   font-family: var(--font-primary) !important;
+
+  /* Always-on accent-tinted outline */
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: rgba(var(--accent-rgb), 0.25) !important;
+  }
+
+  /* Stronger glow when focused */
+  &.mat-focused {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--accent) !important;
+      border-width: 2px !important;
+    }
+  }
 }
 
 .mat-mdc-text-field-wrapper {
@@ -167,6 +197,40 @@ body {
   color: var(--text-secondary) !important;
   font-family: var(--font-primary) !important;
 }
+
+/* ── Table cards — always-on glow border ── */
+.table-card {
+  border-color: rgba(var(--accent-rgb), 0.18) !important;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.06),
+              0 4px 20px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* ── Activity cards (overview) — always-on glow border ── */
+.activity-card {
+  border-color: rgba(var(--accent-rgb), 0.18) !important;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.06),
+              0 4px 20px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* ── Table row hover ── */
+.pumpo-table {
+  ::ng-deep tr.mat-mdc-row:hover td {
+    background: rgba(var(--accent-rgb), 0.04) !important;
+  }
+}
+
+/* ── mat-menu glow ── */
+.mat-mdc-menu-panel {
+  background: var(--bg-paper) !important;
+  border: 1px solid rgba(var(--accent-rgb), 0.25) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.08),
+              0 12px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ── CKD overlay z-index — ensure dropdowns always render above sticky nav/sidebar ── */
+.cdk-overlay-container { z-index: 9999 !important; }
+.cdk-overlay-backdrop  { z-index: 9998 !important; }
 
 /* ── RTL / Arabic ─────────────────────────────────────────── */
 [dir="rtl"] {

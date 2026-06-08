@@ -2,24 +2,27 @@
 
   <div class="sidebar-header">
     <h2 class="logo glow-text">PUMPO</h2>
-    <button class="close-btn" *ngIf="isMobile" (click)="close.emit()">
-      <mat-icon>chevron_left</mat-icon>
-    </button>
+    @if (isMobile) {
+      <button class="close-btn" (click)="close.emit()">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+    }
   </div>
 
   <div class="section-label">{{ 'nav.administration' | transloco }}</div>
 
   <nav class="nav-list">
-    <a
-      *ngFor="let item of navItems"
-      [routerLink]="item.path"
-      routerLinkActive="active"
-      (click)="onNavItemClick()"
-      class="nav-item"
-    >
-      <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
-      <span class="nav-text">{{ item.key | transloco }}</span>
-    </a>
+    @for (item of navItems; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        (click)="onNavItemClick()"
+        class="nav-item"
+      >
+        <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+        <span class="nav-text">{{ item.key | transloco }}</span>
+      </a>
+    }
   </nav>
 
   <div class="spacer"></div>
@@ -35,4 +38,6 @@
 
 </aside>
 
-<div class="overlay" *ngIf="isMobile && isOpen" (click)="close.emit()"></div>
+@if (isMobile && isOpen) {
+  <div class="overlay" (click)="close.emit()"></div>
+}

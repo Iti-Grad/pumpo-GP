@@ -5,13 +5,15 @@
       <mat-icon>{{ icon }}</mat-icon>
     </div>
   </div>
-  
+
   <div class="stat-content">
     <div class="stat-value">{{ value }}</div>
-    
-    <div *ngIf="trend" class="stat-trend" [ngClass]="{'positive': trend.isPositive, 'negative': !trend.isPositive}">
-      <mat-icon class="trend-icon">{{ trend.isPositive ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
-      <span>{{ trend.value }}%</span>
-    </div>
+
+    @if (trend) {
+      <div class="stat-trend" [class.positive]="trend.isPositive" [class.negative]="!trend.isPositive">
+        <mat-icon class="trend-icon">{{ trend.isPositive ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+        <span>{{ trend.value }}%</span>
+      </div>
+    }
   </div>
 </div>

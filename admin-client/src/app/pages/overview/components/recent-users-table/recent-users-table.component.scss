@@ -1,6 +1,7 @@
 .activity-card {
   background: var(--bg-paper); border-radius: var(--radius-lg);
-  border: 1px solid var(--divider); overflow: hidden;
+  border: 1px solid rgba(var(--accent-rgb), 0.18); overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.06), 0 4px 20px rgba(0,0,0,0.18);
 }
 .card-header {
   padding: 16px 24px; border-bottom: 1px solid var(--divider);
