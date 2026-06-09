@@ -26,7 +26,7 @@ export default function AuthSuccess() {
     localStorage.setItem('token', token);
     toast.success(t('auth.welcome'));
     setTimeout(() => navigate('/dashboard'), 1500);
-  }, [navigate, searchParams]);
+  }, [navigate, searchParams, t]);
 
   return (
     <Box sx={{
