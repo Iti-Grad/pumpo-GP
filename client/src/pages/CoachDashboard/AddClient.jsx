@@ -142,19 +142,19 @@ const AddClient = () => {
           {/* Personal Info */}
           <SectionCard title={t('coach.onboarding.personal_info')} isDark={isDark}>
             <Grid container spacing={2.5}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 {inputLabel(t('coach.onboarding.full_name'))}
                 <TextField fullWidth placeholder="e.g. Johnathan Smith" variant="outlined" sx={fieldSx(isDark)} />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 {inputLabel(t('coach.onboarding.email'))}
                 <TextField fullWidth placeholder="john@example.com" variant="outlined" sx={fieldSx(isDark)} />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 {inputLabel(t('coach.onboarding.phone'))}
                 <TextField fullWidth placeholder="+1 (555) 000-0000" variant="outlined" sx={fieldSx(isDark)} />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 {inputLabel(t('coach.onboarding.photo'))}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                   <Avatar
@@ -199,7 +199,7 @@ const AddClient = () => {
                 { label: t('coach.onboarding.age'), default: '25', suffix: null },
                 { label: t('coach.onboarding.body_fat'), default: '15.0', suffix: '%' },
               ].map((field, i) => (
-                <Grid item xs={6} sm={3} key={i}>
+                <Grid size={{ xs: 6, sm: 3 }} key={i}>
                   {inputLabel(field.label)}
                   <TextField
                     fullWidth
@@ -227,7 +227,7 @@ const AddClient = () => {
                 { label: t('coach.onboarding.workout_template'), placeholder: t('coach.onboarding.select_program') },
                 { label: t('coach.onboarding.meal_tier'), placeholder: t('coach.onboarding.select_tier') },
               ].map((field, i) => (
-                <Grid item xs={12} sm={4} key={i}>
+                <Grid size={{ xs: 12, sm: 4 }} key={i}>
                   {inputLabel(field.label)}
                   <Select
                     fullWidth
@@ -252,7 +252,7 @@ const AddClient = () => {
                   </Select>
                 </Grid>
               ))}
-              <Grid item xs={12} sm={4}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 {inputLabel(t('coach.onboarding.frequency'))}
                 <Select
                   fullWidth
@@ -278,7 +278,7 @@ const AddClient = () => {
             {inputLabel(t('coach.onboarding.goal'))}
             <Grid container spacing={1.5}>
               {goals.map((g) => (
-                <Grid item xs={6} sm={3} key={g.id}>
+                <Grid size={{ xs: 6, sm: 3 }} key={g.id}>
                   <Box
                     onClick={() => setGoal(g.id)}
                     sx={{
