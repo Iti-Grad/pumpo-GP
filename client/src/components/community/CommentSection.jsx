@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Box, Avatar, Typography, TextField, IconButton, CircularProgress, Skeleton } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import { useTheme } from '@mui/material/styles';
+import { useLanguage } from '../../context/LanguageContext';
 import { usePostComments, useCommunityActions } from '../../store/community/communitySelectors';
 import { useUser } from '../../store/auth/authSelectors';
 import toast from 'react-hot-toast';
 
 export default function CommentSection({ postId }) {
     const theme = useTheme();
+    const { t, isRTL } = useLanguage();
     const isDark = theme.palette.mode === 'dark';
 
     const [text, setText] = useState('');
@@ -32,7 +34,7 @@ export default function CommentSection({ postId }) {
             await addComment(postId, text.trim());
             setText('');
         } catch {
-            toast.error('Failed to add comment');
+            toast.error(t('community.comments.failed_add'));
         } finally {
             setSubmitting(false);
         }
@@ -42,7 +44,7 @@ export default function CommentSection({ postId }) {
         try {
             await deleteComment(postId, commentId);
         } catch {
-            toast.error('Failed to delete comment');
+            toast.error(t('community.comments.failed_delete'));
         }
     };
 
@@ -59,7 +61,7 @@ export default function CommentSection({ postId }) {
                 <TextField
                     fullWidth
                     size="small"
-                    placeholder="Write a comment…"
+                    placeholder={t('community.comments.placeholder')}
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
@@ -71,7 +73,9 @@ export default function CommentSection({ postId }) {
                     onClick={handleSend}
                     disabled={!text.trim() || submitting}
                 >
-                    {submitting ? <CircularProgress size={14} /> : <SendIcon sx={{ fontSize: 16 }} />}
+                    {submitting
+                        ? <CircularProgress size={14} />
+                        : <SendIcon sx={{ fontSize: 16, transform: isRTL ? 'scaleX(-1)' : 'none' }} />}
                 </IconButton>
             </Box>
 
@@ -85,7 +89,7 @@ export default function CommentSection({ postId }) {
                 ))
             ) : docs.length === 0 ? (
                 <Typography sx={{ fontSize: 11, color: 'text.disabled', textAlign: 'center', py: 1 }}>
-                    No comments yet
+                    {t('community.comments.no_comments')}
                 </Typography>
             ) : (
                 docs.map((comment) => (
@@ -109,7 +113,7 @@ export default function CommentSection({ postId }) {
                             }}
                         >
                             <Typography sx={{ fontSize: 11, fontWeight: 700 }}>
-                                {comment.author?.fullName || 'Unknown'}
+                                {comment.author?.fullName || '?'}
                             </Typography>
                             <Typography sx={{ fontSize: 12, color: 'text.secondary', lineHeight: 1.5 }}>
                                 {comment.content}
@@ -124,7 +128,7 @@ export default function CommentSection({ postId }) {
                                 sx={{ color: 'text.disabled', '&:hover': { color: 'error.main' }, mt: 0.25 }}
                                 onClick={() => handleDelete(comment._id)}
                             >
-                                <DeleteOutlineIcon sx={{ fontSize: 14 }} />
+                                <DeleteOutlinedIcon sx={{ fontSize: 14 }} />
                             </IconButton>
                         )}
                     </Box>

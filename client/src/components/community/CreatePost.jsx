@@ -1,8 +1,6 @@
 import { useState, useRef } from 'react';
 import { Box, TextField, Button, Avatar, IconButton, Tooltip, CircularProgress } from '@mui/material';
 import ImageIcon from '@mui/icons-material/Image';
-import BarChartIcon from '@mui/icons-material/BarChart';
-import EmojiEmotionsIcon from '@mui/icons-material/EmojiEmotions';
 import SendIcon from '@mui/icons-material/Send';
 import LockIcon from '@mui/icons-material/Lock';
 import PublicIcon from '@mui/icons-material/Public';
@@ -45,15 +43,15 @@ export default function CreatePost() {
 
   const handleSubmit = async () => {
     if (!content.trim()) return;
-    const loading = toast.loading('Posting…');
+    const loading = toast.loading(t('community.posts.toast_posting'));
     try {
       await createPost(content.trim(), visibility, imageFile || null);
-      toast.success('Posted!', { id: loading });
+      toast.success(t('community.posts.toast_posted'), { id: loading });
       setContent('');
       clearImage();
       setVisibility('public');
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to post', { id: loading });
+      toast.error(err?.response?.data?.message || t('community.posts.toast_post_failed'), { id: loading });
     }
   };
 
@@ -136,19 +134,13 @@ export default function CreatePost() {
           >
             {t('community.create_post.photo')}
           </Button>
-          <Button startIcon={<BarChartIcon sx={{ fontSize: '15px !important' }} />} size="small" sx={{ color: 'text.secondary', fontSize: 11, px: 0.75, minWidth: 0, gap: 1 }}>
-            {t('community.create_post.stats')}
-          </Button>
-          <Button startIcon={<EmojiEmotionsIcon sx={{ fontSize: '15px !important' }} />} size="small" sx={{ color: 'text.secondary', fontSize: 11, px: 0.75, minWidth: 0, gap: 1 }}>
-            {t('community.create_post.emoji')}
-          </Button>
 
           {/* Visibility toggle */}
-          <Tooltip title={visibility === 'public' ? 'Public — click to make private' : 'Private — click to make public'}>
+          <Tooltip title={t(visibility === 'public' ? 'community.create_post.visibility_public' : 'community.create_post.visibility_private')}>
             <IconButton
               size="small"
               onClick={() => setVisibility((v) => (v === 'public' ? 'private' : 'public'))}
-              sx={{ color: visibility === 'private' ? 'warning.main' : 'text.disabled', ml: 0.5 }}
+              sx={{ color: visibility === 'private' ? 'warning.main' : 'text.disabled', ms: 0.5 }}
             >
               {visibility === 'private'
                 ? <LockIcon sx={{ fontSize: 15 }} />
@@ -163,9 +155,9 @@ export default function CreatePost() {
           disabled={!content.trim() || creating}
           endIcon={creating
             ? <CircularProgress size={12} color="inherit" />
-            : <SendIcon sx={{ fontSize: '14px !important', transform: isRTL ? 'scaleX(-1)' : 'none' }} />}
+            : <SendIcon sx={{ fontSize: '14px !important', transform: isRTL ? 'scaleX(-1)' : 'none', }} />}
           onClick={handleSubmit}
-          sx={{ color: 'primary.contrastText', fontWeight: 700, borderRadius: 1, fontSize: 12, px: 1, py: 0.75, gap: 1 }}
+          sx={{ color: 'primary.contrastText', fontWeight: 700, borderRadius: 1, fontSize: 12, py: 0.75, gap: 1 }}
         >
           {t('community.create_post.post')}
         </Button>

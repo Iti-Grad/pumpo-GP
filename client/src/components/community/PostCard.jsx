@@ -36,12 +36,12 @@ export default function PostCard({ post }) {
 
   const handleDelete = async () => {
     setMenuAnchor(null);
-    const loading = toast.loading('Deleting…');
+    const loading = toast.loading(t('community.posts.toast_deleting'));
     try {
       await deletePost(post._id);
-      toast.success('Post deleted', { id: loading });
+      toast.success(t('community.posts.toast_deleted'), { id: loading });
     } catch {
-      toast.error('Failed to delete post', { id: loading });
+      toast.error(t('community.posts.toast_delete_failed'), { id: loading });
     }
   };
 
@@ -89,7 +89,7 @@ export default function PostCard({ post }) {
             </IconButton>
             <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
               <MenuItem onClick={handleDelete} sx={{ color: 'error.main', fontSize: 13, gap: 1 }}>
-                <DeleteOutlineIcon sx={{ fontSize: 16 }} /> Delete
+                <DeleteOutlineIcon sx={{ fontSize: 16 }} /> {t('community.posts.delete')}
               </MenuItem>
             </Menu>
           </>
@@ -142,7 +142,7 @@ export default function PostCard({ post }) {
         {post.author?.isPro && (
           <Chip
             icon={<VerifiedIcon sx={{ fontSize: '13px !important', color: `${proColor} !important` }} />}
-            label={t('community.posts.pro_badge')}
+            label={t('community.posts_feed.pro_badge')}
             size="small"
             sx={{
               marginInlineStart: 'auto',

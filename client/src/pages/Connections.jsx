@@ -10,6 +10,7 @@ import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import { useTheme } from '@mui/material/styles';
 import MainLayout from '../components/layout/MainLayout';
+import { useLanguage } from '../context/LanguageContext';
 import { getGlowStripe } from '../theme/glowStripe';
 import { useConnections, usePendingRequests, useSentRequests, useConnectionsLoading, useConnectionActions } from '../store/connections/connectionSelectors';
 import toast from 'react-hot-toast';
@@ -33,13 +34,13 @@ function UserCard({ user, children }) {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <Avatar
                         src={user?.avatar || undefined}
-                        sx={{ width: 40, height: 40, bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 700 }}
+                        sx={{ width: 40, height: 40, bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 700, flexShrink: 0 }}
                     >
                         {user?.fullName?.[0] || '?'}
                     </Avatar>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography sx={{ fontWeight: 700, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {user?.fullName || 'Unknown'}
+                            {user?.fullName || '?'}
                         </Typography>
                     </Box>
                     {children}
@@ -53,6 +54,7 @@ export default function Connections() {
     const [tab, setTab] = useState(0);
     const [busy, setBusy] = useState(null);
 
+    const { t, isRTL } = useLanguage();
     const connections = useConnections();
     const pending = usePendingRequests();
     const sent = useSentRequests();
@@ -66,7 +68,7 @@ export default function Connections() {
         try {
             await action();
         } catch (err) {
-            toast.error(err?.response?.data?.message || 'Action failed');
+            toast.error(err?.response?.data?.message || t('connections.actions.action_failed'));
         } finally {
             setBusy(null);
         }
@@ -75,25 +77,31 @@ export default function Connections() {
     return (
         <MainLayout>
             <Box sx={{ maxWidth: 720, mx: 'auto', px: { xs: 1, sm: 2 }, py: 2 }}>
-                <Typography sx={{ fontWeight: 800, fontSize: 20, mb: 2 }}>Connections</Typography>
+                <Typography sx={{ fontWeight: 800, fontSize: 20, mb: 2 }}>
+                    {t('connections.title')}
+                </Typography>
 
-                <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+                <Tabs
+                    value={tab}
+                    onChange={(_, v) => setTab(v)}
+                    sx={{ mb: 2, borderBottom: '1px solid', borderColor: 'divider' }}
+                >
                     <Tab
                         icon={<PeopleIcon sx={{ fontSize: 16 }} />}
                         iconPosition="start"
-                        label={`My Connections${connections.length ? ` (${connections.length})` : ''}`}
+                        label={`${t('connections.tabs.my_connections')}${connections.length ? ` (${connections.length})` : ''}`}
                         sx={{ fontSize: 12, minHeight: 40 }}
                     />
                     <Tab
                         icon={<PersonAddAlt1Icon sx={{ fontSize: 16 }} />}
                         iconPosition="start"
-                        label={`Pending${pending.length ? ` (${pending.length})` : ''}`}
+                        label={`${t('connections.tabs.pending')}${pending.length ? ` (${pending.length})` : ''}`}
                         sx={{ fontSize: 12, minHeight: 40 }}
                     />
                     <Tab
-                        icon={<SendIcon sx={{ fontSize: 16 }} />}
+                        icon={<SendIcon sx={{ fontSize: 16, transform: isRTL ? 'scaleX(-1)' : 'none' }} />}
                         iconPosition="start"
-                        label={`Sent${sent.length ? ` (${sent.length})` : ''}`}
+                        label={`${t('connections.tabs.sent')}${sent.length ? ` (${sent.length})` : ''}`}
                         sx={{ fontSize: 12, minHeight: 40 }}
                     />
                 </Tabs>
@@ -108,7 +116,7 @@ export default function Connections() {
                         {tab === 0 && (
                             connections.length === 0 ? (
                                 <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 4, fontSize: 13 }}>
-                                    No connections yet. Connect with people from the feed!
+                                    {t('connections.empty.connections')}
                                 </Typography>
                             ) : (
                                 <Grid container spacing={1.5}>
@@ -123,7 +131,7 @@ export default function Connections() {
                                                     onClick={() => handle(() => removeConnection(c.user?._id), c._id)}
                                                     sx={{ fontSize: 10, px: 1, py: 0.25, borderRadius: 2, height: 24, minWidth: 0 }}
                                                 >
-                                                    Remove
+                                                    {t('connections.actions.remove')}
                                                 </Button>
                                             </UserCard>
                                         </Grid>
@@ -136,7 +144,7 @@ export default function Connections() {
                         {tab === 1 && (
                             pending.length === 0 ? (
                                 <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 4, fontSize: 13 }}>
-                                    No pending requests.
+                                    {t('connections.empty.pending')}
                                 </Typography>
                             ) : (
                                 <Grid container spacing={1.5}>
@@ -152,7 +160,7 @@ export default function Connections() {
                                                         startIcon={<CheckIcon sx={{ fontSize: '12px !important' }} />}
                                                         sx={{ fontSize: 10, px: 1, py: 0.25, borderRadius: 2, height: 24, minWidth: 0 }}
                                                     >
-                                                        Accept
+                                                        {t('connections.actions.accept')}
                                                     </Button>
                                                     <Button
                                                         size="small"
@@ -163,7 +171,7 @@ export default function Connections() {
                                                         startIcon={<CloseIcon sx={{ fontSize: '12px !important' }} />}
                                                         sx={{ fontSize: 10, px: 1, py: 0.25, borderRadius: 2, height: 24, minWidth: 0 }}
                                                     >
-                                                        Reject
+                                                        {t('connections.actions.reject')}
                                                     </Button>
                                                 </Box>
                                             </UserCard>
@@ -177,7 +185,7 @@ export default function Connections() {
                         {tab === 2 && (
                             sent.length === 0 ? (
                                 <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 4, fontSize: 13 }}>
-                                    No sent requests.
+                                    {t('connections.empty.sent')}
                                 </Typography>
                             ) : (
                                 <Grid container spacing={1.5}>
@@ -185,7 +193,7 @@ export default function Connections() {
                                         <Grid item xs={12} sm={6} key={r._id}>
                                             <UserCard user={r.receiver}>
                                                 <Chip
-                                                    label="Pending"
+                                                    label={t('connections.actions.pending')}
                                                     size="small"
                                                     onDelete={() => handle(() => cancelSentRequest(r.receiver?._id), r._id)}
                                                     sx={{ fontSize: 10, height: 24, bgcolor: 'action.hover' }}
