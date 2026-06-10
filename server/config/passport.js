@@ -1,6 +1,7 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { User } from '../models/User.model.js';
+import { Profile } from '../models/Profile.model.js';
 import { AuthService } from '../services/auth.service.js';
 
 const configurePassport = () => {
@@ -25,8 +26,16 @@ const configurePassport = () => {
             if (user) {
                 // Link Google ID to existing account
                 user.googleId = profile.id;
-                user.avatar = profile.photos[0]?.value;
                 await user.save({ validateBeforeSave: false });
+
+                // Link/update avatar in Profile
+                if (profile.photos[0]?.value) {
+                    await Profile.findOneAndUpdate(
+                        { userId: user._id },
+                        { $set: { avatar: profile.photos[0]?.value } },
+                        { upsert: true }
+                    );
+                }
                 return done(null, user);
             }
 
@@ -34,12 +43,16 @@ const configurePassport = () => {
             const username = profile.displayName.replace(/\s+/g, '').toLowerCase() + Math.floor(Math.random() * 1000);
             
             user = await User.create({
-                fullName: profile.displayName,
                 email: email,
                 username: username,
                 googleId: profile.id,
-                avatar: profile.photos[0]?.value,
                 isEmailVerified: true, // Google emails are already verified
+            });
+
+            await Profile.create({
+                userId: user._id,
+                fullName: profile.displayName,
+                avatar: profile.photos[0]?.value
             });
 
             return done(null, user);
