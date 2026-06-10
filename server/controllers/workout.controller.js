@@ -4,6 +4,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { WorkoutService } from "../services/workout.service.js";
 import { NotificationService } from "../services/notification.service.js";
 import { User } from "../models/User.model.js";
+import { Profile } from "../models/Profile.model.js";
 
 /**
  * @description Create a workout log
@@ -21,15 +22,15 @@ const createWorkoutLog = asyncHandler(async (req, res) => {
     if (req.user.role !== "Customer" && targetUserId) {
         // Verify coach/admin can manage this user
         if (req.user.role === "Coach") {
-            const customer = await User.findOne({ _id: targetUserId, coachId: req.user._id });
-            if (!customer) throw new ApiError(403, "Cannot log for a customer not assigned to you");
+            const customerProfile = await Profile.findOne({ userId: targetUserId, coachId: req.user._id });
+            if (!customerProfile) throw new ApiError(403, "Cannot log for a customer not assigned to you");
         }
         finalUserId = targetUserId;
     }
 
-    // Get coachId (from the target user's profile)
-    const owner = await User.findById(finalUserId);
-    const coachId = owner?.coachId || null;
+    // Get coachId and name (from the target user's profile)
+    const ownerProfile = await Profile.findOne({ userId: finalUserId });
+    const coachId = ownerProfile?.coachId || null;
 
     const log = await WorkoutService.createWorkoutLog({
         userId: finalUserId,
@@ -41,10 +42,12 @@ const createWorkoutLog = asyncHandler(async (req, res) => {
 
     // Notify Coach
     if (coachId) {
+        const ownerUser = await User.findById(finalUserId);
+        const displayName = ownerProfile?.fullName || ownerUser?.username || "Client";
         const workoutName = exercises?.[0]?.exerciseName || "Session";
         const content = exercises?.length > 1 
-            ? `${owner.fullName || owner.username} completed a workout: ${workoutName} and ${exercises.length - 1} more.`
-            : `${owner.fullName || owner.username} completed a workout: ${workoutName}.`;
+            ? `${displayName} completed a workout: ${workoutName} and ${exercises.length - 1} more.`
+            : `${displayName} completed a workout: ${workoutName}.`;
 
         await NotificationService.notifyCoach(
             coachId,

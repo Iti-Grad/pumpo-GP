@@ -3,6 +3,7 @@ import Landing from './pages/Landing.jsx';
 import Login from './pages/Auth/Login.jsx';
 import Register from './pages/Auth/Register.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
+import Community from './pages/Community';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
@@ -66,6 +67,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/community" element={<Community />} />
 
         {/* fallback */}
         <Route path="*" element={<Navigate to="/landing" />} />

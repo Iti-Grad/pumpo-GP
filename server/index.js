@@ -14,6 +14,7 @@ import middleware from 'i18next-http-middleware';
 import i18n from './i18n.js';
 import { connectDB } from './config/db.js';
 import { errorHandler } from './middleware/error.middleware.js';
+import { sanitizeMiddleware } from "./middleware/security.middleware.js";
 
 // Route imports
 import authRouter from './routes/user/auth.routes.js';
@@ -71,7 +72,7 @@ const startServer = async () => {
   app.use(passport.initialize());
   app.use(passport.session());
   configurePassport();
-  // app.use(mongoSanitize()); // Removed due to Express 5 compatibility issues
+  app.use(sanitizeMiddleware);
 
   // Rate Limiting
   const limiter = rateLimit({

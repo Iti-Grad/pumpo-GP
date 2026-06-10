@@ -4,16 +4,6 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
-const addressSchema = new Schema({
-    addressLine1: { type: String, required: true },
-    addressLine2: { type: String },
-    city: { type: String, required: true },
-    state: { type: String, required: true },
-    postalCode: { type: String, required: true },
-    country: { type: String, required: true },
-    isDefault: { type: Boolean, default: false }
-});
-
 const userSchema = new Schema(
     {
         username: {
@@ -32,14 +22,6 @@ const userSchema = new Schema(
             trim: true,
             index: true
         },
-        phoneNumber: {
-            type: String
-        },
-        fullName: {
-            type: String,
-            required: true,
-            trim: true
-        },
         password: {
             type: String,
             // Password is only required for standard login
@@ -50,20 +32,11 @@ const userSchema = new Schema(
             sparse: true,
             index: true
         },
-        avatar: {
-            type: String
-        },
         role: {
             type: String,
             enum: ["Customer", "Coach", "Admin"],
             default: "Customer"
         },
-        coachId: {
-            type: Schema.Types.ObjectId,
-            ref: "User",
-            index: true
-        },
-        addresses: [addressSchema],
         refreshToken: {
             type: String
         },
@@ -75,12 +48,6 @@ const userSchema = new Schema(
         emailVerificationExpiry: Date,
         passwordResetToken: String,
         passwordResetExpiry: Date,
-        age: { type: Number },
-        weight: { type: Number }, // in kg
-        height: { type: Number }, // in cm
-        gender: { type: String, enum: ["Male", "Female", "Other"] },
-        medicalConditions: { type: String },
-        goals: { type: String },
         isDeleted: {
             type: Boolean,
             default: false,

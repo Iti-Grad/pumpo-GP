@@ -3,6 +3,7 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { User } from "../models/User.model.js";
+import { Profile } from "../models/Profile.model.js";
 
 /**
  * @description Dynamic Ownership Middleware (ABAC)
@@ -43,8 +44,8 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
 
         // Option B: Fallback - check if the user who owns the resource is assigned to this coach
         if (resource.userId) {
-            const owner = await User.findById(resource.userId);
-            if (owner?.coachId?.toString() === user._id.toString()) {
+            const ownerProfile = await Profile.findOne({ userId: resource.userId });
+            if (ownerProfile?.coachId?.toString() === user._id.toString()) {
                 return next();
             }
         }
