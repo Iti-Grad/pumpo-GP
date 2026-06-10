@@ -45,6 +45,26 @@ const schemas = {
             isRestricted: Joi.boolean().optional(),
             restrictionReason: Joi.string().optional().allow("").max(300)
         }).or("isDeleted", "isRestricted", "restrictionReason")
+    },
+    coach: {
+        linkCustomer: Joi.object({
+            email: Joi.string().required().email()
+        }),
+        updateCustomerProfile: Joi.object({
+            age: Joi.number().min(0).max(120).optional(),
+            weight: Joi.number().min(0).max(500).optional(),
+            height: Joi.number().min(0).max(300).optional(),
+            gender: Joi.string().valid("Male", "Female", "Other").optional(),
+            medicalConditions: Joi.string().optional().allow(""),
+            goals: Joi.string().optional().allow("")
+        }),
+        submitAdherenceScore: Joi.object({
+            userId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
+            weekStartDate: Joi.date().iso().required(),
+            workoutAdherence: Joi.number().min(0).max(100).optional().default(0),
+            nutritionAdherence: Joi.number().min(0).max(100).optional().default(0),
+            aiFeedback: Joi.string().optional().allow("")
+        })
     }
 };
 
