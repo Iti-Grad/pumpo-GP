@@ -1,5 +1,4 @@
-import { Box, Grid } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import { Box } from '@mui/material';
 import { useLanguage } from '../context/LanguageContext';
 import MainLayout from '../components/layout/MainLayout';
 import CreatePost from '../components/community/CreatePost';
@@ -7,9 +6,18 @@ import PostCard from '../components/community/PostCard';
 import CoachingWidget from '../components/community/CoachingWidget';
 import StatsWidget from '../components/community/StatsWidget';
 
+const STICKY_PANEL = {
+  display: { xs: 'none', lg: 'flex' },
+  flexDirection: 'column',
+  flexShrink: 0,
+  width: 240,
+  position: 'sticky',
+  top: 0,
+  alignSelf: 'flex-start',
+};
+
 export default function Community() {
-  const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { t } = useLanguage();
 
   const POSTS = [
     {
@@ -36,48 +44,25 @@ export default function Community() {
 
   return (
     <MainLayout>
-      
-      <Box
-        sx={{
-          mx: { xs: -2, sm: -3, md: -4 },
-          px: { xs: 1, sm: 1.5, md: 2 },
-          direction: isRTL ? 'rtl' : 'ltr',
-        }}
-      >
-        <Grid
-          container
-          spacing={2}
-          alignItems="flex-start"
-          sx={{
-            flexDirection: {
-              xs: 'column',
-              md: isRTL ? 'row-reverse' : 'row',
-            },
-            flexWrap: 'nowrap',         
-          }}
-        >
-          {/* ── Feed ── */}
-          <Grid item xs={12} md={7} sx={{ minWidth: 0, flex: '1 1 auto' }}>
+      <Box sx={{ maxWidth: '100%', ml: 'auto', mr: 0, px: { xs: 1, sm: 2 } }}>
+        <Box sx={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+
+
+          {/* ── Feed (center) ── */}
+          <Box sx={{ flex: '1 1 0', minWidth: 0 }}>
             <CreatePost />
             {POSTS.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
-          </Grid>
+          </Box>
 
-          {/* ── Right panel ── */}
-          <Grid
-            item
-            md={5}
-            sx={{
-              display: { xs: 'none', md: 'block' },  
-              flex: '0 0 320px',                      
-              maxWidth: 320,
-            }}
-          >
+          {/* ── Right panel (sidebar) ── */}
+          <Box sx={STICKY_PANEL}>
             <CoachingWidget />
             <StatsWidget />
-          </Grid>
-        </Grid>
+          </Box>
+
+        </Box>
       </Box>
     </MainLayout>
   );
