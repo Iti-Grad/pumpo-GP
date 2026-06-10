@@ -4,6 +4,7 @@ import Login from './pages/Auth/Login.jsx';
 import Register from './pages/Auth/Register.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
 import Community from './pages/Community';
+import Connections from './pages/Connections';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
@@ -67,7 +68,22 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/community" element={<Community />} />
+        <Route
+          path="/community"
+          element={
+            <ProtectedRoute allowedRoles={['Customer', 'Coach', 'Admin']}>
+              <Community />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/connections"
+          element={
+            <ProtectedRoute allowedRoles={['Customer', 'Coach', 'Admin']}>
+              <Connections />
+            </ProtectedRoute>
+          }
+        />
 
         {/* fallback */}
         <Route path="*" element={<Navigate to="/landing" />} />
