@@ -1,6 +1,7 @@
+import dns from 'dns';
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 import express from 'express';
-import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@apollo/server/express4';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
@@ -84,23 +85,7 @@ const startServer = async () => {
   });
   app.use('/api', limiter);
 
-  // 2. Apollo Server Setup
-  const server = new ApolloServer({
-    typeDefs: `#graphql
-      type Query {
-        hello: String
-      }
-    `,
-    resolvers: {
-      Query: {
-        hello: () => 'Hello from Pumpo API!',
-      },
-    },
-  });
-
-  await server.start();
-
-  // 3. Routes
+  // 2. Routes
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', userRouter);
 
@@ -129,15 +114,6 @@ const startServer = async () => {
   app.use('/api/v1/community', communityRouter);
   app.use('/api/v1/connections', connectionRouter);
 
-  // GraphQL Endpoint
-  app.use(
-    '/graphql',
-    express.json(),
-    expressMiddleware(server, {
-      context: async ({ req, res }) => ({ req, res, t: req.t }),
-    })
-  );
-
   // Health Check
   app.get('/health', (req, res) => {
     res.status(200).json({ status: 'OK', message: 'Server is healthy' });
@@ -155,7 +131,6 @@ const startServer = async () => {
 
   app.listen(PORT, () => {
     console.log(`🚀 Server ready at http://localhost:${PORT}`);
-    console.log(`📊 GraphQL Playground: http://localhost:${PORT}/graphql`);
   });
 };
 
