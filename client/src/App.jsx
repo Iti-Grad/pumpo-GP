@@ -9,6 +9,7 @@ import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
 import { toastConfig } from './theme/toastConfig.js';
+
 import CoachDashboard from './pages/CoachDashboard/index.jsx';
 import Overview from './pages/CoachDashboard/Overview.jsx';
 import Clients from './pages/CoachDashboard/Clients.jsx';
@@ -17,6 +18,10 @@ import Nutrition from './pages/CoachDashboard/Nutrition.jsx';
 import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import AddClient from './pages/CoachDashboard/AddClient.jsx';
 import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
+
+import CoachesPage from './pages/CoachesPage.jsx';
+import CoachDetailsPage from './pages/CoachDetailsPage.jsx';
+
 import Unauthorized from './pages/Unauthorized.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
 
@@ -24,8 +29,9 @@ function App() {
   return (
     <>
       <Toaster {...toastConfig} />
+
       <Routes>
-        {/* public routes */}
+        {/* Public Routes */}
         <Route path="/" element={<Navigate to="/landing" />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/login" element={<Login />} />
@@ -34,7 +40,11 @@ function App() {
         <Route path="/auth-success" element={<AuthSuccess />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
 
-        {/* coach protected routes */}
+        {/* Coaches Pages */}
+        <Route path="/coaches" element={<CoachesPage />} />
+        <Route path="/coaches/:id" element={<CoachDetailsPage />} />
+
+        {/* Coach Protected Routes */}
         <Route
           path="/coach/dashboard"
           element={
@@ -53,23 +63,26 @@ function App() {
           <Route path="check-ins" element={<CheckIns />} />
         </Route>
 
-        {/* customer protected routes */}
+        {/* Customer Protected Routes */}
         <Route
           path="/dashboard"
           element={
             <ProtectedRoute allowedRoles={['Customer']}>
               <MainLayout>
                 <Box sx={{ p: 3 }}>
-                  <h2 style={{ color: 'var(--mui-palette-primary-main)' }}>Dashboard</h2>
+                  <h2 style={{ color: 'var(--mui-palette-primary-main)' }}>
+                    Dashboard
+                  </h2>
                   <p>Welcome to your Pumpo dashboard.</p>
                 </Box>
               </MainLayout>
             </ProtectedRoute>
           }
         />
+
         <Route path="/community" element={<Community />} />
 
-        {/* fallback */}
+        {/* Fallback */}
         <Route path="*" element={<Navigate to="/landing" />} />
       </Routes>
     </>
