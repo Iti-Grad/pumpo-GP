@@ -32,6 +32,15 @@ const getUserById = asyncHandler(async (req, res) => {
 });
 
 /**
+ * @description Permanently delete a user and their profile
+ * @route DELETE /api/v1/admin/users/:id
+ */
+const deleteUser = asyncHandler(async (req, res) => {
+    await AdminService.deleteUser(req.params.id);
+    return res.status(200).json(new ApiResponse(200, {}, "User deleted successfully"));
+});
+
+/**
  * @description Update user status (soft delete, restrict, unrestrict)
  * @route PATCH /api/v1/admin/users/:id/status
  */
@@ -108,6 +117,7 @@ export {
     getAdminSummary,
     getAllUsers,
     getUserById,
+    deleteUser,
     updateUserStatus,
     getAllPayments,
     getAllCoaches,
