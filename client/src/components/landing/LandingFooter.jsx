@@ -29,7 +29,7 @@ export default function LandingFooter() {
         <Grid container spacing={8}>
 
           {/* Column 1 — Brand */}
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <MotionBox
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -51,7 +51,7 @@ export default function LandingFooter() {
           </Grid>
 
           {/* Column 2 — Menu */}
-          <Grid item xs={6} md={2}>
+          <Grid size={{ xs: 6, md: 2 }}>
             <MotionBox
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -72,7 +72,7 @@ export default function LandingFooter() {
           </Grid>
 
           {/* Column 3 — Legal */}
-          <Grid item xs={6} md={2}>
+          <Grid size={{ xs: 6, md: 2 }}>
             <MotionBox
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -93,7 +93,7 @@ export default function LandingFooter() {
           </Grid>
 
           {/* Column 4 — Newsletter */}
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <MotionBox
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
