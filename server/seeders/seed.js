@@ -6,6 +6,7 @@ import dns from "dns";
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 import { User } from "../models/User.model.js";
+import { Profile } from "../models/Profile.model.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
@@ -32,6 +33,7 @@ const SEED_CONFIG = {
 const clearDatabase = async () => {
     console.log("🧹 Clearing existing data...");
     await User.deleteMany({});
+    await Profile.deleteMany({});
     await WorkoutLog.deleteMany({});
     await NutritionLog.deleteMany({});
     await AdherenceScore.deleteMany({});
@@ -55,7 +57,12 @@ const seed = async () => {
             username: "admin", 
             role: "Admin" 
         });
-        await User.create(adminData);
+        const admin = await User.create(adminData);
+        await Profile.create({
+            userId: admin._id,
+            fullName: adminData.fullName,
+            phoneNumber: adminData.phoneNumber
+        });
 
         // 2. Seed Coaches
         console.log(`👨‍🏫 Seeding ${SEED_CONFIG.COACHES} Coaches...`);
@@ -64,6 +71,12 @@ const seed = async () => {
             const coachData = createUserFactory({ role: "Coach" });
             const coach = await User.create(coachData);
             coaches.push(coach);
+
+            await Profile.create({
+                userId: coach._id,
+                fullName: coachData.fullName,
+                phoneNumber: coachData.phoneNumber
+            });
             
             // Seed KnowledgeBase for each coach
             for (let j = 0; j < SEED_CONFIG.KNOWLEDGE_PER_COACH; j++) {
@@ -75,8 +88,21 @@ const seed = async () => {
         console.log(`👥 Seeding Customers...`);
         for (const coach of coaches) {
             for (let i = 0; i < SEED_CONFIG.CUSTOMERS_PER_COACH; i++) {
-                const customerData = createUserFactory({ role: "Customer", coachId: coach._id });
+                const customerData = createUserFactory({ role: "Customer" });
                 const customer = await User.create(customerData);
+
+                await Profile.create({
+                    userId: customer._id,
+                    fullName: customerData.fullName,
+                    phoneNumber: customerData.phoneNumber,
+                    coachId: coach._id,
+                    age: customerData.age,
+                    weight: customerData.weight,
+                    height: customerData.height,
+                    gender: customerData.gender,
+                    medicalConditions: customerData.medicalConditions,
+                    goals: customerData.goals
+                });
 
                 // Seed Logs for each customer
                 for (let j = 0; j < SEED_CONFIG.LOGS_PER_CUSTOMER; j++) {
