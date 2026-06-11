@@ -1,20 +1,22 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { AuthStateService } from './auth-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private http = inject(HttpClient);
+  private http      = inject(HttpClient);
+  private authState = inject(AuthStateService);
   private reactAppUrl = 'http://localhost:5173';
 
   logout(): void {
     this.http.post('/api/v1/auth/logout', {}, { withCredentials: true }).subscribe({
       complete: () => this.clearAndRedirect(),
-      error: () => this.clearAndRedirect(),
+      error:    () => this.clearAndRedirect(),
     });
   }
 
   private clearAndRedirect(): void {
-    localStorage.removeItem('pumpo-auth');
+    this.authState.clear();
     window.location.href = `${this.reactAppUrl}/login`;
   }
 }
