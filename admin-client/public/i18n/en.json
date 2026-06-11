@@ -110,5 +110,27 @@
   "noData": {
     "payments": "No recent payments",
     "users":    "No recent users"
+  },
+  "confirm": {
+    "logout": {
+      "title":      "SIGN OUT",
+      "message":    "Are you sure you want to sign out? You'll be redirected to the login page.",
+      "confirmBtn": "Sign Out"
+    },
+    "delete": {
+      "title":      "SOFT DELETE",
+      "message":    "This will deactivate the account. The user won't be able to log in.",
+      "confirmBtn": "Delete"
+    },
+    "restrict": {
+      "title":      "RESTRICT USER",
+      "message":    "This will block the user's access to the platform.",
+      "confirmBtn": "Restrict"
+    },
+    "unrestrict": {
+      "title":      "UNRESTRICT USER",
+      "message":    "This will restore the user's access to the platform.",
+      "confirmBtn": "Unrestrict"
+    }
   }
 }

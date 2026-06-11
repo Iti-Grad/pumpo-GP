@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,6 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ThemeService } from '../../core/services/theme.service';
 import { LanguageService } from '../../core/services/language.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
@@ -28,6 +29,8 @@ export class NavbarComponent implements OnInit {
   theme = inject(ThemeService);
   lang = inject(LanguageService);
   auth = inject(AuthService);
+  private confirm = inject(ConfirmDialogService);
+  private transloco = inject(TranslocoService);
   breakpointObserver = inject(BreakpointObserver);
   isMobile = signal(false);
 
@@ -38,6 +41,14 @@ export class NavbarComponent implements OnInit {
   }
 
   logout(): void {
-    this.auth.logout();
+    this.confirm.open({
+      title:       this.transloco.translate('confirm.logout.title'),
+      message:     this.transloco.translate('confirm.logout.message'),
+      confirmText: this.transloco.translate('confirm.logout.confirmBtn'),
+      type:        'danger',
+      icon:        'logout',
+    }).subscribe(confirmed => {
+      if (confirmed) this.auth.logout();
+    });
   }
 }

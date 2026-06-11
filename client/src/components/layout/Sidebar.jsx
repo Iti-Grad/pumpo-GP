@@ -45,7 +45,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/nutrition' },
     { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/progress' },
     { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/analytics' },
-    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/coach/dashboard/community' },
+    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
 
   ];
 
@@ -55,7 +55,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/coach/dashboard/workouts' },
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/coach/dashboard/nutrition' },
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/coach/dashboard/check-ins' },
-    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/coach/dashboard/community' },
+    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
   ];
 
   // لو لسه عايزة تعرضي سكاشن الكوتش إجبارياً بغض النظر عن الباكيند، سيبيه كوتش دايماً مؤقتاً

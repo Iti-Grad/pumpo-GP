@@ -4,7 +4,9 @@ import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, swi
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
+import { TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../../core/services/admin-api.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { Coach, PaginatedResult } from '../../core/models/admin.models';
 import { RestrictDialogComponent } from '../users/users.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -31,9 +33,11 @@ interface CoachesVm {
   styleUrl:    './coaches.component.scss'
 })
 export class CoachesComponent {
-  private api    = inject(AdminApiService);
-  private snack  = inject(MatSnackBar);
-  private dialog = inject(MatDialog);
+  private api       = inject(AdminApiService);
+  private snack     = inject(MatSnackBar);
+  private dialog    = inject(MatDialog);
+  private confirm   = inject(ConfirmDialogService);
+  private transloco = inject(TranslocoService);
 
   readonly searchQuery = signal('');
   private readonly debouncedSearch = toSignal(
@@ -73,24 +77,48 @@ export class CoachesComponent {
 
   onRestrict(coach: Coach) {
     if (coach.isRestricted) {
-      this.api.updateCoachStatus(coach._id, { isRestricted: false, restrictionReason: '' }).subscribe({
-        next: () => { this.snack.open(`${coach.fullName} unrestricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+      this.confirm.open({
+        title:       this.transloco.translate('confirm.unrestrict.title'),
+        message:     this.transloco.translate('confirm.unrestrict.message'),
+        confirmText: this.transloco.translate('confirm.unrestrict.confirmBtn'),
+        type: 'warning',
+        icon: 'lock_open',
+      }).subscribe(confirmed => {
+        if (!confirmed) return;
+        this.api.updateCoachStatus(coach._id, { isRestricted: false, restrictionReason: '' }).subscribe({
+          next: () => { this.snack.open(`${coach.fullName} unrestricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+        });
       });
       return;
     }
-    this.dialog.open(RestrictDialogComponent, { data: { userName: coach.fullName }, panelClass: 'pumpo-dialog' })
-      .afterClosed().subscribe((reason: string) => {
-        if (!reason) return;
-        this.api.updateCoachStatus(coach._id, { isRestricted: true, restrictionReason: reason }).subscribe({
-          next: () => { this.snack.open(`${coach.fullName} restricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
-        });
+
+    document.body.classList.add('dialog-open');
+    this.dialog.open(RestrictDialogComponent, {
+      data: { userName: coach.fullName },
+      panelClass:    'pumpo-dialog',
+      backdropClass: 'pumpo-backdrop',
+      disableClose:  true,
+    }).afterClosed().subscribe((reason: string) => {
+      document.body.classList.remove('dialog-open');
+      if (!reason) return;
+      this.api.updateCoachStatus(coach._id, { isRestricted: true, restrictionReason: reason }).subscribe({
+        next: () => { this.snack.open(`${coach.fullName} restricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
       });
+    });
   }
 
   onDelete(coach: Coach) {
-    if (!confirm(`Delete "${coach.fullName}"? This is reversible.`)) return;
-    this.api.updateCoachStatus(coach._id, { isDeleted: true }).subscribe({
-      next: () => { this.snack.open(`${coach.fullName} deleted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+    this.confirm.open({
+      title:       this.transloco.translate('confirm.delete.title'),
+      message:     this.transloco.translate('confirm.delete.message'),
+      confirmText: this.transloco.translate('confirm.delete.confirmBtn'),
+      type: 'danger',
+      icon: 'delete_forever',
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.api.updateCoachStatus(coach._id, { isDeleted: true }).subscribe({
+        next: () => { this.snack.open(`${coach.fullName} deleted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+      });
     });
   }
 }

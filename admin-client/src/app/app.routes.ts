@@ -1,10 +1,13 @@
 import { Routes } from '@angular/router';
 import { AdminShellComponent } from './layout/admin-shell/admin-shell.component';
+import { NotFoundComponent } from './pages/not-found/not-found.component';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
     component: AdminShellComponent,
+    canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'overview', pathMatch: 'full' },
       {
@@ -29,5 +32,6 @@ export const routes: Routes = [
       },
     ]
   },
-  { path: '**', redirectTo: 'overview' }
+  { path: 'not-found', component: NotFoundComponent },
+  { path: '**', redirectTo: 'not-found' },
 ];

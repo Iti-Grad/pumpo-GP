@@ -228,9 +228,35 @@ body {
               0 12px 40px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* ── CKD overlay z-index — ensure dropdowns always render above sticky nav/sidebar ── */
-.cdk-overlay-container { z-index: 9999 !important; }
-.cdk-overlay-backdrop  { z-index: 9998 !important; }
+/* ── Z-index scale ── */
+/* sidebar/navbar: 100 | sidebar mobile overlay: 99 | dialogs: 9999 */
+.cdk-overlay-container {
+  z-index: 9999 !important;
+}
+.cdk-global-overlay-wrapper {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* ── Dialog backdrop — dark overlay ── */
+.pumpo-backdrop {
+  background: rgba(0, 0, 0, 0.55) !important;
+}
+
+/* ── Blur app content when a confirm dialog is open ── */
+/* app-root is a sibling of .cdk-overlay-container in <body>,        */
+/* so blurring it does NOT affect the dialog overlay.                 */
+body.dialog-open app-root {
+  filter: blur(5px) brightness(0.55);
+  transition: filter 0.2s ease;
+  pointer-events: none;
+}
+app-root {
+  transition: filter 0.2s ease;
+}
 
 /* ── RTL / Arabic ─────────────────────────────────────────── */
 [dir="rtl"] {

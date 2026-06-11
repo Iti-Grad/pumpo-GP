@@ -9,7 +9,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { PageEvent } from '@angular/material/paginator';
 import { CommonModule } from '@angular/common';
+import { TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../../core/services/admin-api.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { PaginatedResult, User } from '../../core/models/admin.models';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { ErrorAlertComponent } from '../../shared/components/error-alert/error-alert.component';
@@ -72,9 +74,11 @@ interface UsersVm {
   styleUrl:    './users.component.scss'
 })
 export class UsersComponent {
-  private api    = inject(AdminApiService);
-  private snack  = inject(MatSnackBar);
-  private dialog = inject(MatDialog);
+  private api      = inject(AdminApiService);
+  private snack    = inject(MatSnackBar);
+  private dialog   = inject(MatDialog);
+  private confirm  = inject(ConfirmDialogService);
+  private transloco = inject(TranslocoService);
 
   // ── Search debounced separately so pagination stays instant ───────────────────
   readonly searchQuery = signal('');
@@ -121,24 +125,48 @@ export class UsersComponent {
   // ── Action events (from UsersTableComponent) ──────────────────────────────────
   onRestrict(user: User) {
     if (user.isRestricted) {
-      this.api.updateUserStatus(user._id, { isRestricted: false, restrictionReason: '' }).subscribe({
-        next: () => { this.snack.open(`${user.fullName} unrestricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+      this.confirm.open({
+        title:       this.transloco.translate('confirm.unrestrict.title'),
+        message:     this.transloco.translate('confirm.unrestrict.message'),
+        confirmText: this.transloco.translate('confirm.unrestrict.confirmBtn'),
+        type: 'warning',
+        icon: 'lock_open',
+      }).subscribe(confirmed => {
+        if (!confirmed) return;
+        this.api.updateUserStatus(user._id, { isRestricted: false, restrictionReason: '' }).subscribe({
+          next: () => { this.snack.open(`${user.fullName} unrestricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+        });
       });
       return;
     }
-    this.dialog.open(RestrictDialogComponent, { data: { userName: user.fullName }, panelClass: 'pumpo-dialog' })
-      .afterClosed().subscribe((reason: string) => {
-        if (!reason) return;
-        this.api.updateUserStatus(user._id, { isRestricted: true, restrictionReason: reason }).subscribe({
-          next: () => { this.snack.open(`${user.fullName} restricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
-        });
+
+    document.body.classList.add('dialog-open');
+    this.dialog.open(RestrictDialogComponent, {
+      data: { userName: user.fullName },
+      panelClass:    'pumpo-dialog',
+      backdropClass: 'pumpo-backdrop',
+      disableClose:  true,
+    }).afterClosed().subscribe((reason: string) => {
+      document.body.classList.remove('dialog-open');
+      if (!reason) return;
+      this.api.updateUserStatus(user._id, { isRestricted: true, restrictionReason: reason }).subscribe({
+        next: () => { this.snack.open(`${user.fullName} restricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
       });
+    });
   }
 
   onDelete(user: User) {
-    if (!confirm(`Delete "${user.fullName}"? This is reversible.`)) return;
-    this.api.updateUserStatus(user._id, { isDeleted: true }).subscribe({
-      next: () => { this.snack.open(`${user.fullName} deleted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+    this.confirm.open({
+      title:       this.transloco.translate('confirm.delete.title'),
+      message:     this.transloco.translate('confirm.delete.message'),
+      confirmText: this.transloco.translate('confirm.delete.confirmBtn'),
+      type: 'danger',
+      icon: 'delete_forever',
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.api.updateUserStatus(user._id, { isDeleted: true }).subscribe({
+        next: () => { this.snack.open(`${user.fullName} deleted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+      });
     });
   }
 }
