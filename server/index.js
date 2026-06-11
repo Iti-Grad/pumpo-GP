@@ -1,6 +1,8 @@
 import express from 'express';
 import { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@apollo/server/express4';
+import { createServer } from 'http';
+import { initSocket } from './config/socket.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
@@ -151,7 +153,11 @@ const startServer = async () => {
   // 5. Error Handling
   app.use(errorHandler);
 
-  app.listen(PORT, () => {
+  // Initialize unified HTTP server to support both Express and Socket.IO
+  const httpServer = createServer(app);
+  initSocket(httpServer);
+
+  httpServer.listen(PORT, () => {
     console.log(`🚀 Server ready at http://localhost:${PORT}`);
     console.log(`📊 GraphQL Playground: http://localhost:${PORT}/graphql`);
   });

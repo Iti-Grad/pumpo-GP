@@ -1,5 +1,6 @@
 import { Notification } from "../models/Notification.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { getIO } from "../config/socket.js";
 
 class NotificationService {
     /**
@@ -12,12 +13,29 @@ class NotificationService {
     static async notifyCoach(coachId, senderId, type, content) {
         if (!coachId) return null;
         
-        return await Notification.create({
+        const notification = await Notification.create({
             recipientId: coachId,
             senderId,
             type,
             content
         });
+
+        try {
+            const io = getIO();
+            const roomName = `coach_${coachId}`;
+            io.of("/coach").to(roomName).emit("notification_received", {
+                _id: notification._id,
+                type,
+                content,
+                senderId,
+                createdAt: notification.createdAt
+            });
+            console.log(`📡 Broadcasted notification to socket room: ${roomName}`);
+        } catch (err) {
+            console.warn("⚠️ Socket broadcast failed:", err.message);
+        }
+
+        return notification;
     }
 
     /**
