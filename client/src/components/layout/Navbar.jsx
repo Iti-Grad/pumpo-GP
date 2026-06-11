@@ -25,6 +25,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { logoutService } from '../../services/auth.service';
 import { useUser, useAuthActions } from '../../store/auth/authSelectors';
+import { useConfirm } from '../../context/ConfirmDialogContext';
 import toast from 'react-hot-toast';
 
 export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuClick }) {
@@ -33,12 +34,22 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
   const navigate = useNavigate();
   const user = useUser();
   const { clearAuth } = useAuthActions();
+  const confirm = useConfirm();
 
   const handleLogout = async () => {
     handleMenuClose();
+    const confirmed = await confirm({
+      title:       'Sign Out',
+      message:     'Are you sure you want to sign out? You will be redirected to the login page.',
+      type:        'danger',
+      icon:        'logout',
+      confirmText: 'Sign Out',
+    });
+    if (!confirmed) return;
+
     try {
       await logoutService();
-      clearAuth(); // clear zustand store and localStorage
+      clearAuth();
       toast.success('Logged out successfully');
       navigate('/login');
     } catch (error) {
