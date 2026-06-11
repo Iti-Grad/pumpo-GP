@@ -66,6 +66,40 @@ const userSchema = new Schema(
 
 applyGlobalTransform(userSchema);
 
+userSchema.virtual("profile", {
+    ref: "Profile",
+    localField: "_id",
+    foreignField: "userId",
+    justOne: true
+});
+
+userSchema.virtual("fullName").get(function() {
+    return this.profile?.fullName;
+});
+
+userSchema.virtual("phoneNumber").get(function() {
+    return this.profile?.phoneNumber;
+});
+
+userSchema.virtual("avatar").get(function() {
+    return this.profile?.avatar;
+});
+
+userSchema.virtual("coachId").get(function() {
+    return this.profile?.coachId;
+});
+
+userSchema.virtual("addresses").get(function() {
+    return this.profile?.addresses || [];
+});
+
+// Configure schemas to serialize virtuals
+userSchema.set("toJSON", { 
+    virtuals: true,
+    transform: userSchema.get("toJSON")?.transform 
+});
+userSchema.set("toObject", { virtuals: true });
+
 userSchema.plugin(mongoosePaginate);
 userSchema.pre("save", async function () {
     if (!this.isModified("password")) return;

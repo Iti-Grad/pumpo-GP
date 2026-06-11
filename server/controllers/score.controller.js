@@ -1,6 +1,7 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ScoreService } from "../services/score.service.js";
+import { AIService } from "../services/ai.service.js";
 import { ApiError } from "../utils/ApiError.js";
 
 /**
@@ -63,8 +64,28 @@ const updateScore = asyncHandler(async (req, res) => {
     );
 });
 
+/**
+ * @description Generate AI compliance feedback summary for a customer (Coach only)
+ * @route POST /api/v1/scores/generate-feedback
+ * @access Private (Coach/Admin)
+ */
+const generateAIFeedback = asyncHandler(async (req, res) => {
+    const { userId, weekStartDate } = req.body;
+
+    if (!userId || !weekStartDate) {
+        throw new ApiError(400, "User ID and Week Start Date are required");
+    }
+
+    const feedback = await AIService.generateFeedback(userId, weekStartDate);
+
+    return res.status(200).json(
+        new ApiResponse(200, { feedback }, "AI feedback generated successfully")
+    );
+});
+
 export {
     createScore,
     getScores,
-    updateScore
+    updateScore,
+    generateAIFeedback
 };
