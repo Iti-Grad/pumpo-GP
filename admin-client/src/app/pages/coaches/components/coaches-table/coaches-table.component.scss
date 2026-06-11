@@ -1,0 +1,106 @@
+.table-card {
+  background: var(--bg-paper); border: 1px solid var(--divider);
+  border-radius: var(--radius-lg); overflow: hidden; position: relative;
+}
+.loading-overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.2);
+  display: flex; align-items: center; justify-content: center; z-index: 10;
+}
+::ng-deep .mat-mdc-progress-spinner {
+  --mdc-circular-progress-active-indicator-color: var(--accent) !important;
+}
+.table-wrapper { overflow-x: auto; }
+.pumpo-table {
+  width: 100%; background: transparent !important;
+  ::ng-deep {
+    th.mat-mdc-header-cell {
+      background: transparent; color: var(--text-disabled);
+      font-size: 0.65rem; font-weight: 800; letter-spacing: 1.5px;
+      border-bottom: 1px solid var(--divider) !important;
+      padding: 12px 16px; font-family: var(--font-primary) !important;
+    }
+    td.mat-mdc-cell {
+      background: transparent; color: var(--text-primary);
+      font-size: 0.8rem; border-bottom: 1px solid var(--divider) !important;
+      padding: 12px 16px; font-family: var(--font-primary) !important;
+    }
+    tr.mat-mdc-row:hover td { background: rgba(var(--accent-rgb), 0.03); }
+    tr.mat-mdc-row:last-child td { border-bottom: none !important; }
+    tr.row-deleted td { opacity: 0.45; }
+  }
+}
+.cell-name {
+  display: flex; flex-direction: column; gap: 2px;
+  .name  { font-weight: 700; font-size: 0.82rem; }
+  .email { font-size: 0.72rem; color: var(--text-secondary); }
+}
+.muted-cell    { color: var(--text-secondary) !important; font-size: 0.78rem !important; }
+.metric-value  { font-weight: 700; font-size: 0.9rem; }
+.revenue-value { font-weight: 700; color: var(--accent); }
+.actions {
+  display: flex; gap: 4px; justify-content: flex-end;
+  button { opacity: 0.6; transition: opacity 0.2s; &:hover { opacity: 1; } }
+  .warn-btn   ::ng-deep mat-icon { color: var(--warning); }
+  .ok-btn     ::ng-deep mat-icon { color: var(--success); }
+  .delete-btn ::ng-deep mat-icon { color: var(--error); }
+}
+.no-data {
+  text-align: center; padding: 48px !important;
+  color: var(--text-disabled); font-size: 0.85rem; font-weight: 600;
+}
+.paginator-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--divider);
+  padding-left: 16px;
+}
+
+.page-size-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.page-size-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-disabled);
+  font-family: var(--font-primary);
+  margin-right: 4px;
+}
+
+.size-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: rgba(var(--accent-rgb), 0.5);
+    color: var(--text-primary);
+  }
+
+  &.active {
+    background: rgba(var(--accent-rgb), 0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.pumpo-paginator {
+  background: transparent !important;
+  ::ng-deep {
+    .mat-mdc-paginator-container { font-family: var(--font-primary) !important; color: var(--text-secondary); }
+    .mat-mdc-icon-button { color: var(--text-secondary); }
+  }
+}
