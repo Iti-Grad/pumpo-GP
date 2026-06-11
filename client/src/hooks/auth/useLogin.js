@@ -45,9 +45,9 @@ export function useLogin() {
 
       // redirect based on role
       setTimeout(() => {
-        if (user?.role === 'Coach') {
-          navigate('/coach/dashboard');
-        } else if (user?.role === 'Admin') {
+        if (user?.role === 'Admin') {
+          window.location.href = import.meta.env.VITE_ADMIN_URL || 'http://localhost:4200';
+        } else if (user?.role === 'Coach') {
           navigate('/coach/dashboard');
         } else {
           navigate('/dashboard');

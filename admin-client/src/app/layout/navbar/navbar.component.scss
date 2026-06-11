@@ -34,7 +34,9 @@
   }
 }
 
-.left-section, .center-section, .right-section {
+.left-section,
+.center-section,
+.right-section {
   display: flex;
   align-items: center;
 }
@@ -56,7 +58,7 @@
   font-weight: 700;
   color: var(--text-disabled);
   font-family: var(--font-primary) !important;
-  
+
   @media (min-width: 600px) {
     display: block;
   }
@@ -69,7 +71,7 @@
 .center-section {
   flex: 1;
   max-width: 340px;
-  
+
   @media (max-width: 900px) {
     display: none;
   }
@@ -172,7 +174,7 @@
 
 .notification-wrapper {
   position: relative;
-  
+
   @media (max-width: 600px) {
     display: none;
   }
@@ -202,18 +204,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  cursor: pointer;
   padding: 4px 12px 4px 4px;
   border-radius: 20px;
   border: 1px solid rgba(var(--accent-rgb), 0.15);
   background-color: rgba(var(--accent-rgb), 0.04);
-  transition: all 0.2s ease;
-
-  &:hover {
-    border-color: var(--accent);
-    background-color: rgba(var(--accent-rgb), 0.08);
-    box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.12);
-  }
 }
 
 .avatar {
@@ -233,7 +227,7 @@
   display: none;
   flex-direction: column;
   line-height: 1;
-  
+
   @media (min-width: 1200px) {
     display: flex;
   }
@@ -254,28 +248,29 @@
   font-family: var(--font-primary) !important;
 }
 
-::ng-deep .profile-menu {
-  margin-top: 8px;
-  border: 1px solid rgba(var(--accent-rgb), 0.15) !important;
-  background-color: var(--bg-paper) !important;
-  border-radius: var(--radius-md) !important;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4) !important;
-  min-width: 160px !important;
+.logout-btn {
+  height: 34px !important;
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  font-family: var(--font-primary) !important;
+  // color: var(--error, #f44336) !important;
+  // border-color: rgba(244, 67, 54, 0.3) !important;
+  border-radius: 6px !important;
+  padding: 0 12px !important;
+  gap: 4px;
+  display: flex;
+  align-items: center;
 
-  .mat-mdc-menu-item {
-    font-size: 0.75rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 1px !important;
-    font-family: var(--font-primary) !important;
-    color: var(--text-primary) !important;
-    
-    &:hover {
-      background-color: rgba(var(--accent-rgb), 0.06) !important;
-      color: var(--accent) !important;
-    }
+  mat-icon {
+    font-size: 1rem;
+    width: 1rem;
+    height: 1rem;
+    line-height: 1rem;
   }
 
-  .logout-btn {
-    color: var(--error) !important;
+  &:hover {
+    background-color: rgba(244, 67, 54, 0.06) !important;
+    border-color: var(--error, #f44336) !important;
   }
 }

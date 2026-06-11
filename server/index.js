@@ -74,11 +74,12 @@ const startServer = async () => {
   configurePassport();
   app.use(sanitizeMiddleware);
 
-  // Rate Limiting
+  // Rate Limiting (skip in development to avoid hitting limits during testing)
   const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // Limit each IP to 100 requests per windowMs
+    windowMs: 15 * 60 * 1000,
+    max: 100,
     message: 'Too many requests from this IP, please try again after 15 minutes',
+    skip: () => process.env.NODE_ENV !== 'production',
   });
   app.use('/api', limiter);
 
