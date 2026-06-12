@@ -1,6 +1,7 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { NutritionService } from "../services/nutrition.service.js";
+import { NotificationService } from "../services/notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
@@ -31,6 +32,20 @@ const createNutritionLog = asyncHandler(async (req, res) => {
         userId: finalUserId,
         coachId
     });
+
+    // Notify Coach
+    if (coachId) {
+        const ownerUser = await User.findById(finalUserId);
+        const displayName = ownerProfile?.fullName || ownerUser?.username || "Client";
+        const content = `${displayName} submitted their daily nutrition log.`;
+
+        await NotificationService.notifyCoach(
+            coachId,
+            finalUserId,
+            'NUTRITION_LOG_SUBMITTED',
+            content
+        );
+    }
 
     return res.status(201).json(
         new ApiResponse(201, log, "Nutrition log created successfully")

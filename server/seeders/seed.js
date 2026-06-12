@@ -17,7 +17,8 @@ import { createUserFactory } from "./factories/user.factory.js";
 import { createWorkoutLogFactory, createNutritionLogFactory, createAdherenceScoreFactory } from "./factories/fitness.factory.js";
 import { createPaymentFactory } from "./factories/payment.factory.js";
 import { createKnowledgeFactory } from "./factories/knowledge.factory.js";
-import { getRandomElement } from "./utils.js";
+import { createNotificationFactory } from "./factories/notification.factory.js";
+import { Notification } from "../models/Notification.model.js";
 
 dotenv.config();
 
@@ -39,6 +40,7 @@ const clearDatabase = async () => {
     await AdherenceScore.deleteMany({});
     await KnowledgeBase.deleteMany({});
     await Payment.deleteMany({});
+    await Notification.deleteMany({});
     console.log("✅ Database cleared.");
 };
 
@@ -119,6 +121,11 @@ const seed = async () => {
                 // Seed Payments
                 for (let k = 0; k < SEED_CONFIG.PAYMENTS_PER_CUSTOMER; k++) {
                     await Payment.create(createPaymentFactory(customer._id, coach._id));
+                }
+
+                // Seed Notifications
+                for (let n = 0; n < 3; n++) {
+                    await Notification.create(createNotificationFactory(coach._id, customer._id));
                 }
             }
         }
