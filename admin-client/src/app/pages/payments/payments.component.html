@@ -1,0 +1,22 @@
+<app-page-header
+  titleKey="payments.title"
+  subtitleKey="payments.subtitle">
+</app-page-header>
+
+<app-payment-filters
+  [status]="params().status"
+  (statusChange)="setStatus($event)">
+</app-payment-filters>
+
+@if (vm()?.error) {
+  <app-error-alert [message]="vm()!.error!" />
+}
+
+<app-payments-table
+  [payments]="payments()"
+  [loading]="vm()?.loading ?? true"
+  [totalItems]="totalItems()"
+  [pageIndex]="params().page - 1"
+  [pageSize]="params().limit"
+  (pageChange)="onPage($event)">
+</app-payments-table>

@@ -3,6 +3,7 @@ import Landing from './pages/Landing.jsx';
 import Login from './pages/Auth/Login.jsx';
 import Register from './pages/Auth/Register.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
+import Community from './pages/Community';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
@@ -17,6 +18,7 @@ import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import AddClient from './pages/CoachDashboard/AddClient.jsx';
 import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
 import Unauthorized from './pages/Unauthorized.jsx';
+import NotFound from './pages/NotFound.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
 
 function App() {
@@ -66,9 +68,10 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/community" element={<Community />} />
 
         {/* fallback */}
-        <Route path="*" element={<Navigate to="/landing" />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   );

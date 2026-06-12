@@ -27,6 +27,8 @@ import {
   FactCheck as CheckInIcon,
 } from '@mui/icons-material';
 import { useUser } from '../../store/auth/authSelectors';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
+
 
 const SIDEBAR_WIDTH = 240;
 
@@ -43,6 +45,8 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/nutrition' },
     { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/progress' },
     { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/analytics' },
+    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
+
   ];
 
   const coachItems = [
@@ -51,6 +55,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/coach/dashboard/workouts' },
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/coach/dashboard/nutrition' },
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/coach/dashboard/check-ins' },
+    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
   ];
 
   // لو لسه عايزة تعرضي سكاشن الكوتش إجبارياً بغض النظر عن الباكيند، سيبيه كوتش دايماً مؤقتاً
@@ -165,7 +170,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
                 <ListItemIcon sx={{ color: 'inherit', minWidth: 34, '& svg': { fontSize: '1.1rem' } }}>
                   {item.icon}
                 </ListItemIcon>
-                
+
                 {/* 🟢 استخدام slotProps يمنع تماماً الـ Prop Leakage والـ Warnings */}
                 <ListItemText
                   primary={item.text}

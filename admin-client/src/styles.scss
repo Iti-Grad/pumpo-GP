@@ -1,0 +1,293 @@
+/* ============================================================
+   Pumpo Admin Dashboard — Global Styles
+   Matches coach dashboard color tokens & typography
+   ============================================================ */
+
+/* ── CSS Custom Properties (Theme Tokens) ── */
+:root {
+  /* Dark mode defaults */
+  --bg-default: #0A0A0A;
+  --bg-paper: #111111;
+  --bg-input: #1A1A1A;
+  --text-primary: #FFFFFF;
+  --text-secondary: #888888;
+  --text-disabled: #555555;
+  --accent: #C6F135;
+  --accent-dark: #a8cc2a;
+  --accent-rgb: 198, 241, 53;
+  --border-color: #2A2A2A;
+  --divider: rgba(255, 255, 255, 0.06);
+  --error: #f44336;
+  --success: #4caf50;
+  --warning: #ff9800;
+  --info: #2196f3;
+
+  /* Typography */
+  --font-primary: "Barlow Condensed", "Oswald", sans-serif;
+  --font-body: "Barlow Condensed", "Oswald", sans-serif;
+  --font-arabic: "Cairo", sans-serif;
+
+  /* Spacing */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Shadows */
+  --shadow-glow: 0 0 20px rgba(var(--accent-rgb), 0.15);
+}
+
+/* ── Light Mode Override ── */
+[data-theme="light"] {
+  --bg-default: #F5F5F5;
+  --bg-paper: #FFFFFF;
+  --bg-input: #EFEFEF;
+  --text-primary: #111111;
+  --text-secondary: #555555;
+  --text-disabled: #999999;
+  --accent: #0e8049;
+  --accent-dark: #0f5935;
+  --accent-rgb: 14, 128, 73;
+  --border-color: #CCCCCC;
+  --divider: rgba(0, 0, 0, 0.08);
+}
+
+/* ── Reset & Base ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-primary);
+  background-color: var(--bg-default);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ── Scrollbar Styling ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-rgb), 0.2);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-rgb), 0.4);
+}
+
+/* ── Selection Color ── */
+::selection {
+  background: rgba(var(--accent-rgb), 0.3);
+  color: var(--text-primary);
+}
+
+/* ── Utility Classes ── */
+.accent-text {
+  color: var(--accent);
+}
+
+.glow-text {
+  text-shadow: 0 0 20px rgba(var(--accent-rgb), 0.35);
+}
+
+/* ── Glow card — always-on accent border ── */
+.glow-card {
+  border: 1px solid rgba(var(--accent-rgb), 0.15);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.06),
+              0 4px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* ── Angular Material Overrides ── */
+.mat-mdc-card {
+  background-color: var(--bg-paper) !important;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md) !important;
+}
+
+.mat-mdc-table {
+  background-color: var(--bg-paper) !important;
+}
+
+/* Remove default Material theme font override */
+.mat-typography,
+.mat-mdc-dialog-container {
+  font-family: var(--font-primary) !important;
+}
+
+/* ── Dialog ── */
+.pumpo-dialog .mat-mdc-dialog-container {
+  --mdc-dialog-container-color: var(--bg-paper);
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.08),
+              0 24px 48px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Snackbar ── */
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: var(--bg-paper);
+  --mdc-snackbar-supporting-text-color: var(--text-primary);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md) !important;
+}
+
+/* ── Select / Option ── */
+.mat-mdc-option {
+  font-family: var(--font-primary) !important;
+  font-size: 0.82rem !important;
+}
+
+.mat-mdc-select-panel {
+  background: var(--bg-paper) !important;
+  border: 1px solid rgba(var(--accent-rgb), 0.2) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* ── Form fields — always accent outline + glow on focus ── */
+.mat-mdc-form-field {
+  font-family: var(--font-primary) !important;
+
+  /* Always-on accent-tinted outline */
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: rgba(var(--accent-rgb), 0.25) !important;
+  }
+
+  /* Stronger glow when focused */
+  &.mat-focused {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--accent) !important;
+      border-width: 2px !important;
+    }
+  }
+}
+
+.mat-mdc-text-field-wrapper {
+  background-color: var(--bg-input) !important;
+}
+
+/* ── Paginator ── */
+.mat-mdc-paginator {
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  font-family: var(--font-primary) !important;
+}
+
+/* ── Table cards — always-on glow border ── */
+.table-card {
+  border-color: rgba(var(--accent-rgb), 0.18) !important;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.06),
+              0 4px 20px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* ── Activity cards (overview) — always-on glow border ── */
+.activity-card {
+  border-color: rgba(var(--accent-rgb), 0.18) !important;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.06),
+              0 4px 20px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* ── Table row hover ── */
+.pumpo-table {
+  ::ng-deep tr.mat-mdc-row:hover td {
+    background: rgba(var(--accent-rgb), 0.04) !important;
+  }
+}
+
+/* ── mat-menu glow ── */
+.mat-mdc-menu-panel {
+  background: var(--bg-paper) !important;
+  border: 1px solid rgba(var(--accent-rgb), 0.25) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.08),
+              0 12px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ── Z-index scale ── */
+/* sidebar/navbar: 100 | sidebar mobile overlay: 99 | dialogs: 9999 */
+.cdk-overlay-container {
+  z-index: 9999 !important;
+}
+.cdk-global-overlay-wrapper {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* ── Dialog backdrop — dark overlay ── */
+.pumpo-backdrop {
+  background: rgba(0, 0, 0, 0.55) !important;
+}
+
+/* ── Blur app content when a confirm dialog is open ── */
+/* app-root is a sibling of .cdk-overlay-container in <body>,        */
+/* so blurring it does NOT affect the dialog overlay.                 */
+body.dialog-open app-root {
+  filter: blur(5px) brightness(0.55);
+  transition: filter 0.2s ease;
+  pointer-events: none;
+}
+app-root {
+  transition: filter 0.2s ease;
+}
+
+/* ── RTL / Arabic ─────────────────────────────────────────── */
+[dir="rtl"] {
+  /* Switch to Cairo for all text in RTL mode */
+  --font-primary: "Cairo", sans-serif;
+  --font-body:    "Cairo", sans-serif;
+
+  /* Flip sidebar border from right to left */
+  .shell-sidebar aside {
+    border-right: none;
+    border-left: 1px solid var(--divider);
+  }
+
+  /* Flip the active-indicator bar (left→right) */
+  .nav-item::before {
+    left: auto;
+    right: 0;
+    border-radius: 2px 0 0 2px;
+  }
+
+  /* Flip glow-stripe in navbar */
+  .glow-stripe { transform: scaleX(-1); }
+
+  /* Flip chevron icons in paginator */
+  .mat-mdc-paginator-navigation-previous mat-icon,
+  .mat-mdc-paginator-navigation-next     mat-icon { transform: scaleX(-1); }
+
+  /* RTL-aware table header/cell alignment */
+  .mat-mdc-header-cell,
+  .mat-mdc-cell { text-align: right; }
+
+  /* Flip search icon margin */
+  .search-box .search-icon { margin-left: 0; margin-right: 0; }
+}

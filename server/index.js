@@ -36,7 +36,7 @@ dotenv.config();
 const startServer = async () => {
   const app = express();
   // Global Middleware - Must be early to capture raw body for Stripe
-  app.use(express.json({
+  app.use(express.json({ 
     limit: '16kb',
     verify: (req, res, buf) => {
       // Check both url and originalUrl to be safe
@@ -77,13 +77,14 @@ const startServer = async () => {
   configurePassport();
   app.use(sanitizeMiddleware);
 
-  // Rate Limiting
-  /* const limiter = rateLimit({
-     windowMs: 15 * 60 * 1000, // 15 minutes
-     max: 100, // Limit each IP to 100 requests per windowMs
-     message: 'Too many requests from this IP, please try again after 15 minutes',
-   });
-   app.use('/api', limiter);*/
+  // Rate Limiting (skip in development to avoid hitting limits during testing)
+  const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    message: 'Too many requests from this IP, please try again after 15 minutes',
+    skip: () => process.env.NODE_ENV !== 'production',
+  });
+  app.use('/api', limiter);
 
   // 2. Apollo Server Setup
   const server = new ApolloServer({

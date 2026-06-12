@@ -1,0 +1,31 @@
+<app-page-header
+  titleKey="overview.title"
+  subtitleKey="overview.subtitle">
+</app-page-header>
+
+@if (vm()?.error) {
+  <app-error-alert [message]="vm()!.error!" />
+}
+
+@if (vm()?.loading) {
+  <div class="loading-container">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+}
+
+@if (vm()?.data) {
+  <div class="stats-grid">
+    @for (card of statCards(); track card.titleKey) {
+      <app-stat-card
+        [title]="card.titleKey | transloco"
+        [value]="card.isCurrency ? ((card.value | currency:'USD':'symbol':'1.0-0') ?? '') : card.value"
+        [icon]="card.icon">
+      </app-stat-card>
+    }
+  </div>
+
+  <div class="activity-grid">
+    <app-recent-payments-table [payments]="recentPayments()" />
+    <app-recent-users-table    [users]="recentUsers()" />
+  </div>
+}

@@ -5,17 +5,13 @@ import Footer from './Footer';
 import { useLanguage } from '../../context/LanguageContext';
 import { useThemeMode } from '../../context/ThemeContext';
 import { useState } from 'react';
-import { useUser } from '../../store/auth/authSelectors';
 
-export default function MainLayout({ children, role }) {
+export default function MainLayout({ children, role = 'coach' }) {
   const { isRTL, lang, setLang } = useLanguage();
   const { mode, toggleTheme } = useThemeMode();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [isSidebarOpen, setIsSidebarOpen] = useState(!isMobile);
-  const user = useUser();
-
-  const activeRole = role || (user?.role === 'Customer' ? 'customer' : 'coach');
 
   const handleToggleLang = () => {
     setLang(lang === 'en' ? 'ar' : 'en');
@@ -32,7 +28,7 @@ export default function MainLayout({ children, role }) {
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         isMobile={isMobile}
-        role={activeRole}
+        role={role}
       />
 
       <Box sx={{

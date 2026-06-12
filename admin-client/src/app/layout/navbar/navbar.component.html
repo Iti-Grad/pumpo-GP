@@ -1,0 +1,49 @@
+<mat-toolbar class="navbar">
+  <div class="glow-stripe"></div>
+
+  <div class="navbar-content">
+    <!-- Hamburger -->
+    <div class="left-section">
+      @if (isMobile()) {
+      <button mat-icon-button class="icon-btn" (click)="menuClick.emit()">
+        <mat-icon>menu</mat-icon>
+      </button>
+      }
+    </div>
+
+    <!-- Right: Actions -->
+    <div class="right-section">
+
+      <!-- Theme toggle -->
+      <button mat-icon-button class="icon-btn" [matTooltip]="theme.mode() === 'dark' ? 'Light mode' : 'Dark mode'"
+        (click)="theme.toggleTheme()">
+        <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+
+      <!-- Language toggle -->
+      <button mat-icon-button class="icon-btn lang-btn"
+        [matTooltip]="lang.lang() === 'en' ? 'Switch to Arabic' : 'التحويل للإنجليزية'" (click)="lang.toggle()">
+        <mat-icon>language</mat-icon>
+        <!-- <span class="lang-label">{{ lang.lang() === 'en' ? 'ع' : 'EN' }}</span> -->
+      </button>
+
+      <div class="divider-vertical"></div>
+
+      <!-- Profile info -->
+      <!-- <div class="profile-btn">
+        <div class="avatar">A</div>
+        <div class="profile-info">
+          <span class="profile-name">{{ 'nav.adminUser' | transloco }}</span>
+          <span class="profile-role accent-text">Admin</span>
+        </div>
+      </div> -->
+
+      <!-- Logout button -->
+      <button mat-stroked-button class="logout-btn" [matTooltip]="'nav.signOut' | transloco" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        {{ 'nav.signOut' | transloco }}
+      </button>
+
+    </div>
+  </div>
+</mat-toolbar>
