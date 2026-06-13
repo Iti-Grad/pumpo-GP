@@ -106,13 +106,35 @@ class StripeService {
                 { upsert: true, new: true }
             );
 
+            // Assign the coach to the customer's profile
+            await Profile.findOneAndUpdate(
+                { userId },
+                { $set: { coachId } },
+                { upsert: true }
+            );
+
             // Notify Coach
             const profile = await Profile.findOne({ userId });
-            await NotificationService.notifyCoach(
+            const displayName = profile?.fullName || "A customer";
+            await NotificationService.sendNotification(
                 coachId,
                 userId,
-                'PAYMENT_RECEIVED',
-                `Payment of $${session.amount_total / 100} received from ${profile?.fullName || 'a customer'}.`
+                'PAYMENT_SUCCESS',
+                'Payment Success',
+                `${displayName} purchased Premium Plan.`,
+                { amount: session.amount_total / 100, transactionId: session.payment_intent }
+            );
+
+            // Notify Customer about Coach Assignment
+            const coach = await User.findById(coachId);
+            const coachName = coach?.fullName || coach?.username || "Coach";
+            await NotificationService.sendNotification(
+                userId,
+                coachId,
+                'COACH_ASSIGNED',
+                'Coach Assigned',
+                `You have been assigned to Coach ${coachName}.`,
+                { coachId }
             );
         }
 

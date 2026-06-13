@@ -33,17 +33,29 @@ const createNutritionLog = asyncHandler(async (req, res) => {
         coachId
     });
 
-    // Notify Coach
-    if (coachId) {
-        const ownerUser = await User.findById(finalUserId);
-        const displayName = ownerProfile?.fullName || ownerUser?.username || "Client";
-        const content = `${displayName} submitted their daily nutrition log.`;
-
-        await NotificationService.notifyCoach(
-            coachId,
+    // Notify based on who created the log
+    if (req.user.role === "Customer") {
+        if (coachId) {
+            const displayName = ownerProfile?.fullName || req.user.username || "Client";
+            await NotificationService.sendNotification(
+                coachId,
+                finalUserId,
+                'NUTRITION_LOG_SUBMITTED',
+                'Nutrition Log Submitted',
+                `${displayName} submitted today's nutrition log.`,
+                { nutritionLogId: log._id }
+            );
+        }
+    } else {
+        const coachProfile = await Profile.findOne({ userId: req.user._id });
+        const coachName = coachProfile?.fullName || req.user.username || "Mohamed";
+        await NotificationService.sendNotification(
             finalUserId,
-            'NUTRITION_LOG_SUBMITTED',
-            content
+            req.user._id,
+            'NUTRITION_PLAN_ASSIGNED',
+            'Nutrition Plan Assigned',
+            `Coach ${coachName} assigned a new nutrition plan.`,
+            { nutritionPlanId: log._id, coachId: req.user._id, customerId: finalUserId }
         );
     }
 
@@ -90,6 +102,19 @@ const getNutritionLogById = asyncHandler(async (req, res) => {
  */
 const updateNutritionLog = asyncHandler(async (req, res) => {
     const updatedLog = await NutritionService.updateNutritionLog(req.params.id, req.body);
+
+    // Notify Customer if Coach/Admin updates the nutrition plan
+    if (req.user.role !== "Customer") {
+        await NotificationService.sendNotification(
+            updatedLog.userId,
+            req.user._id,
+            'PLAN_UPDATED',
+            'Plan Updated',
+            'Your plan has been updated.',
+            { planId: req.params.id, planType: 'nutrition' }
+        );
+    }
+
     return res.status(200).json(
         new ApiResponse(200, updatedLog, "Nutrition log updated successfully")
     );

@@ -5,6 +5,7 @@ import { NutritionLog } from "../models/NutritionLog.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
 import { Notification } from "../models/Notification.model.js";
 import Payment from "../models/Payment.model.js";
+import { NotificationService } from "./notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 
@@ -130,11 +131,23 @@ class CoachService {
         const customerProfile = await Profile.findOne({ userId, coachId });
         if (!customerProfile) throw new ApiError(403, "Cannot score a customer not assigned to you");
 
-        return await AdherenceScore.findOneAndUpdate(
+        const score = await AdherenceScore.findOneAndUpdate(
             { userId, coachId, weekStartDate },
             { $set: { workoutAdherence, nutritionAdherence, aiFeedback } },
             { upsert: true, new: true, runValidators: true }
         );
+
+        // Notify Customer
+        await NotificationService.sendNotification(
+            userId,
+            coachId,
+            'ADHERENCE_SCORE_SUBMITTED',
+            'Adherence Score Submitted',
+            'Your weekly adherence score is now available.',
+            { scoreId: score._id }
+        );
+
+        return score;
     }
 
     /**
@@ -281,6 +294,18 @@ class CoachService {
             { userId: customer._id },
             { $set: { coachId } },
             { upsert: true }
+        );
+
+        // Notify Customer
+        const coach = await User.findById(coachId);
+        const coachName = coach?.fullName || coach?.username || "Mohamed";
+        await NotificationService.sendNotification(
+            customer._id,
+            coachId,
+            'COACH_ASSIGNED',
+            'Coach Assigned',
+            `You have been assigned to Coach ${coachName}.`,
+            { coachId }
         );
         
         return await User.findById(customer._id).populate("profile");
