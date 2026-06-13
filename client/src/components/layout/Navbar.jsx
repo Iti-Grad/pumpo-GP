@@ -11,6 +11,11 @@ import {
   MenuItem,
   Avatar,
   Divider,
+  Badge,
+  List,
+  ListItem,
+  ListItemText,
+  Button,
 } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -20,25 +25,72 @@ import {
   DarkMode as DarkModeIcon,
   Language as LanguageIcon,
   Menu as MenuIcon,
+  FitnessCenter as FitnessCenterIcon,
+  Restaurant as RestaurantIcon,
+  CheckCircle as CheckCircleIcon,
+  Notifications as NotificationsIcon,
 } from '@mui/icons-material';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { logoutService } from '../../services/auth.service';
 import { useUser, useAuthActions } from '../../store/auth/authSelectors';
 import toast from 'react-hot-toast';
+import { useThemeMode } from '../../context/ThemeContext';
+import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
+import {
+  useCustomerNotifications,
+  useUnreadCount,
+  useFetchNotifications,
+  useMarkAsRead,
+  useMarkAllAsRead,
+} from '../../store/customer/notifications/customerNotificationsSelectors';
+
+const NOTIF_ICONS = {
+  WORKOUT_PLAN_PUBLISHED: <FitnessCenterIcon sx={{ fontSize: '0.9rem' }} />,
+  NUTRITION_TARGETS_SET: <RestaurantIcon sx={{ fontSize: '0.9rem' }} />,
+  CHECKIN_SUBMITTED: <CheckCircleIcon sx={{ fontSize: '0.9rem' }} />,
+  WORKOUT_LOG_SUBMITTED: <FitnessCenterIcon sx={{ fontSize: '0.9rem' }} />,
+  NUTRITION_LOG_SUBMITTED: <RestaurantIcon sx={{ fontSize: '0.9rem' }} />,
+  DEFAULT: <NotificationsIcon sx={{ fontSize: '0.9rem' }} />,
+};
+
+const timeAgo = (dateStr) => {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
+};
 
 export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuClick }) {
   const { t, isRTL } = useLanguage();
+  const { mode: themeMode } = useThemeMode();
+  const isDark = themeMode === 'dark';
+
   const [anchorEl, setAnchorEl] = useState(null);
+  const [notifAnchorEl, setNotifAnchorEl] = useState(null);
+
   const navigate = useNavigate();
   const user = useUser();
   const { clearAuth } = useAuthActions();
+
+  const notifications = useCustomerNotifications();
+  const unreadCount = useUnreadCount();
+  const fetchNotifications = useFetchNotifications();
+  const markAsRead = useMarkAsRead();
+  const markAllAsRead = useMarkAllAsRead();
+
+  useEffect(() => {
+    fetchNotifications();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleLogout = async () => {
     handleMenuClose();
     try {
       await logoutService();
-      clearAuth(); // clear zustand store and localStorage
+      clearAuth();
       toast.success('Logged out successfully');
       navigate('/login');
     } catch (error) {
@@ -49,6 +101,17 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
 
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
+
+  const handleNotifOpen = (event) => setNotifAnchorEl(event.currentTarget);
+  const handleNotifClose = () => setNotifAnchorEl(null);
+
+  const handleNotifClick = (notif) => {
+    if (!notif.isRead) markAsRead(notif._id);
+  };
+
+  const handleMarkAllRead = () => {
+    markAllAsRead();
+  };
 
   const iconBtnSx = {
     width: 34,
@@ -92,14 +155,9 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
 
         {/* ─── Left: Hamburger + Breadcrumb ─── */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <IconButton
-            color="inherit"
-            onClick={onMenuClick}
-            sx={{ ...iconBtnSx, display: { md: 'none' } }}
-          >
+          <IconButton color="inherit" onClick={onMenuClick} sx={{ ...iconBtnSx, display: { md: 'none' } }}>
             <MenuIcon sx={{ fontSize: '1.1rem' }} />
           </IconButton>
-
           <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
             <Typography
               variant="caption"
@@ -183,24 +241,165 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
             </IconButton>
           </Tooltip>
 
-          {/* Notifications */}
-          <Box sx={{ position: 'relative', display: { xs: 'none', sm: 'block' } }}>
-            <IconButton sx={iconBtnSx}>
-              <NotificationsNoneIcon sx={{ fontSize: '1rem' }} />
+          {/* ─── Notifications ─── */}
+          <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+            <IconButton onClick={handleNotifOpen} sx={iconBtnSx}>
+              <Badge
+                badgeContent={unreadCount}
+                sx={{
+                  '& .MuiBadge-badge': {
+                    bgcolor: getAccentColor(isDark),
+                    color: '#0A0A0A',
+                    fontSize: '0.55rem',
+                    fontWeight: 900,
+                    fontFamily: '"Barlow Condensed", sans-serif',
+                    minWidth: 16,
+                    height: 16,
+                    padding: '0 4px',
+                  },
+                }}
+              >
+                <NotificationsNoneIcon sx={{ fontSize: '1rem' }} />
+              </Badge>
             </IconButton>
-            <Box
-              sx={{
-                position: 'absolute',
-                top: 6,
-                right: 6,
-                width: 6,
-                height: 6,
-                borderRadius: '50%',
-                bgcolor: 'primary.main',
-                boxShadow: '0 0 6px rgba(198,241,53,0.8)',
-                pointerEvents: 'none',
+
+            {/* Notifications Dropdown */}
+            <Menu
+              anchorEl={notifAnchorEl}
+              open={Boolean(notifAnchorEl)}
+              onClose={handleNotifClose}
+              transformOrigin={{ horizontal: isRTL ? 'left' : 'right', vertical: 'top' }}
+              anchorOrigin={{ horizontal: isRTL ? 'left' : 'right', vertical: 'bottom' }}
+              PaperProps={{
+                sx: {
+                  mt: 1,
+                  border: '1px solid',
+                  borderColor: getLimeAlpha(isDark, 0.15),
+                  bgcolor: 'background.paper',
+                  borderRadius: 2,
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+                  width: 340,
+                  maxHeight: 480,
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column',
+                },
               }}
-            />
+            >
+              {/* Header */}
+              <Box sx={{ px: 2, py: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid', borderColor: 'divider' }}>
+                <Typography sx={{ fontFamily: '"Barlow Condensed", "Oswald", sans-serif', fontWeight: 900, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.primary' }}>
+                  Notifications
+                  {unreadCount > 0 && (
+                    <Box component="span" sx={{ ml: 1, px: 0.8, py: 0.2, borderRadius: 1, bgcolor: getLimeAlpha(isDark, 0.1), color: getAccentColor(isDark), fontSize: '0.65rem', fontWeight: 800 }}>
+                      {unreadCount} new
+                    </Box>
+                  )}
+                </Typography>
+                {unreadCount > 0 && (
+                  <Button
+                    onClick={handleMarkAllRead}
+                    size="small"
+                    sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, color: getAccentColor(isDark), p: 0, minWidth: 'auto', '&:hover': { bgcolor: 'transparent', opacity: 0.7 } }}
+                  >
+                    MARK ALL READ
+                  </Button>
+                )}
+              </Box>
+
+              {/* Notifications List */}
+              <List sx={{ overflow: 'auto', flex: 1, py: 0 }}>
+                {notifications.length === 0 ? (
+                  <Box sx={{ textAlign: 'center', py: 4 }}>
+                    <NotificationsNoneIcon sx={{ fontSize: '2rem', color: 'text.disabled', mb: 1 }} />
+                    <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                      No notifications
+                    </Typography>
+                  </Box>
+                ) : (
+                  notifications.map((notif, index) => (
+                    <Box key={notif._id}>
+                      <ListItem
+                        onClick={() => handleNotifClick(notif)}
+                        sx={{
+                          px: 2,
+                          py: 1.5,
+                          cursor: 'pointer',
+                          bgcolor: notif.isRead ? 'transparent' : getLimeAlpha(isDark, 0.03),
+                          borderLeft: notif.isRead ? '3px solid transparent' : `3px solid ${getAccentColor(isDark)}`,
+                          '&:hover': { bgcolor: getLimeAlpha(isDark, 0.04) },
+                          transition: 'all 0.2s',
+                          gap: 1.5,
+                          alignItems: 'flex-start',
+                        }}
+                      >
+                        {/* Icon */}
+                        <Box
+                          sx={{
+                            width: 32,
+                            height: 32,
+                            borderRadius: 1.5,
+                            bgcolor: notif.isRead ? getLimeAlpha(isDark, 0.04) : getLimeAlpha(isDark, 0.1),
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: notif.isRead ? 'text.disabled' : getAccentColor(isDark),
+                            flexShrink: 0,
+                            mt: 0.3,
+                          }}
+                        >
+                          {NOTIF_ICONS[notif.type] || NOTIF_ICONS.DEFAULT}
+                        </Box>
+
+                        <ListItemText
+                          primary={notif.content}
+                          secondary={timeAgo(notif.createdAt)}
+                          slotProps={{
+                            primary: {
+                              sx: {
+                                fontFamily: '"Barlow Condensed", "Cairo", sans-serif',
+                                fontSize: '0.82rem',
+                                fontWeight: notif.isRead ? 500 : 700,
+                                color: notif.isRead ? 'text.secondary' : 'text.primary',
+                                lineHeight: 1.4,
+                              },
+                            },
+                            secondary: {
+                              sx: {
+                                fontFamily: '"Barlow Condensed", sans-serif',
+                                fontSize: '0.65rem',
+                                fontWeight: 700,
+                                letterSpacing: 0.5,
+                                color: 'text.disabled',
+                                mt: 0.3,
+                              },
+                            },
+                          }}
+                        />
+
+                        {/* Unread dot */}
+                        {!notif.isRead && (
+                          <Box
+                            sx={{
+                              width: 7,
+                              height: 7,
+                              borderRadius: '50%',
+                              bgcolor: getAccentColor(isDark),
+                              flexShrink: 0,
+                              mt: 0.8,
+                              boxShadow: `0 0 6px ${getLimeAlpha(isDark, 0.6)}`,
+                            }}
+                          />
+                        )}
+                      </ListItem>
+                      {index < notifications.length - 1 && (
+                        <Divider sx={{ opacity: 0.06 }} />
+                      )}
+                    </Box>
+                  ))
+                )}
+              </List>
+            </Menu>
           </Box>
 
           <Divider orientation="vertical" flexItem sx={{ mx: 0.5, opacity: 0.1 }} />
