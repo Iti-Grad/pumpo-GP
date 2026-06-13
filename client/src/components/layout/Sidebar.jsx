@@ -14,6 +14,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useThemeMode } from '../../context/ThemeContext';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import PersonIcon from '@mui/icons-material/Person';
 import {
   Dashboard as DashboardIcon,
   People as PeopleIcon,
@@ -24,7 +25,7 @@ import {
   HelpOutlineOutlined as HelpOutlineIcon,
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
-  FactCheck as CheckInIcon,
+  FactCheck as CheckInIcon
 } from '@mui/icons-material';
 import { useUser } from '../../store/auth/authSelectors';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
@@ -40,12 +41,14 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
   const navigate = useNavigate();
 
   const athleteItems = [
-    { text: t('sidebar.dashboard'), icon: <DashboardIcon />, path: '/dashboard' },
-    { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/workouts' },
-    { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/nutrition' },
-    { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/progress' },
-    { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/analytics' },
-    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/coach/dashboard/community' },
+    { text: t('sidebar.dashboard'), icon: <DashboardIcon />, path: '/dashboard/overview' },
+    { text: 'Profile', icon: <PersonIcon />, path: '/dashboard/profile' },
+    { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/dashboard/workouts' },
+    { text: 'Check-in', icon: <CheckInIcon />, path: '/dashboard/checkin' },
+    { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/dashboard/nutrition' },
+    { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/dashboard/progress' },
+    { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/dashboard/analytics' },
+    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/dashboard/community' },
 
   ];
 
@@ -58,7 +61,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/coach/dashboard/community' },
   ];
 
-  // لو لسه عايزة تعرضي سكاشن الكوتش إجبارياً بغض النظر عن الباكيند، سيبيه كوتش دايماً مؤقتاً
   const menuItems = role === 'coach' ? coachItems : athleteItems;
 
   const drawerContent = (
@@ -171,7 +173,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
                   {item.icon}
                 </ListItemIcon>
 
-                {/* 🟢 استخدام slotProps يمنع تماماً الـ Prop Leakage والـ Warnings */}
                 <ListItemText
                   primary={item.text}
                   slotProps={{
