@@ -48,7 +48,7 @@ export default function MainLayout({ children, role }) {
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         isMobile={isMobile}
-        role={role}
+        role={activeRole}
       />
 
       <Box sx={{
