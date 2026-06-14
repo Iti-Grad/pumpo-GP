@@ -231,6 +231,11 @@
       "notifications": "Notifications"
     }
   },
+  "notifications": {
+    "mark_all_read": "Mark all as read",
+    "empty": "No new notifications",
+    "error": "Failed to load notifications"
+  },
   "sidebar": {
     "dashboard": "DASHBOARD",
     "overview": "OVERVIEW",
@@ -244,7 +249,9 @@
     "logout": "LOGOUT",
     "start_session": "START SESSION",
     "performance_analytics": "PERFORMANCE ANALYTICS",
-    "community": "Community"
+    "community": "Community",
+    "profile": "Profile",
+    "settings": "Settings"
   },
   "tagline": "YOUR FITNESS JOURNEY STARTS HERE",
   "zod": {

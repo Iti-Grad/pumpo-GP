@@ -16,15 +16,15 @@ const useNotificationStore = create((set, get) => ({
       const res = await API.get('/notifications');
       const docs = res.data.data.docs || [];
       const unread = docs.filter(n => !n.isRead).length;
-      set({ 
-        notifications: docs, 
-        unreadCount: unread, 
-        isLoading: false 
+      set({
+        notifications: docs,
+        unreadCount: unread,
+        isLoading: false
       });
     } catch (err) {
-      set({ 
-        error: err.response?.data?.message || 'Failed to fetch notifications', 
-        isLoading: false 
+      set({
+        error: err.response?.data?.message || 'Failed to fetch notifications',
+        isLoading: false
       });
     }
   },
@@ -33,7 +33,7 @@ const useNotificationStore = create((set, get) => ({
     try {
       await API.patch(`/notifications/${id}/read`);
       set((state) => {
-        const updated = state.notifications.map(n => 
+        const updated = state.notifications.map(n =>
           n._id === id ? { ...n, isRead: true } : n
         );
         const unread = updated.filter(n => !n.isRead).length;
@@ -58,9 +58,17 @@ const useNotificationStore = create((set, get) => ({
   },
 
   connectSocket: (token) => {
-    if (get().socket) return; // Already connected
+    // Skip if already connected — but allow reconnection if socket exists but is disconnected
+    if (get().socket?.connected) return;
 
-    const socket = io('http://localhost:8000', {
+    // Clean up any stale disconnected socket before creating a new one
+    const existing = get().socket;
+    if (existing) {
+      existing.removeAllListeners();
+      existing.disconnect();
+    }
+
+    const socket = io(import.meta.env.VITE_API_URL || 'http://localhost:8000', {
       auth: { token },
       transports: ['websocket'],
     });
@@ -74,21 +82,18 @@ const useNotificationStore = create((set, get) => ({
     });
 
     socket.on('notification_received', (notification) => {
-      console.log('📡 Received real-time notification:', notification);
-      
+
       // Update state
       set((state) => {
-        // Prevent duplicates
         if (state.notifications.some(n => n._id === notification._id)) return state;
-        
         const updated = [notification, ...state.notifications];
         const unread = updated.filter(n => !n.isRead).length;
         return { notifications: updated, unreadCount: unread };
       });
 
       // Display real-time toast alert using title and message
-      const toastText = notification.title 
-        ? `${notification.title}: ${notification.message}` 
+      const toastText = notification.title
+        ? `${notification.title}: ${notification.message}`
         : notification.message;
 
       toast(toastText, {
@@ -112,6 +117,8 @@ const useNotificationStore = create((set, get) => ({
 
     socket.on('disconnect', () => {
       console.log('🔌 Disconnected from notifications websocket');
+      // Clear socket from store so connectSocket can create a fresh one next call
+      set({ socket: null });
     });
 
     set({ socket });
@@ -120,6 +127,7 @@ const useNotificationStore = create((set, get) => ({
   disconnectSocket: () => {
     const { socket } = get();
     if (socket) {
+      socket.removeAllListeners();
       socket.disconnect();
       set({ socket: null });
     }
