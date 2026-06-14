@@ -17,7 +17,13 @@ const notificationSchema = new Schema({
             'WORKOUT_LOG_SUBMITTED', 
             'NUTRITION_LOG_SUBMITTED', 
             'ADHERENCE_SCORE_SUBMITTED', 
-            'PLAN_REMINDER'
+            'PLAN_REMINDER',
+            'USER_RESTRICTED',
+            'USER_DEACTIVATED',
+            'CLIENT_UNLINKED',
+            'CLIENT_PROFILE_UPDATED',
+            'LOG_UPDATED_BY_CLIENT',
+            'PLAN_DELETED'
         ],
         required: true 
     },

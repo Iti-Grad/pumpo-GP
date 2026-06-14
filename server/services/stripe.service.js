@@ -93,49 +93,53 @@ class StripeService {
             const coachId = session.metadata.coachId;
             const userId = session.metadata.userId;
 
-            // Create/Update Payment Record using upsert to avoid duplicates
-            await Payment.findOneAndUpdate(
-                { transactionId: session.payment_intent },
-                {
+            // Check if already processed to prevent duplicate notifications
+            const existingPayment = await Payment.findOne({ transactionId: session.payment_intent });
+            if (!existingPayment || existingPayment.status !== "completed") {
+                // Create/Update Payment Record using upsert to avoid duplicates
+                await Payment.findOneAndUpdate(
+                    { transactionId: session.payment_intent },
+                    {
+                        userId,
+                        coachId,
+                        amount: session.amount_total / 100,
+                        paymentMethod: "card",
+                        status: "completed"
+                    },
+                    { upsert: true, new: true }
+                );
+
+                // Assign the coach to the customer's profile
+                await Profile.findOneAndUpdate(
+                    { userId },
+                    { $set: { coachId } },
+                    { upsert: true }
+                );
+
+                // Notify Coach
+                const profile = await Profile.findOne({ userId });
+                const displayName = profile?.fullName || "A customer";
+                await NotificationService.sendNotification(
+                    coachId,
+                    userId,
+                    'PAYMENT_SUCCESS',
+                    'Payment Success',
+                    `${displayName} purchased Premium Plan.`,
+                    { amount: session.amount_total / 100, transactionId: session.payment_intent }
+                );
+
+                // Notify Customer about Coach Assignment
+                const coach = await User.findById(coachId);
+                const coachName = coach?.fullName || coach?.username || "Coach";
+                await NotificationService.sendNotification(
                     userId,
                     coachId,
-                    amount: session.amount_total / 100,
-                    paymentMethod: "card",
-                    status: "completed"
-                },
-                { upsert: true, new: true }
-            );
-
-            // Assign the coach to the customer's profile
-            await Profile.findOneAndUpdate(
-                { userId },
-                { $set: { coachId } },
-                { upsert: true }
-            );
-
-            // Notify Coach
-            const profile = await Profile.findOne({ userId });
-            const displayName = profile?.fullName || "A customer";
-            await NotificationService.sendNotification(
-                coachId,
-                userId,
-                'PAYMENT_SUCCESS',
-                'Payment Success',
-                `${displayName} purchased Premium Plan.`,
-                { amount: session.amount_total / 100, transactionId: session.payment_intent }
-            );
-
-            // Notify Customer about Coach Assignment
-            const coach = await User.findById(coachId);
-            const coachName = coach?.fullName || coach?.username || "Coach";
-            await NotificationService.sendNotification(
-                userId,
-                coachId,
-                'COACH_ASSIGNED',
-                'Coach Assigned',
-                `You have been assigned to Coach ${coachName}.`,
-                { coachId }
-            );
+                    'COACH_ASSIGNED',
+                    'Coach Assigned',
+                    `You have been assigned to Coach ${coachName}.`,
+                    { coachId }
+                );
+            }
         }
 
         return { received: true };

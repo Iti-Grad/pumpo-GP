@@ -23,10 +23,18 @@ export const initSocket = (httpServer) => {
             }
 
             const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-            const user = await User.findById(decoded?._id);
+            const user = await User.findById(decoded?._id).select("+isDeleted");
 
             if (!user) {
                 return next(new Error("Authentication error: User not found"));
+            }
+
+            if (user.isDeleted) {
+                return next(new Error("Authentication error: Account deactivated"));
+            }
+
+            if (user.isRestricted) {
+                return next(new Error("Authentication error: Account restricted"));
             }
 
             socket.user = user;
@@ -80,4 +88,19 @@ export const getIO = () => {
         throw new Error("Socket.io not initialized!");
     }
     return io;
+};
+
+export const disconnectUser = (userId) => {
+    if (!io) return;
+    try {
+        const sockets = io.sockets.sockets; // Map of socketId -> Socket
+        for (const [id, socket] of sockets.entries()) {
+            if (socket.user && socket.user._id.toString() === userId.toString()) {
+                console.log(`🔌 Disconnecting restricted user socket: ${socket.id}`);
+                socket.disconnect(true);
+            }
+        }
+    } catch (err) {
+        console.error("Error disconnecting restricted user socket:", err.message);
+    }
 };

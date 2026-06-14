@@ -124,6 +124,18 @@ const updateWorkoutLog = asyncHandler(async (req, res) => {
             'Your plan has been updated.',
             { planId: id, planType: 'workout' }
         );
+    } else if (req.user.role === "Customer" && updatedLog.coachId) {
+        // Notify Coach if Customer updates their logged workout
+        const customerProfile = await Profile.findOne({ userId: req.user._id });
+        const displayName = customerProfile?.fullName || req.user.username || "Client";
+        await NotificationService.sendNotification(
+            updatedLog.coachId,
+            req.user._id,
+            'LOG_UPDATED_BY_CLIENT',
+            'Workout Log Updated',
+            `${displayName} updated their workout log.`,
+            { workoutLogId: id }
+        ).catch(err => console.error("Client workout log update notification failed:", err.message));
     }
 
     return res.status(200).json(new ApiResponse(200, updatedLog, "Updated"));
@@ -134,7 +146,20 @@ const updateWorkoutLog = asyncHandler(async (req, res) => {
  */
 const deleteWorkoutLog = asyncHandler(async (req, res) => {
     const id = req.params.id || req.query.id;
-    await WorkoutService.deleteWorkoutLog(id);
+    const deletedLog = await WorkoutService.deleteWorkoutLog(id);
+
+    // Notify Customer if Coach/Admin deleted a plan
+    if (req.user.role !== "Customer") {
+        await NotificationService.sendNotification(
+            deletedLog.userId,
+            req.user._id,
+            'PLAN_DELETED',
+            'Plan Deleted',
+            'Your assigned plan has been deleted by your coach.',
+            { planId: id, planType: 'workout' }
+        );
+    }
+
     return res.status(200).json(new ApiResponse(200, {}, "Deleted"));
 });
 

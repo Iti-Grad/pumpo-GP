@@ -113,6 +113,18 @@ const updateNutritionLog = asyncHandler(async (req, res) => {
             'Your plan has been updated.',
             { planId: req.params.id, planType: 'nutrition' }
         );
+    } else if (req.user.role === "Customer" && updatedLog.coachId) {
+        // Notify Coach if Customer updates their logged nutrition details
+        const customerProfile = await Profile.findOne({ userId: req.user._id });
+        const displayName = customerProfile?.fullName || req.user.username || "Client";
+        await NotificationService.sendNotification(
+            updatedLog.coachId,
+            req.user._id,
+            'LOG_UPDATED_BY_CLIENT',
+            'Nutrition Log Updated',
+            `${displayName} updated their nutrition log.`,
+            { nutritionLogId: req.params.id }
+        ).catch(err => console.error("Client nutrition log update notification failed:", err.message));
     }
 
     return res.status(200).json(
@@ -124,7 +136,20 @@ const updateNutritionLog = asyncHandler(async (req, res) => {
  * @description Delete log (Permission handled by checkOwnership middleware)
  */
 const deleteNutritionLog = asyncHandler(async (req, res) => {
-    await NutritionService.deleteNutritionLog(req.params.id);
+    const deletedLog = await NutritionService.deleteNutritionLog(req.params.id);
+
+    // Notify Customer if Coach/Admin deleted a plan
+    if (req.user.role !== "Customer") {
+        await NotificationService.sendNotification(
+            deletedLog.userId,
+            req.user._id,
+            'PLAN_DELETED',
+            'Plan Deleted',
+            'Your assigned plan has been deleted by your coach.',
+            { planId: req.params.id, planType: 'nutrition' }
+        );
+    }
+
     return res.status(200).json(
         new ApiResponse(200, {}, "Nutrition log deleted successfully")
     );

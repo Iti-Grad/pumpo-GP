@@ -10,21 +10,37 @@ class NotificationService {
     static async sendNotification(recipientId, senderId, type, title, message, metadata = {}) {
         const io = getIO();
 
+        // Populate sender details for real-time payloads
+        let populatedSender = null;
+        if (senderId) {
+            try {
+                const sender = await User.findById(senderId).populate("profile");
+                if (sender) {
+                    populatedSender = {
+                        _id: sender._id,
+                        username: sender.username,
+                        fullName: sender.profile?.fullName || sender.username,
+                        avatar: sender.profile?.avatar || null
+                    };
+                }
+            } catch (err) {
+                console.warn("⚠️ Failed to populate sender details for socket emit:", err.message);
+            }
+        }
+
         // 1. Admin notifications create one database record per admin, and use admin_global room
         if (recipientId === 'admins') {
             const admins = await User.find({ role: "Admin" });
             if (admins.length === 0) return null;
 
-            const records = await Promise.all(admins.map(admin => 
-                Notification.create({
-                    recipientId: admin._id,
-                    senderId,
-                    type,
-                    title,
-                    message,
-                    metadata
-                })
-            ));
+            const records = await Notification.insertMany(admins.map(admin => ({
+                recipientId: admin._id,
+                senderId,
+                type,
+                title,
+                message,
+                metadata
+            })));
 
             try {
                 io.to("admin_global").emit("notification_received", {
@@ -32,7 +48,7 @@ class NotificationService {
                     type,
                     title,
                     message,
-                    senderId,
+                    senderId: populatedSender || senderId,
                     metadata,
                     createdAt: new Date()
                 });
@@ -77,7 +93,7 @@ class NotificationService {
                     type,
                     title,
                     message,
-                    senderId,
+                    senderId: populatedSender || senderId,
                     metadata,
                     createdAt: notification.createdAt
                 });

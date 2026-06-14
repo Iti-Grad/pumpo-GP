@@ -83,6 +83,19 @@ class CoachService {
         );
 
         if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
+
+        const coach = await User.findById(coachId);
+        const coachName = coach?.fullName || coach?.username || "Coach";
+
+        await NotificationService.sendNotification(
+            customerId,
+            coachId,
+            'CLIENT_PROFILE_UPDATED',
+            'Fitness Profile Updated',
+            `Coach ${coachName} updated your fitness profile details.`,
+            { coachId }
+        ).catch(err => console.error("Client profile update notification failed:", err.message));
+
         return await User.findById(customerId).select("-password -refreshToken").populate("profile");
     }
 
@@ -97,6 +110,19 @@ class CoachService {
         );
 
         if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
+
+        const coach = await User.findById(coachId);
+        const coachName = coach?.fullName || coach?.username || "Coach";
+
+        await NotificationService.sendNotification(
+            customerId,
+            coachId,
+            'CLIENT_UNLINKED',
+            'Coaching Relationship Ended',
+            `Coach ${coachName} has unlinked you from their roster.`,
+            { coachId }
+        ).catch(err => console.error("Client unlinked notification failed:", err.message));
+
         return await User.findById(customerId).populate("profile");
     }
 
