@@ -55,10 +55,15 @@ export const initSocket = (httpServer) => {
         } else if (role === "Admin") {
             const adminRoom = "admin_global";
             socket.join(adminRoom);
+            
+            // Join individual admin room for private notifications
+            const privateAdminRoom = `admin_${_id}`;
+            socket.join(privateAdminRoom);
+
             // Also join a personal coach room in case the Admin performs coaching tasks
             const coachRoom = `coach_${_id}`;
             socket.join(coachRoom);
-            console.log(`👥 Admin ${username} joined rooms: ${adminRoom}, ${coachRoom}`);
+            console.log(`👥 Admin ${username} joined rooms: ${adminRoom}, ${privateAdminRoom}, ${coachRoom}`);
             socket.emit("room_joined", { room: adminRoom, success: true });
         }
 

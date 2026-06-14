@@ -67,7 +67,7 @@ class NotificationService {
                 } else if (recipientUser.role === "Customer") {
                     roomName = `customer_${recipientId}`;
                 } else if (recipientUser.role === "Admin") {
-                    roomName = "admin_global";
+                    roomName = `admin_${recipientId}`;
                 }
             }
 
