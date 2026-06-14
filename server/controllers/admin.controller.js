@@ -37,7 +37,7 @@ const getUserById = asyncHandler(async (req, res) => {
  */
 const updateUserStatus = asyncHandler(async (req, res) => {
     const { isDeleted, isRestricted, restrictionReason } = req.body;
-    const user = await AdminService.updateUserStatus(req.params.id, { isDeleted, isRestricted, restrictionReason });
+    const user = await AdminService.updateUserStatus(req.params.id, { isDeleted, isRestricted, restrictionReason }, req.user._id);
     return res.status(200).json(new ApiResponse(200, user, "User status updated successfully"));
 });
 
@@ -78,7 +78,7 @@ const getCoachById = asyncHandler(async (req, res) => {
  */
 const updateCoachStatus = asyncHandler(async (req, res) => {
     const { isDeleted, isRestricted, restrictionReason } = req.body;
-    const coach = await AdminService.updateCoachStatus(req.params.id, { isDeleted, isRestricted, restrictionReason });
+    const coach = await AdminService.updateCoachStatus(req.params.id, { isDeleted, isRestricted, restrictionReason }, req.user._id);
     return res.status(200).json(new ApiResponse(200, coach, "Coach status updated successfully"));
 });
 

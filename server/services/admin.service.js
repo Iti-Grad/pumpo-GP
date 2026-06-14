@@ -6,6 +6,8 @@ import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { NotificationService } from "./notification.service.js";
+import { disconnectUser } from "../config/socket.js";
 
 class AdminService {
     /**
@@ -151,15 +153,43 @@ class AdminService {
     /**
      * @description Update user status (soft delete, restrict, unrestrict)
      */
-    static async updateUserStatus(userId, { isDeleted, isRestricted, restrictionReason }) {
+    static async updateUserStatus(userId, { isDeleted, isRestricted, restrictionReason }, adminId) {
         const user = await User.findById(userId).select("+isDeleted");
         if (!user) throw new ApiError(404, "User not found");
+
+        const wasRestricted = user.isRestricted;
+        const wasDeleted = user.isDeleted;
 
         if (isDeleted !== undefined) user.isDeleted = isDeleted;
         if (isRestricted !== undefined) user.isRestricted = isRestricted;
         if (restrictionReason !== undefined) user.restrictionReason = restrictionReason;
 
         await user.save();
+
+        if (user.isRestricted && !wasRestricted) {
+            if (adminId) {
+                await NotificationService.sendNotification(
+                    userId,
+                    adminId,
+                    'USER_RESTRICTED',
+                    'Account Restricted',
+                    `Your account has been restricted by an administrator. Reason: ${restrictionReason || "Violation of Terms"}`
+                ).catch(err => console.error("Admin user restriction notification failed:", err.message));
+            }
+            disconnectUser(userId);
+        } else if (user.isDeleted && !wasDeleted) {
+            if (adminId) {
+                await NotificationService.sendNotification(
+                    userId,
+                    adminId,
+                    'USER_DEACTIVATED',
+                    'Account Deactivated',
+                    'Your account has been deactivated by an administrator.'
+                ).catch(err => console.error("Admin user deactivation notification failed:", err.message));
+            }
+            disconnectUser(userId);
+        }
+
         return user;
     }
 
@@ -299,15 +329,43 @@ class AdminService {
     /**
      * @description Update coach status (restrict/unrestrict/soft delete)
      */
-    static async updateCoachStatus(coachId, { isDeleted, isRestricted, restrictionReason }) {
+    static async updateCoachStatus(coachId, { isDeleted, isRestricted, restrictionReason }, adminId) {
         const coach = await User.findOne({ _id: coachId, role: "Coach" }).select("+isDeleted");
         if (!coach) throw new ApiError(404, "Coach not found");
+
+        const wasRestricted = coach.isRestricted;
+        const wasDeleted = coach.isDeleted;
 
         if (isDeleted !== undefined) coach.isDeleted = isDeleted;
         if (isRestricted !== undefined) coach.isRestricted = isRestricted;
         if (restrictionReason !== undefined) coach.restrictionReason = restrictionReason;
 
         await coach.save();
+
+        if (coach.isRestricted && !wasRestricted) {
+            if (adminId) {
+                await NotificationService.sendNotification(
+                    coachId,
+                    adminId,
+                    'USER_RESTRICTED',
+                    'Account Restricted',
+                    `Your account has been restricted by an administrator. Reason: ${restrictionReason || "Violation of Terms"}`
+                ).catch(err => console.error("Admin coach restriction notification failed:", err.message));
+            }
+            disconnectUser(coachId);
+        } else if (coach.isDeleted && !wasDeleted) {
+            if (adminId) {
+                await NotificationService.sendNotification(
+                    coachId,
+                    adminId,
+                    'USER_DEACTIVATED',
+                    'Account Deactivated',
+                    'Your account has been deactivated by an administrator.'
+                ).catch(err => console.error("Admin coach deactivation notification failed:", err.message));
+            }
+            disconnectUser(coachId);
+        }
+
         return coach;
     }
 

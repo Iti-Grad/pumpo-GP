@@ -1,0 +1,26 @@
+<app-page-header
+  titleKey="users.title"
+  subtitleKey="users.subtitle">
+</app-page-header>
+
+<app-user-filters
+  [search]="searchQuery()"
+  [role]="filterParams().role"
+  (searchChange)="onSearch($event)"
+  (roleChange)="onRole($event)">
+</app-user-filters>
+
+@if (vm()?.error) {
+  <app-error-alert [message]="vm()!.error!" />
+}
+
+<app-users-table
+  [users]="users()"
+  [loading]="vm()?.loading ?? true"
+  [totalItems]="totalItems()"
+  [pageIndex]="filterParams().page - 1"
+  [pageSize]="filterParams().limit"
+  (pageChange)="onPage($event)"
+  (restrictUser)="onRestrict($event)"
+  (deleteUser)="onDelete($event)">
+</app-users-table>

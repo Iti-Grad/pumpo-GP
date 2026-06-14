@@ -1,6 +1,8 @@
 import express from 'express';
 import { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@apollo/server/express4';
+import { createServer } from 'http';
+import { initSocket } from './config/socket.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
@@ -15,6 +17,7 @@ import i18n from './i18n.js';
 import { connectDB } from './config/db.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import { sanitizeMiddleware } from "./middleware/security.middleware.js";
+import { startScheduler } from './utils/scheduler.js';
 
 // Route imports
 import authRouter from './routes/user/auth.routes.js';
@@ -27,6 +30,7 @@ import coachRouter from './routes/coach/coach.routes.js';
 import knowledgeRouter from './routes/fitness/knowledge.routes.js';
 import scoreRouter from './routes/fitness/score.routes.js';
 import adminRouter from './routes/admin/admin.routes.js';
+import notificationRouter from './routes/notification.routes.js';
 
 dotenv.config();
 
@@ -74,11 +78,12 @@ const startServer = async () => {
   configurePassport();
   app.use(sanitizeMiddleware);
 
-  // Rate Limiting
+  // Rate Limiting (skip in development to avoid hitting limits during testing)
   const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // Limit each IP to 100 requests per windowMs
+    windowMs: 15 * 60 * 1000,
+    max: 100,
     message: 'Too many requests from this IP, please try again after 15 minutes',
+    skip: () => process.env.NODE_ENV !== 'production',
   });
   app.use('/api', limiter);
 
@@ -124,6 +129,7 @@ const startServer = async () => {
   app.use('/api/v1/knowledge', knowledgeRouter);
   app.use('/api/v1/scores', scoreRouter);
   app.use('/api/v1/admin', adminRouter);
+  app.use('/api/v1/notifications', notificationRouter);
 
   // GraphQL Endpoint
   app.use(
@@ -149,7 +155,14 @@ const startServer = async () => {
   // 5. Error Handling
   app.use(errorHandler);
 
-  app.listen(PORT, () => {
+  // Initialize unified HTTP server to support both Express and Socket.IO
+  const httpServer = createServer(app);
+  initSocket(httpServer);
+  
+  // Start the background scheduler
+  startScheduler();
+
+  httpServer.listen(PORT, () => {
     console.log(`🚀 Server ready at http://localhost:${PORT}`);
     console.log(`📊 GraphQL Playground: http://localhost:${PORT}/graphql`);
   });

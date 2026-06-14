@@ -15,6 +15,7 @@ import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import AddClient from './pages/CoachDashboard/AddClient.jsx';
 import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
 import Unauthorized from './pages/Unauthorized.jsx';
+import NotFound from './pages/NotFound.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
 import Community from './pages/Community';
 import CustomerDashboard from './pages/CustomerDashboard/index.jsx';
@@ -81,7 +82,7 @@ function App() {
         </Route>
 
         {/* fallback */}
-        <Route path="*" element={<Navigate to="/landing" />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   );

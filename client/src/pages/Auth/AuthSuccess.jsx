@@ -3,11 +3,27 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
+import useAuthStore from '../../store/auth/authStore';
+
+function decodeJwtPayload(token) {
+  try {
+    return JSON.parse(atob(token.split('.')[1]));
+  } catch {
+    return null;
+  }
+}
+
+function getRedirectPath(role) {
+  if (role === 'Admin') return null; // external redirect
+  if (role === 'Coach') return '/coach/dashboard';
+  return '/dashboard';
+}
 
 export default function AuthSuccess() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const setAuth = useAuthStore((s) => s.setAuth);
 
   useEffect(() => {
     const token = searchParams.get('token');
@@ -18,15 +34,25 @@ export default function AuthSuccess() {
       return;
     }
 
-    if (localStorage.getItem('token') === token) {
-      setTimeout(() => navigate('/dashboard'), 3000);
+    const payload = decodeJwtPayload(token);
+    if (!payload) {
+      toast.error(t('auth.authentication_failed'));
+      setTimeout(() => navigate('/login'), 1500);
       return;
     }
 
-    localStorage.setItem('token', token);
+    setAuth(token, payload);
     toast.success(t('auth.welcome'));
-    setTimeout(() => navigate('/dashboard'), 1500);
-  }, [navigate, searchParams]);
+
+    const path = getRedirectPath(payload.role);
+    setTimeout(() => {
+      if (!path) {
+        window.location.href = import.meta.env.VITE_ADMIN_URL || 'http://localhost:4200';
+      } else {
+        navigate(path);
+      }
+    }, 1500);
+  }, [navigate, searchParams, setAuth]);
 
   return (
     <Box sx={{

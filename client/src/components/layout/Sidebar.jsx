@@ -41,14 +41,14 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
   const navigate = useNavigate();
 
   const athleteItems = [
-    { text: t('sidebar.dashboard'), icon: <DashboardIcon />, path: '/dashboard/overview' },
-    { text: 'Profile', icon: <PersonIcon />, path: '/dashboard/profile' },
-    { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/dashboard/workouts' },
-    { text: 'Check-in', icon: <CheckInIcon />, path: '/dashboard/checkin' },
-    { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/dashboard/nutrition' },
-    { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/dashboard/progress' },
-    { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/dashboard/analytics' },
-    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/dashboard/community' },
+    { text: t('sidebar.dashboard'),  icon: <DashboardIcon />,         path: '/dashboard/overview' },
+    { text: t('sidebar.profile'),    icon: <PersonIcon />,             path: '/dashboard/profile' },
+    { text: t('sidebar.workouts'),   icon: <FitnessCenterIcon />,      path: '/dashboard/workouts' },
+    { text: t('sidebar.checkins'),   icon: <CheckInIcon />,            path: '/dashboard/checkin' },
+    { text: t('sidebar.nutrition'),  icon: <RestaurantIcon />,         path: '/dashboard/nutrition' },
+    { text: t('sidebar.progress'),   icon: <ShowChartIcon />,          path: '/dashboard/progress' },
+    { text: t('sidebar.analytics'),  icon: <AnalyticsIcon />,          path: '/dashboard/analytics' },
+    { text: t('sidebar.community'),  icon: <ChatBubbleOutlineIcon />,  path: '/dashboard/community' },
 
   ];
 
@@ -58,7 +58,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/coach/dashboard/workouts' },
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/coach/dashboard/nutrition' },
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/coach/dashboard/check-ins' },
-    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/coach/dashboard/community' },
+    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
   ];
 
   const menuItems = role === 'coach' ? coachItems : athleteItems;
