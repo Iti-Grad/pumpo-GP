@@ -41,6 +41,7 @@ export class AuthStateService {
 
   readonly isAuthenticated = computed(() => this._auth().isAuthenticated);
   readonly user            = computed(() => this._auth().user);
+  readonly token           = computed(() => this._auth().token);
   readonly isAdmin         = computed(() => this._auth().user?.role === 'Admin');
 
   private initialize(): AuthState {

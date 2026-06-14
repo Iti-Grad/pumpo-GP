@@ -15,7 +15,6 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import {
   Search as SearchIcon,
-  NotificationsNoneOutlined as NotificationsNoneIcon,
   LightMode as LightModeIcon,
   DarkMode as DarkModeIcon,
   Language as LanguageIcon,
@@ -27,14 +26,33 @@ import { logoutService } from '../../services/auth.service';
 import { useUser, useAuthActions } from '../../store/auth/authSelectors';
 import { useConfirm } from '../../context/ConfirmDialogContext';
 import toast from 'react-hot-toast';
+import NotificationPanel from './NotificationPanel';
+
+const iconBtnSx = {
+  width: 34,
+  height: 34,
+  borderRadius: 1.5,
+  border: '1px solid',
+  borderColor: 'rgba(255,255,255,0.07)',
+  color: 'text.secondary',
+  transition: 'all 0.2s ease',
+  '&:hover': {
+    borderColor: 'primary.main',
+    color: 'primary.main',
+    bgcolor: 'rgba(198,241,53,0.06)',
+  },
+};
 
 export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuClick }) {
   const { t, isRTL } = useLanguage();
-  const [anchorEl, setAnchorEl] = useState(null);
-  const navigate = useNavigate();
-  const user = useUser();
+  const navigate      = useNavigate();
+  const user          = useUser();
   const { clearAuth } = useAuthActions();
-  const confirm = useConfirm();
+  const confirm       = useConfirm();
+
+  const [anchorEl, setAnchorEl] = useState(null);
+  const handleMenuOpen  = (event) => setAnchorEl(event.currentTarget);
+  const handleMenuClose = () => setAnchorEl(null);
 
   const handleLogout = async () => {
     handleMenuClose();
@@ -53,27 +71,8 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
       toast.success('Logged out successfully');
       navigate('/login');
     } catch (error) {
-      const serverMessage = error.response?.data?.message || 'Logout failed';
-      toast.error(serverMessage);
+      toast.error(error.response?.data?.message || 'Logout failed');
     }
-  };
-
-  const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
-  const handleMenuClose = () => setAnchorEl(null);
-
-  const iconBtnSx = {
-    width: 34,
-    height: 34,
-    borderRadius: 1.5,
-    border: '1px solid',
-    borderColor: 'rgba(255,255,255,0.07)',
-    color: 'text.secondary',
-    transition: 'all 0.2s ease',
-    '&:hover': {
-      borderColor: 'primary.main',
-      color: 'primary.main',
-      bgcolor: 'rgba(198,241,53,0.06)',
-    },
   };
 
   return (
@@ -90,9 +89,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
         '&::before': {
           content: '""',
           position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
+          top: 0, left: 0, right: 0,
           height: '2px',
           background: 'linear-gradient(90deg, transparent 0%, rgba(198,241,53,0.6) 50%, transparent 100%)',
           pointerEvents: 'none',
@@ -195,24 +192,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
           </Tooltip>
 
           {/* Notifications */}
-          <Box sx={{ position: 'relative', display: { xs: 'none', sm: 'block' } }}>
-            <IconButton sx={iconBtnSx}>
-              <NotificationsNoneIcon sx={{ fontSize: '1rem' }} />
-            </IconButton>
-            <Box
-              sx={{
-                position: 'absolute',
-                top: 6,
-                right: 6,
-                width: 6,
-                height: 6,
-                borderRadius: '50%',
-                bgcolor: 'primary.main',
-                boxShadow: '0 0 6px rgba(198,241,53,0.8)',
-                pointerEvents: 'none',
-              }}
-            />
-          </Box>
+          <NotificationPanel t={t} iconBtnSx={iconBtnSx} />
 
           <Divider orientation="vertical" flexItem sx={{ mx: 0.5, opacity: 0.1 }} />
 
@@ -240,8 +220,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
           >
             <Avatar
               sx={{
-                width: 26,
-                height: 26,
+                width: 26, height: 26,
                 bgcolor: 'primary.main',
                 color: '#0A0A0A',
                 fontSize: '0.7rem',
@@ -251,6 +230,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
             >
               {user?.fullName?.charAt(0).toUpperCase() || 'U'}
             </Avatar>
+
             <Box sx={{ display: { xs: 'none', lg: 'block' } }}>
               <Typography
                 variant="caption"
@@ -283,7 +263,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
             </Box>
           </Box>
 
-          {/* Dropdown Menu */}
+          {/* Profile Dropdown */}
           <Menu
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}
@@ -313,13 +293,14 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
               },
             }}
           >
-            <MenuItem onClick={handleMenuClose}>{t('sidebar.profile') || 'Profile'}</MenuItem>
-            <MenuItem onClick={handleMenuClose}>{t('sidebar.settings') || 'Settings'}</MenuItem>
+            <MenuItem onClick={handleMenuClose}>{t('sidebar.profile')}</MenuItem>
+            <MenuItem onClick={handleMenuClose}>{t('sidebar.settings')}</MenuItem>
             <Divider sx={{ opacity: 0.1 }} />
             <MenuItem onClick={handleLogout} sx={{ color: 'error.main !important' }}>
               {t('sidebar.logout')}
             </MenuItem>
           </Menu>
+
         </Box>
       </Toolbar>
     </AppBar>

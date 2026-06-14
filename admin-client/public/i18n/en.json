@@ -111,6 +111,18 @@
     "payments": "No recent payments",
     "users":    "No recent users"
   },
+  "notifications": {
+    "title":       "Notifications",
+    "markAllRead": "Mark all as read",
+    "empty":       "No new notifications",
+    "error":       "Failed to load notifications"
+  },
+  "time": {
+    "just_now":    "Just now",
+    "minutes_ago": "{{ mins }}m ago",
+    "hours_ago":   "{{ hrs }}h ago",
+    "days_ago":    "{{ days }}d ago"
+  },
   "confirm": {
     "logout": {
       "title":      "SIGN OUT",

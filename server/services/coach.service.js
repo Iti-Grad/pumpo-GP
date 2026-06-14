@@ -5,6 +5,7 @@ import { NutritionLog } from "../models/NutritionLog.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
 import { Notification } from "../models/Notification.model.js";
 import Payment from "../models/Payment.model.js";
+import { NotificationService } from "./notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 
@@ -82,6 +83,19 @@ class CoachService {
         );
 
         if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
+
+        const coach = await User.findById(coachId);
+        const coachName = coach?.fullName || coach?.username || "Coach";
+
+        await NotificationService.sendNotification(
+            customerId,
+            coachId,
+            'CLIENT_PROFILE_UPDATED',
+            'Fitness Profile Updated',
+            `Coach ${coachName} updated your fitness profile details.`,
+            { coachId }
+        ).catch(err => console.error("Client profile update notification failed:", err.message));
+
         return await User.findById(customerId).select("-password -refreshToken").populate("profile");
     }
 
@@ -96,6 +110,19 @@ class CoachService {
         );
 
         if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
+
+        const coach = await User.findById(coachId);
+        const coachName = coach?.fullName || coach?.username || "Coach";
+
+        await NotificationService.sendNotification(
+            customerId,
+            coachId,
+            'CLIENT_UNLINKED',
+            'Coaching Relationship Ended',
+            `Coach ${coachName} has unlinked you from their roster.`,
+            { coachId }
+        ).catch(err => console.error("Client unlinked notification failed:", err.message));
+
         return await User.findById(customerId).populate("profile");
     }
 
@@ -130,11 +157,23 @@ class CoachService {
         const customerProfile = await Profile.findOne({ userId, coachId });
         if (!customerProfile) throw new ApiError(403, "Cannot score a customer not assigned to you");
 
-        return await AdherenceScore.findOneAndUpdate(
+        const score = await AdherenceScore.findOneAndUpdate(
             { userId, coachId, weekStartDate },
             { $set: { workoutAdherence, nutritionAdherence, aiFeedback } },
             { upsert: true, new: true, runValidators: true }
         );
+
+        // Notify Customer
+        await NotificationService.sendNotification(
+            userId,
+            coachId,
+            'ADHERENCE_SCORE_SUBMITTED',
+            'Adherence Score Submitted',
+            'Your weekly adherence score is now available.',
+            { scoreId: score._id }
+        );
+
+        return score;
     }
 
     /**
@@ -281,6 +320,18 @@ class CoachService {
             { userId: customer._id },
             { $set: { coachId } },
             { upsert: true }
+        );
+
+        // Notify Customer
+        const coach = await User.findById(coachId);
+        const coachName = coach?.fullName || coach?.username || "Mohamed";
+        await NotificationService.sendNotification(
+            customer._id,
+            coachId,
+            'COACH_ASSIGNED',
+            'Coach Assigned',
+            `You have been assigned to Coach ${coachName}.`,
+            { coachId }
         );
         
         return await User.findById(customer._id).populate("profile");

@@ -1,0 +1,78 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useUser } from '../store/auth/authSelectors';
+import useNotificationStore from '../store/coach/notifications/notificationStore';
+
+const getNotificationRoute = (type, metadata, role) => {
+  const isCoach    = role === 'Coach';
+  const isCustomer = role === 'Customer';
+
+  switch (type) {
+    case 'WORKOUT_LOG_SUBMITTED':
+    case 'NUTRITION_LOG_SUBMITTED':
+    case 'LOG_UPDATED_BY_CLIENT':
+    case 'ADHERENCE_SCORE_SUBMITTED':
+      return isCoach ? '/coach/dashboard/check-ins' : null;
+
+    case 'WORKOUT_PLAN_ASSIGNED':
+    case 'PLAN_UPDATED':
+    case 'PLAN_DELETED':
+    case 'PLAN_REMINDER':
+      return isCoach ? '/coach/dashboard/workouts' : '/dashboard';
+
+    case 'NUTRITION_PLAN_ASSIGNED':
+      return isCoach ? '/coach/dashboard/nutrition' : '/dashboard';
+
+    case 'COACH_LINK_REQUEST':
+      return isCoach ? '/coach/dashboard/clients' : null;
+
+    case 'COACH_ASSIGNED':
+    case 'CLIENT_UNLINKED':
+    case 'CLIENT_PROFILE_UPDATED':
+      return isCustomer ? '/dashboard' : null;
+
+    default:
+      return null;
+  }
+};
+
+export function useNotificationPanel() {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const navigate  = useNavigate();
+  const user      = useUser();
+
+  const notifications  = useNotificationStore((s) => s.notifications);
+  const unreadCount    = useNotificationStore((s) => s.unreadCount);
+  const isLoading      = useNotificationStore((s) => s.isLoading);
+  const error          = useNotificationStore((s) => s.error);
+  const markAsRead     = useNotificationStore((s) => s.markAsRead);
+  const markAllAsRead  = useNotificationStore((s) => s.markAllAsRead);
+
+  const open  = Boolean(anchorEl);
+
+  const handleOpen  = (event) => setAnchorEl(event.currentTarget);
+  const handleClose = () => setAnchorEl(null);
+
+  const handleNotifClick = (notif) => {
+    if (!notif.isRead) markAsRead(notif._id);
+    const route = getNotificationRoute(notif.type, notif.metadata, user?.role);
+    if (route) {
+      handleClose();
+      navigate(route);
+    }
+  };
+
+  return {
+    anchorEl,
+    open,
+    user,
+    notifications,
+    unreadCount,
+    isLoading,
+    error,
+    handleOpen,
+    handleClose,
+    handleNotifClick,
+    markAllAsRead,
+  };
+}

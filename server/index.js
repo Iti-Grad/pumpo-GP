@@ -17,6 +17,7 @@ import i18n from './i18n.js';
 import { connectDB } from './config/db.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import { sanitizeMiddleware } from "./middleware/security.middleware.js";
+import { startScheduler } from './utils/scheduler.js';
 
 // Route imports
 import authRouter from './routes/user/auth.routes.js';
@@ -157,6 +158,9 @@ const startServer = async () => {
   // Initialize unified HTTP server to support both Express and Socket.IO
   const httpServer = createServer(app);
   initSocket(httpServer);
+  
+  // Start the background scheduler
+  startScheduler();
 
   httpServer.listen(PORT, () => {
     console.log(`🚀 Server ready at http://localhost:${PORT}`);

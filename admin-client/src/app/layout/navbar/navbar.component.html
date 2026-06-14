@@ -24,19 +24,24 @@
       <button mat-icon-button class="icon-btn lang-btn"
         [matTooltip]="lang.lang() === 'en' ? 'Switch to Arabic' : 'التحويل للإنجليزية'" (click)="lang.toggle()">
         <mat-icon>language</mat-icon>
-        <!-- <span class="lang-label">{{ lang.lang() === 'en' ? 'ع' : 'EN' }}</span> -->
+      </button>
+
+      <!-- Notifications -->
+      <button
+        mat-icon-button
+        class="icon-btn"
+        [matTooltip]="'notifications.title' | transloco"
+        (click)="openNotifications()">
+        <mat-icon
+          [matBadge]="notif.unreadCount() || null"
+          matBadgeColor="accent"
+          matBadgeSize="small"
+          matBadgePosition="above after">
+          {{ notif.unreadCount() > 0 ? 'notifications' : 'notifications_none' }}
+        </mat-icon>
       </button>
 
       <div class="divider-vertical"></div>
-
-      <!-- Profile info -->
-      <!-- <div class="profile-btn">
-        <div class="avatar">A</div>
-        <div class="profile-info">
-          <span class="profile-name">{{ 'nav.adminUser' | transloco }}</span>
-          <span class="profile-role accent-text">Admin</span>
-        </div>
-      </div> -->
 
       <!-- Logout button -->
       <button mat-stroked-button class="logout-btn" [matTooltip]="'nav.signOut' | transloco" (click)="logout()">

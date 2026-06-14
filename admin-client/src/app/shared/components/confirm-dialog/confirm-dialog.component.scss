@@ -106,6 +106,8 @@
   color: var(--text-secondary) !important;
   border-color: var(--border-color) !important;
   border-radius: 6px !important;
+  padding: 0 20px !important;
+  height: 36px !important;
 
   &:hover {
     color: var(--text-primary) !important;
@@ -120,11 +122,17 @@
   letter-spacing: 1px !important;
   font-family: var(--font-primary) !important;
   border-radius: 6px !important;
-  gap: 4px;
-  display: flex;
-  align-items: center;
+  padding: 0 20px !important;
+  height: 36px !important;
+  gap: 8px !important;
+  display: flex !important;
+  align-items: center !important;
 
   mat-icon {
+    /* Material MDC sets directional margins on icons inside buttons.
+       Those margins collide with flex gap in RTL — reset them here
+       and let gap be the single source of spacing. */
+    margin: 0 !important;
     font-size: 0.95rem;
     width: 0.95rem;
     height: 0.95rem;
@@ -151,7 +159,7 @@
 
   &.confirm-info {
     background-color: var(--accent) !important;
-    color: #0A0A0A !important;
+    color: var(--accent-text) !important;
 
     &:hover {
       background-color: var(--accent-dark) !important;
