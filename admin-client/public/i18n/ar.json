@@ -111,6 +111,18 @@
     "payments": "لا توجد مدفوعات أخيرة",
     "users":    "لا يوجد مستخدمون أخيرون"
   },
+  "notifications": {
+    "title":       "الإشعارات",
+    "markAllRead": "تحديد الكل كمقروء",
+    "empty":       "لا توجد إشعارات جديدة",
+    "error":       "فشل تحميل الإشعارات"
+  },
+  "time": {
+    "just_now":    "الآن",
+    "minutes_ago": "منذ {{ mins }} د",
+    "hours_ago":   "منذ {{ hrs }} س",
+    "days_ago":    "منذ {{ days }} ي"
+  },
   "confirm": {
     "logout": {
       "title":      "تسجيل الخروج",
