@@ -11,25 +11,29 @@ const getNotificationRoute = (type, metadata, role) => {
     case 'WORKOUT_LOG_SUBMITTED':
     case 'NUTRITION_LOG_SUBMITTED':
     case 'LOG_UPDATED_BY_CLIENT':
-    case 'ADHERENCE_SCORE_SUBMITTED':
       return isCoach ? '/coach/dashboard/check-ins' : null;
+
+    case 'ADHERENCE_SCORE_SUBMITTED':
+      return isCoach ? '/coach/dashboard/check-ins' : '/dashboard/overview';
 
     case 'WORKOUT_PLAN_ASSIGNED':
     case 'PLAN_UPDATED':
     case 'PLAN_DELETED':
     case 'PLAN_REMINDER':
-      return isCoach ? '/coach/dashboard/workouts' : '/dashboard';
+      return isCoach ? '/coach/dashboard/workouts' : '/dashboard/workouts';
 
     case 'NUTRITION_PLAN_ASSIGNED':
-      return isCoach ? '/coach/dashboard/nutrition' : '/dashboard';
+      return isCoach ? '/coach/dashboard/nutrition' : '/dashboard/nutrition';
 
     case 'COACH_LINK_REQUEST':
       return isCoach ? '/coach/dashboard/clients' : null;
 
     case 'COACH_ASSIGNED':
     case 'CLIENT_UNLINKED':
+      return isCustomer ? '/dashboard/overview' : null;
+
     case 'CLIENT_PROFILE_UPDATED':
-      return isCustomer ? '/dashboard' : null;
+      return isCustomer ? '/dashboard/profile' : null;
 
     default:
       return null;

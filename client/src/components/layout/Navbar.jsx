@@ -187,7 +187,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
           </Tooltip>
 
           {/* Notifications */}
-          <NotificationPanel t={t} iconBtnSx={iconBtnSx} />
+          <NotificationPanel iconBtnSx={iconBtnSx} />
 
           <Divider orientation="vertical" flexItem sx={{ mx: 0.5, opacity: 0.1 }} />
 
