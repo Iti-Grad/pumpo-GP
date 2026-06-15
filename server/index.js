@@ -118,18 +118,9 @@ const startServer = async () => {
   app.use('/api/v1/knowledge', knowledgeRouter);
   app.use('/api/v1/scores', scoreRouter);
   app.use('/api/v1/admin', adminRouter);
+  app.use('/api/v1/notifications', notificationRouter);
   app.use('/api/v1/community', communityRouter);
   app.use('/api/v1/connections', connectionRouter);
-  app.use('/api/v1/notifications', notificationRouter);
-
-  // GraphQL Endpoint
-  app.use(
-    '/graphql',
-    express.json(),
-    expressMiddleware(server, {
-      context: async ({ req, res }) => ({ req, res, t: req.t }),
-    })
-  );
 
   // Health Check
   app.get('/health', (req, res) => {

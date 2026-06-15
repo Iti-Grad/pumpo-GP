@@ -2,13 +2,10 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Auth/Login.jsx';
 import Register from './pages/Auth/Register.jsx';
-<<<<<<< HEAD
 import MainLayout from './components/layout/MainLayout.jsx';
 import Community from './pages/Community';
 import Connections from './pages/Connections';
 import { Box } from '@mui/material';
-=======
->>>>>>> 8d27fcc545ca9c93d266f8619140ccc958bf5ff2
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
@@ -77,8 +74,16 @@ function App() {
               <CustomerDashboard />
             </ProtectedRoute>
           }
-<<<<<<< HEAD
-        />
+        >
+          <Route index element={<Navigate to="overview" />} />
+          <Route path="overview" element={<CustomerOverview />} />
+          <Route path="workouts" element={<CustomerWorkouts />} />
+          <Route path="nutrition" element={<CustomerNutrition />} />
+          <Route path="progress" element={<CustomerProgress />} />
+          <Route path="analytics" element={<CustomerAnalytics />} />
+          <Route path="profile" element={<CustomerProfile />} />
+          <Route path="checkin" element={<CustomerCheckIn />} />
+        </Route>
         <Route
           path="/community"
           element={
@@ -95,19 +100,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-=======
-        >
-          <Route index element={<Navigate to="overview" />} />
-          <Route path="overview" element={<CustomerOverview />} />
-          <Route path="workouts" element={<CustomerWorkouts />} />
-          <Route path="nutrition" element={<CustomerNutrition />} />
-          <Route path="progress" element={<CustomerProgress />} />
-          <Route path="analytics" element={<CustomerAnalytics />} />
-          <Route path="profile" element={<CustomerProfile />} />
-          <Route path="checkin" element={<CustomerCheckIn />} />
-        </Route>
->>>>>>> 8d27fcc545ca9c93d266f8619140ccc958bf5ff2
-
         {/* fallback */}
         <Route path="*" element={<NotFound />} />
       </Routes>

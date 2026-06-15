@@ -62,22 +62,10 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
             return next();
         }
 
-<<<<<<< HEAD
-        // Logs only: coachId may also be stored directly on the log document
-        if (modelName === "WorkoutLog" || modelName === "NutritionLog") {
-            if (resource.coachId?.toString() === user._id.toString()) {
-                return next();
-            }
-            const ownerProfile = await Profile.findOne({ userId: resource.userId });
-            if (ownerProfile?.coachId?.toString() === user._id.toString()) {
-                return next();
-            }
-=======
         // Option B: Fallback - check if the owner's profile assigns this coach
         const ownerProfile = await Profile.findOne({ userId: ownerUserId });
         if (ownerProfile?.coachId?.toString() === user._id.toString()) {
             return next();
->>>>>>> 8d27fcc545ca9c93d266f8619140ccc958bf5ff2
         }
 
         throw new ApiError(403, "This customer is not assigned to you");
