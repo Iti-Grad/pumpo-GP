@@ -40,20 +40,30 @@ const createWorkoutLog = asyncHandler(async (req, res) => {
         overallNotes
     });
 
-    // Notify Coach
-    if (coachId) {
-        const ownerUser = await User.findById(finalUserId);
-        const displayName = ownerProfile?.fullName || ownerUser?.username || "Client";
-        const workoutName = exercises?.[0]?.exerciseName || "Session";
-        const content = exercises?.length > 1 
-            ? `${displayName} completed a workout: ${workoutName} and ${exercises.length - 1} more.`
-            : `${displayName} completed a workout: ${workoutName}.`;
-
-        await NotificationService.notifyCoach(
-            coachId,
+    // Notify based on who created the log
+    if (req.user.role === "Customer") {
+        if (coachId) {
+            const displayName = ownerProfile?.fullName || req.user.username || "Client";
+            const workoutName = exercises?.[0]?.exerciseName || "Session";
+            await NotificationService.sendNotification(
+                coachId,
+                finalUserId,
+                'WORKOUT_LOG_SUBMITTED',
+                'Workout Log Submitted',
+                `${displayName} submitted today's workout log.`,
+                { workoutLogId: log._id }
+            );
+        }
+    } else {
+        const coachProfile = await Profile.findOne({ userId: req.user._id });
+        const coachName = coachProfile?.fullName || req.user.username || "Mohamed";
+        await NotificationService.sendNotification(
             finalUserId,
-            'WORKOUT_LOG_SUBMITTED',
-            content
+            req.user._id,
+            'WORKOUT_PLAN_ASSIGNED',
+            'Workout Plan Assigned',
+            `Coach ${coachName} assigned a new workout plan.`,
+            { workoutPlanId: log._id, coachId: req.user._id, customerId: finalUserId }
         );
     }
 
@@ -103,6 +113,31 @@ const getWorkoutLogById = asyncHandler(async (req, res) => {
 const updateWorkoutLog = asyncHandler(async (req, res) => {
     const id = req.params.id || req.query.id;
     const updatedLog = await WorkoutService.updateWorkoutLog(id, req.body);
+
+    // Notify Customer if Coach/Admin updates the workout plan
+    if (req.user.role !== "Customer") {
+        await NotificationService.sendNotification(
+            updatedLog.userId,
+            req.user._id,
+            'PLAN_UPDATED',
+            'Plan Updated',
+            'Your plan has been updated.',
+            { planId: id, planType: 'workout' }
+        );
+    } else if (req.user.role === "Customer" && updatedLog.coachId) {
+        // Notify Coach if Customer updates their logged workout
+        const customerProfile = await Profile.findOne({ userId: req.user._id });
+        const displayName = customerProfile?.fullName || req.user.username || "Client";
+        await NotificationService.sendNotification(
+            updatedLog.coachId,
+            req.user._id,
+            'LOG_UPDATED_BY_CLIENT',
+            'Workout Log Updated',
+            `${displayName} updated their workout log.`,
+            { workoutLogId: id }
+        ).catch(err => console.error("Client workout log update notification failed:", err.message));
+    }
+
     return res.status(200).json(new ApiResponse(200, updatedLog, "Updated"));
 });
 
@@ -111,7 +146,20 @@ const updateWorkoutLog = asyncHandler(async (req, res) => {
  */
 const deleteWorkoutLog = asyncHandler(async (req, res) => {
     const id = req.params.id || req.query.id;
-    await WorkoutService.deleteWorkoutLog(id);
+    const deletedLog = await WorkoutService.deleteWorkoutLog(id);
+
+    // Notify Customer if Coach/Admin deleted a plan
+    if (req.user.role !== "Customer") {
+        await NotificationService.sendNotification(
+            deletedLog.userId,
+            req.user._id,
+            'PLAN_DELETED',
+            'Plan Deleted',
+            'Your assigned plan has been deleted by your coach.',
+            { planId: id, planType: 'workout' }
+        );
+    }
+
     return res.status(200).json(new ApiResponse(200, {}, "Deleted"));
 });
 

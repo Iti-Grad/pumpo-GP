@@ -42,9 +42,25 @@ const markAllNotificationsAsRead = asyncHandler(async (req, res) => {
         new ApiResponse(200, result, "All notifications marked as read")
     );
 });
+const test_notify_diff_addmins = asyncHandler(async (req, res) => {
+    const result = await NotificationService.sendNotification(
+        req.user._id, // recipientId (Admin A)
+        req.user._id, // senderId (must be a valid User ObjectId)
+        "USER_REGISTERED", // type
+        "Private Admin Test", // title
+        "Only Admin A should receive this", // message
+        {} // metadata
+    );
+
+    return res.status(200).json(
+        new ApiResponse(200, result, "Notification sent successfully")
+    );
+});
+
 
 export {
     getNotifications,
     markNotificationAsRead,
-    markAllNotificationsAsRead
+    markAllNotificationsAsRead,
+    test_notify_diff_addmins
 };

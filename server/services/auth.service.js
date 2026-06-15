@@ -1,6 +1,7 @@
 import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { NotificationService } from "./notification.service.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { sendEmail } from "./email.service.js";
@@ -63,6 +64,16 @@ class AuthService {
         if (!createdUser) {
             throw new ApiError(500, "Something went wrong while registering the user");
         }
+
+        // Trigger USER_REGISTERED Notification to Admins
+        await NotificationService.sendNotification(
+            "admins",
+            user._id,
+            "USER_REGISTERED",
+            "New User Registration",
+            `${fullName || username} joined the platform.`,
+            { userId: user._id, role: user.role }
+        );
 
         // Send verification email
         try {
