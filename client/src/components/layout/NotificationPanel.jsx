@@ -26,8 +26,8 @@ const formatRelativeTime = (dateString) => {
   return new Date(dateString).toLocaleDateString();
 };
 
-export default function NotificationPanel({ t, iconBtnSx }) {
-  const { isRTL } = useLanguage();
+export default function NotificationPanel({ iconBtnSx }) {
+  const { t, isRTL } = useLanguage();
   const {
     anchorEl, open, user,
     notifications, unreadCount, isLoading, error,
@@ -138,10 +138,10 @@ function LoadingSkeleton() {
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       {[0, 1, 2].map((i) => (
         <Box key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-          <Skeleton variant="circular" width={32} height={32} sx={{ flexShrink: 0, bgcolor: 'rgba(255,255,255,0.06)' }} />
+          <Skeleton variant="circular" width={32} height={32} sx={{ flexShrink: 0 }} />
           <Box sx={{ flex: 1 }}>
-            <Skeleton variant="text" width="80%" height={14} sx={{ bgcolor: 'rgba(255,255,255,0.06)' }} />
-            <Skeleton variant="text" width="50%" height={12} sx={{ bgcolor: 'rgba(255,255,255,0.04)', mt: 0.5 }} />
+            <Skeleton variant="text" width="80%" height={14} />
+            <Skeleton variant="text" width="50%" height={12} sx={{ mt: 0.5 }} />
           </Box>
         </Box>
       ))}
@@ -178,19 +178,16 @@ function NotifItem({ notif, onClick }) {
         gap: 1.5,
         p: 2,
         cursor: 'pointer',
-        transition: 'background-color 0.2s ease, border-color 0.2s ease',
+        transition: 'all 0.2s ease',
         borderBottom: (theme) =>
           `1px solid ${theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.06)'}`,
-        borderLeft: isUnread ? '3px solid #C6F135' : '3px solid transparent',
-        bgcolor: (theme) =>
-          isUnread
-            ? theme.palette.mode === 'dark' ? 'rgba(198,241,53,0.07)' : 'rgba(139,180,0,0.12)'
-            : 'transparent',
+        borderInlineStart: isUnread ? '3px solid #C6F135' : '3px solid transparent',
+        bgcolor: isUnread ? 'rgba(198,241,53,0.06)' : 'transparent',
+        color: isUnread ? 'text.primary' : 'text.secondary',
         '&:hover': {
-          bgcolor: (theme) =>
-            isUnread
-              ? theme.palette.mode === 'dark' ? 'rgba(198,241,53,0.13)' : 'rgba(139,180,0,0.2)'
-              : theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)',
+          bgcolor: isUnread ? 'rgba(198,241,53,0.10)' : 'rgba(198,241,53,0.04)',
+          borderInlineStartColor: '#C6F135',
+          color: 'text.primary',
         },
       }}
     >
@@ -214,7 +211,7 @@ function NotifItem({ notif, onClick }) {
           sx={{
             fontSize: '0.78rem',
             fontWeight: isUnread ? 700 : 500,
-            color: isUnread ? 'text.primary' : 'text.secondary',
+            color: 'inherit',
             lineHeight: 1.3,
             fontFamily: '"Cairo", sans-serif',
           }}

@@ -100,14 +100,9 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
 
         {/* ─── Left: Hamburger + Breadcrumb ─── */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <IconButton
-            color="inherit"
-            onClick={onMenuClick}
-            sx={{ ...iconBtnSx, display: { md: 'none' } }}
-          >
+          <IconButton color="inherit" onClick={onMenuClick} sx={{ ...iconBtnSx, display: { md: 'none' } }}>
             <MenuIcon sx={{ fontSize: '1.1rem' }} />
           </IconButton>
-
           <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
             <Typography
               variant="caption"
@@ -192,7 +187,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
           </Tooltip>
 
           {/* Notifications */}
-          <NotificationPanel t={t} iconBtnSx={iconBtnSx} />
+          <NotificationPanel iconBtnSx={iconBtnSx} />
 
           <Divider orientation="vertical" flexItem sx={{ mx: 0.5, opacity: 0.1 }} />
 

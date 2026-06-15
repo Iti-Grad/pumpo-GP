@@ -2,9 +2,6 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Auth/Login.jsx';
 import Register from './pages/Auth/Register.jsx';
-import MainLayout from './components/layout/MainLayout.jsx';
-import Community from './pages/Community';
-import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
@@ -20,6 +17,16 @@ import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
 import Unauthorized from './pages/Unauthorized.jsx';
 import NotFound from './pages/NotFound.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
+import Community from './pages/Community';
+import CustomerDashboard from './pages/CustomerDashboard/index.jsx';
+import CustomerOverview from './pages/CustomerDashboard/CustomerOverview.jsx';
+import CustomerWorkouts from './pages/CustomerDashboard/CustomerWorkouts.jsx';
+import CustomerNutrition from './pages/CustomerDashboard/CustomerNutrition.jsx';
+import CustomerProgress from './pages/CustomerDashboard/CustomerProgress.jsx';
+import CustomerAnalytics from './pages/CustomerDashboard/CustomerAnalytics.jsx';
+import CustomerProfile from './pages/CustomerDashboard/CustomerProfile.jsx';
+import CustomerCheckIn from './pages/CustomerDashboard/CustomerCheckIn.jsx';
+
 
 function App() {
   return (
@@ -34,6 +41,7 @@ function App() {
         <Route path="/verify-email/:token" element={<VerifyEmail />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
+        <Route path="/community" element={<Community />} />
 
         {/* coach protected routes */}
         <Route
@@ -59,16 +67,19 @@ function App() {
           path="/dashboard"
           element={
             <ProtectedRoute allowedRoles={['Customer']}>
-              <MainLayout>
-                <Box sx={{ p: 3 }}>
-                  <h2 style={{ color: 'var(--mui-palette-primary-main)' }}>Dashboard</h2>
-                  <p>Welcome to your Pumpo dashboard.</p>
-                </Box>
-              </MainLayout>
+              <CustomerDashboard />
             </ProtectedRoute>
           }
-        />
-        <Route path="/community" element={<Community />} />
+        >
+          <Route index element={<Navigate to="overview" />} />
+          <Route path="overview" element={<CustomerOverview />} />
+          <Route path="workouts" element={<CustomerWorkouts />} />
+          <Route path="nutrition" element={<CustomerNutrition />} />
+          <Route path="progress" element={<CustomerProgress />} />
+          <Route path="analytics" element={<CustomerAnalytics />} />
+          <Route path="profile" element={<CustomerProfile />} />
+          <Route path="checkin" element={<CustomerCheckIn />} />
+        </Route>
 
         {/* fallback */}
         <Route path="*" element={<NotFound />} />
