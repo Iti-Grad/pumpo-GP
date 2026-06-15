@@ -11,9 +11,10 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Admin bypasses all role checks
+  // Admin belongs in the Angular admin app, not here
   if (role === 'Admin') {
-    return children;
+    window.location.href = import.meta.env.VITE_ADMIN_URL || 'http://localhost:4200';
+    return null;
   }
 
   // role not allowed → redirect to unauthorized

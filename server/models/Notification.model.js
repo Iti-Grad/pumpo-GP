@@ -6,10 +6,30 @@ const notificationSchema = new Schema({
     senderId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     type: { 
         type: String, 
-        enum: ['PAYMENT_RECEIVED', 'WORKOUT_COMPLETED', 'NEW_MESSAGE', 'CHECKIN_SUBMITTED', 'NUTRITION_LOG_SUBMITTED', 'WORKOUT_LOG_SUBMITTED'],
+        enum: [
+            'USER_REGISTERED', 
+            'PAYMENT_SUCCESS', 
+            'COACH_LINK_REQUEST', 
+            'COACH_ASSIGNED', 
+            'WORKOUT_PLAN_ASSIGNED', 
+            'NUTRITION_PLAN_ASSIGNED', 
+            'PLAN_UPDATED', 
+            'WORKOUT_LOG_SUBMITTED', 
+            'NUTRITION_LOG_SUBMITTED', 
+            'ADHERENCE_SCORE_SUBMITTED', 
+            'PLAN_REMINDER',
+            'USER_RESTRICTED',
+            'USER_DEACTIVATED',
+            'CLIENT_UNLINKED',
+            'CLIENT_PROFILE_UPDATED',
+            'LOG_UPDATED_BY_CLIENT',
+            'PLAN_DELETED'
+        ],
         required: true 
     },
-    content: { type: String, required: true },
+    title: { type: String, required: true },
+    message: { type: String, required: true },
+    metadata: { type: Schema.Types.Mixed, default: {} },
     isRead: { type: Boolean, default: false }
 }, { timestamps: true });
 

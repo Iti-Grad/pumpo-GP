@@ -1,8 +1,10 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { NutritionService } from "../services/nutrition.service.js";
+import { NotificationService } from "../services/notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import { User } from "../models/User.model.js";
+import { Profile } from "../models/Profile.model.js";
 
 /**
  * @description Create a new nutrition log
@@ -16,20 +18,46 @@ const createNutritionLog = asyncHandler(async (req, res) => {
     let finalUserId = req.user._id;
     if (req.user.role !== "Customer" && targetUserId) {
         if (req.user.role === "Coach") {
-            const customer = await User.findOne({ _id: targetUserId, coachId: req.user._id });
-            if (!customer) throw new ApiError(403, "Cannot log for a customer not assigned to you");
+            const customerProfile = await Profile.findOne({ userId: targetUserId, coachId: req.user._id });
+            if (!customerProfile) throw new ApiError(403, "Cannot log for a customer not assigned to you");
         }
         finalUserId = targetUserId;
     }
 
-    const owner = await User.findById(finalUserId);
-    const coachId = owner?.coachId || null;
+    const ownerProfile = await Profile.findOne({ userId: finalUserId });
+    const coachId = ownerProfile?.coachId || null;
 
     const log = await NutritionService.createNutritionLog({
         ...req.body,
         userId: finalUserId,
         coachId
     });
+
+    // Notify based on who created the log
+    if (req.user.role === "Customer") {
+        if (coachId) {
+            const displayName = ownerProfile?.fullName || req.user.username || "Client";
+            await NotificationService.sendNotification(
+                coachId,
+                finalUserId,
+                'NUTRITION_LOG_SUBMITTED',
+                'Nutrition Log Submitted',
+                `${displayName} submitted today's nutrition log.`,
+                { nutritionLogId: log._id }
+            );
+        }
+    } else {
+        const coachProfile = await Profile.findOne({ userId: req.user._id });
+        const coachName = coachProfile?.fullName || req.user.username || "Mohamed";
+        await NotificationService.sendNotification(
+            finalUserId,
+            req.user._id,
+            'NUTRITION_PLAN_ASSIGNED',
+            'Nutrition Plan Assigned',
+            `Coach ${coachName} assigned a new nutrition plan.`,
+            { nutritionPlanId: log._id, coachId: req.user._id, customerId: finalUserId }
+        );
+    }
 
     return res.status(201).json(
         new ApiResponse(201, log, "Nutrition log created successfully")
@@ -74,6 +102,31 @@ const getNutritionLogById = asyncHandler(async (req, res) => {
  */
 const updateNutritionLog = asyncHandler(async (req, res) => {
     const updatedLog = await NutritionService.updateNutritionLog(req.params.id, req.body);
+
+    // Notify Customer if Coach/Admin updates the nutrition plan
+    if (req.user.role !== "Customer") {
+        await NotificationService.sendNotification(
+            updatedLog.userId,
+            req.user._id,
+            'PLAN_UPDATED',
+            'Plan Updated',
+            'Your plan has been updated.',
+            { planId: req.params.id, planType: 'nutrition' }
+        );
+    } else if (req.user.role === "Customer" && updatedLog.coachId) {
+        // Notify Coach if Customer updates their logged nutrition details
+        const customerProfile = await Profile.findOne({ userId: req.user._id });
+        const displayName = customerProfile?.fullName || req.user.username || "Client";
+        await NotificationService.sendNotification(
+            updatedLog.coachId,
+            req.user._id,
+            'LOG_UPDATED_BY_CLIENT',
+            'Nutrition Log Updated',
+            `${displayName} updated their nutrition log.`,
+            { nutritionLogId: req.params.id }
+        ).catch(err => console.error("Client nutrition log update notification failed:", err.message));
+    }
+
     return res.status(200).json(
         new ApiResponse(200, updatedLog, "Nutrition log updated successfully")
     );
@@ -83,7 +136,20 @@ const updateNutritionLog = asyncHandler(async (req, res) => {
  * @description Delete log (Permission handled by checkOwnership middleware)
  */
 const deleteNutritionLog = asyncHandler(async (req, res) => {
-    await NutritionService.deleteNutritionLog(req.params.id);
+    const deletedLog = await NutritionService.deleteNutritionLog(req.params.id);
+
+    // Notify Customer if Coach/Admin deleted a plan
+    if (req.user.role !== "Customer") {
+        await NotificationService.sendNotification(
+            deletedLog.userId,
+            req.user._id,
+            'PLAN_DELETED',
+            'Plan Deleted',
+            'Your assigned plan has been deleted by your coach.',
+            { planId: req.params.id, planType: 'nutrition' }
+        );
+    }
+
     return res.status(200).json(
         new ApiResponse(200, {}, "Nutrition log deleted successfully")
     );

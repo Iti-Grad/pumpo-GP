@@ -6,13 +6,16 @@ import './i18n/config';
 import App from './App.jsx';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProviderCustom } from './context/ThemeContext';
+import { ConfirmDialogProvider } from './context/ConfirmDialogContext';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProviderCustom>
         <LanguageProvider>
-          <App />
+          <ConfirmDialogProvider>
+            <App />
+          </ConfirmDialogProvider>
         </LanguageProvider>
       </ThemeProviderCustom>
     </BrowserRouter>

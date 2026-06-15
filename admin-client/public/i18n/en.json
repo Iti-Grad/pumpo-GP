@@ -1,0 +1,148 @@
+{
+  "nav": {
+    "administration": "ADMINISTRATION",
+    "overview":  "Overview",
+    "users":     "Users",
+    "coaches":   "Coaches",
+    "payments":  "Payments",
+    "analytics": "Analytics",
+    "signOut":   "Sign Out",
+    "adminUser": "Admin User"
+  },
+  "common": {
+    "retry":   "Retry",
+    "cancel":  "Cancel",
+    "confirm": "Confirm",
+    "viewAll": "View all →",
+    "noData":  "No data found",
+    "search":  "Search..."
+  },
+  "overview": {
+    "title":         "PLATFORM OVERVIEW",
+    "subtitle":      "Real-time statistics and recent activity across the platform",
+    "totalRevenue":  "TOTAL REVENUE",
+    "totalUsers":    "TOTAL USERS",
+    "activeCoaches": "ACTIVE COACHES",
+    "activeAthletes":"ACTIVE ATHLETES",
+    "recentPayments":"RECENT PAYMENTS",
+    "recentUsers":   "RECENT USERS"
+  },
+  "users": {
+    "title":             "USER MANAGEMENT",
+    "subtitle":          "Manage platform users — restrict, unrestrict, or soft-delete accounts",
+    "searchPlaceholder": "Search by name, email or username...",
+    "roleFilter":        "Role",
+    "noUsers":           "No users found",
+    "columns": {
+      "user":    "USER",
+      "role":    "ROLE",
+      "status":  "STATUS",
+      "coach":   "COACH",
+      "joined":  "JOINED"
+    },
+    "restrict": {
+      "title":       "RESTRICT USER",
+      "description": "Enter a reason for restricting",
+      "reasonLabel": "Restriction reason",
+      "placeholder": "e.g. Violation of terms of service"
+    },
+    "toast": {
+      "restricted":   "restricted",
+      "unrestricted": "unrestricted",
+      "deleted":      "deleted"
+    }
+  },
+  "coaches": {
+    "title":             "COACH MANAGEMENT",
+    "subtitle":          "Monitor coaches — client counts, revenue generated, and adherence scores",
+    "searchPlaceholder": "Search by name, email or username...",
+    "noCoaches":         "No coaches found",
+    "columns": {
+      "coach":     "COACH",
+      "status":    "STATUS",
+      "clients":   "CLIENTS",
+      "revenue":   "REVENUE",
+      "adherence": "ADHERENCE",
+      "joined":    "JOINED"
+    },
+    "toast": {
+      "restricted":   "restricted",
+      "unrestricted": "unrestricted",
+      "deleted":      "deleted"
+    }
+  },
+  "payments": {
+    "title":    "PAYMENTS",
+    "subtitle": "Full transaction ledger across the platform",
+    "noPayments": "No payments found",
+    "statusFilter": "Status",
+    "columns": {
+      "user":   "USER",
+      "coach":  "COACH",
+      "amount": "AMOUNT",
+      "status": "STATUS",
+      "date":   "DATE"
+    }
+  },
+  "status": {
+    "active":      "Active",
+    "restricted":  "Restricted",
+    "deleted":     "Deleted"
+  },
+  "role": {
+    "all":      "All",
+    "customer": "Customer",
+    "coach":    "Coach",
+    "admin":    "Admin"
+  },
+  "paymentStatus": {
+    "all":       "All",
+    "completed": "Completed",
+    "pending":   "Pending",
+    "failed":    "Failed",
+    "refunded":  "Refunded"
+  },
+  "actions": {
+    "restrict":   "Restrict",
+    "unrestrict": "Unrestrict",
+    "delete":     "Soft delete"
+  },
+  "noData": {
+    "payments": "No recent payments",
+    "users":    "No recent users"
+  },
+  "notifications": {
+    "title":       "Notifications",
+    "markAllRead": "Mark all as read",
+    "empty":       "No new notifications",
+    "error":       "Failed to load notifications"
+  },
+  "time": {
+    "just_now":    "Just now",
+    "minutes_ago": "{{ mins }}m ago",
+    "hours_ago":   "{{ hrs }}h ago",
+    "days_ago":    "{{ days }}d ago"
+  },
+  "confirm": {
+    "logout": {
+      "title":      "SIGN OUT",
+      "message":    "Are you sure you want to sign out? You'll be redirected to the login page.",
+      "confirmBtn": "Sign Out"
+    },
+    "delete": {
+      "title":      "SOFT DELETE",
+      "message":    "This will deactivate the account. The user won't be able to log in.",
+      "confirmBtn": "Delete"
+    },
+    "restrict": {
+      "title":      "RESTRICT USER",
+      "message":    "This will block the user's access to the platform.",
+      "confirmBtn": "Restrict"
+    },
+    "unrestrict": {
+      "title":      "UNRESTRICT USER",
+      "message":    "This will restore the user's access to the platform.",
+      "confirmBtn": "Unrestrict"
+    }
+  }
+}

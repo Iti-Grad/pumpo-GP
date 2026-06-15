@@ -1,80 +1,118 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { User } from "../models/User.model.js";
-import Payment from "../models/Payment.model.js";
-
+import { AdminService } from "../services/admin.service.js";
 
 /**
- * @description Get Admin Dashboard Summary
+ * @description Dashboard summary stats + recent activity
  * @route GET /api/v1/admin/summary
  */
 const getAdminSummary = asyncHandler(async (req, res) => {
-    const [
-        totalUsers,
-        totalCoaches,
-        totalCustomers,
-        totalRevenue,
-        recentPayments,
-        recentUsers
-    ] = await Promise.all([
-        User.countDocuments(),
-        User.countDocuments({ role: "Coach" }),
-        User.countDocuments({ role: "Customer" }),
-        Payment.aggregate([
-            { $match: { status: "completed" } },
-            { $group: { _id: null, total: { $sum: "$amount" } } }
-        ]),
-        Payment.find().sort({ createdAt: -1 }).limit(5).populate("userId", "fullName email"),
-        User.find().sort({ createdAt: -1 }).limit(5).select("fullName email role createdAt")
-    ]);
-
-    return res.status(200).json(
-        new ApiResponse(200, {
-            stats: {
-                totalUsers,
-                totalCoaches,
-                totalCustomers,
-                totalRevenue: totalRevenue[0]?.total || 0,
-            },
-            recentActivity: {
-                payments: recentPayments,
-                users: recentUsers
-            }
-        }, "Admin summary retrieved successfully")
-    );
+    const data = await AdminService.getSummary();
+    return res.status(200).json(new ApiResponse(200, data, "Admin summary retrieved successfully"));
 });
 
 /**
- * @description Get All Payments (Admin View)
+ * @description Get all users with pagination and filters
+ * @route GET /api/v1/admin/users
+ * @query page, limit, role, search
+ */
+const getAllUsers = asyncHandler(async (req, res) => {
+    const { page, limit, role, search } = req.query;
+    const data = await AdminService.getAllUsers({ page, limit, role, search });
+    return res.status(200).json(new ApiResponse(200, data, "Users retrieved successfully"));
+});
+
+/**
+ * @description Get a single user's full details
+ * @route GET /api/v1/admin/users/:id
+ */
+const getUserById = asyncHandler(async (req, res) => {
+    const user = await AdminService.getUserById(req.params.id);
+    return res.status(200).json(new ApiResponse(200, user, "User details retrieved successfully"));
+});
+
+/**
+ * @description Update user status (soft delete, restrict, unrestrict)
+ * @route PATCH /api/v1/admin/users/:id/status
+ */
+const updateUserStatus = asyncHandler(async (req, res) => {
+    const { isDeleted, isRestricted, restrictionReason } = req.body;
+    const user = await AdminService.updateUserStatus(req.params.id, { isDeleted, isRestricted, restrictionReason }, req.user._id);
+    return res.status(200).json(new ApiResponse(200, user, "User status updated successfully"));
+});
+
+/**
+ * @description Get all payments with pagination and optional status filter
  * @route GET /api/v1/admin/payments
+ * @query page, limit, status
  */
 const getAllPayments = asyncHandler(async (req, res) => {
-    const { page = 1, limit = 10, status } = req.query;
-    const filter = status ? { status } : {};
+    const { page, limit, status } = req.query;
+    const data = await AdminService.getAllPayments({ page, limit, status });
+    return res.status(200).json(new ApiResponse(200, data, "Payments retrieved successfully"));
+});
 
-    const payments = await Payment.find(filter)
-        .sort({ createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .populate("userId", "fullName email")
-        .populate("coachId", "fullName email");
+/**
+ * @description Get all coaches with client count and revenue stats
+ * @route GET /api/v1/admin/coaches
+ * @query page, limit, search
+ */
+const getAllCoaches = asyncHandler(async (req, res) => {
+    const { page, limit, search } = req.query;
+    const data = await AdminService.getAllCoaches({ page, limit, search });
+    return res.status(200).json(new ApiResponse(200, data, "Coaches retrieved successfully"));
+});
 
-    const total = await Payment.countDocuments(filter);
+/**
+ * @description Get full coach profile with stats
+ * @route GET /api/v1/admin/coaches/:id
+ */
+const getCoachById = asyncHandler(async (req, res) => {
+    const coach = await AdminService.getCoachById(req.params.id);
+    return res.status(200).json(new ApiResponse(200, coach, "Coach details retrieved successfully"));
+});
 
-    return res.status(200).json(
-        new ApiResponse(200, {
-            payments,
-            pagination: {
-                total,
-                page: Number(page),
-                limit: Number(limit),
-                pages: Math.ceil(total / limit)
-            }
-        }, "All payments retrieved")
-    );
+/**
+ * @description Update coach status (restrict/unrestrict/soft delete)
+ * @route PATCH /api/v1/admin/coaches/:id/status
+ */
+const updateCoachStatus = asyncHandler(async (req, res) => {
+    const { isDeleted, isRestricted, restrictionReason } = req.body;
+    const coach = await AdminService.updateCoachStatus(req.params.id, { isDeleted, isRestricted, restrictionReason }, req.user._id);
+    return res.status(200).json(new ApiResponse(200, coach, "Coach status updated successfully"));
+});
+
+/**
+ * @description Revenue analytics grouped by period
+ * @route GET /api/v1/admin/revenue-stats
+ * @query period (daily | weekly | monthly)
+ */
+const getRevenueStats = asyncHandler(async (req, res) => {
+    const { period } = req.query;
+    const data = await AdminService.getRevenueStats(period);
+    return res.status(200).json(new ApiResponse(200, data, "Revenue stats retrieved successfully"));
+});
+
+/**
+ * @description User registration growth grouped by period
+ * @route GET /api/v1/admin/user-growth
+ * @query period (daily | weekly | monthly)
+ */
+const getUserGrowthStats = asyncHandler(async (req, res) => {
+    const { period } = req.query;
+    const data = await AdminService.getUserGrowthStats(period);
+    return res.status(200).json(new ApiResponse(200, data, "User growth stats retrieved successfully"));
 });
 
 export {
     getAdminSummary,
-    getAllPayments
+    getAllUsers,
+    getUserById,
+    updateUserStatus,
+    getAllPayments,
+    getAllCoaches,
+    getCoachById,
+    updateCoachStatus,
+    getRevenueStats,
+    getUserGrowthStats
 };

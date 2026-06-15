@@ -1,5 +1,7 @@
 import { User } from "../models/User.model.js";
+import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { NotificationService } from "./notification.service.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { sendEmail } from "./email.service.js";
@@ -43,21 +45,35 @@ class AuthService {
         const hashedToken = crypto.createHash("sha256").update(verificationToken).digest("hex");
 
         const user = await User.create({
-            fullName,
             email,
             username,
             password,
-            phoneNumber,
             role: role || "Customer",
             emailVerificationToken: hashedToken,
             emailVerificationExpiry: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
         });
 
-        const createdUser = await User.findById(user._id).select("-password -refreshToken");
+        await Profile.create({
+            userId: user._id,
+            fullName: fullName || username,
+            phoneNumber
+        });
+
+        const createdUser = await User.findById(user._id).select("-password -refreshToken").populate("profile");
 
         if (!createdUser) {
             throw new ApiError(500, "Something went wrong while registering the user");
         }
+
+        // Trigger USER_REGISTERED Notification to Admins
+        await NotificationService.sendNotification(
+            "admins",
+            user._id,
+            "USER_REGISTERED",
+            "New User Registration",
+            `${fullName || username} joined the platform.`,
+            { userId: user._id, role: user.role }
+        );
 
         // Send verification email
         try {
@@ -145,7 +161,7 @@ class AuthService {
                 { username: username || "" },
                 { phoneNumber: phoneNumber || "" }
             ]
-        });
+        }).select("+isDeleted");
 
         if (!user) {
             throw new ApiError(404, "User does not exist");
@@ -168,7 +184,7 @@ class AuthService {
 
         const { accessToken, refreshToken } = await this.generateAccessAndRefreshTokens(user._id);
 
-        const loggedInUser = await User.findById(user._id).select("-password -refreshToken");
+        const loggedInUser = await User.findById(user._id).select("-password -refreshToken").populate("profile");
 
         return { user: loggedInUser, accessToken, refreshToken };
     }
@@ -200,10 +216,18 @@ class AuthService {
                 process.env.REFRESH_TOKEN_SECRET
             );
 
-            const user = await User.findById(decodedToken?._id);
+            const user = await User.findById(decodedToken?._id).select("+isDeleted");
 
             if (!user) {
                 throw new ApiError(401, "Invalid refresh token");
+            }
+
+            if (user.isDeleted) {
+                throw new ApiError(403, "This account has been deactivated");
+            }
+
+            if (user.isRestricted) {
+                throw new ApiError(403, `This account is restricted. Reason: ${user.restrictionReason || "Violation of Terms"}`);
             }
 
             if (oldRefreshToken !== user?.refreshToken) {
