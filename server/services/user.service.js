@@ -1,39 +1,41 @@
 import { User } from "../models/User.model.js";
+import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { NotificationService } from "./notification.service.js";
 
 class UserService {
     static async updateProfile(userId, updateData) {
-        const user = await User.findByIdAndUpdate(
-            userId,
+        await Profile.findOneAndUpdate(
+            { userId },
             {
                 $set: {
                     fullName: updateData.fullName,
                     phoneNumber: updateData.phoneNumber
                 }
             },
-            { new: true, runValidators: true }
-        ).select("-password -refreshToken");
+            { new: true, runValidators: true, upsert: true }
+        );
 
-        return user;
+        return await User.findById(userId).populate("profile");
     }
 
     static async updateAddress(userId, addressData) {
-        const user = await User.findById(userId);
-        if (!user) throw new ApiError(404, "User not found");
+        const profile = await Profile.findOne({ userId });
+        if (!profile) throw new ApiError(404, "Profile not found");
 
         if (addressData._id) {
-            const index = user.addresses.findIndex(addr => addr._id.toString() === addressData._id);
+            const index = profile.addresses.findIndex(addr => addr._id.toString() === addressData._id);
             if (index === -1) throw new ApiError(404, "Address not found");
-            user.addresses[index] = { ...user.addresses[index].toObject(), ...addressData };
+            profile.addresses[index] = { ...profile.addresses[index].toObject(), ...addressData };
         } else {
             if (addressData.isDefault) {
-                user.addresses.forEach(addr => addr.isDefault = false);
+                profile.addresses.forEach(addr => addr.isDefault = false);
             }
-            user.addresses.push(addressData);
+            profile.addresses.push(addressData);
         }
 
-        await user.save();
-        return user.addresses;
+        await profile.save();
+        return profile.addresses;
     }
 
     /**
@@ -47,9 +49,24 @@ class UserService {
         const coach = await User.findOne({ _id: coachId, role: "Coach" });
         if (!coach) throw new ApiError(404, "Coach not found");
 
-        user.coachId = coachId;
-        await user.save({ validateBeforeSave: false });
-        return user;
+        const customerProfile = await Profile.findOneAndUpdate(
+            { userId },
+            { $set: { coachId } },
+            { upsert: true, new: true }
+        );
+
+        // Notify Coach
+        const displayName = customerProfile?.fullName || user.username || "Client";
+        await NotificationService.sendNotification(
+            coachId,
+            userId,
+            'COACH_LINK_REQUEST',
+            'Coaching Request',
+            `${displayName} requested coaching.`,
+            { customerId: userId }
+        );
+
+        return await User.findById(userId).populate("profile");
     }
 }
 

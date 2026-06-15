@@ -2,6 +2,10 @@ import dns from 'dns';
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 import express from 'express';
+import { ApolloServer } from '@apollo/server';
+import { expressMiddleware } from '@apollo/server/express4';
+import { createServer } from 'http';
+import { initSocket } from './config/socket.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
@@ -16,6 +20,7 @@ import i18n from './i18n.js';
 import { connectDB } from './config/db.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import { sanitizeMiddleware } from "./middleware/security.middleware.js";
+import { startScheduler } from './utils/scheduler.js';
 
 // Route imports
 import authRouter from './routes/user/auth.routes.js';
@@ -30,13 +35,14 @@ import scoreRouter from './routes/fitness/score.routes.js';
 import adminRouter from './routes/admin/admin.routes.js';
 import communityRouter from './routes/community/community.routes.js';
 import connectionRouter from './routes/connections/connection.routes.js';
+import notificationRouter from './routes/notification.routes.js';
 
 dotenv.config();
 
 const startServer = async () => {
   const app = express();
   // Global Middleware - Must be early to capture raw body for Stripe
-  app.use(express.json({ 
+  app.use(express.json({
     limit: '16kb',
     verify: (req, res, buf) => {
       // Check both url and originalUrl to be safe
@@ -77,11 +83,12 @@ const startServer = async () => {
   configurePassport();
   app.use(sanitizeMiddleware);
 
-  // Rate Limiting
+  // Rate Limiting (skip in development to avoid hitting limits during testing)
   const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // Limit each IP to 100 requests per windowMs
+    windowMs: 15 * 60 * 1000,
+    max: 100,
     message: 'Too many requests from this IP, please try again after 15 minutes',
+    skip: () => process.env.NODE_ENV !== 'production',
   });
   app.use('/api', limiter);
 
@@ -113,6 +120,16 @@ const startServer = async () => {
   app.use('/api/v1/admin', adminRouter);
   app.use('/api/v1/community', communityRouter);
   app.use('/api/v1/connections', connectionRouter);
+  app.use('/api/v1/notifications', notificationRouter);
+
+  // GraphQL Endpoint
+  app.use(
+    '/graphql',
+    express.json(),
+    expressMiddleware(server, {
+      context: async ({ req, res }) => ({ req, res, t: req.t }),
+    })
+  );
 
   // Health Check
   app.get('/health', (req, res) => {
@@ -129,7 +146,14 @@ const startServer = async () => {
   // 5. Error Handling
   app.use(errorHandler);
 
-  app.listen(PORT, () => {
+  // Initialize unified HTTP server to support both Express and Socket.IO
+  const httpServer = createServer(app);
+  initSocket(httpServer);
+
+  // Start the background scheduler
+  startScheduler();
+
+  httpServer.listen(PORT, () => {
     console.log(`🚀 Server ready at http://localhost:${PORT}`);
   });
 };

@@ -31,9 +31,16 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
     // 1. ADMIN: Full Access
     if (user.role === "Admin") return next();
 
+    // Determine the owner user ID of the resource
+    const ownerUserId = modelName === "User" ? resource._id : resource.userId;
+
+    if (!ownerUserId) {
+        throw new ApiError(403, "Resource ownership could not be determined");
+    }
+
     // 2. CUSTOMER: Must be the owner
     if (user.role === "Customer") {
-        if (resource.userId.toString() !== user._id.toString()) {
+        if (ownerUserId.toString() !== user._id.toString()) {
             throw new ApiError(403, "You do not own this resource");
         }
         return next();
@@ -55,6 +62,7 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
             return next();
         }
 
+<<<<<<< HEAD
         // Logs only: coachId may also be stored directly on the log document
         if (modelName === "WorkoutLog" || modelName === "NutritionLog") {
             if (resource.coachId?.toString() === user._id.toString()) {
@@ -64,6 +72,12 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
             if (ownerProfile?.coachId?.toString() === user._id.toString()) {
                 return next();
             }
+=======
+        // Option B: Fallback - check if the owner's profile assigns this coach
+        const ownerProfile = await Profile.findOne({ userId: ownerUserId });
+        if (ownerProfile?.coachId?.toString() === user._id.toString()) {
+            return next();
+>>>>>>> 8d27fcc545ca9c93d266f8619140ccc958bf5ff2
         }
 
         throw new ApiError(403, "This customer is not assigned to you");

@@ -1,0 +1,26 @@
+<div class="confirm-dialog">
+
+  <!-- Top accent stripe -->
+  <div class="dialog-stripe" [class]="'stripe-' + type"></div>
+
+  <!-- Icon -->
+  <div class="dialog-icon" [class]="'icon-' + type">
+    <mat-icon>{{ resolvedIcon }}</mat-icon>
+  </div>
+
+  <!-- Text -->
+  <h2 class="dialog-title">{{ data.title }}</h2>
+  <p class="dialog-message">{{ data.message }}</p>
+
+  <!-- Actions -->
+  <div class="dialog-actions">
+    <button mat-stroked-button class="cancel-btn" (click)="cancel()">
+      {{ data.cancelText ?? ('common.cancel' | transloco) }}
+    </button>
+    <button mat-flat-button class="confirm-btn" [class]="'confirm-' + type" (click)="confirm()">
+      <mat-icon>{{ resolvedIcon }}</mat-icon>
+      {{ data.confirmText ?? ('common.confirm' | transloco) }}
+    </button>
+  </div>
+
+</div>

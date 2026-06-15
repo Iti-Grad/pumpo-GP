@@ -4,14 +4,34 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import { useLanguage } from '../../context/LanguageContext';
 import { useThemeMode } from '../../context/ThemeContext';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useUser, useToken } from '../../store/auth/authSelectors';
+import useNotificationStore from '../../store/coach/notifications/notificationStore';
 
-export default function MainLayout({ children, role = 'coach' }) {
+export default function MainLayout({ children, role }) {
   const { isRTL, lang, setLang } = useLanguage();
   const { mode, toggleTheme } = useThemeMode();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [isSidebarOpen, setIsSidebarOpen] = useState(!isMobile);
+  const user = useUser();
+  const token = useToken();
+
+  const connectSocket = useNotificationStore((state) => state.connectSocket);
+  const disconnectSocket = useNotificationStore((state) => state.disconnectSocket);
+  const fetchNotifications = useNotificationStore((state) => state.fetchNotifications);
+
+  useEffect(() => {
+    if (user && token) {
+      connectSocket(token);
+      fetchNotifications();
+    }
+    return () => {
+      disconnectSocket();
+    };
+  }, [user, token, connectSocket, disconnectSocket, fetchNotifications]);
+
+  const activeRole = role || (user?.role === 'Customer' ? 'customer' : 'coach');
 
   const handleToggleLang = () => {
     setLang(lang === 'en' ? 'ar' : 'en');
@@ -28,7 +48,7 @@ export default function MainLayout({ children, role = 'coach' }) {
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         isMobile={isMobile}
-        role={role}
+        role={activeRole}
       />
 
       <Box sx={{
