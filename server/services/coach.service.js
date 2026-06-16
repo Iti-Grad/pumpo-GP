@@ -46,7 +46,7 @@ class CoachService {
             page, 
             limit, 
             select: "-password -refreshToken", 
-            populate: { path: "profile", select: "fullName phoneNumber avatar coachId addresses" },
+            populate: { path: "profile", select: "fullName phone avatar coachId addresses" },
             sort: "username" 
         });
     }
@@ -76,7 +76,7 @@ class CoachService {
                     height: updateData.height,
                     gender: updateData.gender,
                     medicalConditions: updateData.medicalConditions,
-                    goals: updateData.goals
+                    fitnessGoal: updateData.fitnessGoal
                 } 
             },
             { new: true, runValidators: true }
@@ -151,15 +151,25 @@ class CoachService {
      * @description Submit or update a weekly adherence score
      */
     static async submitAdherenceScore(coachId, data) {
-        const { userId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = data;
+        const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, feedback } = data;
 
         // Verify assignment
         const customerProfile = await Profile.findOne({ userId, coachId });
         if (!customerProfile) throw new ApiError(403, "Cannot score a customer not assigned to you");
 
+        const adherenceScore = Math.round((workoutAdherence + nutritionAdherence) / 2);
+
         const score = await AdherenceScore.findOneAndUpdate(
             { userId, coachId, weekStartDate },
-            { $set: { workoutAdherence, nutritionAdherence, aiFeedback } },
+            { 
+                $set: { 
+                    checkInId,
+                    workoutAdherence, 
+                    nutritionAdherence, 
+                    adherenceScore,
+                    feedback 
+                } 
+            },
             { upsert: true, new: true, runValidators: true }
         );
 

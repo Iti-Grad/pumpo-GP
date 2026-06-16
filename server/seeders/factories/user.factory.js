@@ -6,7 +6,7 @@ export const createUserFactory = (overrides = {}) => {
         email: faker.internet.email().toLowerCase(),
         username: faker.internet.username().toLowerCase(),
         password: "password123", // Will be hashed by pre-save hook
-        phoneNumber: faker.phone.number(),
+        phone: faker.phone.number(),
         role: "Customer",
         isEmailVerified: true,
         // Fitness Fields
@@ -21,7 +21,7 @@ export const createUserFactory = (overrides = {}) => {
             "Lower back pain", 
             "High blood pressure (controlled)"
         ]),
-        goals: faker.helpers.arrayElement([
+        fitnessGoal: faker.helpers.arrayElement([
             "Weight Loss", 
             "Muscle Gain", 
             "General Fitness", 

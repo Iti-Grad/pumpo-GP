@@ -2,8 +2,8 @@ import mongoose, { Schema } from "mongoose";
 import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
 const paymentSchema = new Schema({
-    userId: { type: Schema.Types.ObjectId, ref: "User" },
-    coachId: { type: Schema.Types.ObjectId, ref: "User" },
+    userId: { type: Schema.Types.ObjectId, ref: "User", index: true },
+    coachId: { type: Schema.Types.ObjectId, ref: "User", index: true },
     amount: { type: Number, required: true },
     paymentMethod: { type: String },
     status: { type: String, default: "pending" },

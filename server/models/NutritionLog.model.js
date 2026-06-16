@@ -23,6 +23,8 @@ const nutritionLogSchema = new Schema({
     }
 }, { timestamps: true });
 
+nutritionLogSchema.index({ userId: 1, date: -1 });
+
 applyGlobalTransform(nutritionLogSchema);
 
 nutritionLogSchema.plugin(mongoosePaginate);
