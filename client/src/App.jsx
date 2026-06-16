@@ -2,6 +2,10 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Auth/Login.jsx';
 import Register from './pages/Auth/Register.jsx';
+import MainLayout from './components/layout/MainLayout.jsx';
+import Community from './pages/Community';
+import Connections from './pages/Connections';
+import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
@@ -17,7 +21,6 @@ import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
 import Unauthorized from './pages/Unauthorized.jsx';
 import NotFound from './pages/NotFound.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
-import Community from './pages/Community';
 import CustomerDashboard from './pages/CustomerDashboard/index.jsx';
 import CustomerOverview from './pages/CustomerDashboard/CustomerOverview.jsx';
 import CustomerWorkouts from './pages/CustomerDashboard/CustomerWorkouts.jsx';
@@ -80,7 +83,22 @@ function App() {
           <Route path="profile" element={<CustomerProfile />} />
           <Route path="checkin" element={<CustomerCheckIn />} />
         </Route>
-
+        <Route
+          path="/community"
+          element={
+            <ProtectedRoute allowedRoles={['Customer', 'Coach', 'Admin']}>
+              <Community />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/connections"
+          element={
+            <ProtectedRoute allowedRoles={['Customer', 'Coach', 'Admin']}>
+              <Connections />
+            </ProtectedRoute>
+          }
+        />
         {/* fallback */}
         <Route path="*" element={<NotFound />} />
       </Routes>

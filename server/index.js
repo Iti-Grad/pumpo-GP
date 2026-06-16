@@ -1,6 +1,7 @@
+import dns from 'dns';
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 import express from 'express';
-import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@apollo/server/express4';
 import { createServer } from 'http';
 import { initSocket } from './config/socket.js';
 import cors from 'cors';
@@ -30,6 +31,8 @@ import coachRouter from './routes/coach/coach.routes.js';
 import knowledgeRouter from './routes/fitness/knowledge.routes.js';
 import scoreRouter from './routes/fitness/score.routes.js';
 import adminRouter from './routes/admin/admin.routes.js';
+import communityRouter from './routes/community/community.routes.js';
+import connectionRouter from './routes/connections/connection.routes.js';
 import notificationRouter from './routes/notification.routes.js';
 
 dotenv.config();
@@ -37,7 +40,7 @@ dotenv.config();
 const startServer = async () => {
   const app = express();
   // Global Middleware - Must be early to capture raw body for Stripe
-  app.use(express.json({ 
+  app.use(express.json({
     limit: '16kb',
     verify: (req, res, buf) => {
       // Check both url and originalUrl to be safe
@@ -87,23 +90,7 @@ const startServer = async () => {
   });
   app.use('/api', limiter);
 
-  // 2. Apollo Server Setup
-  const server = new ApolloServer({
-    typeDefs: `#graphql
-      type Query {
-        hello: String
-      }
-    `,
-    resolvers: {
-      Query: {
-        hello: () => 'Hello from Pumpo API!',
-      },
-    },
-  });
-
-  await server.start();
-
-  // 3. Routes
+  // 2. Routes
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', userRouter);
 
@@ -130,15 +117,8 @@ const startServer = async () => {
   app.use('/api/v1/scores', scoreRouter);
   app.use('/api/v1/admin', adminRouter);
   app.use('/api/v1/notifications', notificationRouter);
-
-  // GraphQL Endpoint
-  app.use(
-    '/graphql',
-    express.json(),
-    expressMiddleware(server, {
-      context: async ({ req, res }) => ({ req, res, t: req.t }),
-    })
-  );
+  app.use('/api/v1/community', communityRouter);
+  app.use('/api/v1/connections', connectionRouter);
 
   // Health Check
   app.get('/health', (req, res) => {
@@ -158,13 +138,12 @@ const startServer = async () => {
   // Initialize unified HTTP server to support both Express and Socket.IO
   const httpServer = createServer(app);
   initSocket(httpServer);
-  
+
   // Start the background scheduler
   startScheduler();
 
   httpServer.listen(PORT, () => {
     console.log(`🚀 Server ready at http://localhost:${PORT}`);
-    console.log(`📊 GraphQL Playground: http://localhost:${PORT}/graphql`);
   });
 };
 

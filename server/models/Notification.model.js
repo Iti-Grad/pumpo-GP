@@ -23,7 +23,9 @@ const notificationSchema = new Schema({
             'CLIENT_UNLINKED',
             'CLIENT_PROFILE_UPDATED',
             'LOG_UPDATED_BY_CLIENT',
-            'PLAN_DELETED'
+            'PLAN_DELETED',
+            'CONNECTION_REQUEST',
+            'CONNECTION_ACCEPTED'
         ],
         required: true 
     },
