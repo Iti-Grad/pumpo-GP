@@ -35,6 +35,10 @@ const getNotificationRoute = (type, metadata, role) => {
     case 'CLIENT_PROFILE_UPDATED':
       return isCustomer ? '/dashboard/profile' : null;
 
+    case 'CONNECTION_REQUEST':
+    case 'CONNECTION_ACCEPTED':
+      return '/community';
+
     default:
       return null;
   }

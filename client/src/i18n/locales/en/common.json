@@ -504,8 +504,29 @@
     "create_post": {
       "placeholder": "Share your progress...",
       "photo": "Photo",
-      "emoji": "Emoji",
-      "post": "POST"
+      "post": "POST",
+      "visibility_public": "Public — click to make private",
+      "visibility_private": "Private — click to make public",
+      "image_too_large": "Image must be under 5 MB"
+    },
+    "feed": {
+      "empty": "No posts yet. Be the first to post!",
+      "load_more": "Load more"
+    },
+    "comments": {
+      "placeholder": "Write a comment…",
+      "no_comments": "No comments yet",
+      "failed_add": "Failed to add comment",
+      "failed_delete": "Failed to delete comment"
+    },
+    "posts": {
+      "delete": "Delete",
+      "toast_deleting": "Deleting…",
+      "toast_deleted": "Post deleted",
+      "toast_delete_failed": "Failed to delete post",
+      "toast_posting": "Posting…",
+      "toast_posted": "Posted!",
+      "toast_post_failed": "Failed to post"
     },
     "coaching_widget": {
       "title": "COACHING INSIGHT",
@@ -528,10 +549,12 @@
         "challenge1_desc": "Run 30k this month",
         "challenge2_name": "Vertical Velocity",
         "challenge2_desc": "Climb 1km total"
-      }
+      },
+      "view_all": "View All Challenges"
     },
-    "posts": {
+    "posts_feed": {
       "minutes_ago": "Minutes Ago",
+      "pro_badge": "PRO",
       "post1": {
         "name": "Marcus Chen",
         "time": "5",
@@ -542,6 +565,42 @@
         "time": "20",
         "text": "Never underestimate the power of mobility. Today's active recovery focused on hips and thoracic spine opening. Ready for the heavy loads tomorrow."
       }
+    }
+  },
+  "connections": {
+    "title": "Connections",
+    "tabs": {
+      "my_connections": "My Connections",
+      "pending": "Pending",
+      "sent": "Sent"
+    },
+    "empty": {
+      "connections": "No connections yet. Connect with people from the feed!",
+      "pending": "No pending requests.",
+      "sent": "No sent requests."
+    },
+    "actions": {
+      "connect": "Connect",
+      "pending": "Pending",
+      "request_sent": "Request Sent",
+      "accept": "Accept",
+      "reject": "Reject",
+      "connected": "Connected",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "action_failed": "Action failed"
+    },
+    "notifications": {
+      "request_title": "Connection Request",
+      "request_msg": "sent you a connection request",
+      "accepted_title": "Connection Accepted",
+      "accepted_msg": "accepted your connection request"
+    },
+    "cancel_dialog": {
+      "title": "Cancel Request?",
+      "message": "Do you want to withdraw this connection request?",
+      "keep": "Keep",
+      "confirm": "Cancel Request"
     }
   }
 }

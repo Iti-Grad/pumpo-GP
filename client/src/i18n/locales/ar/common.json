@@ -219,9 +219,29 @@
     "create_post": {
       "placeholder": "شارك تقدمك...",
       "photo": "صورة",
-      "stats": "إحصائيات",
-      "emoji": "إيموجي",
-      "post": "نشر"
+      "post": "نشر",
+      "visibility_public": "عام — انقر للتحويل إلى خاص",
+      "visibility_private": "خاص — انقر للتحويل إلى عام",
+      "image_too_large": "يجب أن تكون الصورة أقل من 5 ميغابايت"
+    },
+    "feed": {
+      "empty": "لا توجد منشورات بعد. كن أول من ينشر!",
+      "load_more": "تحميل المزيد"
+    },
+    "comments": {
+      "placeholder": "اكتب تعليقاً...",
+      "no_comments": "لا توجد تعليقات بعد",
+      "failed_add": "فشل إضافة التعليق",
+      "failed_delete": "فشل حذف التعليق"
+    },
+    "posts": {
+      "delete": "حذف",
+      "toast_deleting": "جاري الحذف...",
+      "toast_deleted": "تم حذف المنشور",
+      "toast_delete_failed": "فشل حذف المنشور",
+      "toast_posting": "جاري النشر...",
+      "toast_posted": "تم النشر!",
+      "toast_post_failed": "فشل النشر"
     },
     "coaching_widget": {
       "title": "نصيحة التدريب",
@@ -248,7 +268,7 @@
       },
       "view_all": "عرض جميع التحديات"
     },
-    "posts": {
+    "posts_feed": {
       "minutes_ago": "دقائق مضت",
       "pro_badge": "رياضي محترف",
       "post1": {
@@ -261,6 +281,42 @@
         "time": "20",
         "text": "لا تستهين أبداً بقوة المرونة. جلسة التعافي الفعّال اليوم ركّزت على فتح الوركين والعمود الفقري الصدري. جاهزة للأثقال الكبيرة غداً."
       }
+    }
+  },
+  "connections": {
+    "title": "الاتصالات",
+    "tabs": {
+      "my_connections": "اتصالاتي",
+      "pending": "قيد الانتظار",
+      "sent": "المُرسَلة"
+    },
+    "empty": {
+      "connections": "لا توجد اتصالات بعد. تواصل مع الأشخاص من التغذية!",
+      "pending": "لا توجد طلبات معلقة.",
+      "sent": "لا توجد طلبات مُرسَلة."
+    },
+    "actions": {
+      "connect": "تواصل",
+      "pending": "قيد الانتظار",
+      "request_sent": "تم إرسال الطلب",
+      "accept": "قبول",
+      "reject": "رفض",
+      "connected": "متواصل",
+      "remove": "إزالة",
+      "cancel": "إلغاء",
+      "action_failed": "فشل الإجراء"
+    },
+    "notifications": {
+      "request_title": "طلب تواصل",
+      "request_msg": "أرسل إليك طلب تواصل",
+      "accepted_title": "تم قبول طلب التواصل",
+      "accepted_msg": "قبل طلب تواصلك"
+    },
+    "cancel_dialog": {
+      "title": "إلغاء الطلب؟",
+      "message": "هل تريد سحب طلب التواصل هذا؟",
+      "keep": "إبقاء",
+      "confirm": "إلغاء الطلب"
     }
   }
 }
