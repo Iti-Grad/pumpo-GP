@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Button, Chip, Box } from '@mui/material';
+import {
+    Button, Chip, Box,
+    Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions
+} from '@mui/material';
 import PersonAddAlt1Icon from '@mui/icons-material/PersonAddAlt1';
 import CheckIcon from '@mui/icons-material/Check';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
@@ -10,12 +13,14 @@ import toast from 'react-hot-toast';
 
 export default function ConnectionButton({ targetUserId }) {
     const [busy, setBusy] = useState(false);
-    const { t } = useLanguage();
+    const [cancelOpen, setCancelOpen] = useState(false);
+    const { t, isRTL } = useLanguage();
+    const iconRTL = isRTL ? { '& .MuiButton-startIcon': { marginLeft: '8px', marginRight: '-2px' } } : {};
     const currentUser = useUser();
     const status = useConnectionStatus(targetUserId);
-    const { sendRequest, acceptRequest, rejectRequest, removeConnection } = useConnectionActions();
+    const { sendRequest, acceptRequest, rejectRequest, cancelSentRequest, removeConnection } = useConnectionActions();
 
-    if (!targetUserId || targetUserId === currentUser?._id) return null;
+    if (!targetUserId || targetUserId?.toString() === currentUser?._id?.toString()) return null;
 
     const handle = async (action) => {
         setBusy(true);
@@ -28,6 +33,11 @@ export default function ConnectionButton({ targetUserId }) {
         }
     };
 
+    const handleCancelConfirm = async () => {
+        setCancelOpen(false);
+        await handle(() => cancelSentRequest(targetUserId));
+    };
+
     if (status === 'none') {
         return (
             <Button
@@ -36,7 +46,7 @@ export default function ConnectionButton({ targetUserId }) {
                 startIcon={<PersonAddAlt1Icon sx={{ fontSize: '13px !important' }} />}
                 disabled={busy}
                 onClick={() => handle(() => sendRequest(targetUserId))}
-                sx={{ fontSize: 10, px: 1, py: 0.25, borderRadius: 2, height: 24, minWidth: 0 }}
+                sx={{ fontSize: 10, px: 1, py: 0.25, borderRadius: 2, height: 24, minWidth: 0, ...iconRTL }}
             >
                 {t('connections.actions.connect')}
             </Button>
@@ -45,12 +55,58 @@ export default function ConnectionButton({ targetUserId }) {
 
     if (status === 'pending_sent') {
         return (
-            <Chip
-                icon={<HourglassEmptyIcon sx={{ fontSize: '12px !important' }} />}
-                label={t('connections.actions.pending')}
-                size="small"
-                sx={{ fontSize: 10, height: 24, bgcolor: 'action.hover', cursor: 'default' }}
-            />
+            <>
+                <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<HourglassEmptyIcon sx={{ fontSize: '12px !important' }} />}
+                    disabled={busy}
+                    onClick={() => setCancelOpen(true)}
+                    sx={{
+                        fontSize: 10, px: 1, py: 0.25, borderRadius: 2, height: 24, minWidth: 0,
+                        borderColor: 'text.disabled', color: 'text.secondary',
+                        '&:hover': { borderColor: 'error.main', color: 'error.main', bgcolor: 'error.light' + '14' },
+                        ...iconRTL,
+                    }}
+                >
+                    {t('connections.actions.request_sent')}
+                </Button>
+
+                <Dialog
+                    open={cancelOpen}
+                    onClose={() => setCancelOpen(false)}
+                    PaperProps={{ sx: { borderRadius: 2, minWidth: 280 } }}
+                >
+                    <DialogTitle sx={{ fontSize: 15, fontWeight: 700, pb: 1 }}>
+                        {t('connections.cancel_dialog.title')}
+                    </DialogTitle>
+                    <DialogContent sx={{ pt: 0 }}>
+                        <DialogContentText sx={{ fontSize: 13 }}>
+                            {t('connections.cancel_dialog.message')}
+                        </DialogContentText>
+                    </DialogContent>
+                    <DialogActions sx={{ px: 2, pb: 2, gap: 1 }}>
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={() => setCancelOpen(false)}
+                            sx={{ fontSize: 12, borderRadius: 1.5 }}
+                        >
+                            {t('connections.cancel_dialog.keep')}
+                        </Button>
+                        <Button
+                            size="small"
+                            variant="contained"
+                            color="error"
+                            disabled={busy}
+                            onClick={handleCancelConfirm}
+                            sx={{ fontSize: 12, borderRadius: 1.5 }}
+                        >
+                            {t('connections.cancel_dialog.confirm')}
+                        </Button>
+                    </DialogActions>
+                </Dialog>
+            </>
         );
     }
 

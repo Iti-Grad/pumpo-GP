@@ -21,7 +21,6 @@ import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
 import Unauthorized from './pages/Unauthorized.jsx';
 import NotFound from './pages/NotFound.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
-import Community from './pages/Community';
 import CustomerDashboard from './pages/CustomerDashboard/index.jsx';
 import CustomerOverview from './pages/CustomerDashboard/CustomerOverview.jsx';
 import CustomerWorkouts from './pages/CustomerDashboard/CustomerWorkouts.jsx';

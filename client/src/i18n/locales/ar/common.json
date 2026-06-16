@@ -221,7 +221,8 @@
       "photo": "صورة",
       "post": "نشر",
       "visibility_public": "عام — انقر للتحويل إلى خاص",
-      "visibility_private": "خاص — انقر للتحويل إلى عام"
+      "visibility_private": "خاص — انقر للتحويل إلى عام",
+      "image_too_large": "يجب أن تكون الصورة أقل من 5 ميغابايت"
     },
     "feed": {
       "empty": "لا توجد منشورات بعد. كن أول من ينشر!",
@@ -297,12 +298,25 @@
     "actions": {
       "connect": "تواصل",
       "pending": "قيد الانتظار",
+      "request_sent": "تم إرسال الطلب",
       "accept": "قبول",
       "reject": "رفض",
       "connected": "متواصل",
       "remove": "إزالة",
       "cancel": "إلغاء",
       "action_failed": "فشل الإجراء"
+    },
+    "notifications": {
+      "request_title": "طلب تواصل",
+      "request_msg": "أرسل إليك طلب تواصل",
+      "accepted_title": "تم قبول طلب التواصل",
+      "accepted_msg": "قبل طلب تواصلك"
+    },
+    "cancel_dialog": {
+      "title": "إلغاء الطلب؟",
+      "message": "هل تريد سحب طلب التواصل هذا؟",
+      "keep": "إبقاء",
+      "confirm": "إلغاء الطلب"
     }
   }
 }

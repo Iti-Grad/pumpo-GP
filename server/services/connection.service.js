@@ -1,6 +1,7 @@
 import { Connection } from "../models/Connection.model.js";
 import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { NotificationService } from "./notification.service.js";
 
 async function enrichConnectionDoc(doc, requestingUserId) {
     const requestingStr = requestingUserId.toString();
@@ -45,6 +46,19 @@ class ConnectionService {
         }
 
         const connection = await Connection.create({ requesterId, receiverId });
+
+        // Notify the receiver about the incoming connection request
+        const senderProfile = await Profile.findOne({ userId: requesterId }).select("fullName").lean();
+        const senderName = senderProfile?.fullName || "Someone";
+        NotificationService.sendNotification(
+            receiverId,
+            requesterId,
+            "CONNECTION_REQUEST",
+            "Connection Request",
+            `${senderName} sent you a connection request`,
+            { requesterId: requesterId.toString() }
+        ).catch(err => console.warn("⚠️ Connection request notification failed:", err.message));
+
         return connection.toObject();
     }
 
@@ -56,6 +70,19 @@ class ConnectionService {
         ).lean();
 
         if (!connection) throw new ApiError(404, "Pending connection request not found");
+
+        // Notify the original requester that their request was accepted
+        const acceptorProfile = await Profile.findOne({ userId: receiverId }).select("fullName").lean();
+        const acceptorName = acceptorProfile?.fullName || "Someone";
+        NotificationService.sendNotification(
+            requesterId,
+            receiverId,
+            "CONNECTION_ACCEPTED",
+            "Connection Accepted",
+            `${acceptorName} accepted your connection request`,
+            { acceptorId: receiverId.toString() }
+        ).catch(err => console.warn("⚠️ Connection accepted notification failed:", err.message));
+
         return connection;
     }
 

@@ -2,8 +2,6 @@ import dns from 'dns';
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 import express from 'express';
-import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@apollo/server/express4';
 import { createServer } from 'http';
 import { initSocket } from './config/socket.js';
 import cors from 'cors';

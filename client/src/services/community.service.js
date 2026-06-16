@@ -4,8 +4,14 @@ import { API } from './auth.service';
 export const fetchPostsService = (page = 1, limit = 10) =>
     API.get('/community/posts', { params: { page, limit } });
 
-export const createPostService = (formData) =>
-    API.post('/community/posts', formData);
+export const createPostService = (body) => {
+    // Let the browser set Content-Type (with multipart boundary) for FormData;
+    // don't force application/json which would break the file upload.
+    const config = body instanceof FormData
+        ? { headers: { 'Content-Type': undefined } }
+        : {};
+    return API.post('/community/posts', body, config);
+};
 
 export const updatePostService = (id, data) =>
     API.patch(`/community/posts/${id}`, data);

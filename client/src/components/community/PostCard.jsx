@@ -32,7 +32,7 @@ export default function PostCard({ post }) {
   const proBg = getLimeAlpha(isDark, 0.12);
   const proColor = isDark ? '#4caf82' : '#1b6b3a';
 
-  const isOwner = post.author?._id === currentUser?._id;
+  const isOwner = post.author?._id?.toString() === currentUser?._id?.toString();
 
   const handleDelete = async () => {
     setMenuAnchor(null);

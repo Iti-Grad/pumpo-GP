@@ -506,7 +506,8 @@
       "photo": "Photo",
       "post": "POST",
       "visibility_public": "Public — click to make private",
-      "visibility_private": "Private — click to make public"
+      "visibility_private": "Private — click to make public",
+      "image_too_large": "Image must be under 5 MB"
     },
     "feed": {
       "empty": "No posts yet. Be the first to post!",
@@ -581,12 +582,25 @@
     "actions": {
       "connect": "Connect",
       "pending": "Pending",
+      "request_sent": "Request Sent",
       "accept": "Accept",
       "reject": "Reject",
       "connected": "Connected",
       "remove": "Remove",
       "cancel": "Cancel",
       "action_failed": "Action failed"
+    },
+    "notifications": {
+      "request_title": "Connection Request",
+      "request_msg": "sent you a connection request",
+      "accepted_title": "Connection Accepted",
+      "accepted_msg": "accepted your connection request"
+    },
+    "cancel_dialog": {
+      "title": "Cancel Request?",
+      "message": "Do you want to withdraw this connection request?",
+      "keep": "Keep",
+      "confirm": "Cancel Request"
     }
   }
 }
