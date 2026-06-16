@@ -34,6 +34,8 @@ import adminRouter from './routes/admin/admin.routes.js';
 import communityRouter from './routes/community/community.routes.js';
 import connectionRouter from './routes/connections/connection.routes.js';
 import notificationRouter from './routes/notification.routes.js';
+import progressRouter from './routes/fitness/progress.routes.js';
+import checkinRouter from './routes/fitness/checkin.routes.js';
 
 dotenv.config();
 
@@ -117,6 +119,8 @@ const startServer = async () => {
   app.use('/api/v1/scores', scoreRouter);
   app.use('/api/v1/admin', adminRouter);
   app.use('/api/v1/notifications', notificationRouter);
+  app.use('/api/v1/progress', progressRouter);
+  app.use('/api/v1/checkin', checkinRouter);
   app.use('/api/v1/community', communityRouter);
   app.use('/api/v1/connections', connectionRouter);
 

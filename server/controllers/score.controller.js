@@ -10,15 +10,19 @@ import { ApiError } from "../utils/ApiError.js";
  * @access Private (Coach/Admin)
  */
 const createScore = asyncHandler(async (req, res) => {
-    const { userId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = req.body;
+    const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, feedback } = req.body;
+
+    const adherenceScore = Math.round((workoutAdherence + nutritionAdherence) / 2);
 
     const score = await ScoreService.createScore({
         userId,
         coachId: req.user._id,
+        checkInId,
         weekStartDate,
         workoutAdherence,
         nutritionAdherence,
-        aiFeedback
+        adherenceScore,
+        feedback
     });
 
     return res.status(201).json(
@@ -58,7 +62,15 @@ const updateScore = asyncHandler(async (req, res) => {
         throw new ApiError(403, "Only the assigned coach can update this score");
     }
 
-    const updatedScore = await ScoreService.updateScore(req.params.id, req.body);
+    const { workoutAdherence, nutritionAdherence } = req.body;
+    let finalUpdate = { ...req.body };
+    if (workoutAdherence !== undefined || nutritionAdherence !== undefined) {
+        const wAd = workoutAdherence !== undefined ? workoutAdherence : score.workoutAdherence;
+        const nAd = nutritionAdherence !== undefined ? nutritionAdherence : score.nutritionAdherence;
+        finalUpdate.adherenceScore = Math.round((wAd + nAd) / 2);
+    }
+
+    const updatedScore = await ScoreService.updateScore(req.params.id, finalUpdate);
     return res.status(200).json(
         new ApiResponse(200, updatedScore, "Adherence score updated successfully")
     );

@@ -109,10 +109,16 @@ class StripeService {
                     { upsert: true, new: true }
                 );
 
-                // Assign the coach to the customer's profile
+                // Assign the coach and set subscription status on the customer's profile
                 await Profile.findOneAndUpdate(
                     { userId },
-                    { $set: { coachId } },
+                    { 
+                        $set: { 
+                            coachId,
+                            subscriptionStatus: "active",
+                            subscriptionPlan: "Premium Coaching"
+                        } 
+                    },
                     { upsert: true }
                 );
 

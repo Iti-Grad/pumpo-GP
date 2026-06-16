@@ -4,19 +4,19 @@ import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 const notificationSchema = new Schema({
     recipientId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     senderId: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    type: { 
-        type: String, 
+    type: {
+        type: String,
         enum: [
-            'USER_REGISTERED', 
-            'PAYMENT_SUCCESS', 
-            'COACH_LINK_REQUEST', 
-            'COACH_ASSIGNED', 
-            'WORKOUT_PLAN_ASSIGNED', 
-            'NUTRITION_PLAN_ASSIGNED', 
-            'PLAN_UPDATED', 
-            'WORKOUT_LOG_SUBMITTED', 
-            'NUTRITION_LOG_SUBMITTED', 
-            'ADHERENCE_SCORE_SUBMITTED', 
+            'USER_REGISTERED',
+            'PAYMENT_SUCCESS',
+            'COACH_LINK_REQUEST',
+            'COACH_ASSIGNED',
+            'WORKOUT_PLAN_ASSIGNED',
+            'NUTRITION_PLAN_ASSIGNED',
+            'PLAN_UPDATED',
+            'WORKOUT_LOG_SUBMITTED',
+            'NUTRITION_LOG_SUBMITTED',
+            'ADHERENCE_SCORE_SUBMITTED',
             'PLAN_REMINDER',
             'USER_RESTRICTED',
             'USER_DEACTIVATED',
@@ -24,10 +24,11 @@ const notificationSchema = new Schema({
             'CLIENT_PROFILE_UPDATED',
             'LOG_UPDATED_BY_CLIENT',
             'PLAN_DELETED',
+            'CHECKIN_SUBMITTED',
             'CONNECTION_REQUEST',
             'CONNECTION_ACCEPTED'
         ],
-        required: true 
+        required: true
     },
     title: { type: String, required: true },
     message: { type: String, required: true },

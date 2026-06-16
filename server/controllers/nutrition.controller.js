@@ -1,9 +1,9 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { NutritionService } from "../services/nutrition.service.js";
-import { NotificationService } from "../services/notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
-import { User } from "../models/User.model.js";
+import { NutritionService } from "../services/nutrition.service.js";
+import { NutritionPlanService } from "../services/nutritionPlan.service.js";
+import { NotificationService } from "../services/notification.service.js";
 import { Profile } from "../models/Profile.model.js";
 
 /**
@@ -14,7 +14,6 @@ import { Profile } from "../models/Profile.model.js";
 const createNutritionLog = asyncHandler(async (req, res) => {
     const { userId: targetUserId } = req.body;
 
-    // Ownership check for creation
     let finalUserId = req.user._id;
     if (req.user.role !== "Customer" && targetUserId) {
         if (req.user.role === "Coach") {
@@ -33,7 +32,6 @@ const createNutritionLog = asyncHandler(async (req, res) => {
         coachId
     });
 
-    // Notify based on who created the log
     if (req.user.role === "Customer") {
         if (coachId) {
             const displayName = ownerProfile?.fullName || req.user.username || "Client";
@@ -46,17 +44,6 @@ const createNutritionLog = asyncHandler(async (req, res) => {
                 { nutritionLogId: log._id }
             );
         }
-    } else {
-        const coachProfile = await Profile.findOne({ userId: req.user._id });
-        const coachName = coachProfile?.fullName || req.user.username || "Mohamed";
-        await NotificationService.sendNotification(
-            finalUserId,
-            req.user._id,
-            'NUTRITION_PLAN_ASSIGNED',
-            'Nutrition Plan Assigned',
-            `Coach ${coachName} assigned a new nutrition plan.`,
-            { nutritionPlanId: log._id, coachId: req.user._id, customerId: finalUserId }
-        );
     }
 
     return res.status(201).json(
@@ -87,9 +74,6 @@ const getNutritionLogs = asyncHandler(async (req, res) => {
     );
 });
 
-/**
- * @description Get log by ID (Permission handled by checkOwnership middleware)
- */
 const getNutritionLogById = asyncHandler(async (req, res) => {
     const log = await NutritionService.getNutritionLogById(req.params.id);
     return res.status(200).json(
@@ -97,24 +81,10 @@ const getNutritionLogById = asyncHandler(async (req, res) => {
     );
 });
 
-/**
- * @description Update log (Permission handled by checkOwnership middleware)
- */
 const updateNutritionLog = asyncHandler(async (req, res) => {
     const updatedLog = await NutritionService.updateNutritionLog(req.params.id, req.body);
 
-    // Notify Customer if Coach/Admin updates the nutrition plan
-    if (req.user.role !== "Customer") {
-        await NotificationService.sendNotification(
-            updatedLog.userId,
-            req.user._id,
-            'PLAN_UPDATED',
-            'Plan Updated',
-            'Your plan has been updated.',
-            { planId: req.params.id, planType: 'nutrition' }
-        );
-    } else if (req.user.role === "Customer" && updatedLog.coachId) {
-        // Notify Coach if Customer updates their logged nutrition details
+    if (req.user.role === "Customer" && updatedLog.coachId) {
         const customerProfile = await Profile.findOne({ userId: req.user._id });
         const displayName = customerProfile?.fullName || req.user.username || "Client";
         await NotificationService.sendNotification(
@@ -132,27 +102,111 @@ const updateNutritionLog = asyncHandler(async (req, res) => {
     );
 });
 
-/**
- * @description Delete log (Permission handled by checkOwnership middleware)
- */
 const deleteNutritionLog = asyncHandler(async (req, res) => {
-    const deletedLog = await NutritionService.deleteNutritionLog(req.params.id);
-
-    // Notify Customer if Coach/Admin deleted a plan
-    if (req.user.role !== "Customer") {
-        await NotificationService.sendNotification(
-            deletedLog.userId,
-            req.user._id,
-            'PLAN_DELETED',
-            'Plan Deleted',
-            'Your assigned plan has been deleted by your coach.',
-            { planId: req.params.id, planType: 'nutrition' }
-        );
-    }
-
+    await NutritionService.deleteNutritionLog(req.params.id);
     return res.status(200).json(
         new ApiResponse(200, {}, "Nutrition log deleted successfully")
     );
+});
+
+// ─── Nutrition Plans Handlers ───
+
+/**
+ * @description Create a nutrition plan (Coach/Admin only)
+ * @route POST /api/v1/nutrition/plans
+ */
+const createNutritionPlan = asyncHandler(async (req, res) => {
+    const { customerId, title, description, targetCalories, targetProtein, targetCarbs, targetFats, targetWater, meals, startDate, endDate } = req.body;
+
+    if (req.user.role === "Coach") {
+        const customerProfile = await Profile.findOne({ userId: customerId, coachId: req.user._id });
+        if (!customerProfile) throw new ApiError(403, "Cannot assign plan to a customer not linked to you");
+    }
+
+    const plan = await NutritionPlanService.createPlan({
+        coachId: req.user._id,
+        customerId,
+        title,
+        description,
+        targetCalories,
+        targetProtein,
+        targetCarbs,
+        targetFats,
+        targetWater,
+        meals,
+        startDate,
+        endDate
+    });
+
+    const coachProfile = await Profile.findOne({ userId: req.user._id });
+    const coachName = coachProfile?.fullName || req.user.username || "Coach";
+
+    await NotificationService.sendNotification(
+        customerId,
+        req.user._id,
+        'NUTRITION_PLAN_ASSIGNED',
+        'Nutrition Plan Assigned',
+        `Coach ${coachName} assigned a new nutrition plan.`,
+        { nutritionPlanId: plan._id, coachId: req.user._id, customerId }
+    );
+
+    return res.status(201).json(new ApiResponse(201, plan, "Nutrition plan created successfully"));
+});
+
+/**
+ * @description Get all nutrition plans with RBAC filtering
+ * @route GET /api/v1/nutrition/plans
+ */
+const getNutritionPlans = asyncHandler(async (req, res) => {
+    const { userId, page, limit } = req.query;
+    let filter = {};
+
+    if (req.user.role === "Customer") {
+        filter = { customerId: req.user._id };
+    } else if (req.user.role === "Coach") {
+        filter = { coachId: req.user._id };
+        if (userId) filter.customerId = userId;
+    } else if (req.user.role === "Admin" && userId) {
+        filter = { customerId: userId };
+    }
+
+    const plans = await NutritionPlanService.getPlans(filter, { page, limit });
+    return res.status(200).json(new ApiResponse(200, plans, "Nutrition plans retrieved successfully"));
+});
+
+const getNutritionPlanById = asyncHandler(async (req, res) => {
+    const plan = await NutritionPlanService.getPlanById(req.params.id);
+    return res.status(200).json(new ApiResponse(200, plan, "Success"));
+});
+
+const updateNutritionPlan = asyncHandler(async (req, res) => {
+    const plan = await NutritionPlanService.updatePlan(req.params.id, req.body);
+
+    await NotificationService.sendNotification(
+        plan.customerId,
+        req.user._id,
+        'PLAN_UPDATED',
+        'Nutrition Plan Updated',
+        'Your assigned nutrition plan has been updated.',
+        { planId: plan._id, planType: 'nutrition' }
+    );
+
+    return res.status(200).json(new ApiResponse(200, plan, "Nutrition plan updated successfully"));
+});
+
+const deleteNutritionPlan = asyncHandler(async (req, res) => {
+    const plan = await NutritionPlanService.deletePlan(req.params.id);
+
+    await NotificationService.sendNotification(
+        plan.customerId,
+        req.user._id,
+        'PLAN_DELETED',
+        'Nutrition Plan Deleted',
+        'Your assigned nutrition plan has been deleted by your coach.',
+        { planId: plan._id, planType: 'nutrition' }
+    );
+
+    return res.status(200).json(new ApiResponse(200, {}, "Nutrition plan deleted successfully"));
 });
 
 export {
@@ -160,5 +214,10 @@ export {
     getNutritionLogs,
     getNutritionLogById,
     updateNutritionLog,
-    deleteNutritionLog
+    deleteNutritionLog,
+    createNutritionPlan,
+    getNutritionPlans,
+    getNutritionPlanById,
+    updateNutritionPlan,
+    deleteNutritionPlan
 };

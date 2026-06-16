@@ -22,6 +22,8 @@ const workoutLogSchema = new Schema({
     }
 }, { timestamps: true });
 
+workoutLogSchema.index({ userId: 1, date: -1 });
+
 applyGlobalTransform(workoutLogSchema);
 
 workoutLogSchema.plugin(mongoosePaginate);
