@@ -49,18 +49,21 @@ export const initSocket = (httpServer) => {
         const { _id, username, role } = socket.user;
         console.log(`🔌 Socket connected: ${socket.id} (User: ${username}, Role: ${role})`);
 
+        // Normalize role to lowercase to support case-insensitive check and the "coustomer" typo
+        const normalizedRole = role ? role.toLowerCase() : "";
+
         // Join appropriate rooms securely based on user role
-        if (role === "Coach") {
+        if (normalizedRole === "coach") {
             const coachRoom = `coach_${_id}`;
             socket.join(coachRoom);
             console.log(`👥 Coach ${username} joined room: ${coachRoom}`);
             socket.emit("room_joined", { room: coachRoom, success: true });
-        } else if (role === "Customer") {
+        } else if (normalizedRole === "customer" || normalizedRole === "coustomer") {
             const customerRoom = `customer_${_id}`;
             socket.join(customerRoom);
             console.log(`👥 Customer ${username} joined room: ${customerRoom}`);
             socket.emit("room_joined", { room: customerRoom, success: true });
-        } else if (role === "Admin") {
+        } else if (normalizedRole === "admin") {
             const adminRoom = "admin_global";
             socket.join(adminRoom);
             

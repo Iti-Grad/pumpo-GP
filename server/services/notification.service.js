@@ -78,11 +78,12 @@ class NotificationService {
             let roomName = "";
 
             if (recipientUser) {
-                if (recipientUser.role === "Coach") {
+                const normalizedRole = recipientUser.role ? recipientUser.role.toLowerCase() : "";
+                if (normalizedRole === "coach") {
                     roomName = `coach_${recipientId}`;
-                } else if (recipientUser.role === "Customer") {
+                } else if (normalizedRole === "customer" || normalizedRole === "coustomer") {
                     roomName = `customer_${recipientId}`;
-                } else if (recipientUser.role === "Admin") {
+                } else if (normalizedRole === "admin") {
                     roomName = `admin_${recipientId}`;
                 }
             }
