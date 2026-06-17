@@ -67,7 +67,8 @@ async function enrichPost(post, requestingUserId) {
             _id: post.userId,
             fullName: profile?.fullName || null,
             avatar: profile?.avatar || null,
-            isPro: user?.role === "Coach"
+            isPro: user?.role === "Coach",
+            role: user?.role || null
         }
     };
 }
@@ -96,14 +97,22 @@ class CommunityService {
     /**
      * @description Get paginated feed of all posts
      */
-    static async getPosts(requestingUserId, { page = 1, limit = 10 }) {
-        const connectedIds = await ConnectionService.getConnectionIds(requestingUserId);
-        const filter = {
-            $or: [
-                { visibility: "public" },
-                { visibility: "private", userId: { $in: [...connectedIds, requestingUserId] } }
-            ]
-        };
+    static async getPosts(requestingUser, { page = 1, limit = 10 }) {
+        const requestingUserId = requestingUser._id ?? requestingUser;
+        const isAdmin = requestingUser.role === "Admin";
+
+        let filter;
+        if (isAdmin) {
+            filter = {};
+        } else {
+            const connectedIds = await ConnectionService.getConnectionIds(requestingUserId);
+            filter = {
+                $or: [
+                    { visibility: "public" },
+                    { visibility: "private", userId: { $in: [...connectedIds, requestingUserId] } }
+                ]
+            };
+        }
 
         const result = await Post.paginate(filter, {
             page,

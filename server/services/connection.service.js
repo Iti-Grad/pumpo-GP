@@ -96,6 +96,16 @@ class ConnectionService {
         if (!connection) throw new ApiError(404, "Pending connection request not found");
     }
 
+    static async cancelRequest(requesterId, receiverId) {
+        const connection = await Connection.findOneAndDelete({
+            requesterId,
+            receiverId,
+            status: "pending"
+        }).lean();
+
+        if (!connection) throw new ApiError(404, "Pending connection request not found");
+    }
+
     static async removeConnection(userId, targetId) {
         const connection = await Connection.findOneAndDelete({
             $or: [

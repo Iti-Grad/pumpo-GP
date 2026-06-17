@@ -178,7 +178,6 @@ function NotifItem({ notif, onClick, connectionActions, t }) {
 
   const isConnectionRequest = notif.type === 'CONNECTION_REQUEST';
 
-  // Local action state so the buttons disappear after clicking
   const [actionDone, setActionDone] = useState(false);
   const [busy, setBusy]             = useState(false);
 
@@ -188,7 +187,6 @@ function NotifItem({ notif, onClick, connectionActions, t }) {
     try {
       await action(senderId);
       setActionDone(true);
-      // Mark the notification as read after actioning
       onClick(notif);
     } catch (err) {
       toast.error(err?.response?.data?.message || t('connections.actions.action_failed'));
@@ -256,7 +254,6 @@ function NotifItem({ notif, onClick, connectionActions, t }) {
           )}
         </Box>
 
-        {/* ── Accept / Reject for connection requests ── */}
         {isConnectionRequest && !actionDone && senderId && (
           <Box sx={{ display: 'flex', gap: 0.75, mt: 1 }}>
             <Button

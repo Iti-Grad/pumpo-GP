@@ -8,7 +8,7 @@ import { CommunityService } from "../services/community.service.js";
  */
 const getPosts = asyncHandler(async (req, res) => {
     const { page, limit } = req.query;
-    const result = await CommunityService.getPosts(req.user._id, { page, limit });
+    const result = await CommunityService.getPosts({ _id: req.user._id, role: req.user.role }, { page, limit });
     return res.status(200).json(new ApiResponse(200, result, "Posts fetched successfully"));
 });
 

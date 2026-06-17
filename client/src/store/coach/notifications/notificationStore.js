@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import API from '../../../services/api';
 import useAuthStore from '../../auth/authStore';
+import useConnectionStore from '../../connections/connectionStore';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
 
@@ -89,6 +90,11 @@ const useNotificationStore = create((set, get) => ({
     socket.on('notification_received', (notification) => {
       const currentUserId = useAuthStore.getState().user?._id?.toString();
       if (currentUserId && notification.recipientId && notification.recipientId.toString() !== currentUserId) return;
+
+      // Keep connection store in sync when the other party acts on a request
+      if (notification.type === 'CONNECTION_ACCEPTED' || notification.type === 'CONNECTION_REQUEST') {
+        useConnectionStore.getState().fetchAll();
+      }
 
       // Update state
       set((state) => {
