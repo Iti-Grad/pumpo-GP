@@ -30,9 +30,19 @@ const requestCoach = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, user, "Successfully linked to coach"));
 });
 
+const uploadAvatar = asyncHandler(async (req, res) => {
+    if (!req.file) {
+        throw new ApiError(400, "No file uploaded");
+    }
+
+    const user = await UserService.uploadAvatar(req.user._id, req.file);
+    return res.status(200).json(new ApiResponse(200, user, "Avatar uploaded successfully"));
+});
+
 export {
     getProfile,
     updateProfile,
     updateAddress,
-    requestCoach
+    requestCoach,
+    uploadAvatar
 };

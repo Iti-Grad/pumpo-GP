@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Box,
   Typography,
@@ -8,10 +9,13 @@ import {
   Divider,
   Badge,
   Skeleton,
+  Button,
 } from '@mui/material';
 import { NotificationsNoneOutlined as NotificationsNoneIcon } from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNotificationPanel } from '../../hooks/useNotificationPanel';
+import { useConnectionActions } from '../../store/connections/connectionSelectors';
+import toast from 'react-hot-toast';
 
 const formatRelativeTime = (dateString) => {
   if (!dateString) return '';
@@ -33,6 +37,7 @@ export default function NotificationPanel({ iconBtnSx }) {
     notifications, unreadCount, isLoading, error,
     handleOpen, handleClose, handleNotifClick, markAllAsRead,
   } = useNotificationPanel();
+  const connectionActions = useConnectionActions();
 
   if (!user) return null;
 
@@ -73,7 +78,7 @@ export default function NotificationPanel({ iconBtnSx }) {
             borderRadius: 2,
             boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
             width: 320,
-            maxHeight: 400,
+            maxHeight: 440,
             display: 'flex',
             flexDirection: 'column',
           },
@@ -109,7 +114,7 @@ export default function NotificationPanel({ iconBtnSx }) {
         <Divider sx={{ opacity: 0.1 }} />
 
         {/* ── Body ── */}
-        <Box sx={{ overflowY: 'auto', flex: 1, maxHeight: 300 }}>
+        <Box sx={{ overflowY: 'auto', flex: 1, maxHeight: 360 }}>
           {isLoading ? (
             <LoadingSkeleton />
           ) : error ? (
@@ -122,6 +127,8 @@ export default function NotificationPanel({ iconBtnSx }) {
                 key={notif._id}
                 notif={notif}
                 onClick={handleNotifClick}
+                connectionActions={connectionActions}
+                t={t}
               />
             ))
           )}
@@ -162,33 +169,53 @@ function StateMessage({ color, text }) {
   );
 }
 
-function NotifItem({ notif, onClick }) {
-  const sender     = notif.senderId;
-  const senderName = typeof sender === 'object' && sender
-    ? sender.fullName || sender.username
-    : 'System';
+function NotifItem({ notif, onClick, connectionActions, t }) {
+  const sender       = notif.senderId;
+  const senderId     = typeof sender === 'object' && sender ? sender._id : notif.metadata?.requesterId;
+  const senderName   = typeof sender === 'object' && sender ? (sender.fullName || sender.username) : 'System';
   const senderAvatar = typeof sender === 'object' && sender ? sender.avatar : '';
-  const isUnread   = !notif.isRead;
+  const isUnread     = !notif.isRead;
+
+  const isConnectionRequest = notif.type === 'CONNECTION_REQUEST';
+
+  // Local action state so the buttons disappear after clicking
+  const [actionDone, setActionDone] = useState(false);
+  const [busy, setBusy]             = useState(false);
+
+  const handleConnectionAction = async (action) => {
+    if (!senderId || busy || actionDone) return;
+    setBusy(true);
+    try {
+      await action(senderId);
+      setActionDone(true);
+      // Mark the notification as read after actioning
+      onClick(notif);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || t('connections.actions.action_failed'));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Box
-      onClick={() => onClick(notif)}
+      onClick={isConnectionRequest ? undefined : () => onClick(notif)}
       sx={{
         display: 'flex',
         gap: 1.5,
-        p: 2,
-        cursor: 'pointer',
+        p: 1.5,
+        cursor: isConnectionRequest ? 'default' : 'pointer',
         transition: 'all 0.2s ease',
         borderBottom: (theme) =>
           `1px solid ${theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.06)'}`,
         borderInlineStart: isUnread ? '3px solid #C6F135' : '3px solid transparent',
         bgcolor: isUnread ? 'rgba(198,241,53,0.06)' : 'transparent',
         color: isUnread ? 'text.primary' : 'text.secondary',
-        '&:hover': {
+        '&:hover': !isConnectionRequest ? {
           bgcolor: isUnread ? 'rgba(198,241,53,0.10)' : 'rgba(198,241,53,0.04)',
           borderInlineStartColor: '#C6F135',
           color: 'text.primary',
-        },
+        } : {},
       }}
     >
       <Avatar
@@ -200,12 +227,13 @@ function NotifItem({ notif, onClick }) {
           fontSize: '0.8rem',
           fontWeight: 800,
           fontFamily: '"Barlow Condensed", sans-serif',
+          flexShrink: 0,
         }}
       >
         {senderName.charAt(0).toUpperCase()}
       </Avatar>
 
-      <Box sx={{ flex: 1 }}>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography
           variant="body2"
           sx={{
@@ -224,9 +252,41 @@ function NotifItem({ notif, onClick }) {
             {formatRelativeTime(notif.createdAt)}
           </Typography>
           {isUnread && (
-            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'primary.main' }} />
+            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'primary.main', flexShrink: 0 }} />
           )}
         </Box>
+
+        {/* ── Accept / Reject for connection requests ── */}
+        {isConnectionRequest && !actionDone && senderId && (
+          <Box sx={{ display: 'flex', gap: 0.75, mt: 1 }}>
+            <Button
+              size="small"
+              variant="contained"
+              color="primary"
+              disabled={busy}
+              onClick={() => handleConnectionAction(connectionActions.acceptRequest)}
+              sx={{ fontSize: 10, px: 1.25, py: 0.4, borderRadius: 1.5, minWidth: 0, color: 'primary.contrastText', fontWeight: 700 }}
+            >
+              {t('connections.actions.accept')}
+            </Button>
+            <Button
+              size="small"
+              variant="outlined"
+              color="error"
+              disabled={busy}
+              onClick={() => handleConnectionAction(connectionActions.rejectRequest)}
+              sx={{ fontSize: 10, px: 1.25, py: 0.4, borderRadius: 1.5, minWidth: 0, fontWeight: 700 }}
+            >
+              {t('connections.actions.reject')}
+            </Button>
+          </Box>
+        )}
+
+        {isConnectionRequest && actionDone && (
+          <Typography variant="caption" sx={{ fontSize: '0.65rem', color: 'text.disabled', mt: 0.5, display: 'block' }}>
+            ✓ Done
+          </Typography>
+        )}
       </Box>
     </Box>
   );

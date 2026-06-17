@@ -1,10 +1,13 @@
-import { Box } from '@mui/material';
-import { useLanguage } from '../context/LanguageContext';
+import { useEffect } from 'react';
+import { Box, CircularProgress, Button, Typography } from '@mui/material';
 import MainLayout from '../components/layout/MainLayout';
 import CreatePost from '../components/community/CreatePost';
 import PostCard from '../components/community/PostCard';
 import CoachingWidget from '../components/community/CoachingWidget';
 import StatsWidget from '../components/community/StatsWidget';
+import { usePosts, useFeedPage, useFeedTotalPages, useLoadingFeed, useCommunityActions } from '../store/community/communitySelectors';
+import { useConnectionActions } from '../store/connections/connectionSelectors';
+import { useLanguage } from '../context/LanguageContext';
 
 const STICKY_PANEL = {
   display: { xs: 'none', lg: 'flex' },
@@ -18,42 +21,56 @@ const STICKY_PANEL = {
 
 export default function Community() {
   const { t } = useLanguage();
+  const posts = usePosts();
+  const page = useFeedPage();
+  const totalPages = useFeedTotalPages();
+  const loadingFeed = useLoadingFeed();
+  const { fetchPosts } = useCommunityActions();
+  const { fetchAll } = useConnectionActions();
 
-  const POSTS = [
-    {
-      id: 1,
-      name: t('community.posts.post1.name'),
-      time: `${t('community.posts.post1.time')} ${t('community.posts.minutes_ago')}`,
-      text: t('community.posts.post1.text'),
-      hasImage: true,
-      likes: 1200,
-      comments: 84,
-      isPro: true,
-    },
-    {
-      id: 2,
-      name: t('community.posts.post2.name'),
-      time: `${t('community.posts.post2.time')} ${t('community.posts.minutes_ago')}`,
-      text: t('community.posts.post2.text'),
-      hasImage: false,
-      likes: 463,
-      comments: 12,
-      isPro: false,
-    },
-  ];
+  useEffect(() => {
+    fetchPosts(true);
+    fetchAll();
+  }, []);
 
   return (
     <MainLayout>
-      <Box sx={{ maxWidth: '100%', ml: 'auto', mr: 0, px: { xs: 1, sm: 2 } }}>
-        <Box sx={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-
+      <Box sx={{ maxWidth: '100%', ml: { xs: 'auto', lg: 0 }, mr: 0, px: { xs: 1, sm: 2 } }}>
+        <Box sx={{ display: 'flex', gap: { xs: 2, lg: 10 }, alignItems: 'flex-start' }}>
 
           {/* ── Feed (center) ── */}
           <Box sx={{ flex: '1 1 0', minWidth: 0 }}>
             <CreatePost />
-            {POSTS.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
+
+            {loadingFeed && posts.length === 0 ? (
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+                <CircularProgress size={32} />
+              </Box>
+            ) : posts.length === 0 ? (
+              <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 6, fontSize: 13 }}>
+                {t('community.feed.empty')}
+              </Typography>
+            ) : (
+              <>
+                {posts.map((post) => (
+                  <PostCard key={post._id} post={post} />
+                ))}
+
+                {page < totalPages && (
+                  <Box sx={{ display: 'flex', justifyContent: 'center', pb: 3 }}>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      disabled={loadingFeed}
+                      onClick={() => fetchPosts(false)}
+                      sx={{ fontSize: 12 }}
+                    >
+                      {loadingFeed ? <CircularProgress size={14} /> : t('community.feed.load_more')}
+                    </Button>
+                  </Box>
+                )}
+              </>
+            )}
           </Box>
 
           {/* ── Right panel (sidebar) ── */}
