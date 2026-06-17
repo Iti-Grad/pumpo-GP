@@ -90,6 +90,7 @@ class NotificationService {
             if (roomName) {
                 io.to(roomName).emit("notification_received", {
                     _id: notification._id,
+                    recipientId: recipientId.toString(),
                     type,
                     title,
                     message,

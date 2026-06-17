@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import API from '../../../services/api';
+import useAuthStore from '../../auth/authStore';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
 
@@ -14,7 +15,11 @@ const useNotificationStore = create((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const res = await API.get('/notifications');
-      const docs = res.data.data.docs || [];
+      const currentUserId = useAuthStore.getState().user?._id?.toString();
+      const allDocs = res.data.data.docs || [];
+      const docs = currentUserId
+        ? allDocs.filter(n => n.recipientId?.toString() === currentUserId)
+        : [];
       const unread = docs.filter(n => !n.isRead).length;
       set({
         notifications: docs,
@@ -82,6 +87,8 @@ const useNotificationStore = create((set, get) => ({
     });
 
     socket.on('notification_received', (notification) => {
+      const currentUserId = useAuthStore.getState().user?._id?.toString();
+      if (currentUserId && notification.recipientId && notification.recipientId.toString() !== currentUserId) return;
 
       // Update state
       set((state) => {
@@ -123,6 +130,8 @@ const useNotificationStore = create((set, get) => ({
 
     set({ socket });
   },
+
+  clearNotifications: () => set({ notifications: [], unreadCount: 0, error: null }),
 
   disconnectSocket: () => {
     const { socket } = get();
