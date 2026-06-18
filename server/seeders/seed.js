@@ -162,9 +162,12 @@ const seed = async () => {
                     await Payment.create(createPaymentFactory(customer._id, coach._id));
                 }
 
-                // Seed Notifications
-                for (let n = 0; n < 3; n++) {
-                    await Notification.create(createNotificationFactory(coach._id, customer._id));
+                // Seed Notifications — coach receives log/payment alerts, customer receives plan/score alerts
+                for (let n = 0; n < 2; n++) {
+                    await Notification.create(createNotificationFactory(coach._id, customer._id, null, 'Coach'));
+                }
+                for (let n = 0; n < 2; n++) {
+                    await Notification.create(createNotificationFactory(customer._id, coach._id, null, 'Customer'));
                 }
             }
         }
