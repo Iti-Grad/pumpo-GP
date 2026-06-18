@@ -16,7 +16,7 @@ import { Comment } from "../models/Comment.model.js";
  * Supports multiple models and role-based cross-checks
  */
 export const checkOwnership = (modelName) => asyncHandler(async (req, res, next) => {
-    const resourceId = req.params.id || req.query.id;
+    const resourceId = req.params.id || req.query.id || req.body.userId || req.body.id;
     const user = req.user;
 
     if (!resourceId) return next(); // Let the controller handle missing IDs

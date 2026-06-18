@@ -396,6 +396,17 @@ const getPaymentById = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Payment not found");
     }
 
+    // Inline ownership checks for Coach and Customer roles
+    const targetUserId = payment.userId?._id ? payment.userId._id.toString() : payment.userId?.toString();
+    const targetCoachId = payment.coachId?._id ? payment.coachId._id.toString() : payment.coachId?.toString();
+
+    if (req.user.role === "Customer" && targetUserId !== req.user._id.toString()) {
+        throw new ApiError(403, "Access denied to this payment record");
+    }
+    if (req.user.role === "Coach" && targetCoachId !== req.user._id.toString()) {
+        throw new ApiError(403, "Access denied to this payment record");
+    }
+
     return res.status(200).json(
         new ApiResponse(200, payment, "Payment details retrieved successfully")
     );

@@ -29,8 +29,6 @@ router.get("/logs", getWorkoutLogs);
 router.get("/logs/:id", checkOwnership("WorkoutLog"), getWorkoutLogById);
 router.patch("/logs/:id", checkOwnership("WorkoutLog"), updateWorkoutLog);
 router.delete("/logs/:id", checkOwnership("WorkoutLog"), deleteWorkoutLog);
-router.patch("/logs", checkOwnership("WorkoutLog"), updateWorkoutLog);
-router.delete("/logs", checkOwnership("WorkoutLog"), deleteWorkoutLog);
 
 /**
  * Workout Plans Routes
