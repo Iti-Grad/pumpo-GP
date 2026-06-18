@@ -179,6 +179,51 @@ class NotificationService {
         );
         return { success: true };
     }
+
+    /**
+     * @description Delete a notification matching a query and emit removal event to the recipient's socket room
+     */
+    static async deleteAndNotify(recipientId, senderId, type) {
+        const notification = await Notification.findOneAndDelete(
+            { recipientId, senderId, type },
+            { sort: { createdAt: 1 } }
+        );
+        if (!notification) return null;
+
+        try {
+            const recipientUser = await User.findById(recipientId).select("role").lean();
+            let roomName = "";
+            if (recipientUser?.role === "Coach") roomName = `coach_${recipientId}`;
+            else if (recipientUser?.role === "Customer") roomName = `customer_${recipientId}`;
+            else if (recipientUser?.role === "Admin") roomName = `admin_${recipientId}`;
+
+            if (roomName) {
+                const io = getIO();
+                io.to(roomName).emit("notification_removed", { _id: notification._id.toString() });
+            }
+        } catch (err) {
+            console.warn("⚠️ Socket notification_removed failed:", err.message);
+        }
+
+        return notification;
+    }
+
+    /**
+     * @description Admin: delete all notifications belonging to a user
+     */
+    static async adminDeleteAllForUser(userId) {
+        const result = await Notification.deleteMany({ recipientId: userId });
+        return { deletedCount: result.deletedCount };
+    }
+
+    /**
+     * @description Admin: delete a specific notification belonging to a user
+     */
+    static async adminDeleteOneForUser(userId, notificationId) {
+        const notification = await Notification.findOneAndDelete({ _id: notificationId, recipientId: userId });
+        if (!notification) throw new ApiError(404, "Notification not found for this user");
+        return { deletedCount: 1 };
+    }
 }
 
 export { NotificationService };

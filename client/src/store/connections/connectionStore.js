@@ -60,6 +60,7 @@ const useConnectionStore = create((set, get) => ({
         set((state) => ({
             sent: state.sent.filter((r) => String(r.receiver?._id) !== String(userId)),
         }));
+        await get().fetchAll();
     },
 
     removeConnection: async (userId) => {

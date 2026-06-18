@@ -171,7 +171,10 @@ function StateMessage({ color, text }) {
 
 function NotifItem({ notif, onClick, connectionActions, t }) {
   const sender       = notif.senderId;
-  const senderId     = typeof sender === 'object' && sender ? sender._id : notif.metadata?.requesterId;
+  // Prefer metadata.requesterId (explicitly set at notification creation) over sender._id
+  // to avoid any ObjectId serialisation edge cases from the socket payload.
+  const senderId     = notif.metadata?.requesterId
+    ?? (typeof sender === 'object' && sender ? sender._id?.toString() : null);
   const senderName   = typeof sender === 'object' && sender ? (sender.fullName || sender.username) : 'System';
   const senderAvatar = typeof sender === 'object' && sender ? sender.avatar : '';
   const isUnread     = !notif.isRead;

@@ -104,6 +104,16 @@ class ConnectionService {
         }).lean();
 
         if (!connection) throw new ApiError(404, "Pending connection request not found");
+
+        // Remove the CONNECTION_REQUEST notification from the receiver's panel.
+        // Awaited (with guard) so the socket event fires before the HTTP response
+        // reaches the sender — prevents a race where resend creates N2 before B
+        // removes N1 from their store.
+        try {
+            await NotificationService.deleteAndNotify(receiverId, requesterId, "CONNECTION_REQUEST");
+        } catch (err) {
+            console.warn("⚠️ Failed to remove connection request notification:", err.message);
+        }
     }
 
     static async removeConnection(userId, targetId) {

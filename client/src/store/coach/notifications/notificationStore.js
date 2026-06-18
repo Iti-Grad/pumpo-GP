@@ -124,6 +124,14 @@ const useNotificationStore = create((set, get) => ({
       });
     });
 
+    socket.on('notification_removed', ({ _id }) => {
+      const removedId = String(_id);
+      set((state) => {
+        const updated = state.notifications.filter(n => String(n._id) !== removedId);
+        return { notifications: updated, unreadCount: updated.filter(n => !n.isRead).length };
+      });
+    });
+
     socket.on('connect_error', (err) => {
       console.error('❌ Socket connection error:', err.message);
     });
