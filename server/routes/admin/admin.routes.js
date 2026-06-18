@@ -9,7 +9,12 @@ import {
     getCoachById,
     updateCoachStatus,
     getRevenueStats,
-    getUserGrowthStats
+    getUserGrowthStats,
+    adminGetAllPosts,
+    adminGetPostById,
+    adminDeletePost,
+    adminGetPostComments,
+    adminDeleteComment
 } from "../../controllers/admin.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
@@ -41,5 +46,12 @@ router.patch("/coaches/:id/status", validate(schemas.admin.updateStatus), update
 
 // Payments
 router.get("/payments", getAllPayments);
+
+// Community — posts & comments
+router.get("/posts", adminGetAllPosts);
+router.get("/posts/:id", adminGetPostById);
+router.delete("/posts/:id", adminDeletePost);
+router.get("/posts/:id/comments", adminGetPostComments);
+router.delete("/comments/:id", adminDeleteComment);
 
 export default router;
