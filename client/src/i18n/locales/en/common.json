@@ -601,6 +601,12 @@
       "message": "Do you want to withdraw this connection request?",
       "keep": "Keep",
       "confirm": "Cancel Request"
+    },
+    "remove_dialog": {
+      "title": "Remove Connection?",
+      "message": "Are you sure you want to remove this connection?",
+      "keep": "Keep",
+      "confirm": "Remove"
     }
   }
 }

@@ -1,0 +1,28 @@
+<app-page-header
+  titleKey="community.title"
+  subtitleKey="community.subtitle">
+</app-page-header>
+
+<app-posts-filters
+  [search]="searchQuery()"
+  [userSearch]="userSearchQuery()"
+  [visibility]="filterParams().visibility"
+  (searchChange)="onSearch($event)"
+  (userSearchChange)="onUserSearch($event)"
+  (visibilityChange)="onVisibility($event)">
+</app-posts-filters>
+
+@if (vm()?.error) {
+  <app-error-alert [message]="vm()!.error!" />
+}
+
+<app-posts-table
+  [posts]="posts()"
+  [loading]="vm()?.loading ?? true"
+  [totalItems]="totalItems()"
+  [pageIndex]="filterParams().page - 1"
+  [pageSize]="filterParams().limit"
+  (pageChange)="onPage($event)"
+  (viewPost)="onView($event)"
+  (deletePost)="onDeletePost($event)">
+</app-posts-table>

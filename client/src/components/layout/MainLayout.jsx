@@ -20,16 +20,19 @@ export default function MainLayout({ children, role }) {
   const connectSocket = useNotificationStore((state) => state.connectSocket);
   const disconnectSocket = useNotificationStore((state) => state.disconnectSocket);
   const fetchNotifications = useNotificationStore((state) => state.fetchNotifications);
+  const clearNotifications = useNotificationStore((state) => state.clearNotifications);
 
   useEffect(() => {
     if (user && token) {
       connectSocket(token);
       fetchNotifications();
+    } else {
+      clearNotifications();
     }
     return () => {
       disconnectSocket();
     };
-  }, [user, token, connectSocket, disconnectSocket, fetchNotifications]);
+  }, [user, token, connectSocket, disconnectSocket, fetchNotifications, clearNotifications]);
 
   const activeRole = role || (user?.role === 'Customer' ? 'customer' : 'coach');
 
