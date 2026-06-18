@@ -14,7 +14,7 @@ import {
 import { NotificationsNoneOutlined as NotificationsNoneIcon } from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNotificationPanel } from '../../hooks/useNotificationPanel';
-import { useConnectionActions } from '../../store/connections/connectionSelectors';
+import { useConnectionActions, useConnectionStatus } from '../../store/connections/connectionSelectors';
 import toast from 'react-hot-toast';
 
 const formatRelativeTime = (dateString) => {
@@ -181,15 +181,19 @@ function NotifItem({ notif, onClick, connectionActions, t }) {
 
   const isConnectionRequest = notif.type === 'CONNECTION_REQUEST';
 
-  const [actionDone, setActionDone] = useState(false);
-  const [busy, setBusy]             = useState(false);
+  // Live connection status — when acceptRequest/rejectRequest calls fetchAll(),
+  // this updates from 'pending_received' to 'connected'/'none', hiding buttons
+  // permanently even after panel close/reopen (unlike local actionDone state).
+  const connectionStatus = useConnectionStatus(senderId);
+  const requestStillPending = isConnectionRequest && senderId && connectionStatus === 'pending_received';
+
+  const [busy, setBusy] = useState(false);
 
   const handleConnectionAction = async (action) => {
-    if (!senderId || busy || actionDone) return;
+    if (!requestStillPending || busy) return;
     setBusy(true);
     try {
       await action(senderId);
-      setActionDone(true);
       onClick(notif);
     } catch (err) {
       toast.error(err?.response?.data?.message || t('connections.actions.action_failed'));
@@ -257,7 +261,7 @@ function NotifItem({ notif, onClick, connectionActions, t }) {
           )}
         </Box>
 
-        {isConnectionRequest && !actionDone && senderId && (
+        {requestStillPending && (
           <Box sx={{ display: 'flex', gap: 0.75, mt: 1 }}>
             <Button
               size="small"
@@ -280,12 +284,6 @@ function NotifItem({ notif, onClick, connectionActions, t }) {
               {t('connections.actions.reject')}
             </Button>
           </Box>
-        )}
-
-        {isConnectionRequest && actionDone && (
-          <Typography variant="caption" sx={{ fontSize: '0.65rem', color: 'text.disabled', mt: 0.5, display: 'block' }}>
-            ✓ Done
-          </Typography>
         )}
       </Box>
     </Box>
