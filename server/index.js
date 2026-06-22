@@ -36,7 +36,7 @@ import connectionRouter from './routes/connections/connection.routes.js';
 import notificationRouter from './routes/notification.routes.js';
 import progressRouter from './routes/fitness/progress.routes.js';
 import checkinRouter from './routes/fitness/checkin.routes.js';
-import analyticsRouter from './modules/analytics/routes/analytics.routes.js';
+import analyticsRouter from './routes/analysis/analytics.routes.js';
 
 dotenv.config();
 

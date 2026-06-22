@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import { WorkoutLog } from "../../../models/WorkoutLog.model.js";
-import { NutritionLog } from "../../../models/NutritionLog.model.js";
+import { WorkoutLog } from "../../models/WorkoutLog.model.js";
+import { NutritionLog } from "../../models/NutritionLog.model.js";
 
 /**
  * @description Calculates logging consistency over a target range
@@ -12,11 +12,11 @@ import { NutritionLog } from "../../../models/NutritionLog.model.js";
 export const generateLoggingConsistency = async (userId, startDate, endDate) => {
     const start = new Date(startDate);
     const end = new Date(endDate);
-    
+
     // Calculate total days in the period range
     const diffTime = Math.abs(end - start);
     const daysInPeriod = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
-    
+
     const [workoutDays, nutritionDays] = await Promise.all([
         WorkoutLog.aggregate([
             {
@@ -61,7 +61,7 @@ export const generateLoggingConsistency = async (userId, startDate, endDate) => 
             }
         ])
     ]);
-    
+
     return {
         daysInPeriod,
         nutritionLoggedDays: nutritionDays[0]?.uniqueDays || 0,

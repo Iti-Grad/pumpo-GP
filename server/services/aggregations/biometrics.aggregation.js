@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { CheckIn } from "../../../models/CheckIn.model.js";
+import { CheckIn } from "../../models/CheckIn.model.js";
 
 /**
  * @description Aggregates check-ins to track weight progress

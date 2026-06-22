@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { WorkoutLog } from "../../../models/WorkoutLog.model.js";
+import { WorkoutLog } from "../../models/WorkoutLog.model.js";
 
 /**
  * @description Aggregates workout logs to calculate completion volume and statistics

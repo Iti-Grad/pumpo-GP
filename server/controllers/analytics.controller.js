@@ -1,8 +1,8 @@
-import { asyncHandler } from "../../../utils/AsyncHandler.js";
-import { ApiResponse } from "../../../utils/ApiResponse.js";
-import { ApiError } from "../../../utils/ApiError.js";
-import { AnalyticsService } from "../services/analytics.service.js";
-import { ContextBuilderService } from "../services/contextBuilder.service.js";
+import { asyncHandler } from "../utils/AsyncHandler.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
+import { ApiError } from "../utils/ApiError.js";
+import { AnalyticsService } from "../services/analysis/analytics.service.js";
+import { ContextBuilderService } from "../services/analysis/contextBuilder.service.js";
 
 /**
  * @description Retrieve workout analytics for user
@@ -11,7 +11,7 @@ import { ContextBuilderService } from "../services/contextBuilder.service.js";
 const getWorkoutLogsAnalytics = asyncHandler(async (req, res) => {
     const { userId, startDate, endDate } = req.query;
     const targetUserId = userId || req.user._id;
-    
+
     const end = endDate ? new Date(endDate) : new Date();
     const start = startDate ? new Date(startDate) : new Date(new Date().setDate(end.getDate() - 30));
 

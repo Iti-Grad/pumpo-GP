@@ -1,6 +1,6 @@
-import { Profile } from "../../../models/Profile.model.js";
-import { WorkoutPlan } from "../../../models/WorkoutPlan.model.js";
-import { NutritionPlan } from "../../../models/NutritionPlan.model.js";
+import { Profile } from "../../models/Profile.model.js";
+import { WorkoutPlan } from "../../models/WorkoutPlan.model.js";
+import { NutritionPlan } from "../../models/NutritionPlan.model.js";
 import { generateWorkoutMetrics } from "../aggregations/workout.aggregation.js";
 import { generateNutritionMetrics } from "../aggregations/nutrition.aggregation.js";
 import { generateBodyMetrics } from "../aggregations/biometrics.aggregation.js";

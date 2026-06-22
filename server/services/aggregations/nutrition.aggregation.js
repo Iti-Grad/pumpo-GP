@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { NutritionLog } from "../../../models/NutritionLog.model.js";
+import { NutritionLog } from "../../models/NutritionLog.model.js";
 
 /**
  * @description Aggregates nutrition logs to calculate average calories and macronutrients
@@ -54,7 +54,7 @@ export const generateNutritionMetrics = async (userId, startDate, endDate) => {
 
     const metrics = results[0];
     delete metrics._id;
-    
+
     // Round to 1 decimal place
     metrics.avgDailyCalories = Math.round(metrics.avgDailyCalories * 10) / 10;
     metrics.avgDailyProtein = Math.round(metrics.avgDailyProtein * 10) / 10;

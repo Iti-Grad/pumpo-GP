@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { CheckIn } from "../../../models/CheckIn.model.js";
+import { CheckIn } from "../../models/CheckIn.model.js";
 
 /**
  * @description Aggregates check-in records to analyze qualitative trends
@@ -44,9 +44,9 @@ export const generateCheckInMetrics = async (userId, startDate, endDate) => {
 
     const metrics = results[0];
     delete metrics._id;
-    
+
     // Round energy level
     metrics.averageEnergyLevel = Math.round(metrics.averageEnergyLevel * 10) / 10;
-    
+
     return metrics;
 };
