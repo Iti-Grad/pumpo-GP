@@ -6,6 +6,7 @@ import { generateNutritionMetrics } from "../aggregations/nutrition.aggregation.
 import { generateBodyMetrics } from "../aggregations/biometrics.aggregation.js";
 import { generateCheckInMetrics } from "../aggregations/checkin.aggregation.js";
 import { generateLoggingConsistency } from "../aggregations/consistency.aggregation.js";
+import { ContextValidatorService } from "./contextValidator.service.js";
 
 class ContextBuilderService {
     /**
@@ -22,15 +23,7 @@ class ContextBuilderService {
             NutritionPlan.findOne({ customerId: userId, status: "active" }).lean()
         ]);
 
-        const fitnessGoal = profile?.fitnessGoal || "General Fitness";
-
-        // Determine expected workout frequency (plannedSessions) from WorkoutPlan active dates
-        let plannedSessions = 16;
-        if (activeWorkoutPlan) {
-            const planDays = Math.ceil((new Date(activeWorkoutPlan.endDate) - new Date(activeWorkoutPlan.startDate)) / (1000 * 60 * 60 * 24));
-            const weeks = Math.max(1, Math.ceil(planDays / 7));
-            plannedSessions = weeks * 4; // Expected 4 sessions per week split
-        }
+        const fitnessGoal = profile?.fitnessGoal || null;
 
         // 2. Fetch parallel database aggregation metrics
         const [workoutAgg, nutritionAgg, bodyAgg, checkInMetrics, loggingConsistency] = await Promise.all([
@@ -42,37 +35,54 @@ class ContextBuilderService {
         ]);
 
         // 3. Map final Workout Metrics with planned vs completed details
+        const plannedSessions = {
+            value: activeWorkoutPlan?.plannedSessions ?? null,
+            source: activeWorkoutPlan ? "plan" : "missing"
+        };
+
         const workoutMetrics = {
             plannedSessions,
-            completedSessions: workoutAgg?.completedSessions || 0,
-            totalVolumeKg: workoutAgg?.totalVolumeKg || 0,
-            averageVolumePerSession: workoutAgg?.averageVolumePerSession || 0,
+            completedSessions: workoutAgg?.completedSessions ?? null,
+            totalVolumeKg: workoutAgg?.totalVolumeKg ?? null,
+            averageVolumePerSession: workoutAgg?.averageVolumePerSession ?? null,
             loggedDays: workoutAgg?.sessionDates || []
         };
 
         // 4. Map final Nutrition Metrics with target vs actual values
         const nutritionMetrics = {
-            avgDailyCalories: nutritionAgg?.avgDailyCalories || 0,
-            targetCalories: activeNutritionPlan?.targetCalories || 2500,
-            avgDailyProtein: nutritionAgg?.avgDailyProtein || 0,
-            targetProtein: activeNutritionPlan?.targetProtein || 180,
-            avgDailyCarbs: nutritionAgg?.avgDailyCarbs || 0,
-            targetCarbs: activeNutritionPlan?.targetCarbs || 300,
-            avgDailyFat: nutritionAgg?.avgDailyFat || 0,
-            targetFat: activeNutritionPlan?.targetFats || 80
+            avgDailyCalories: nutritionAgg?.avgDailyCalories ?? null,
+            targetCalories: {
+                value: activeNutritionPlan?.targetCalories ?? null,
+                source: activeNutritionPlan ? "plan" : "missing"
+            },
+            avgDailyProtein: nutritionAgg?.avgDailyProtein ?? null,
+            targetProtein: activeNutritionPlan?.targetProtein ?? null,
+            avgDailyCarbs: nutritionAgg?.avgDailyCarbs ?? null,
+            targetCarbs: activeNutritionPlan?.targetCarbs ?? null,
+            avgDailyFat: nutritionAgg?.avgDailyFat ?? null,
+            targetFat: activeNutritionPlan?.targetFats ?? null
         };
 
         // 5. Map final Body Metrics with goal-aware delta
-        const bodyMetrics = {
-            fitnessGoal,
-            startingWeightKg: bodyAgg?.startingWeight || 0,
-            endingWeightKg: bodyAgg?.endingWeight || 0,
-            weightDeltaKg: Number(((bodyAgg?.endingWeight || 0) - (bodyAgg?.startingWeight || 0)).toFixed(2))
+        const startW = bodyAgg?.startingWeight ?? null;
+        const endW = bodyAgg?.endingWeight ?? null;
+        const hasWeightLogs = startW !== null && endW !== null;
+        
+        const weightDeltaKg = {
+            value: hasWeightLogs ? Number((endW - startW).toFixed(2)) : null,
+            source: hasWeightLogs ? "logs" : "missing"
         };
 
-        return {
+        const bodyMetrics = {
+            fitnessGoal,
+            startingWeightKg: startW,
+            endingWeightKg: endW,
+            weightDeltaKg
+        };
+
+        const context = {
             userProfile: {
-                fullName: profile?.fullName || "Athlete",
+                fullName: profile?.fullName || null,
                 age: profile?.age || null,
                 gender: profile?.gender || null
             },
@@ -101,6 +111,17 @@ class ContextBuilderService {
                 targetWater: activeNutritionPlan.targetWater
             } : null
         };
+
+        // Validate BEFORE AI
+        const validation = ContextValidatorService.validate(context);
+
+        if (!validation.isValid) {
+            throw new Error(
+                `AI Context Validation Failed: ${validation.errors.join(", ")}`
+            );
+        }
+
+        return context;
     }
 }
 

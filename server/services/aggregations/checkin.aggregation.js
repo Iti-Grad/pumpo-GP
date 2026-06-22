@@ -35,8 +35,8 @@ export const generateCheckInMetrics = async (userId, startDate, endDate) => {
 
     if (results.length === 0) {
         return {
-            totalSubmissions: 0,
-            averageEnergyLevel: 0,
+            totalSubmissions: null,
+            averageEnergyLevel: null,
             moodTrends: [],
             checkInNotes: []
         };

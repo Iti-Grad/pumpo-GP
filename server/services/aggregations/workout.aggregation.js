@@ -58,11 +58,11 @@ export const generateWorkoutMetrics = async (userId, startDate, endDate) => {
 
     if (results.length === 0) {
         return {
-            completedSessions: 0,
-            totalVolumeKg: 0,
-            totalSets: 0,
-            totalReps: 0,
-            averageVolumePerSession: 0,
+            completedSessions: null,
+            totalVolumeKg: null,
+            totalSets: null,
+            totalReps: null,
+            averageVolumePerSession: null,
             sessionDates: []
         };
     }

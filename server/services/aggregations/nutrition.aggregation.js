@@ -45,10 +45,10 @@ export const generateNutritionMetrics = async (userId, startDate, endDate) => {
 
     if (results.length === 0) {
         return {
-            avgDailyCalories: 0,
-            avgDailyProtein: 0,
-            avgDailyCarbs: 0,
-            avgDailyFat: 0
+            avgDailyCalories: null,
+            avgDailyProtein: null,
+            avgDailyCarbs: null,
+            avgDailyFat: null
         };
     }
 

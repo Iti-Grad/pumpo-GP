@@ -33,10 +33,9 @@ export const generateBodyMetrics = async (userId, startDate, endDate) => {
     ]);
 
     if (results.length === 0) {
-        // Fetch current weight from Profile as fallback if no check-ins exist
         return {
-            startingWeight: 0,
-            endingWeight: 0,
+            startingWeight: null,
+            endingWeight: null,
             weightHistory: []
         };
     }

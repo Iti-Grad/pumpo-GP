@@ -64,7 +64,7 @@ export const generateLoggingConsistency = async (userId, startDate, endDate) => 
 
     return {
         daysInPeriod,
-        nutritionLoggedDays: nutritionDays[0]?.uniqueDays || 0,
-        workoutLoggedDays: workoutDays[0]?.uniqueDays || 0
+        nutritionLoggedDays: nutritionDays[0]?.uniqueDays ?? null,
+        workoutLoggedDays: workoutDays[0]?.uniqueDays ?? null
     };
 };
