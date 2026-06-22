@@ -103,17 +103,75 @@ const CustomerAnalytics = () => {
     fetchWorkoutLogs();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const volumeData =
-    range === '1W' ? MOCK_WEEKLY_VOLUME :
-    range === '1M' ? MOCK_MONTHLY_VOLUME :
-    MOCK_3M_VOLUME;
+  // Helper to calculate total volume for a single workout log
+  const getLogVolume = (log) => {
+    return (log.exercises || []).reduce((sum, ex) => {
+      return sum + (ex.sets || 0) * (ex.reps || 0) * (ex.weight || 0);
+    }, 0);
+  };
+
+  // Derive volume data dynamically from logs
+  const volumeData = (() => {
+    if (range === '1W') {
+      const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const oneWeekAgo = new Date();
+      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+      
+      return days.map((day, i) => {
+        const volume = workoutLogs
+          .filter((log) => {
+            const date = new Date(log.date || log.createdAt);
+            if (date < oneWeekAgo) return false;
+            const d = date.getDay();
+            const adjusted = d === 0 ? 6 : d - 1;
+            return adjusted === i;
+          })
+          .reduce((sum, log) => sum + getLogVolume(log), 0);
+        return { day, volume };
+      });
+    } else if (range === '1M') {
+      const weeks = ['W1', 'W2', 'W3', 'W4'];
+      return weeks.map((week, i) => {
+        const now = new Date();
+        const startLimit = new Date();
+        startLimit.setDate(now.getDate() - ((i + 1) * 7));
+        const endLimit = new Date();
+        endLimit.setDate(now.getDate() - (i * 7));
+        
+        const volume = workoutLogs
+          .filter((log) => {
+            const date = new Date(log.date || log.createdAt);
+            return date >= startLimit && date < endLimit;
+          })
+          .reduce((sum, log) => sum + getLogVolume(log), 0);
+        return { day: week, volume };
+      });
+    } else {
+      const months = ['M1', 'M2', 'M3'];
+      return months.map((month, i) => {
+        const now = new Date();
+        const startLimit = new Date();
+        startLimit.setDate(now.getDate() - ((i + 1) * 30));
+        const endLimit = new Date();
+        endLimit.setDate(now.getDate() - (i * 30));
+        
+        const volume = workoutLogs
+          .filter((log) => {
+            const date = new Date(log.date || log.createdAt);
+            return date >= startLimit && date < endLimit;
+          })
+          .reduce((sum, log) => sum + getLogVolume(log), 0);
+        return { day: month, volume };
+      });
+    }
+  })();
 
   // Derive consistency data from real logs
   const consistencyData = (() => {
     const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
     return days.map((day, i) => {
       const count = workoutLogs.filter((log) => {
-        const d = new Date(log.createdAt).getDay();
+        const d = new Date(log.date || log.createdAt).getDay();
         // Sunday=0 in JS, our array starts Monday
         const adjusted = d === 0 ? 6 : d - 1;
         return adjusted === i;
@@ -280,9 +338,9 @@ const CustomerAnalytics = () => {
             <Grid container spacing={2}>
               {[
                 { label: 'Total Sessions', value: workoutLogs.length },
-                { label: 'Total Sets', value: workoutLogs.reduce((acc, l) => acc + (l.sets ?? 0), 0) },
-                { label: 'Total Reps', value: workoutLogs.reduce((acc, l) => acc + (l.reps ?? 0), 0) },
-                { label: 'Max Weight', value: `${Math.max(0, ...workoutLogs.map((l) => l.weight ?? 0))} kg` },
+                { label: 'Total Sets', value: workoutLogs.reduce((acc, l) => acc + (l.exercises || []).reduce((sum, ex) => sum + (ex.sets || 0), 0), 0) },
+                { label: 'Total Reps', value: workoutLogs.reduce((acc, l) => acc + (l.exercises || []).reduce((sum, ex) => sum + (ex.reps || 0), 0), 0) },
+                { label: 'Max Weight', value: `${Math.max(0, ...workoutLogs.flatMap(l => (l.exercises || []).map(ex => ex.weight || 0)))} kg` },
               ].map((stat) => (
                 <Grid item xs={6} key={stat.label}>
                   <Box

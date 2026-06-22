@@ -36,6 +36,7 @@ import connectionRouter from './routes/connections/connection.routes.js';
 import notificationRouter from './routes/notification.routes.js';
 import progressRouter from './routes/fitness/progress.routes.js';
 import checkinRouter from './routes/fitness/checkin.routes.js';
+import analyticsRouter from './modules/analytics/routes/analytics.routes.js';
 
 dotenv.config();
 
@@ -123,6 +124,7 @@ const startServer = async () => {
   app.use('/api/v1/checkin', checkinRouter);
   app.use('/api/v1/community', communityRouter);
   app.use('/api/v1/connections', connectionRouter);
+  app.use('/api/v1/analytics', analyticsRouter);
 
   // Health Check
   app.get('/health', (req, res) => {
