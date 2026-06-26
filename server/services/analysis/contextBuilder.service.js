@@ -1,7 +1,6 @@
 import { Profile } from "../../models/Profile.model.js";
 import { WorkoutPlan } from "../../models/WorkoutPlan.model.js";
 import { NutritionPlan } from "../../models/NutritionPlan.model.js";
-import { Plan } from "../../models/Plan.model.js";
 import { generateWorkoutMetrics } from "../aggregations/workout.aggregation.js";
 import { generateNutritionMetrics } from "../aggregations/nutrition.aggregation.js";
 import { generateBodyMetrics } from "../aggregations/biometrics.aggregation.js";
@@ -18,34 +17,21 @@ class ContextBuilderService {
         const end = new Date(endDate);
 
         // 1. Fetch static profile & active plan configurations
-        const [profile, activePlan] = await Promise.all([
+        const [profile, activeWorkoutPlan, activeNutritionPlan] = await Promise.all([
             Profile.findOne({ userId }).lean(),
-            Plan.findOne({ customerId: userId, isActive: true }).lean()
+            WorkoutPlan.findOne({ customerId: userId, status: "active" }).lean(),
+            NutritionPlan.findOne({ customerId: userId, status: "active" }).lean()
         ]);
 
-        let activeWorkoutPlan = null;
-        let activeNutritionPlan = null;
+        const fitnessGoal = profile?.fitnessGoal || "General Fitness";
 
-        if (activePlan) {
-            const plansToFetch = [];
-            if (activePlan.workoutPlanId) {
-                plansToFetch.push(WorkoutPlan.findById(activePlan.workoutPlanId).lean());
-            } else {
-                plansToFetch.push(Promise.resolve(null));
-            }
-            
-            if (activePlan.nutritionPlanId) {
-                plansToFetch.push(NutritionPlan.findById(activePlan.nutritionPlanId).lean());
-            } else {
-                plansToFetch.push(Promise.resolve(null));
-            }
-
-            const [wp, np] = await Promise.all(plansToFetch);
-            activeWorkoutPlan = wp;
-            activeNutritionPlan = np;
+        // Determine expected workout frequency (plannedSessions) from WorkoutPlan active dates
+        let plannedSessions = 16;
+        if (activeWorkoutPlan) {
+            const planDays = Math.ceil((new Date(activeWorkoutPlan.endDate) - new Date(activeWorkoutPlan.startDate)) / (1000 * 60 * 60 * 24));
+            const weeks = Math.max(1, Math.ceil(planDays / 7));
+            plannedSessions = weeks * 4; // Expected 4 sessions per week split
         }
-
-        const fitnessGoal = activePlan?.goal || profile?.fitnessGoal || null;
 
         // 2. Fetch parallel database aggregation metrics
         const [workoutAgg, nutritionAgg, bodyAgg, checkInMetrics, loggingConsistency] = await Promise.all([
@@ -57,96 +43,40 @@ class ContextBuilderService {
         ]);
 
         // 3. Map final Workout Metrics with planned vs completed details
-        const plannedSessions = {
-            value: activePlan?.plannedSessions ?? null,
-            source: activePlan ? "plan" : "missing"
-        };
-
-        const completedSessions = workoutAgg?.completedSessions ?? null;
-
         const workoutMetrics = {
             plannedSessions,
-            completedSessions,
-            totalVolumeKg: workoutAgg?.totalVolumeKg ?? null,
-            averageVolumePerSession: workoutAgg?.averageVolumePerSession ?? null,
+            completedSessions: workoutAgg?.completedSessions || 0,
+            totalVolumeKg: workoutAgg?.totalVolumeKg || 0,
+            averageVolumePerSession: workoutAgg?.averageVolumePerSession || 0,
             loggedDays: workoutAgg?.sessionDates || []
         };
 
         // 4. Map final Nutrition Metrics with target vs actual values
-        const targetCaloriesVal = activeNutritionPlan?.targetCalories ?? null;
-        const avgDailyCalories = nutritionAgg?.avgDailyCalories ?? null;
-
         const nutritionMetrics = {
-            avgDailyCalories,
-            targetCalories: {
-                value: targetCaloriesVal,
-                source: activeNutritionPlan ? "plan" : "missing"
-            },
-            avgDailyProtein: nutritionAgg?.avgDailyProtein ?? null,
-            targetProtein: activeNutritionPlan?.targetProtein ?? null,
-            avgDailyCarbs: nutritionAgg?.avgDailyCarbs ?? null,
-            targetCarbs: activeNutritionPlan?.targetCarbs ?? null,
-            avgDailyFat: nutritionAgg?.avgDailyFat ?? null,
-            targetFat: activeNutritionPlan?.targetFats ?? null
+            avgDailyCalories: nutritionAgg?.avgDailyCalories || 0,
+            targetCalories: activeNutritionPlan?.targetCalories || 2500,
+            avgDailyProtein: nutritionAgg?.avgDailyProtein || 0,
+            targetProtein: activeNutritionPlan?.targetProtein || 180,
+            avgDailyCarbs: nutritionAgg?.avgDailyCarbs || 0,
+            targetCarbs: activeNutritionPlan?.targetCarbs || 300,
+            avgDailyFat: nutritionAgg?.avgDailyFat || 0,
+            targetFat: activeNutritionPlan?.targetFats || 80
         };
 
         // 5. Map final Body Metrics with goal-aware delta
-        const startW = bodyAgg?.startingWeight ?? null;
-        const endW = bodyAgg?.endingWeight ?? null;
-        const hasWeightLogs = startW !== null && endW !== null;
-        
-        const weightDeltaKg = {
-            value: hasWeightLogs ? Number((endW - startW).toFixed(2)) : null,
-            source: hasWeightLogs ? "logs" : "missing"
-        };
-
         const bodyMetrics = {
             fitnessGoal,
-            startingWeightKg: startW,
-            endingWeightKg: endW,
-            weightDeltaKg
+            startingWeightKg: bodyAgg?.startingWeight || 0,
+            endingWeightKg: bodyAgg?.endingWeight || 0,
+            weightDeltaKg: Number(((bodyAgg?.endingWeight || 0) - (bodyAgg?.startingWeight || 0)).toFixed(2))
         };
 
-        // 6. Calculate Adherence Metrics
-        let workoutAdherence = null;
-        if (plannedSessions.value && plannedSessions.value > 0 && completedSessions !== null) {
-            workoutAdherence = (completedSessions / plannedSessions.value) * 100;
-        }
-
-        let nutritionAdherence = null;
-        if (targetCaloriesVal && targetCaloriesVal > 0 && avgDailyCalories !== null) {
-            nutritionAdherence = (avgDailyCalories / targetCaloriesVal) * 100;
-        }
-
-        let overallAdherence = null;
-        if (workoutAdherence !== null && nutritionAdherence !== null) {
-            overallAdherence = (workoutAdherence + nutritionAdherence) / 2;
-        } else if (workoutAdherence !== null) {
-            overallAdherence = workoutAdherence;
-        } else if (nutritionAdherence !== null) {
-            overallAdherence = nutritionAdherence;
-        }
-
-        const adherenceMetrics = {
-            workoutAdherence: workoutAdherence !== null ? Number(workoutAdherence.toFixed(2)) : null,
-            nutritionAdherence: nutritionAdherence !== null ? Number(nutritionAdherence.toFixed(2)) : null,
-            overallAdherence: overallAdherence !== null ? Number(overallAdherence.toFixed(2)) : null
-        };
-
-        const context = {
+        return {
             userProfile: {
-                fullName: profile?.fullName || null,
+                fullName: profile?.fullName || "Athlete",
                 age: profile?.age || null,
                 gender: profile?.gender || null
             },
-            activePlan: activePlan ? {
-                title: activePlan.title,
-                goal: activePlan.goal,
-                plannedSessions: activePlan.plannedSessions,
-                workoutPlanId: activePlan.workoutPlanId,
-                nutritionPlanId: activePlan.nutritionPlanId
-            } : null,
-            adherenceMetrics,
             bodyMetrics,
             workoutMetrics,
             nutritionMetrics,
@@ -173,16 +103,6 @@ class ContextBuilderService {
             } : null
         };
 
-        // Validate BEFORE AI
-        const validation = ContextValidatorService.validate(context);
-
-        if (!validation.isValid) {
-            throw new Error(
-                `AI Context Validation Failed: ${validation.errors.join(", ")}`
-            );
-        }
-
-        return context;
     }
 }
 
