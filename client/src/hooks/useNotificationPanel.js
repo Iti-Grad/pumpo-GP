@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../store/auth/authSelectors';
-import useNotificationStore from '../store/coach/notifications/notificationStore';
+import {
+  useNotifications,
+  useUnreadCount,
+  useNotificationsLoading,
+  useNotificationsError,
+  useFetchNotifications,
+  useMarkAsRead,
+  useMarkAllAsRead,
+} from '../store/customer/notifications/customerNotificationsSelectors';
 
 const getNotificationRoute = (type, metadata, role) => {
   const isCoach    = role === 'Coach';
@@ -42,19 +50,24 @@ const getNotificationRoute = (type, metadata, role) => {
 
 export function useNotificationPanel() {
   const [anchorEl, setAnchorEl] = useState(null);
-  const navigate  = useNavigate();
-  const user      = useUser();
+  const navigate = useNavigate();
+  const user     = useUser();
 
-  const notifications  = useNotificationStore((s) => s.notifications);
-  const unreadCount    = useNotificationStore((s) => s.unreadCount);
-  const isLoading      = useNotificationStore((s) => s.isLoading);
-  const error          = useNotificationStore((s) => s.error);
-  const markAsRead     = useNotificationStore((s) => s.markAsRead);
-  const markAllAsRead  = useNotificationStore((s) => s.markAllAsRead);
+  const notifications     = useNotifications();
+  const unreadCount       = useUnreadCount();
+  const isLoading         = useNotificationsLoading();
+  const error             = useNotificationsError();
+  const fetchNotifications = useFetchNotifications();
+  const markAsRead        = useMarkAsRead();
+  const markAllAsRead     = useMarkAllAsRead();
 
-  const open  = Boolean(anchorEl);
+  const open = Boolean(anchorEl);
 
-  const handleOpen  = (event) => setAnchorEl(event.currentTarget);
+  const handleOpen = (event) => {
+    setAnchorEl(event.currentTarget);
+    if (notifications.length === 0) fetchNotifications();
+  };
+
   const handleClose = () => setAnchorEl(null);
 
   const handleNotifClick = (notif) => {
