@@ -39,6 +39,18 @@ const schemas = {
             title: Joi.string().required().min(5).max(100),
             category: Joi.string().required().valid("Nutrition", "Training", "General")
         }),
+        plan: Joi.object({
+            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
+            workoutPlanId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
+            nutritionPlanId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
+            title: Joi.string().required().min(3).max(100),
+            goal: Joi.string().required().min(3).max(200),
+            plannedSessions: Joi.number().required().min(1),
+            startDate: Joi.date().iso().required(),
+            endDate: Joi.date().iso().required(),
+            status: Joi.string().valid("active", "completed", "cancelled").optional().default("active"),
+            isActive: Joi.boolean().optional().default(true)
+        }),
         workoutPlan: Joi.object({
             customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
             title: Joi.string().required().min(3).max(100),

@@ -82,6 +82,22 @@ export const createNutritionPlanFactory = (customerId, coachId) => {
     };
 };
 
+export const createPlanFactory = (customerId, coachId, workoutPlanId, nutritionPlanId) => {
+    return {
+        customerId,
+        coachId,
+        workoutPlanId,
+        nutritionPlanId,
+        title: faker.helpers.arrayElement(["Summer Shred 2026", "Off-Season Bulk", "Recomp Protocol"]),
+        goal: faker.helpers.arrayElement(["Lose 5kg", "Gain 3kg muscle", "Improve conditioning"]),
+        plannedSessions: getRandomNumber(12, 20),
+        startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+        endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        status: "active",
+        isActive: true
+    };
+};
+
 export const createProgressPhotoFactory = (userId, coachId, date = new Date()) => {
     return {
         userId,

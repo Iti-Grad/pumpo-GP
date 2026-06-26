@@ -26,6 +26,7 @@ import userRouter from './routes/user/user.routes.js';
 import paymentRouter from './routes/payment/payment.route.js';
 import { handleStripeWebhook } from './controllers/payment.controller.js';
 import workoutRouter from './routes/fitness/workout.routes.js';
+import planRouter from './routes/fitness/plan.routes.js';
 import nutritionRouter from './routes/fitness/nutrition.routes.js';
 import coachRouter from './routes/coach/coach.routes.js';
 import knowledgeRouter from './routes/fitness/knowledge.routes.js';
@@ -113,6 +114,7 @@ const startServer = async () => {
     //     `);
   });
   app.use('/api/v1/payments', paymentRouter);
+  app.use('/api/v1/plans', planRouter);
   app.use('/api/v1/workout', workoutRouter);
   app.use('/api/v1/nutrition', nutritionRouter);
   app.use('/api/v1/coach', coachRouter);

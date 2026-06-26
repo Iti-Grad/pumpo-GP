@@ -1,6 +1,7 @@
 import { Profile } from "../../models/Profile.model.js";
 import { WorkoutPlan } from "../../models/WorkoutPlan.model.js";
 import { NutritionPlan } from "../../models/NutritionPlan.model.js";
+import { Plan } from "../../models/Plan.model.js";
 import { generateWorkoutMetrics } from "../aggregations/workout.aggregation.js";
 import { generateNutritionMetrics } from "../aggregations/nutrition.aggregation.js";
 import { generateBodyMetrics } from "../aggregations/biometrics.aggregation.js";
@@ -17,13 +18,34 @@ class ContextBuilderService {
         const end = new Date(endDate);
 
         // 1. Fetch static profile & active plan configurations
-        const [profile, activeWorkoutPlan, activeNutritionPlan] = await Promise.all([
+        const [profile, activePlan] = await Promise.all([
             Profile.findOne({ userId }).lean(),
-            WorkoutPlan.findOne({ customerId: userId, status: "active" }).lean(),
-            NutritionPlan.findOne({ customerId: userId, status: "active" }).lean()
+            Plan.findOne({ customerId: userId, isActive: true }).lean()
         ]);
 
-        const fitnessGoal = profile?.fitnessGoal || null;
+        let activeWorkoutPlan = null;
+        let activeNutritionPlan = null;
+
+        if (activePlan) {
+            const plansToFetch = [];
+            if (activePlan.workoutPlanId) {
+                plansToFetch.push(WorkoutPlan.findById(activePlan.workoutPlanId).lean());
+            } else {
+                plansToFetch.push(Promise.resolve(null));
+            }
+            
+            if (activePlan.nutritionPlanId) {
+                plansToFetch.push(NutritionPlan.findById(activePlan.nutritionPlanId).lean());
+            } else {
+                plansToFetch.push(Promise.resolve(null));
+            }
+
+            const [wp, np] = await Promise.all(plansToFetch);
+            activeWorkoutPlan = wp;
+            activeNutritionPlan = np;
+        }
+
+        const fitnessGoal = activePlan?.goal || profile?.fitnessGoal || null;
 
         // 2. Fetch parallel database aggregation metrics
         const [workoutAgg, nutritionAgg, bodyAgg, checkInMetrics, loggingConsistency] = await Promise.all([
@@ -36,23 +58,28 @@ class ContextBuilderService {
 
         // 3. Map final Workout Metrics with planned vs completed details
         const plannedSessions = {
-            value: activeWorkoutPlan?.plannedSessions ?? null,
-            source: activeWorkoutPlan ? "plan" : "missing"
+            value: activePlan?.plannedSessions ?? null,
+            source: activePlan ? "plan" : "missing"
         };
+
+        const completedSessions = workoutAgg?.completedSessions ?? null;
 
         const workoutMetrics = {
             plannedSessions,
-            completedSessions: workoutAgg?.completedSessions ?? null,
+            completedSessions,
             totalVolumeKg: workoutAgg?.totalVolumeKg ?? null,
             averageVolumePerSession: workoutAgg?.averageVolumePerSession ?? null,
             loggedDays: workoutAgg?.sessionDates || []
         };
 
         // 4. Map final Nutrition Metrics with target vs actual values
+        const targetCaloriesVal = activeNutritionPlan?.targetCalories ?? null;
+        const avgDailyCalories = nutritionAgg?.avgDailyCalories ?? null;
+
         const nutritionMetrics = {
-            avgDailyCalories: nutritionAgg?.avgDailyCalories ?? null,
+            avgDailyCalories,
             targetCalories: {
-                value: activeNutritionPlan?.targetCalories ?? null,
+                value: targetCaloriesVal,
                 source: activeNutritionPlan ? "plan" : "missing"
             },
             avgDailyProtein: nutritionAgg?.avgDailyProtein ?? null,
@@ -80,12 +107,46 @@ class ContextBuilderService {
             weightDeltaKg
         };
 
+        // 6. Calculate Adherence Metrics
+        let workoutAdherence = null;
+        if (plannedSessions.value && plannedSessions.value > 0 && completedSessions !== null) {
+            workoutAdherence = (completedSessions / plannedSessions.value) * 100;
+        }
+
+        let nutritionAdherence = null;
+        if (targetCaloriesVal && targetCaloriesVal > 0 && avgDailyCalories !== null) {
+            nutritionAdherence = (avgDailyCalories / targetCaloriesVal) * 100;
+        }
+
+        let overallAdherence = null;
+        if (workoutAdherence !== null && nutritionAdherence !== null) {
+            overallAdherence = (workoutAdherence + nutritionAdherence) / 2;
+        } else if (workoutAdherence !== null) {
+            overallAdherence = workoutAdherence;
+        } else if (nutritionAdherence !== null) {
+            overallAdherence = nutritionAdherence;
+        }
+
+        const adherenceMetrics = {
+            workoutAdherence: workoutAdherence !== null ? Number(workoutAdherence.toFixed(2)) : null,
+            nutritionAdherence: nutritionAdherence !== null ? Number(nutritionAdherence.toFixed(2)) : null,
+            overallAdherence: overallAdherence !== null ? Number(overallAdherence.toFixed(2)) : null
+        };
+
         const context = {
             userProfile: {
                 fullName: profile?.fullName || null,
                 age: profile?.age || null,
                 gender: profile?.gender || null
             },
+            activePlan: activePlan ? {
+                title: activePlan.title,
+                goal: activePlan.goal,
+                plannedSessions: activePlan.plannedSessions,
+                workoutPlanId: activePlan.workoutPlanId,
+                nutritionPlanId: activePlan.nutritionPlanId
+            } : null,
+            adherenceMetrics,
             bodyMetrics,
             workoutMetrics,
             nutritionMetrics,

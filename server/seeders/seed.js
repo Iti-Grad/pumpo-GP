@@ -11,6 +11,7 @@ import { KnowledgeBase } from "../models/RAG.model.js";
 import Payment from "../models/Payment.model.js";
 import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
 import { NutritionPlan } from "../models/NutritionPlan.model.js";
+import { Plan } from "../models/Plan.model.js";
 import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
 import { CheckIn } from "../models/CheckIn.model.js";
 import { AIAnalysis } from "../models/AIAnalysis.model.js";
@@ -23,6 +24,7 @@ import {
     createAdherenceScoreFactory,
     createWorkoutPlanFactory,
     createNutritionPlanFactory,
+    createPlanFactory,
     createProgressPhotoFactory,
     createCheckInFactory,
     createAIAnalysisFactory
@@ -52,6 +54,7 @@ const clearDatabase = async () => {
     await KnowledgeBase.deleteMany({});
     await Payment.deleteMany({});
     await Notification.deleteMany({});
+    await Plan.deleteMany({});
     await WorkoutPlan.deleteMany({});
     await NutritionPlan.deleteMany({});
     await ProgressPhoto.deleteMany({});
@@ -123,8 +126,11 @@ const seed = async () => {
                 });
 
                 // Seed Workout and Nutrition Plans
-                await WorkoutPlan.create(createWorkoutPlanFactory(customer._id, coach._id));
-                await NutritionPlan.create(createNutritionPlanFactory(customer._id, coach._id));
+                const wp = await WorkoutPlan.create(createWorkoutPlanFactory(customer._id, coach._id));
+                const np = await NutritionPlan.create(createNutritionPlanFactory(customer._id, coach._id));
+
+                // Seed overarching Plan
+                await Plan.create(createPlanFactory(customer._id, coach._id, wp._id, np._id));
 
                 // Seed Daily Logs for each customer
                 for (let j = 0; j < SEED_CONFIG.LOGS_PER_CUSTOMER; j++) {

@@ -95,6 +95,24 @@ class ContextValidatorService {
             }
         }
 
+        // 5. Active Plan and Adherence Validation
+        if (context.activePlan !== null && typeof context.activePlan !== "object") {
+            errors.push("activePlan must be an object or null");
+        }
+
+        if (context.adherenceMetrics) {
+            const am = context.adherenceMetrics;
+            if (am.workoutAdherence !== null && typeof am.workoutAdherence !== "number") {
+                errors.push("workoutAdherence must be a number or null");
+            }
+            if (am.nutritionAdherence !== null && typeof am.nutritionAdherence !== "number") {
+                errors.push("nutritionAdherence must be a number or null");
+            }
+            if (am.overallAdherence !== null && typeof am.overallAdherence !== "number") {
+                errors.push("overallAdherence must be a number or null");
+            }
+        }
+
         return {
             isValid: errors.length === 0,
             errors
