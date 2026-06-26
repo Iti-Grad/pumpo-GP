@@ -8,20 +8,12 @@ const useCustomerCheckinStore = create((set) => ({
   error: null,
 
   fetchCheckins: async () => {
-    set({ isLoadingCheckins: true, error: null });
-    try {
-      // GET /api/v1/scores — returns customer's own scores
-      const res = await API.get('/scores');
-      set({ checkins: res.data.data?.docs || res.data.data || [], isLoadingCheckins: false });
-    } catch (err) {
-      const message = err?.response?.data?.message || 'Failed to fetch check-ins';
-      set({ error: message, isLoadingCheckins: false });
-    }
+    // TODO: replace with GET /api/v1/checkin/history when backend adds it
+    set({ checkins: [], isLoadingCheckins: false });
   },
 
   submitCheckin: async (payload) => {
     // TODO: replace with POST /api/v1/checkin/submit when backend adds it
-    // For now: log workout with notes to represent the check-in
     set({ isSubmitting: true, error: null });
     try {
       const res = await API.post('/workout/logs', {
@@ -29,8 +21,6 @@ const useCustomerCheckinStore = create((set) => ({
         overallNotes: JSON.stringify({
           weight: payload.weight,
           energyLevel: payload.energyLevel,
-          workoutAdherence: payload.workoutAdherence,
-          nutritionAdherence: payload.nutritionAdherence,
           notes: payload.notes,
         }),
       });

@@ -10,6 +10,7 @@ const useCustomerOverviewStore = create((set) => ({
   isLoadingWorkouts: false,
   isLoadingNutrition: false,
   isLoadingScores: false,
+  isUploadingAvatar: false,
   error: null,
 
   fetchProfile: async () => {
@@ -20,6 +21,39 @@ const useCustomerOverviewStore = create((set) => ({
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch profile';
       set({ error: message, isLoadingProfile: false });
+    }
+  },
+
+  updateProfile: async (data) => {
+    try {
+      const res = await API.patch('/users/update-profile', data);
+      set((state) => ({
+        profile: { ...state.profile, ...res.data.data },
+      }));
+    } catch (err) {
+      const message = err?.response?.data?.message || 'Failed to update profile';
+      throw new Error(message, { cause: err });
+    }
+  },
+
+  // TODO: enable when backend implements POST /api/v1/users/upload-avatar
+  uploadAvatar: async (file) => {
+    set({ isUploadingAvatar: true });
+    try {
+      const formData = new FormData();
+      formData.append('avatar', file);
+      const res = await API.post('/users/upload-avatar', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      set((state) => ({
+        profile: { ...state.profile, avatar: res.data.data?.avatar },
+        isUploadingAvatar: false,
+      }));
+      return res.data.data?.avatar;
+    } catch (err) {
+      set({ isUploadingAvatar: false });
+      const message = err?.response?.data?.message || 'Failed to upload avatar';
+      throw new Error(message, { cause: err });
     }
   },
 
