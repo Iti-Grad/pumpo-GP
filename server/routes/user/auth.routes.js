@@ -5,7 +5,8 @@ import {
     loginUser,
     logoutUser,
     refreshAccessToken,
-    googleAuthSuccess
+    googleAuthSuccess,
+    getCurrentUser
 } from "../../controllers/auth.controller.js";
 import passport from "passport";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
@@ -21,6 +22,7 @@ router.route("/login").post(validate(schemas.auth.login), loginUser);
 // Secured routes
 router.route("/logout").post(verifyJWT, logoutUser);
 router.route("/refresh-token").post(refreshAccessToken);
+router.route("/current-user").get(verifyJWT, getCurrentUser);
 
 // Google OAuth routes
 router.get("/google", passport.authenticate("google", { scope: ["profile", "email"] }));
