@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../store/auth/authSelectors';
-import useNotificationStore from '../store/coach/notifications/notificationStore';
+import useCustomerNotificationsStore from '../store/customer/notifications/customerNotificationsStore';
 
 const getNotificationRoute = (type, metadata, role) => {
-  const isCoach = role === 'Coach';
+  const isCoach    = role === 'Coach';
   const isCustomer = role === 'Customer';
 
   switch (type) {
@@ -47,24 +47,23 @@ const getNotificationRoute = (type, metadata, role) => {
 export function useNotificationPanel() {
   const [anchorEl, setAnchorEl] = useState(null);
   const navigate = useNavigate();
-  const user = useUser();
+  const user     = useUser();
 
-  const notifications = useNotificationStore((s) => s.notifications);
-  const unreadCount = useNotificationStore((s) => s.unreadCount);
-  const isLoading = useNotificationStore((s) => s.isLoading);
-  const error = useNotificationStore((s) => s.error);
-  const markAsRead = useNotificationStore((s) => s.markAsRead);
-  const markAllAsRead = useNotificationStore((s) => s.markAllAsRead);
-  const fetchNotifications = useNotificationStore((s) => s.fetchNotifications);
+  const notifications      = useCustomerNotificationsStore((s) => s.notifications);
+  const unreadCount        = useCustomerNotificationsStore((s) => s.unreadCount);
+  const isLoading          = useCustomerNotificationsStore((s) => s.isLoading);
+  const error              = useCustomerNotificationsStore((s) => s.error);
+  const markAsRead         = useCustomerNotificationsStore((s) => s.markAsRead);
+  const markAllAsRead      = useCustomerNotificationsStore((s) => s.markAllAsRead);
+  const fetchNotifications = useCustomerNotificationsStore((s) => s.fetchNotifications);
 
   const open = Boolean(anchorEl);
 
   const handleOpen = (event) => {
     setAnchorEl(event.currentTarget);
-    // Re-fetch on every open so missed socket events (brief disconnects) don't
-    // leave stale notifications showing Accept/Reject for deleted connections.
     fetchNotifications();
   };
+
   const handleClose = () => setAnchorEl(null);
 
   const handleNotifClick = (notif) => {
