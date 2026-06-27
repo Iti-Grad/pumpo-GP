@@ -76,8 +76,11 @@ const verifySession = asyncHandler(async (req, res) => {
             );
 
             // Notify Coach
-            const user = await User.findById(userId);
-            const displayName = user?.fullName || "A customer";
+            const [user, coach] = await Promise.all([
+                User.findById(userId).populate("profile"),
+                User.findById(coachId).populate("profile")
+            ]);
+            const displayName = user?.profile?.fullName || user?.username || "A customer";
             await NotificationService.sendNotification(
                 coachId,
                 userId,
@@ -88,8 +91,7 @@ const verifySession = asyncHandler(async (req, res) => {
             );
 
             // Notify Customer about Coach Assignment
-            const coach = await User.findById(coachId);
-            const coachName = coach?.fullName || coach?.username || "Coach";
+            const coachName = coach?.profile?.fullName || coach?.username || "Coach";
             await NotificationService.sendNotification(
                 userId,
                 coachId,
@@ -153,8 +155,11 @@ const handlePaymentSuccess = asyncHandler(async (req, res) => {
             );
 
             // Notify Coach
-            const user = await User.findById(session.metadata.userId);
-            const displayName = user?.fullName || "A customer";
+            const [user, coach] = await Promise.all([
+                User.findById(session.metadata.userId).populate("profile"),
+                User.findById(session.metadata.coachId).populate("profile")
+            ]);
+            const displayName = user?.profile?.fullName || user?.username || "A customer";
             await NotificationService.sendNotification(
                 session.metadata.coachId,
                 session.metadata.userId,
@@ -165,8 +170,7 @@ const handlePaymentSuccess = asyncHandler(async (req, res) => {
             );
 
             // Notify Customer about Coach Assignment
-            const coach = await User.findById(session.metadata.coachId);
-            const coachName = coach?.fullName || coach?.username || "Coach";
+            const coachName = coach?.profile?.fullName || coach?.username || "Coach";
             await NotificationService.sendNotification(
                 session.metadata.userId,
                 session.metadata.coachId,
@@ -347,8 +351,11 @@ const createPayment = asyncHandler(async (req, res) => {
             { upsert: true }
         );
 
-        const user = await User.findById(userId);
-        const displayName = user?.fullName || "A customer";
+        const [user, coach] = await Promise.all([
+            User.findById(userId).populate("profile"),
+            User.findById(coachId).populate("profile")
+        ]);
+        const displayName = user?.profile?.fullName || user?.username || "A customer";
         await NotificationService.sendNotification(
             coachId,
             userId,
@@ -359,8 +366,7 @@ const createPayment = asyncHandler(async (req, res) => {
         );
 
         // Notify Customer about Coach Assignment
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Coach";
+        const coachName = coach?.profile?.fullName || coach?.username || "Coach";
         await NotificationService.sendNotification(
             userId,
             coachId,
@@ -378,8 +384,8 @@ const createPayment = asyncHandler(async (req, res) => {
 
 const getAllPayments = asyncHandler(async (req, res) => {
     const payments = await Payment.find()
-        .populate("userId", "fullName email")
-        .populate("coachId", "fullName email")
+        .populate({ path: "userId", select: "username email", populate: { path: "profile", select: "fullName" } })
+        .populate({ path: "coachId", select: "username email", populate: { path: "profile", select: "fullName" } })
         .sort({ createdAt: -1 });
 
     return res.status(200).json(
@@ -389,8 +395,8 @@ const getAllPayments = asyncHandler(async (req, res) => {
 
 const getPaymentById = asyncHandler(async (req, res) => {
     const payment = await Payment.findById(req.params.id)
-        .populate("userId", "fullName email")
-        .populate("coachId", "fullName email");
+        .populate({ path: "userId", select: "username email", populate: { path: "profile", select: "fullName" } })
+        .populate({ path: "coachId", select: "username email", populate: { path: "profile", select: "fullName" } });
 
     if (!payment) {
         throw new ApiError(404, "Payment not found");

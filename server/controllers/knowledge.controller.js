@@ -48,7 +48,11 @@ const getKnowledgeItems = asyncHandler(async (req, res) => {
     
     // Customers see knowledge from THEIR coach
     if (req.user.role === "Customer") {
-        filter = { coachId: req.user.coachId };
+        const customerCoachId = req.user.profile?.coachId;
+        if (!customerCoachId) {
+            return res.status(200).json(new ApiResponse(200, [], "Knowledge items retrieved successfully"));
+        }
+        filter = { coachId: customerCoachId };
     } else if (req.user.role === "Coach") {
         filter = { coachId: req.user._id };
     }
@@ -73,7 +77,8 @@ const getKnowledgeById = asyncHandler(async (req, res) => {
     const item = await KnowledgeService.getKnowledgeById(req.params.id);
 
     // Authorization check
-    if (req.user.role === "Customer" && item.coachId.toString() !== req.user.coachId.toString()) {
+    const customerCoachId = req.user.profile?.coachId;
+    if (req.user.role === "Customer" && (!customerCoachId || item.coachId.toString() !== customerCoachId.toString())) {
         throw new ApiError(403, "Unauthorized to view this item");
     }
     if (req.user.role === "Coach" && item.coachId.toString() !== req.user._id.toString()) {
