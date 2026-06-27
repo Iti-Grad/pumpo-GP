@@ -3,6 +3,17 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import { UserService } from "../services/user.service.js";
 
+const getCoaches = asyncHandler(async (req, res) => {
+    const { page, limit, search } = req.query;
+    const data = await UserService.getCoaches({ page, limit, search });
+    return res.status(200).json(new ApiResponse(200, data, "Coaches retrieved successfully"));
+});
+
+const getCoachById = asyncHandler(async (req, res) => {
+    const coach = await UserService.getCoachById(req.params.id);
+    return res.status(200).json(new ApiResponse(200, coach, "Coach retrieved successfully"));
+});
+
 /**
  * @description User Profile and Wishlist Controller
  */
@@ -44,5 +55,7 @@ export {
     updateProfile,
     updateAddress,
     requestCoach,
-    uploadAvatar
+    uploadAvatar,
+    getCoaches,
+    getCoachById,
 };

@@ -537,6 +537,7 @@
   },
   "landing": {
     "navbar": {
+      "home": "HOME",
       "features": "FEATURES",
       "programs": "PROGRAMS",
       "coaches": "COACHES",
@@ -607,7 +608,7 @@
       "desc": "Experience a feed that filters for your success. Our Smart Feed intelligently manages visibility, showing you public motivation or exclusive private content from your personal coach. Share your progress with high-speed media delivery powered by Cloudinary.",
       "public_feed_title": "Public Feed",
       "public_feed_desc": "Connect with the global Pumpo athlete community.",
-      "coaches_only_title": "Coaches-Only",
+      "coaches_only_title": "Users-Only",
       "coaches_only_desc": "Exclusive access to private plans and client-only media.",
       "clients_only": "CLIENTS ONLY",
       "coach_caption": "New hypertrophy plan uploaded for the team. Focus on eccentric control this week! 🦾"
@@ -636,6 +637,13 @@
       "realtime_desc": "Log sets instantly with optimistic UI. Zero lag between your rep and the data update.",
       "goal_title": "GOAL TRACKING",
       "goal_desc": "Set targets, track milestones, and get AI predictions on when you will hit your next PR."
+    },
+    "coaches_section": {
+      "overline": "Expert Coaches",
+      "headline": "Train with the",
+      "headline_accent": "best in the game",
+      "subtitle": "World-class certified coaches ready to guide your transformation journey.",
+      "view_all": "View all coaches"
     },
     "footer": {
       "brand": "PUMPO",
@@ -764,5 +772,28 @@
       "keep": "Keep",
       "confirm": "Remove"
     }
+  },
+  "coaches": {
+    "find_your_coach": "FIND YOUR COACH",
+    "world_class_coaches": "Meet Our",
+    "world_class": "Coaches",
+    "coaches_subtitle": "Browse our certified coaches and find the perfect match for your fitness goals.",
+    "search_placeholder": "Search coaches by name...",
+    "coaches_found": "{{count}} coaches found",
+    "coaches_found_one": "1 coach found",
+    "no_coaches_found": "No coaches found matching your criteria.",
+    "professional_coach": "Professional Coach",
+    "clients": "clients",
+    "view_profile": "View Profile",
+    "all_coaches": "All Coaches",
+    "coach_not_found": "Coach Not Found",
+    "back_to_coaches": "Back to Coaches",
+    "joined": "Joined",
+    "book_session": "Book Session",
+    "subscribe": "Subscribe",
+    "request_coach": "Request Coach",
+    "about": "About",
+    "specializations": "Specializations",
+    "error_loading_coaches": "Failed to load coaches."
   }
 }
