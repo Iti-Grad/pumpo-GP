@@ -54,6 +54,24 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
   const handleMenuOpen  = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
 
+  const handleProfileClick = () => {
+    handleMenuClose();
+    if (user?.role === 'Coach') {
+      navigate('/coach/dashboard/clients');
+    } else {
+      navigate('/dashboard/profile');
+    }
+  };
+
+  const handleSettingsClick = () => {
+    handleMenuClose();
+    if (user?.role === 'Coach') {
+      navigate('/coach/dashboard/settings');
+    } else {
+      navigate('/dashboard/settings');
+    }
+  };
+
   const handleLogout = async () => {
     handleMenuClose();
     const confirmed = await confirm({
@@ -98,7 +116,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
     >
       <Toolbar sx={{ justifyContent: 'space-between', gap: 2, minHeight: '56px !important', px: { xs: 2, md: 3 } }}>
 
-        {/* ─── Left: Hamburger + Breadcrumb ─── */}
+        {/* Left: Hamburger + Breadcrumb */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <IconButton color="inherit" onClick={onMenuClick} sx={{ ...iconBtnSx, display: { md: 'none' } }}>
             <MenuIcon sx={{ fontSize: '1.1rem' }} />
@@ -124,7 +142,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
           </Box>
         </Box>
 
-        {/* ─── Center: Search ─── */}
+        {/* Center: Search */}
         <Box sx={{ flex: 1, maxWidth: 340, display: { xs: 'none', md: 'block' } }}>
           <TextField
             fullWidth
@@ -167,7 +185,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
           />
         </Box>
 
-        {/* ─── Right: Actions ─── */}
+        {/* Right: Actions */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 
           {/* Language Toggle */}
@@ -191,7 +209,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
 
           <Divider orientation="vertical" flexItem sx={{ mx: 0.5, opacity: 0.1 }} />
 
-          {/* Profile */}
+          {/* Profile trigger */}
           <Box
             onClick={handleMenuOpen}
             sx={{
@@ -288,8 +306,8 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
               },
             }}
           >
-            <MenuItem onClick={handleMenuClose}>{t('sidebar.profile')}</MenuItem>
-            <MenuItem onClick={handleMenuClose}>{t('sidebar.settings')}</MenuItem>
+            <MenuItem onClick={handleProfileClick}>{t('sidebar.profile')}</MenuItem>
+            <MenuItem onClick={handleSettingsClick}>{t('sidebar.settings')}</MenuItem>
             <Divider sx={{ opacity: 0.1 }} />
             <MenuItem onClick={handleLogout} sx={{ color: 'error.main !important' }}>
               {t('sidebar.logout')}
