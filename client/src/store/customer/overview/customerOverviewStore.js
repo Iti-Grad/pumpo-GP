@@ -26,7 +26,14 @@ const useCustomerOverviewStore = create((set) => ({
 
   updateProfile: async (data) => {
     try {
-      const res = await API.patch('/users/update-profile', data);
+      // Backend schema expects: fullName, phone, fitnessGoal
+      const payload = {};
+      if (data.fullName    !== undefined) payload.fullName    = data.fullName;
+      if (data.phoneNumber !== undefined) payload.phone       = data.phoneNumber;
+      if (data.phone       !== undefined) payload.phone       = data.phone;
+      if (data.fitnessGoal !== undefined) payload.fitnessGoal = data.fitnessGoal;
+
+      const res = await API.patch('/users/update-profile', payload);
       set((state) => ({
         profile: { ...state.profile, ...res.data.data },
       }));
@@ -36,13 +43,13 @@ const useCustomerOverviewStore = create((set) => ({
     }
   },
 
-  // TODO: enable when backend implements POST /api/v1/users/upload-avatar
   uploadAvatar: async (file) => {
     set({ isUploadingAvatar: true });
     try {
       const formData = new FormData();
       formData.append('avatar', file);
-      const res = await API.post('/users/upload-avatar', formData, {
+      // Correct endpoint: PATCH /api/v1/users/avatar
+      const res = await API.patch('/users/avatar', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       set((state) => ({
@@ -61,7 +68,10 @@ const useCustomerOverviewStore = create((set) => ({
     set({ isLoadingWorkouts: true, error: null });
     try {
       const res = await API.get('/workout/logs');
-      set({ workoutLogs: res.data.data?.docs || res.data.data || [], isLoadingWorkouts: false });
+      set({
+        workoutLogs: res.data.data?.docs || res.data.data || [],
+        isLoadingWorkouts: false,
+      });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch workouts';
       set({ error: message, isLoadingWorkouts: false });
@@ -72,7 +82,10 @@ const useCustomerOverviewStore = create((set) => ({
     set({ isLoadingNutrition: true, error: null });
     try {
       const res = await API.get('/nutrition/logs');
-      set({ nutritionLogs: res.data.data?.docs || res.data.data || [], isLoadingNutrition: false });
+      set({
+        nutritionLogs: res.data.data?.docs || res.data.data || [],
+        isLoadingNutrition: false,
+      });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch nutrition';
       set({ error: message, isLoadingNutrition: false });
@@ -83,7 +96,10 @@ const useCustomerOverviewStore = create((set) => ({
     set({ isLoadingScores: true, error: null });
     try {
       const res = await API.get('/scores');
-      set({ scores: res.data.data?.docs || res.data.data || [], isLoadingScores: false });
+      set({
+        scores: res.data.data?.docs || res.data.data || [],
+        isLoadingScores: false,
+      });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch scores';
       set({ error: message, isLoadingScores: false });
