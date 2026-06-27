@@ -1,6 +1,9 @@
+import dns from 'dns';
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 import express from 'express';
-import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@apollo/server/express4';
+import { createServer } from 'http';
+import { initSocket } from './config/socket.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
@@ -15,6 +18,7 @@ import i18n from './i18n.js';
 import { connectDB } from './config/db.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import { sanitizeMiddleware } from "./middleware/security.middleware.js";
+import { startScheduler } from './utils/scheduler.js';
 
 // Route imports
 import authRouter from './routes/user/auth.routes.js';
@@ -27,6 +31,11 @@ import coachRouter from './routes/coach/coach.routes.js';
 import knowledgeRouter from './routes/fitness/knowledge.routes.js';
 import scoreRouter from './routes/fitness/score.routes.js';
 import adminRouter from './routes/admin/admin.routes.js';
+import communityRouter from './routes/community/community.routes.js';
+import connectionRouter from './routes/connections/connection.routes.js';
+import notificationRouter from './routes/notification.routes.js';
+import progressRouter from './routes/fitness/progress.routes.js';
+import checkinRouter from './routes/fitness/checkin.routes.js';
 
 dotenv.config();
 
@@ -74,31 +83,16 @@ const startServer = async () => {
   configurePassport();
   app.use(sanitizeMiddleware);
 
-  // Rate Limiting
-  /* const limiter = rateLimit({
-     windowMs: 15 * 60 * 1000, // 15 minutes
-     max: 100, // Limit each IP to 100 requests per windowMs
-     message: 'Too many requests from this IP, please try again after 15 minutes',
-   });
-   app.use('/api', limiter);*/
-
-  // 2. Apollo Server Setup
-  const server = new ApolloServer({
-    typeDefs: `#graphql
-      type Query {
-        hello: String
-      }
-    `,
-    resolvers: {
-      Query: {
-        hello: () => 'Hello from Pumpo API!',
-      },
-    },
+  // Rate Limiting (skip in development to avoid hitting limits during testing)
+  const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    message: 'Too many requests from this IP, please try again after 15 minutes',
+    skip: () => process.env.NODE_ENV !== 'production',
   });
+  app.use('/api', limiter);
 
-  await server.start();
-
-  // 3. Routes
+  // 2. Routes
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', userRouter);
 
@@ -124,15 +118,11 @@ const startServer = async () => {
   app.use('/api/v1/knowledge', knowledgeRouter);
   app.use('/api/v1/scores', scoreRouter);
   app.use('/api/v1/admin', adminRouter);
-
-  // GraphQL Endpoint
-  app.use(
-    '/graphql',
-    express.json(),
-    expressMiddleware(server, {
-      context: async ({ req, res }) => ({ req, res, t: req.t }),
-    })
-  );
+  app.use('/api/v1/notifications', notificationRouter);
+  app.use('/api/v1/progress', progressRouter);
+  app.use('/api/v1/checkin', checkinRouter);
+  app.use('/api/v1/community', communityRouter);
+  app.use('/api/v1/connections', connectionRouter);
 
   // Health Check
   app.get('/health', (req, res) => {
@@ -149,9 +139,15 @@ const startServer = async () => {
   // 5. Error Handling
   app.use(errorHandler);
 
-  app.listen(PORT, () => {
+  // Initialize unified HTTP server to support both Express and Socket.IO
+  const httpServer = createServer(app);
+  initSocket(httpServer);
+
+  // Start the background scheduler
+  startScheduler();
+
+  httpServer.listen(PORT, () => {
     console.log(`🚀 Server ready at http://localhost:${PORT}`);
-    console.log(`📊 GraphQL Playground: http://localhost:${PORT}/graphql`);
   });
 };
 

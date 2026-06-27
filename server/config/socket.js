@@ -1,0 +1,106 @@
+import { Server } from "socket.io";
+import jwt from "jsonwebtoken";
+import { User } from "../models/User.model.js";
+
+let io = null;
+
+export const initSocket = (httpServer) => {
+    io = new Server(httpServer, {
+        cors: {
+            origin: process.env.CLIENT_URL || "*",
+            methods: ["GET", "POST", "PATCH", "DELETE"],
+            credentials: true
+        }
+    });
+
+    // Socket JWT Authentication Middleware
+    io.use(async (socket, next) => {
+        try {
+            const token = socket.handshake.auth?.token || socket.handshake.headers?.authorization?.replace("Bearer ", "");
+            
+            if (!token) {
+                return next(new Error("Authentication error: Token missing"));
+            }
+
+            const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+            const user = await User.findById(decoded?._id).select("+isDeleted");
+
+            if (!user) {
+                return next(new Error("Authentication error: User not found"));
+            }
+
+            if (user.isDeleted) {
+                return next(new Error("Authentication error: Account deactivated"));
+            }
+
+            if (user.isRestricted) {
+                return next(new Error("Authentication error: Account restricted"));
+            }
+
+            socket.user = user;
+            next();
+        } catch (err) {
+            return next(new Error("Authentication error: Invalid Token"));
+        }
+    });
+
+    // Connection handlers
+    io.on("connection", (socket) => {
+        const { _id, username, role } = socket.user;
+        console.log(`🔌 Socket connected: ${socket.id} (User: ${username}, Role: ${role})`);
+
+        // Join appropriate rooms securely based on user role
+        if (role === "Coach") {
+            const coachRoom = `coach_${_id}`;
+            socket.join(coachRoom);
+            console.log(`👥 Coach ${username} joined room: ${coachRoom}`);
+            socket.emit("room_joined", { room: coachRoom, success: true });
+        } else if (role === "Customer") {
+            const customerRoom = `customer_${_id}`;
+            socket.join(customerRoom);
+            console.log(`👥 Customer ${username} joined room: ${customerRoom}`);
+            socket.emit("room_joined", { room: customerRoom, success: true });
+        } else if (role === "Admin") {
+            const adminRoom = "admin_global";
+            socket.join(adminRoom);
+            
+            // Join individual admin room for private notifications
+            const privateAdminRoom = `admin_${_id}`;
+            socket.join(privateAdminRoom);
+
+            // Also join a personal coach room in case the Admin performs coaching tasks
+            const coachRoom = `coach_${_id}`;
+            socket.join(coachRoom);
+            console.log(`👥 Admin ${username} joined rooms: ${adminRoom}, ${privateAdminRoom}, ${coachRoom}`);
+            socket.emit("room_joined", { room: adminRoom, success: true });
+        }
+
+        socket.on("disconnect", () => {
+            console.log(`🔌 Socket disconnected: ${socket.id} (User: ${username})`);
+        });
+    });
+
+    return io;
+};
+
+export const getIO = () => {
+    if (!io) {
+        throw new Error("Socket.io not initialized!");
+    }
+    return io;
+};
+
+export const disconnectUser = (userId) => {
+    if (!io) return;
+    try {
+        const sockets = io.sockets.sockets; // Map of socketId -> Socket
+        for (const [id, socket] of sockets.entries()) {
+            if (socket.user && socket.user._id.toString() === userId.toString()) {
+                console.log(`🔌 Disconnecting restricted user socket: ${socket.id}`);
+                socket.disconnect(true);
+            }
+        }
+    } catch (err) {
+        console.error("Error disconnecting restricted user socket:", err.message);
+    }
+};

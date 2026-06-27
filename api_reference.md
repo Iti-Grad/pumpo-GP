@@ -620,3 +620,223 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
   "aiFeedback": "Revised feedback: Improved consistency in the second half of the week."
 }
 ```
+
+---
+
+## 🌐 Community / Social Feed Routes (`/api/v1/community`)
+*All routes require JWT. Post/comment edit and delete require ownership (or Admin).*
+
+### 1. Get Feed (Paginated)
+**Route:** `GET /posts` (Requires JWT)
+**Query Params:** `page`, `limit`
+**Response Data:**
+```json
+{
+  "docs": [
+    {
+      "_id": "665a...",
+      "content": "Just hit a new PR on deadlifts!",
+      "imageUrl": "https://supabase.co/.../posts/photo.jpg",
+      "likesCount": 12,
+      "commentsCount": 4,
+      "isLiked": false,
+      "createdAt": "2026-06-10T14:00:00Z",
+      "createdAtReadable": "10 Jun 2026, 02:00 PM",
+      "author": {
+        "_id": "645a...",
+        "fullName": "John Doe",
+        "avatar": "https://...",
+        "isPro": false
+      }
+    }
+  ],
+  "totalDocs": 80,
+  "page": 1,
+  "limit": 10,
+  "totalPages": 8
+}
+```
+
+### 2. Create Post
+**Route:** `POST /posts` (Requires JWT)
+**Content-Type:** `multipart/form-data`
+**Body:**
+- `content`: "Just hit a new PR!" *(required)*
+- `visibility`: `"public"` or `"private"` *(optional, default: `"public"`)*
+- `image`: [File Upload — image only, max 5MB] *(optional)*
+
+**Note:** Private posts are visible only to the author's connections in the feed.
+
+**Response Data:** (Enriched Post object — same shape as feed item above, includes `visibility` field)
+
+### 3. Get Post by ID
+**Route:** `GET /posts/:id` (Requires JWT)
+**Note:** Returns 403 if the post is private and the requesting user is not connected to the author.
+**Response Data:** (Enriched Post object)
+
+### 4. Update Post
+**Route:** `PATCH /posts/:id` (Requires JWT + ownership)
+**Body:**
+```json
+{
+  "content": "Updated post text",
+  "visibility": "private"
+}
+```
+**Response Data:** (Updated Post object)
+
+### 5. Delete Post
+**Route:** `DELETE /posts/:id` (Requires JWT + ownership)
+**Description:** Deletes the post, all its comments, and the associated image from Supabase.
+**Response Data:** `{}`
+
+### 6. Toggle Like
+**Route:** `POST /posts/:id/like` (Requires JWT)
+**Description:** Adds a like if the user hasn't liked the post yet; removes it if they have.
+**Body:** *(empty)*
+**Response Data:**
+```json
+{
+  "likesCount": 13,
+  "isLiked": true
+}
+```
+
+### 7. Get Comments (Paginated)
+**Route:** `GET /posts/:id/comments` (Requires JWT)
+**Query Params:** `page`, `limit`
+**Response Data:**
+```json
+{
+  "docs": [
+    {
+      "_id": "775b...",
+      "postId": "665a...",
+      "content": "Keep it up!",
+      "createdAt": "2026-06-10T14:05:00Z",
+      "createdAtReadable": "10 Jun 2026, 02:05 PM",
+      "author": {
+        "_id": "645b...",
+        "fullName": "Jane Smith",
+        "avatar": "https://..."
+      }
+    }
+  ],
+  "totalDocs": 4,
+  "page": 1,
+  "limit": 10,
+  "totalPages": 1
+}
+```
+
+### 8. Add Comment
+**Route:** `POST /posts/:id/comments` (Requires JWT)
+**Body:**
+```json
+{
+  "content": "Great work!"
+}
+```
+**Response Data:** (Enriched Comment object — same shape as comment in list above)
+
+### 9. Delete Comment
+**Route:** `DELETE /comments/:id` (Requires JWT + ownership)
+**Response Data:** `{}`
+
+---
+
+## 🤝 Connections Routes (`/api/v1/connections`)
+*All routes require JWT. LinkedIn-style mutual connections — both users are "connected" once a request is accepted.*
+
+### 1. Send Connection Request
+**Route:** `POST /:userId` (Requires JWT)
+**Body:** *(empty)*
+**Response Data:**
+```json
+{
+  "_id": "...",
+  "requesterId": "645a...",
+  "receiverId": "645b...",
+  "status": "pending",
+  "createdAtReadable": "10 Jun 2026, 02:00 PM"
+}
+```
+**Errors:** `400` if requesting self · `409` if request already exists or already connected
+
+### 2. Accept Connection Request
+**Route:** `PATCH /:userId/accept` (Requires JWT — called by the receiver)
+**Body:** *(empty)*
+**Response Data:** (Updated Connection object with `status: "accepted"`)
+
+### 3. Reject Connection Request
+**Route:** `DELETE /:userId/reject` (Requires JWT — called by the receiver)
+**Body:** *(empty)*
+**Response Data:** `{}`
+
+### 4. Remove Connection
+**Route:** `DELETE /:userId` (Requires JWT — either party)
+**Body:** *(empty)*
+**Response Data:** `{}`
+
+### 5. Get My Connections
+**Route:** `GET /` (Requires JWT)
+**Query Params:** `page`, `limit`
+**Response Data:**
+```json
+{
+  "docs": [
+    {
+      "_id": "...",
+      "status": "accepted",
+      "createdAtReadable": "10 Jun 2026",
+      "user": {
+        "_id": "645b...",
+        "fullName": "Jane Smith",
+        "avatar": "https://..."
+      }
+    }
+  ],
+  "totalDocs": 12,
+  "page": 1,
+  "limit": 20,
+  "totalPages": 1
+}
+```
+
+### 6. Get Pending Requests (Incoming)
+**Route:** `GET /pending` (Requires JWT)
+**Description:** Returns connection requests sent to the authenticated user that are still pending.
+**Response Data:**
+```json
+[
+  {
+    "_id": "...",
+    "status": "pending",
+    "createdAtReadable": "10 Jun 2026",
+    "requester": {
+      "_id": "645a...",
+      "fullName": "John Doe",
+      "avatar": "https://..."
+    }
+  }
+]
+```
+
+### 7. Get Sent Requests (Outgoing)
+**Route:** `GET /sent` (Requires JWT)
+**Description:** Returns connection requests the authenticated user has sent that are still pending.
+**Response Data:**
+```json
+[
+  {
+    "_id": "...",
+    "status": "pending",
+    "createdAtReadable": "10 Jun 2026",
+    "receiver": {
+      "_id": "645b...",
+      "fullName": "Jane Smith",
+      "avatar": "https://..."
+    }
+  }
+]
+```
