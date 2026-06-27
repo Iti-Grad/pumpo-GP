@@ -43,7 +43,7 @@ import {
   useUploadAvatar,
 } from '../../store/customer/overview/customerOverviewSelectors';
 
-const AVATAR_UPLOAD_ENABLED = false; // TODO: enable when backend implements upload-avatar
+const AVATAR_UPLOAD_ENABLED = true;
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
@@ -111,17 +111,21 @@ const CustomerProfile = () => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleEdit = () => {
-    setForm({
-      fullName:    profile?.fullName    || '',
-      phoneNumber: profile?.phoneNumber || '',
-      fitnessGoal: profile?.fitnessGoal || '',
-    });
-    setIsEditing(true);
-  };
+  setForm({
+    fullName: profile?.fullName || '',
+    phoneNumber: profile?.phoneNumber || '',
+    fitnessGoal: profile?.fitnessGoal || '',
+  });
+  setIsEditing(true);
+};
 
   const handleCancel = () => {
     setIsEditing(false);
-    setAvatarPreview(null);
+    setForm({
+      fullName: profile?.fullName || '',
+      phoneNumber: profile?.phoneNumber || '',
+      fitnessGoal: profile?.fitnessGoal || '',
+    });
   };
 
   const handleSave = async () => {

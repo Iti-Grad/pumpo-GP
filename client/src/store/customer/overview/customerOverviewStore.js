@@ -10,6 +10,7 @@ const useCustomerOverviewStore = create((set) => ({
   isLoadingWorkouts: false,
   isLoadingNutrition: false,
   isLoadingScores: false,
+  isUploadingAvatar: false,
   error: null,
 
   fetchProfile: async () => {
@@ -23,11 +24,54 @@ const useCustomerOverviewStore = create((set) => ({
     }
   },
 
+  updateProfile: async (data) => {
+    try {
+      // Backend schema expects: fullName, phone, fitnessGoal
+      const payload = {};
+      if (data.fullName    !== undefined) payload.fullName    = data.fullName;
+      if (data.phoneNumber !== undefined) payload.phone       = data.phoneNumber;
+      if (data.phone       !== undefined) payload.phone       = data.phone;
+      if (data.fitnessGoal !== undefined) payload.fitnessGoal = data.fitnessGoal;
+
+      const res = await API.patch('/users/update-profile', payload);
+      set((state) => ({
+        profile: { ...state.profile, ...res.data.data },
+      }));
+    } catch (err) {
+      const message = err?.response?.data?.message || 'Failed to update profile';
+      throw new Error(message, { cause: err });
+    }
+  },
+
+  uploadAvatar: async (file) => {
+    set({ isUploadingAvatar: true });
+    try {
+      const formData = new FormData();
+      formData.append('avatar', file);
+      // Correct endpoint: PATCH /api/v1/users/avatar
+      const res = await API.patch('/users/avatar', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      set((state) => ({
+        profile: { ...state.profile, avatar: res.data.data?.avatar },
+        isUploadingAvatar: false,
+      }));
+      return res.data.data?.avatar;
+    } catch (err) {
+      set({ isUploadingAvatar: false });
+      const message = err?.response?.data?.message || 'Failed to upload avatar';
+      throw new Error(message, { cause: err });
+    }
+  },
+
   fetchTodayWorkout: async () => {
     set({ isLoadingWorkouts: true, error: null });
     try {
       const res = await API.get('/workout/logs');
-      set({ workoutLogs: res.data.data?.docs || res.data.data || [], isLoadingWorkouts: false });
+      set({
+        workoutLogs: res.data.data?.docs || res.data.data || [],
+        isLoadingWorkouts: false,
+      });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch workouts';
       set({ error: message, isLoadingWorkouts: false });
@@ -38,7 +82,10 @@ const useCustomerOverviewStore = create((set) => ({
     set({ isLoadingNutrition: true, error: null });
     try {
       const res = await API.get('/nutrition/logs');
-      set({ nutritionLogs: res.data.data?.docs || res.data.data || [], isLoadingNutrition: false });
+      set({
+        nutritionLogs: res.data.data?.docs || res.data.data || [],
+        isLoadingNutrition: false,
+      });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch nutrition';
       set({ error: message, isLoadingNutrition: false });
@@ -49,7 +96,10 @@ const useCustomerOverviewStore = create((set) => ({
     set({ isLoadingScores: true, error: null });
     try {
       const res = await API.get('/scores');
-      set({ scores: res.data.data?.docs || res.data.data || [], isLoadingScores: false });
+      set({
+        scores: res.data.data?.docs || res.data.data || [],
+        isLoadingScores: false,
+      });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch scores';
       set({ error: message, isLoadingScores: false });

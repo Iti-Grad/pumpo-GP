@@ -137,13 +137,27 @@ class NotificationService {
      */
     static async getNotifications(recipientId, { page = 1, limit = 20 } = {}) {
         const skip = (page - 1) * limit;
-        const items = await Notification.find({ recipientId })
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(Number(limit))
-            .populate("senderId", "fullName username avatar");
-            
-        const total = await Notification.countDocuments({ recipientId });
+        const [items, total] = await Promise.all([
+            Notification.find({ recipientId })
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(Number(limit))
+                .populate({
+                    path: "senderId",
+                    select: "username",
+                    populate: { path: "profile", select: "fullName avatar" }
+                })
+                .lean(),
+            Notification.countDocuments({ recipientId })
+        ]);
+
+        items.forEach(item => {
+            if (item.senderId) {
+                item.senderId.fullName = item.senderId.profile?.fullName || item.senderId.username;
+                item.senderId.avatar  = item.senderId.profile?.avatar  || null;
+                delete item.senderId.profile;
+            }
+        });
         
         return {
             docs: items,

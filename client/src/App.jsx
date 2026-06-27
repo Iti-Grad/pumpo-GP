@@ -34,7 +34,8 @@ import CustomerProgress from './pages/CustomerDashboard/CustomerProgress.jsx';
 import CustomerAnalytics from './pages/CustomerDashboard/CustomerAnalytics.jsx';
 import CustomerProfile from './pages/CustomerDashboard/CustomerProfile.jsx';
 import CustomerCheckIn from './pages/CustomerDashboard/CustomerCheckIn.jsx';
-
+import Support from './pages/Support.jsx';
+import Settings from './pages/Settings.jsx';
 
 function App() {
   return (
@@ -73,6 +74,8 @@ function App() {
           <Route path="workouts" element={<Workouts />} />
           <Route path="nutrition" element={<Nutrition />} />
           <Route path="check-ins" element={<CheckIns />} />
+          <Route path="support" element={<Support />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
 
         {/* Customer Protected Routes */}
@@ -92,6 +95,8 @@ function App() {
           <Route path="analytics" element={<CustomerAnalytics />} />
           <Route path="profile" element={<CustomerProfile />} />
           <Route path="checkin" element={<CustomerCheckIn />} />
+          <Route path="support" element={<Support />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
         <Route
           path="/community"

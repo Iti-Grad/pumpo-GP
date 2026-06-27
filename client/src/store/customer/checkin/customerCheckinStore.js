@@ -10,9 +10,11 @@ const useCustomerCheckinStore = create((set) => ({
   fetchCheckins: async () => {
     set({ isLoadingCheckins: true, error: null });
     try {
-      // GET /api/v1/scores — returns customer's own scores
-      const res = await API.get('/scores');
-      set({ checkins: res.data.data?.docs || res.data.data || [], isLoadingCheckins: false });
+      const res = await API.get('/checkin');
+      set({
+        checkins: res.data.data?.docs || res.data.data || [],
+        isLoadingCheckins: false,
+      });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch check-ins';
       set({ error: message, isLoadingCheckins: false });
@@ -20,25 +22,34 @@ const useCustomerCheckinStore = create((set) => ({
   },
 
   submitCheckin: async (payload) => {
-    // TODO: replace with POST /api/v1/checkin/submit when backend adds it
-    // For now: log workout with notes to represent the check-in
     set({ isSubmitting: true, error: null });
     try {
-      const res = await API.post('/workout/logs', {
-        exercises: [{ exerciseName: 'Weekly Check-in' }],
-        overallNotes: JSON.stringify({
-          weight: payload.weight,
-          energyLevel: payload.energyLevel,
-          workoutAdherence: payload.workoutAdherence,
-          nutritionAdherence: payload.nutritionAdherence,
-          notes: payload.notes,
-        }),
-      });
+      const body = {
+        weight:      payload.weight,
+        energyLevel: payload.energyLevel,
+      };
+      if (payload.mood)             body.mood             = payload.mood;
+      if (payload.notes)            body.notes            = payload.notes;
+      if (payload.progressPhotoId)  body.progressPhotoId  = payload.progressPhotoId;
+
+      const res = await API.post('/checkin', body);
       set({ isSubmitting: false });
       return res.data.data;
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to submit check-in';
       set({ error: message, isSubmitting: false });
+      throw new Error(message, { cause: err });
+    }
+  },
+
+  deleteCheckin: async (id) => {
+    try {
+      await API.delete(`/checkin/${id}`);
+      set((state) => ({
+        checkins: state.checkins.filter((c) => c._id !== id),
+      }));
+    } catch (err) {
+      const message = err?.response?.data?.message || 'Failed to delete check-in';
       throw new Error(message, { cause: err });
     }
   },
