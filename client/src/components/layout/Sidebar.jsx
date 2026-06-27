@@ -201,7 +201,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
         <ListItem disablePadding>
           <ListItemButton
             component={NavLink}
-            to="/settings"
+            to={role === 'coach' ? '/coach/dashboard/support' : '/dashboard/support'}
             sx={{
               borderRadius: 1,
               color: 'text.disabled',
