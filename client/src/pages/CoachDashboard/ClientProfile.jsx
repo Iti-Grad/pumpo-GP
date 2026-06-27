@@ -185,11 +185,11 @@ const ClientProfile = () => {
                       </Typography>
                     </Box>
                   )}
-                  {client?.phone && (
+                  {client?.profile?.phoneNumber && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <PhoneIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
                       <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.68rem' }}>
-                        {client.phone}
+                        {client.profile.phoneNumber}
                       </Typography>
                     </Box>
                   )}

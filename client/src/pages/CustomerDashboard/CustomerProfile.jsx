@@ -72,7 +72,7 @@ const CustomerProfile = () => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [form, setForm] = useState({ fullName: '', phone: '', fitnessGoal: '' });
+  const [form, setForm] = useState({ fullName: '', phoneNumber: '', fitnessGoal: '' });
 
   useEffect(() => {
     fetchProfile();
@@ -81,7 +81,7 @@ const CustomerProfile = () => {
   const handleEdit = () => {
   setForm({
     fullName: profile?.fullName || '',
-    phone: profile?.phone || '',
+    phoneNumber: profile?.phoneNumber || '',
     fitnessGoal: profile?.fitnessGoal || '',
   });
   setIsEditing(true);
@@ -91,7 +91,7 @@ const CustomerProfile = () => {
     setIsEditing(false);
     setForm({
       fullName: profile?.fullName || '',
-      phone: profile?.phone || '',
+      phoneNumber: profile?.phoneNumber || '',
       fitnessGoal: profile?.fitnessGoal || '',
     });
   };
@@ -291,8 +291,8 @@ const CustomerProfile = () => {
                   />
                   <TextField
                     label="Phone"
-                    value={form.phone}
-                    onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                    value={form.phoneNumber}
+                    onChange={(e) => setForm((p) => ({ ...p, phoneNumber: e.target.value }))}
                     fullWidth
                     size="small"
                     sx={inputSx(isDark)}
@@ -313,7 +313,7 @@ const CustomerProfile = () => {
                   {[
                     { icon: <PersonIcon sx={{ fontSize: '1rem' }} />, label: 'Full Name', value: profile?.fullName },
                     { icon: <EmailIcon sx={{ fontSize: '1rem' }} />, label: 'Email', value: profile?.email },
-                    { icon: <PhoneIcon sx={{ fontSize: '1rem' }} />, label: 'Phone', value: profile?.phone },
+                    { icon: <PhoneIcon sx={{ fontSize: '1rem' }} />, label: 'Phone', value: profile?.phoneNumber },
                     { icon: <FitnessCenterIcon sx={{ fontSize: '1rem' }} />, label: 'Fitness Goal', value: profile?.fitnessGoal },
                   ].map((row) => (
                     <Box

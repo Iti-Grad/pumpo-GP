@@ -6,7 +6,7 @@ export const createUserFactory = (overrides = {}) => {
         email: faker.internet.email().toLowerCase(),
         username: faker.internet.username().toLowerCase(),
         password: "password123", // Will be hashed by pre-save hook
-        phone: faker.phone.number(),
+        phoneNumber: faker.phone.number(),
         role: "Customer",
         isEmailVerified: true,
         // Fitness Fields

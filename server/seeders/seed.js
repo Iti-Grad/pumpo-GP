@@ -79,7 +79,7 @@ const seed = async () => {
         await Profile.create({
             userId: admin._id,
             fullName: adminData.fullName,
-            phone: adminData.phone
+            phoneNumber: adminData.phoneNumber
         });
 
         // 2. Seed Coaches
@@ -93,7 +93,7 @@ const seed = async () => {
             await Profile.create({
                 userId: coach._id,
                 fullName: coachData.fullName,
-                phone: coachData.phone
+                phoneNumber: coachData.phoneNumber
             });
             
             // Seed KnowledgeBase for each coach
@@ -112,7 +112,7 @@ const seed = async () => {
                 await Profile.create({
                     userId: customer._id,
                     fullName: customerData.fullName,
-                    phone: customerData.phone,
+                    phoneNumber: customerData.phoneNumber,
                     coachId: coach._id,
                     age: customerData.age,
                     weight: customerData.weight,
