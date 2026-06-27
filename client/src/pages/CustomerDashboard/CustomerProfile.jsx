@@ -43,7 +43,7 @@ import {
   useUploadAvatar,
 } from '../../store/customer/overview/customerOverviewSelectors';
 
-const AVATAR_UPLOAD_ENABLED = false; // TODO: enable when backend implements upload-avatar
+const AVATAR_UPLOAD_ENABLED = true;
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
