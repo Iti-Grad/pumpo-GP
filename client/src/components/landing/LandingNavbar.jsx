@@ -10,32 +10,22 @@ export default function LandingNavbar() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
+    const sentinel = document.getElementById('scroll-sentinel');
+    if (!sentinel) return;
     const observer = new IntersectionObserver(
-      ([entry]) => { setScrolled(!entry.isIntersecting); },
-      { threshold: [0] }
+      ([entry]) => setScrolled(!entry.isIntersecting),
+      { threshold: 0 }
     );
-    const sentinel = document.querySelector('#scroll-sentinel');
-    if (sentinel) observer.observe(sentinel);
-
-    const handleScroll = () => {
-      const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
-      if (scrollPos > 20) setScrolled(true);
-      else if (scrollPos === 0) setScrolled(false);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    return () => {
-      if (sentinel) observer.unobserve(sentinel);
-      window.removeEventListener('scroll', handleScroll);
-    };
+    observer.observe(sentinel);
+    return () => observer.disconnect();
   }, []);
 
   // nav items: anchor links for sections, route for coaches
   const navItems = [
-    { key: 'features', label: t('landing.navbar.features'), href: '#features', isRoute: false },
-    { key: 'programs', label: t('landing.navbar.programs'), href: '#programs', isRoute: false },
+    { key: 'home', label: t('landing.navbar.home'), href: '/landing', isRoute: true },
+    { key: 'features', label: t('landing.navbar.features'), href: '/landing#features', isRoute: false },
     { key: 'coaches', label: t('landing.navbar.coaches'), href: '/coaches', isRoute: true },
-    { key: 'pricing', label: t('landing.navbar.pricing'), href: '#pricing', isRoute: false },
+    // { key: 'pricing', label: t('landing.navbar.pricing'), href: '#pricing', isRoute: false },
   ];
 
   const linkSx = {

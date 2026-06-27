@@ -1,417 +1,432 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import LanguageSwitcher from '../components/ui/LanguageSwitcher';
-import ThemeSwitcher from '../components/ui/ThemeSwitcher';
+import LandingNavbar from '../components/landing/LandingNavbar';
+import LandingFooter from '../components/landing/LandingFooter';
 import {
   Box, Typography, Container, Avatar, Chip, Button,
-  Tab, Tabs, Divider, useTheme,
+  CircularProgress, useTheme, Dialog, DialogContent, IconButton,
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import StarIcon from '@mui/icons-material/Star';
 import PeopleIcon from '@mui/icons-material/People';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import InstagramIcon from '@mui/icons-material/Instagram';
-import YouTubeIcon from '@mui/icons-material/YouTube';
-import { coaches } from '../data/coaches';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import CloseIcon from '@mui/icons-material/Close';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import toast from 'react-hot-toast';
+import { fetchCoachByIdService, createCheckoutSessionService } from '../services/coaches.service';
+import useAuthStore from '../store/auth/authStore';
+
+function getPlaceholderAvatar(coachId) {
+  const hex = (coachId || '').slice(-2);
+  const n = (parseInt(hex, 16) % 70) + 1;
+  const gender = parseInt((coachId || '0').slice(-1), 16) % 2 === 0 ? 'men' : 'women';
+  return `https://randomuser.me/api/portraits/${gender}/${n}.jpg`;
+}
 
 export default function CoachDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { t, lang } = useLanguage();
-  const [tab, setTab] = useState(0);
+  const { t, isRTL } = useLanguage();
   const theme = useTheme();
-  const isArabic = lang === 'ar';
+  const { isAuthenticated } = useAuthStore();
 
-  const coach = coaches.find((c) => c.id === Number(id));
-  const name = isArabic ? coach?.name_ar || coach?.name : coach?.name;
-  const title = isArabic ? coach?.title_ar || coach?.title : coach?.title;
-  const fullBio = isArabic ? coach?.fullBio_ar || coach?.bio_ar || coach?.fullBio : coach?.fullBio;
-  const tags = isArabic && coach?.tags_ar ? coach.tags_ar : coach?.tags;
-  const specialtyLabel = isArabic
-    ? coach?.specialty_ar || (coach?.specialty ? t(`specialty.${coach.specialty}`) : coach?.specialty)
-    : coach?.specialty;
-  const achievements = isArabic && coach?.achievements_ar ? coach.achievements_ar : coach?.achievements;
+  const [coach, setCoach] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [subscribing, setSubscribing] = useState(false);
+  const [authModal, setAuthModal] = useState(false);
 
-  if (!coach) {
-    return (
-      <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'text.primary' }}>
-        <Box sx={{ textAlign: 'center' }}>
-          <Typography sx={{ color: 'text.secondary', fontSize: '48px', mb: 2 }}>😕</Typography>
-          <Typography sx={{ color: 'text.primary', fontSize: '20px', mb: 1 }}>{t('coach_not_found')}</Typography>
-          <Button onClick={() => navigate('/coaches')} sx={(theme) => ({ color: theme.palette.primary.main, textTransform: 'none' })}>
-            {t('back_to_coaches')}
-          </Button>
-        </Box>
-      </Box>
-    );
-  }
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await fetchCoachByIdService(id);
+        if (!cancelled) setCoach(res.data?.data ?? null);
+      } catch {
+        if (!cancelled) setError('Coach not found.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [id]);
+
+  const handleSubscribe = async () => {
+    if (!isAuthenticated) { setAuthModal(true); return; }
+    setSubscribing(true);
+    try {
+      const res = await createCheckoutSessionService(id, 99);
+      const url = res.data?.data?.url;
+      if (url) window.location.href = url;
+      else toast.error('Could not create checkout session.');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to initiate subscription.');
+    } finally {
+      setSubscribing(false);
+    }
+  };
+
+  const joinedYear = coach?.createdAt ? new Date(coach.createdAt).getFullYear() : null;
+  const avatarSrc = coach?.avatar || getPlaceholderAvatar(coach?._id?.toString());
 
   return (
-    <Box dir={isArabic ? 'rtl' : 'ltr'} sx={{ bgcolor: 'background.default', minHeight: '100vh', color: 'text.primary' }}>
-      <LanguageSwitcher />
-      <ThemeSwitcher />
-      {/* Hero Banner */}
-      <Box sx={{ position: 'relative', height: { xs: 240, md: 340 }, overflow: 'hidden' }}>
-        <Box
-          component="img"
-          src={coach.coverImage}
-          alt={name}
-          sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-        />
-        <Box
-          sx={(theme) => ({
-            position: 'absolute',
-            inset: 0,
-            background: theme.palette.mode === 'dark'
-              ? 'linear-gradient(to bottom, rgba(10,10,10,0.3) 0%, rgba(10,10,10,0.95) 100%)'
-              : 'linear-gradient(to bottom, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.9) 100%)',
-          })}
-        />
-        {/* Back button */}
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate('/coaches')}
-          sx={(theme) => ({
-            position: 'absolute',
-            top: 20,
-            left: 20,
-            color: theme.palette.text.primary,
-            bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
-            backdropFilter: 'blur(8px)',
-            borderRadius: '10px',
-            textTransform: 'none',
-            fontWeight: 600,
-            border: theme.palette.mode === 'dark' ? '1px solid rgba(255,255,255,0.15)' : '1px solid rgba(0,0,0,0.12)',
-            '&:hover': { bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.12)' },
-          })}
-        >
-          {t('all_coaches')}
-        </Button>
-      </Box>
+    <Box dir={isRTL ? 'rtl' : 'ltr'} sx={{ bgcolor: '#0A0A0A', minHeight: '100vh', color: '#fff' }}>
+      <Box
+        id="scroll-sentinel"
+        sx={{ position: 'absolute', top: 0, height: '10px', width: '100%', pointerEvents: 'none', zIndex: -1 }}
+      />
+      <LandingNavbar />
 
-      <Container maxWidth="lg">
-        {/* Profile Header */}
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
-            alignItems: { xs: 'flex-start', md: 'flex-end' },
-            gap: 3,
-            mt: { xs: -6, md: -8 },
-            mb: 5,
-            position: 'relative',
-            zIndex: 1,
-          }}
-        >
-          <Avatar
-            src={coach.avatar}
-            alt={name}
-            sx={(theme) => ({
-              width: { xs: 88, md: 112 },
-              height: { xs: 88, md: 112 },
-              border: `3px solid ${theme.palette.primary.main}`,
-              boxShadow: theme.palette.mode === 'dark'
-                ? '0 0 0 4px rgba(0,0,0,0.65)'
-                : '0 0 0 4px rgba(0,0,0,0.12)',
-            })}
-          />
-
-          <Box sx={{ flex: 1, pb: 1 }}>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-              <Typography sx={{ color: 'text.primary', fontWeight: 800, fontSize: { xs: '22px', md: '30px' } }}>
-                {name}
-              </Typography>
-              <Chip
-                label={specialtyLabel}
-                size="small"
-                sx={(theme) => ({
-                  bgcolor: theme.palette.mode === 'dark' ? 'rgba(14, 128, 73, 0.15)' : 'rgba(14, 128, 73, 0.12)',
-                  color: theme.palette.primary.main,
-                  border: '1px solid rgba(14, 128, 73, 0.3)',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                })}
-              />
-            </Box>
-            <Typography sx={{ color: 'text.secondary', fontSize: '15px', mb: 1.5 }}>{title}</Typography>
-
-            {/* Quick Stats */}
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                <StarIcon sx={(theme) => ({ color: theme.palette.primary.main, fontSize: 16 })} />
-                <Typography sx={{ color: 'text.primary', fontWeight: 700, fontSize: '14px' }}>{coach.rating}</Typography>
-                <Typography sx={{ color: 'text.secondary', fontSize: '13px' }}>({coach.reviews} {t('reviews')})</Typography>
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                <PeopleIcon sx={{ color: 'text.secondary', fontSize: 16 }} />
-                <Typography sx={{ color: 'text.secondary', fontSize: '14px' }}>{coach.clients} {t('clients')}</Typography>
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                <WorkspacePremiumIcon sx={{ color: 'text.secondary', fontSize: 16 }} />
-                <Typography sx={{ color: 'text.secondary', fontSize: '14px' }}>{coach.experience} {t('experience')}</Typography>
-              </Box>
-            </Box>
-          </Box>
-
-          {/* CTA */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, minWidth: 180 }}>
-            <Button
-              fullWidth
-              variant="contained"
-              sx={(theme) => ({
-                bgcolor: theme.palette.primary.main,
-                color: theme.palette.primary.contrastText,
-                fontWeight: 800,
-                fontSize: '15px',
-                borderRadius: '12px',
-                py: 1.5,
-                textTransform: 'none',
-                '&:hover': { bgcolor: theme.palette.primary.dark },
-              })}
-            >
-              {t('book_session')}
-            </Button>
-            <Button
-              fullWidth
-              variant="outlined"
-              sx={{
-                color: 'text.primary',
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: '12px',
-                py: 1.25,
-                textTransform: 'none',
-                fontWeight: 600,
-                fontSize: '14px',
-                '&:hover': { borderColor: 'text.secondary', bgcolor: 'action.hover' },
-              }}
-            >
-              {t('message_coach')}
+      {loading ? (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+          <CircularProgress color="primary" />
+        </Box>
+      ) : error || !coach ? (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+          <Box sx={{ textAlign: 'center' }}>
+            <Typography sx={{ fontSize: '48px', mb: 2 }}>😕</Typography>
+            <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '20px', mb: 1 }}>
+              {t('coaches.coach_not_found')}
+            </Typography>
+            <Button onClick={() => navigate('/coaches')} sx={{ color: 'primary.main', textTransform: 'none' }}>
+              {t('coaches.back_to_coaches')}
             </Button>
           </Box>
         </Box>
-
-        {/* Tabs */}
-        <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', mb: 4 }}>
-          <Tabs
-            value={tab}
-            onChange={(_, v) => setTab(v)}
+      ) : (
+        <>
+          {/* Cover — extends behind the fixed navbar */}
+          <Box
             sx={{
-              '& .MuiTab-root': { color: 'text.secondary', textTransform: 'none', fontWeight: 600, fontSize: '14px', minWidth: 0, mr: 3 },
-              '& .Mui-selected': { color: `${theme.palette.primary.main} !important` },
-              '& .MuiTabs-indicator': { bgcolor: theme.palette.primary.main },
+              height: { xs: 300, md: 420 },
+              position: 'relative',
+              overflow: 'hidden',
             }}
           >
-            <Tab label={t('about')} />
-            <Tab label={t('programs')} />
-            <Tab label={t('achievements')} />
-          </Tabs>
-        </Box>
+            <Box
+              component="img"
+              src={avatarSrc}
+              alt=""
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                filter: 'blur(22px)',
+                transform: 'scale(1.18)',
+              }}
+            />
+            {/* dark overlay */}
+            <Box sx={{ position: 'absolute', inset: 0, bgcolor: 'rgba(0,0,0,0.55)' }} />
+            {/* subtle green tint at bottom */}
+            <Box
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                background: 'linear-gradient(to bottom, transparent 40%, rgba(10,31,17,0.85) 100%)',
+              }}
+            />
+          </Box>
 
-        {/* Tab Panels */}
-        <Box sx={{ pb: 10 }}>
-          {/* About */}
-          {tab === 0 && (
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 320px' }, gap: 4 }}>
-              <Box>
-                <Typography sx={{ color: 'text.primary', fontWeight: 700, fontSize: '18px', mb: 2 }}>
-                  {t('about')} {name.split(' ')[0]}
+          <Container maxWidth="lg">
+            {/* Profile Header */}
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', md: 'row' },
+                alignItems: { xs: 'flex-start', md: 'flex-end' },
+                gap: 3,
+                mt: { xs: -5, md: -7 },
+                mb: 6,
+                position: 'relative',
+                zIndex: 1,
+              }}
+            >
+              <Avatar
+                src={avatarSrc}
+                alt={coach.fullName}
+                sx={{
+                  width: { xs: 88, md: 112 },
+                  height: { xs: 88, md: 112 },
+                  border: `3px solid ${theme.palette.primary.main}`,
+                  boxShadow: '0 0 0 4px rgba(0,0,0,0.5)',
+                }}
+              />
+
+              <Box sx={{ flex: 1, pb: 1 }}>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+                  <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: { xs: '22px', md: '30px' } }}>
+                    {coach.fullName}
+                  </Typography>
+                  {coach.fitnessGoal && (
+                    <Chip
+                      label={coach.fitnessGoal}
+                      size="small"
+                      sx={{
+                        bgcolor: 'rgba(14,128,73,0.2)',
+                        color: theme.palette.primary.main,
+                        border: '1px solid rgba(14,128,73,0.35)',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                      }}
+                    />
+                  )}
+                </Box>
+                <Typography sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '15px', mb: 1.5 }}>
+                  {t('coaches.professional_coach')}
                 </Typography>
-                {fullBio?.split('\n\n').map((para, i) => (
-                  <Typography key={i} sx={{ color: 'text.secondary', fontSize: '15px', lineHeight: 1.8, mb: 2 }}>
-                    {para}
-                  </Typography>
-                ))}
 
-                {/* Tags */}
-                <Box sx={{ mt: 3 }}>
-                  <Typography sx={{ color: 'text.primary', fontWeight: 600, fontSize: '14px', mb: 1.5 }}>
-                    {t('specializations')}
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                    <PeopleIcon sx={{ color: 'rgba(255,255,255,0.4)', fontSize: 16 }} />
+                    <Typography sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '14px' }}>
+                      {coach.clientCount} {t('coaches.clients')}
+                    </Typography>
+                  </Box>
+                  {joinedYear && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                      <CalendarTodayIcon sx={{ color: 'rgba(255,255,255,0.4)', fontSize: 15 }} />
+                      <Typography sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '14px' }}>
+                        {t('coaches.joined')} {joinedYear}
+                      </Typography>
+                    </Box>
+                  )}
+                </Box>
+              </Box>
+            </Box>
+
+            {/* About + Sidebar */}
+            <Box sx={{ pb: 12 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 300px' }, gap: 4 }}>
+
+                {/* Left: Bio */}
+                <Box>
+                  <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '18px', mb: 2 }}>
+                    {t('coaches.about')} {coach.fullName?.split(' ')[0]}
                   </Typography>
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                    {tags?.map((tag) => (
+                  <Typography sx={{ color: 'rgba(255,255,255,0.55)', fontSize: '15px', lineHeight: 1.9, mb: 3 }}>
+                    {coach.fitnessGoal
+                      ? `${coach.fullName} is a professional coach specializing in ${coach.fitnessGoal}. Passionate about helping clients reach their fitness goals through personalized guidance and evidence-based training methods.`
+                      : `${coach.fullName} is a certified professional coach dedicated to helping clients achieve their fitness goals through personalized training and nutrition guidance.`}
+                  </Typography>
+
+                  {coach.fitnessGoal && (
+                    <Box>
+                      <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontWeight: 600, fontSize: '14px', mb: 1.5 }}>
+                        {t('coaches.specializations')}
+                      </Typography>
                       <Chip
-                        key={tag}
-                        label={tag}
+                        label={coach.fitnessGoal}
                         sx={{
-                          bgcolor: 'action.hover',
-                          color: 'text.secondary',
-                          border: '1px solid',
-                          borderColor: 'divider',
+                          bgcolor: 'rgba(255,255,255,0.06)',
+                          color: 'rgba(255,255,255,0.6)',
+                          border: '1px solid rgba(255,255,255,0.1)',
                           fontSize: '13px',
                         }}
                       />
-                    ))}
-                  </Box>
-                </Box>
-              </Box>
-
-              {/* Sidebar */}
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                {/* Socials */}
-                <Box sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: '14px', p: 2.5 }}>
-                  <Typography sx={{ color: 'text.primary', fontWeight: 600, fontSize: '14px', mb: 2 }}>
-                    {t('social_media')}
-                  </Typography>
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <InstagramIcon sx={(theme) => ({ color: theme.palette.primary.main, fontSize: 18 })} />
-                      <Typography sx={{ color: 'text.secondary', fontSize: '13px' }}>{coach.socials.instagram}</Typography>
                     </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <YouTubeIcon sx={(theme) => ({ color: theme.palette.primary.main, fontSize: 18 })} />
-                      <Typography sx={{ color: 'text.secondary', fontSize: '13px' }}>{coach.socials.youtube}</Typography>
-                    </Box>
-                  </Box>
+                  )}
                 </Box>
 
-                {/* Starting price */}
-                <Box
-                  sx={{
-                    bgcolor: 'action.hover',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: '14px',
-                    p: 2.5,
-                    textAlign: 'center',
-                  }}
-                >
-                  <Typography sx={{ color: 'text.secondary', fontSize: '12px', mb: 0.5 }}>{t('starting_from')}</Typography>
-                  <Typography sx={{ color: theme.palette.primary.main, fontWeight: 800, fontSize: '36px', lineHeight: 1 }}>
-                    ${coach.price}
-                    <Typography component="span" sx={{ color: 'text.secondary', fontSize: '14px', fontWeight: 400 }}>
-                      {t('per_month')}
-                    </Typography>
-                  </Typography>
-                  <Button
-                    fullWidth
-                    variant="contained"
-                    sx={(theme) => ({
-                      mt: 2,
-                      bgcolor: theme.palette.primary.main,
-                      color: theme.palette.primary.contrastText,
-                      fontWeight: 800,
-                      borderRadius: '10px',
-                      textTransform: 'none',
-                      '&:hover': { bgcolor: theme.palette.primary.dark },
-                    })}
-                  >
-                    {t('get_started')}
-                  </Button>
-                </Box>
-              </Box>
-            </Box>
-          )}
+                {/* Right: Sidebar */}
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 
-          {/* Programs */}
-          {tab === 1 && (
-            <Box>
-              <Typography sx={{ color: 'text.primary', fontWeight: 700, fontSize: '18px', mb: 3 }}>
-                {t('available_programs')}
-              </Typography>
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr 1fr' }, gap: 3 }}>
-                {coach.programs.map((program, i) => (
+                  {/* Stats */}
                   <Box
-                    key={i}
                     sx={{
-                      bgcolor: 'background.paper',
-                    border: i === 0 ? '1px solid rgba(14, 128, 73, 0.3)' : '1px solid',
-                    borderColor: i === 0 ? 'rgba(14, 128, 73, 0.3)' : 'divider',
-                    borderRadius: '16px',
-                    p: 3,
-                    position: 'relative',
-                    transition: 'border 0.2s',
-                    '&:hover': { borderColor: i === 0 ? 'rgba(14, 128, 73, 0.4)' : 'rgba(0,0,0,0.12)' },
+                      bgcolor: 'rgba(255,255,255,0.04)',
+                      border: '1px solid rgba(255,255,255,0.08)',
+                      borderRadius: '14px',
+                      p: 2.5,
                     }}
                   >
-                    {i === 0 && (
-                      <Chip
-                        label={t('most_popular')}
-                        size="small"
-                        sx={{
-                          position: 'absolute',
-                          top: -12,
-                          left: '50%',
-                          transform: 'translateX(-50%)',
-                          bgcolor: theme.palette.primary.main,
-                          color: theme.palette.primary.contrastText,
-                          fontWeight: 700,
-                          fontSize: '11px',
-                        }}
-                      />
-                    )}
-                    <Typography sx={{ color: 'text.primary', fontWeight: 700, fontSize: '16px', mb: 0.5 }}>
-                      {isArabic ? program.name_ar || program.name : program.name}
+                    <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontWeight: 600, fontSize: '14px', mb: 2 }}>
+                      Coach Stats
                     </Typography>
-                    <Typography sx={{ color: 'text.secondary', fontSize: '12px', mb: 2 }}>
-                      {isArabic ? program.duration_ar || program.duration : program.duration}
-                    </Typography>
-                    <Divider sx={{ borderColor: 'divider', mb: 2 }} />
-                    <Typography sx={{ color: 'text.secondary', fontSize: '13px', lineHeight: 1.7, mb: 3 }}>
-                      {isArabic ? program.description_ar || program.description : program.description}
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <Typography sx={{ color: 'text.primary', fontWeight: 800, fontSize: '22px' }}>
-                        ${program.price}
-                      </Typography>
-                      <Button
-                        size="small"
-                        variant="contained"
-                        sx={{
-                          bgcolor: i === 0 ? theme.palette.primary.main : 'action.selected',
-                          color: i === 0 ? theme.palette.primary.contrastText : 'text.secondary',
-                          border: i === 0 ? 'none' : '1px solid',
-                          borderColor: i === 0 ? 'transparent' : 'divider',
-                          borderRadius: '8px',
-                          textTransform: 'none',
-                          fontWeight: 700,
-                          boxShadow: 'none',
-                          '&:hover': { bgcolor: i === 0 ? theme.palette.primary.dark : 'action.hover', boxShadow: 'none' },
-                        }}
-                      >
-                        {t('enroll')}
-                      </Button>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px' }}>
+                          {t('coaches.clients')}
+                        </Typography>
+                        <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '14px' }}>
+                          {coach.clientCount}
+                        </Typography>
+                      </Box>
+                      {coach.gender && (
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px' }}>Gender</Typography>
+                          <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '14px' }}>{coach.gender}</Typography>
+                        </Box>
+                      )}
+                      {joinedYear && (
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px' }}>Member since</Typography>
+                          <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '14px' }}>{joinedYear}</Typography>
+                        </Box>
+                      )}
                     </Box>
                   </Box>
-                ))}
+
+                  {/* Subscribe CTA */}
+                  <Box
+                    sx={{
+                      bgcolor: 'rgba(14,128,73,0.1)',
+                      border: '1px solid rgba(14,128,73,0.25)',
+                      borderRadius: '14px',
+                      p: 2.5,
+                      textAlign: 'center',
+                    }}
+                  >
+                    <Typography sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '13px', mb: 2 }}>
+                      Ready to start your journey?
+                    </Typography>
+                    <Button
+                      fullWidth
+                      variant="contained"
+                      disabled={subscribing}
+                      onClick={handleSubscribe}
+                      sx={{
+                        bgcolor: theme.palette.primary.main,
+                        color: '#000',
+                        fontWeight: 800,
+                        borderRadius: '10px',
+                        textTransform: 'none',
+                        '&:hover': { bgcolor: 'white' },
+                      }}
+                    >
+                      {subscribing
+                        ? <CircularProgress size={18} sx={{ color: '#000' }} />
+                        : t('coaches.subscribe')}
+                    </Button>
+                  </Box>
+                </Box>
+              </Box>
+            </Box>
+          </Container>
+        </>
+      )}
+
+      {/* Auth required modal */}
+      <Dialog
+        open={authModal}
+        onClose={() => setAuthModal(false)}
+        PaperProps={{
+          sx: {
+            bgcolor: '#111213',
+            border: '1px solid rgba(255,255,255,0.08)',
+            borderRadius: '20px',
+            px: { xs: 2, sm: 1 },
+            py: 1,
+            maxWidth: 400,
+            width: '100%',
+            m: 2,
+          },
+        }}
+        slotProps={{ backdrop: { sx: { backdropFilter: 'blur(6px)', bgcolor: 'rgba(0,0,0,0.7)' } } }}
+      >
+        <DialogContent sx={{ pt: 4, pb: 3, px: 3, textAlign: 'center' }}>
+          {/* Close */}
+          <IconButton
+            onClick={() => setAuthModal(false)}
+            size="small"
+            sx={{
+              position: 'absolute', top: 14, right: 14,
+              color: 'rgba(255,255,255,0.35)',
+              '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.07)' },
+            }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+
+          {/* Icon */}
+          <Box
+            sx={{
+              width: 64, height: 64, borderRadius: '18px',
+              bgcolor: `${theme.palette.primary.main}18`,
+              border: `1px solid ${theme.palette.primary.main}35`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              mx: 'auto', mb: 3,
+            }}
+          >
+            <LockOutlinedIcon sx={{ color: theme.palette.primary.main, fontSize: 28 }} />
+          </Box>
+
+          <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '20px', mb: 1, letterSpacing: '-0.01em' }}>
+            Sign up to Subscribe
+          </Typography>
+          <Typography sx={{ color: 'rgba(255,255,255,0.45)', fontSize: '14px', lineHeight: 1.7, mb: 3.5 }}>
+            Create your free account to start your fitness journey
+            {coach?.fullName ? ` with ${coach.fullName}` : ''}.
+          </Typography>
+
+          {/* Coach preview */}
+          {coach && (
+            <Box
+              sx={{
+                display: 'flex', alignItems: 'center', gap: 1.5,
+                bgcolor: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.07)',
+                borderRadius: '12px',
+                p: 1.5, mb: 3.5, textAlign: 'left',
+              }}
+            >
+              <Avatar
+                src={avatarSrc}
+                alt={coach.fullName}
+                sx={{ width: 42, height: 42, border: `2px solid ${theme.palette.primary.main}` }}
+              />
+              <Box>
+                <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '14px' }}>
+                  {coach.fullName}
+                </Typography>
+                <Typography sx={{ color: theme.palette.primary.main, fontSize: '11px', fontWeight: 600, opacity: 0.8 }}>
+                  {coach.fitnessGoal || 'Professional Coach'}
+                </Typography>
               </Box>
             </Box>
           )}
 
-          {/* Achievements */}
-          {tab === 2 && (
-            <Box>
-              <Typography sx={{ color: 'text.primary', fontWeight: 700, fontSize: '18px', mb: 3 }}>
-                {t('certifications')}
-              </Typography>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, maxWidth: 560 }}>
-                {achievements.map((ach, i) => (
-                  <Box
-                    key={i}
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 2,
-                      bgcolor: 'background.paper',
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      borderRadius: '12px',
-                      p: 2,
-                    }}
-                  >
-                    <CheckCircleIcon sx={{ color: theme.palette.primary.main, fontSize: 22, flexShrink: 0 }} />
-                    <Typography sx={{ color: 'text.secondary', fontSize: '14px', fontWeight: 500 }}>
-                      {ach}
-                    </Typography>
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-          )}
-        </Box>
-      </Container>
+          {/* Actions */}
+          <Button
+            fullWidth
+            variant="contained"
+            onClick={() => navigate('/register')}
+            sx={{
+              bgcolor: theme.palette.primary.main,
+              color: '#000',
+              fontWeight: 800,
+              fontSize: '15px',
+              borderRadius: '12px',
+              py: 1.5,
+              textTransform: 'none',
+              mb: 1.5,
+              '&:hover': { bgcolor: '#fff' },
+            }}
+          >
+            Join Now — It's Free
+          </Button>
+          <Button
+            fullWidth
+            variant="text"
+            onClick={() => navigate('/login')}
+            sx={{
+              color: 'rgba(255,255,255,0.5)',
+              fontWeight: 600,
+              fontSize: '14px',
+              textTransform: 'none',
+              borderRadius: '12px',
+              py: 1.25,
+              '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.05)' },
+            }}
+          >
+            Already have an account? Log in
+          </Button>
+        </DialogContent>
+      </Dialog>
+
+      <LandingFooter />
     </Box>
   );
 }

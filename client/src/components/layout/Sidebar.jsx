@@ -41,7 +41,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
   const navigate = useNavigate();
 
   const athleteItems = [
-    { text: t('sidebar.dashboard'), icon: <DashboardIcon />, path: '/dashboard/overview' },
+    { text: t('sidebar.overview'), icon: <DashboardIcon />, path: '/dashboard/overview' },
     { text: t('sidebar.profile'), icon: <PersonIcon />, path: '/dashboard/profile' },
     { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/dashboard/workouts' },
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/dashboard/checkin' },
