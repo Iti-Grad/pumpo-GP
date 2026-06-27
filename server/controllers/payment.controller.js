@@ -44,6 +44,12 @@ const verifySession = asyncHandler(async (req, res) => {
 
     const session = await StripeService.getCheckoutSession(id);
 
+    // Ensure the caller owns this session
+    const sessionUserId = session.metadata?.userId;
+    if (!sessionUserId || sessionUserId === "guest" || req.user._id.toString() !== sessionUserId.toString()) {
+        throw new ApiError(403, "You are not authorized to verify this session");
+    }
+
     let payment = null;
     // If payment is successful, we update the database
     if (session.payment_status === "paid") {
@@ -130,6 +136,12 @@ const handlePaymentSuccess = asyncHandler(async (req, res) => {
     }
 
     const session = await StripeService.getCheckoutSession(session_id);
+
+    // Ensure the caller owns this session
+    const sessionUserId = session.metadata?.userId;
+    if (!sessionUserId || sessionUserId === "guest" || req.user._id.toString() !== sessionUserId.toString()) {
+        throw new ApiError(403, "You are not authorized to access this session");
+    }
 
     if (session.payment_status === "paid") {
         // Check if already processed to prevent duplicate notifications

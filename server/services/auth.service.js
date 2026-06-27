@@ -115,7 +115,6 @@ class AuthService {
             role: createdUser.role,
             isEmailVerified: createdUser.isEmailVerified,
             createdAt: createdUser.createdAt,
-            verificationToken // Return plain token for testing; remove for production
         };
     }
 
