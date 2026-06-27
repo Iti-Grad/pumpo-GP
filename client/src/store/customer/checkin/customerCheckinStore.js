@@ -8,27 +8,48 @@ const useCustomerCheckinStore = create((set) => ({
   error: null,
 
   fetchCheckins: async () => {
-    // TODO: replace with GET /api/v1/checkin/history when backend adds it
-    set({ checkins: [], isLoadingCheckins: false });
+    set({ isLoadingCheckins: true, error: null });
+    try {
+      const res = await API.get('/checkin');
+      set({
+        checkins: res.data.data?.docs || res.data.data || [],
+        isLoadingCheckins: false,
+      });
+    } catch (err) {
+      const message = err?.response?.data?.message || 'Failed to fetch check-ins';
+      set({ error: message, isLoadingCheckins: false });
+    }
   },
 
   submitCheckin: async (payload) => {
-    // TODO: replace with POST /api/v1/checkin/submit when backend adds it
     set({ isSubmitting: true, error: null });
     try {
-      const res = await API.post('/workout/logs', {
-        exercises: [{ exerciseName: 'Weekly Check-in' }],
-        overallNotes: JSON.stringify({
-          weight: payload.weight,
-          energyLevel: payload.energyLevel,
-          notes: payload.notes,
-        }),
-      });
+      const body = {
+        weight:      payload.weight,
+        energyLevel: payload.energyLevel,
+      };
+      if (payload.mood)             body.mood             = payload.mood;
+      if (payload.notes)            body.notes            = payload.notes;
+      if (payload.progressPhotoId)  body.progressPhotoId  = payload.progressPhotoId;
+
+      const res = await API.post('/checkin', body);
       set({ isSubmitting: false });
       return res.data.data;
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to submit check-in';
       set({ error: message, isSubmitting: false });
+      throw new Error(message, { cause: err });
+    }
+  },
+
+  deleteCheckin: async (id) => {
+    try {
+      await API.delete(`/checkin/${id}`);
+      set((state) => ({
+        checkins: state.checkins.filter((c) => c._id !== id),
+      }));
+    } catch (err) {
+      const message = err?.response?.data?.message || 'Failed to delete check-in';
       throw new Error(message, { cause: err });
     }
   },
