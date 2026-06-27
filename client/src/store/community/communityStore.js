@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import useAuthStore from '../auth/authStore';
 import {
     fetchPostsService,
     createPostService,
@@ -174,6 +175,99 @@ const useCommunityStore = create((set, get) => ({
                     docs: (state.comments[postId]?.docs || []).filter((c) => c._id !== commentId),
                 },
             },
+        }));
+    },
+
+    // ── Socket subscription helpers ───────────────────────────────────────────
+
+    // Call when opening a post's comment section to receive real-time events
+    subscribeToPost: (postId) => {
+        // Import lazily to avoid circular dependency at module load
+        import('../coach/notifications/notificationStore').then(({ default: useNotificationStore }) => {
+            const socket = useNotificationStore.getState().socket;
+            if (socket) socket.emit('join_post_room', { postId });
+        });
+    },
+
+    unsubscribeFromPost: (postId) => {
+        import('../coach/notifications/notificationStore').then(({ default: useNotificationStore }) => {
+            const socket = useNotificationStore.getState().socket;
+            if (socket) socket.emit('leave_post_room', { postId });
+        });
+    },
+
+    // ── Real-time event handlers (called by notificationStore socket listeners) ─
+
+    handleNewPost: (post) => {
+        set((state) => {
+            // Ignore if already in feed (e.g. creator already added it)
+            if (state.posts.some((p) => p._id.toString() === post._id.toString())) return state;
+            return { posts: [post, ...state.posts] };
+        });
+    },
+
+    // Update like count for a post liked by another user
+    handlePostLiked: ({ postId, likesCount, likedByUserId }) => {
+        const currentUserId = useAuthStore.getState().user?._id?.toString();
+        // Skip if it was our own action — already handled by optimistic update
+        if (likedByUserId === currentUserId) return;
+        set((state) => ({
+            posts: state.posts.map((p) =>
+                p._id.toString() === postId ? { ...p, likesCount } : p
+            ),
+        }));
+    },
+
+    // Prepend a new comment arriving from another user in real-time
+    handleCommentAdded: ({ postId, comment }) => {
+        const currentUserId = useAuthStore.getState().user?._id?.toString();
+        // Skip if it's our own comment — already added by addComment()
+        if (comment.author?._id?.toString() === currentUserId) return;
+
+        set((state) => ({
+            posts: state.posts.map((p) =>
+                p._id.toString() === postId ? { ...p, commentsCount: p.commentsCount + 1 } : p
+            ),
+            comments: {
+                ...state.comments,
+                [postId]: state.comments[postId]
+                    ? {
+                          ...state.comments[postId],
+                          docs: [comment, ...(state.comments[postId].docs || [])],
+                      }
+                    : undefined,
+            },
+        }));
+    },
+
+    handleCommentDeleted: ({ postId, commentId }) => {
+        set((state) => {
+            const postComments = state.comments[postId];
+            // Only update comments[postId] if we currently have it loaded
+            const updatedComments = postComments
+                ? {
+                      ...state.comments,
+                      [postId]: {
+                          ...postComments,
+                          docs: postComments.docs.filter((c) => c._id.toString() !== commentId),
+                      },
+                  }
+                : state.comments;
+
+            return {
+                posts: state.posts.map((p) =>
+                    p._id.toString() === postId
+                        ? { ...p, commentsCount: Math.max(0, p.commentsCount - 1) }
+                        : p
+                ),
+                comments: updatedComments,
+            };
+        });
+    },
+
+    handlePostDeleted: ({ postId }) => {
+        set((state) => ({
+            posts: state.posts.filter((p) => p._id.toString() !== postId),
         }));
     },
 }));

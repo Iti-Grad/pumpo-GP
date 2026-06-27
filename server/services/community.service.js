@@ -5,6 +5,8 @@ import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { supabase } from "../config/supabase.js";
 import { ConnectionService } from "./connection.service.js";
+import { NotificationService } from "./notification.service.js";
+import { getIO } from "../config/socket.js";
 
 // Reuse the existing Supabase bucket with a posts/ prefix — no new bucket needed
 const BUCKET_NAME = "pdf-library";
@@ -94,6 +96,13 @@ async function enrichComment(comment) {
     };
 }
 
+// Resolve role-based room name for a user
+function userRoom(user) {
+    if (user.role === "Coach") return `coach_${user._id}`;
+    if (user.role === "Customer") return `customer_${user._id}`;
+    return `admin_${user._id}`;
+}
+
 class CommunityService {
     /**
      * @description Get paginated feed of all posts
@@ -158,13 +167,32 @@ class CommunityService {
             imageUrl = await uploadImageToSupabase(imageFile);
         }
 
+        let enrichedPost;
         try {
             const post = await Post.create({ userId, content, imageUrl, visibility });
-            return enrichPost(post.toObject(), userId);
+            enrichedPost = await enrichPost(post.toObject(), userId);
         } catch (err) {
             if (imageUrl) await deleteImageFromSupabase(imageUrl);
             throw err;
         }
+
+        // Push new post in real-time to all connections' feed
+        try {
+            const io = getIO();
+            const connectedIds = await ConnectionService.getConnectionIds(userId);
+            if (connectedIds.length > 0) {
+                const connectedUsers = await User.find({ _id: { $in: connectedIds } })
+                    .select("_id role")
+                    .lean();
+                for (const u of connectedUsers) {
+                    io.to(userRoom(u)).emit("post_new", enrichedPost);
+                }
+            }
+        } catch {
+            // socket may not be available in test environments
+        }
+
+        return enrichedPost;
     }
 
     /**
@@ -197,6 +225,14 @@ class CommunityService {
         if (post.imageUrl) {
             await deleteImageFromSupabase(post.imageUrl);
         }
+
+        // Notify everyone viewing this post that it's gone
+        try {
+            const io = getIO();
+            io.to(`post_${postId}`).emit("post_deleted", { postId: postId.toString() });
+        } catch {
+            // socket may not be available
+        }
     }
 
     /**
@@ -216,10 +252,36 @@ class CommunityService {
 
         await post.save();
 
-        return {
-            likesCount: post.likes.length,
-            isLiked: !alreadyLiked
-        };
+        const result = { likesCount: post.likes.length, isLiked: !alreadyLiked };
+
+        // Broadcast updated like count to all viewers of this post
+        try {
+            const io = getIO();
+            io.to(`post_${postId}`).emit("post_liked", {
+                postId: postId.toString(),
+                likesCount: result.likesCount,
+                likedByUserId: userId.toString()
+            });
+        } catch {
+            // socket may not be available
+        }
+
+        // Notify the post owner when someone (not themselves) likes
+        if (!alreadyLiked && post.userId.toString() !== userId.toString()) {
+            Profile.findOne({ userId }).select("fullName").lean().then(profile => {
+                const name = profile?.fullName || "Someone";
+                NotificationService.sendNotification(
+                    post.userId,
+                    userId,
+                    "POST_LIKED",
+                    "New Like",
+                    `${name} liked your post`,
+                    { postId: postId.toString() }
+                ).catch(err => console.warn("⚠️ Like notification failed:", err.message));
+            }).catch(() => {});
+        }
+
+        return result;
     }
 
     /**
@@ -247,11 +309,39 @@ class CommunityService {
      * @description Add a comment to a post
      */
     static async addComment(postId, userId, content) {
-        const postExists = await Post.exists({ _id: postId });
-        if (!postExists) throw new ApiError(404, "Post not found");
+        const post = await Post.findById(postId).lean();
+        if (!post) throw new ApiError(404, "Post not found");
 
         const comment = await Comment.create({ postId, userId, content });
-        return enrichComment(comment.toObject());
+        const enrichedComment = await enrichComment(comment.toObject());
+
+        // Push the new comment in real-time to all viewers of this post
+        try {
+            const io = getIO();
+            io.to(`post_${postId}`).emit("post_comment_added", {
+                postId: postId.toString(),
+                comment: enrichedComment
+            });
+        } catch {
+            // socket may not be available
+        }
+
+        // Notify the post owner when someone (not themselves) comments
+        if (post.userId.toString() !== userId.toString()) {
+            Profile.findOne({ userId }).select("fullName").lean().then(profile => {
+                const name = profile?.fullName || "Someone";
+                NotificationService.sendNotification(
+                    post.userId,
+                    userId,
+                    "POST_COMMENT",
+                    "New Comment",
+                    `${name} commented on your post`,
+                    { postId: postId.toString() }
+                ).catch(err => console.warn("⚠️ Comment notification failed:", err.message));
+            }).catch(() => {});
+        }
+
+        return enrichedComment;
     }
 
     /**
@@ -260,6 +350,17 @@ class CommunityService {
     static async deleteComment(commentId) {
         const comment = await Comment.findByIdAndDelete(commentId).lean();
         if (!comment) throw new ApiError(404, "Comment not found");
+
+        // Notify all viewers of the post that this comment was removed
+        try {
+            const io = getIO();
+            io.to(`post_${comment.postId}`).emit("post_comment_deleted", {
+                postId: comment.postId.toString(),
+                commentId: comment._id.toString()
+            });
+        } catch {
+            // socket may not be available
+        }
     }
 
     // ── Admin-only methods (no visibility / connection checks) ────────────────

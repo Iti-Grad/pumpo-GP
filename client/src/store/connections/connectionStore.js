@@ -16,6 +16,9 @@ const useConnectionStore = create((set, get) => ({
     sent: [],         // outgoing requests
     loading: false,
 
+    // Online presence — set of userId strings currently connected via socket
+    onlineUserIds: new Set(),
+
     fetchAll: async () => {
         set({ loading: true });
         try {
@@ -80,6 +83,28 @@ const useConnectionStore = create((set, get) => ({
         if (sent.some((r) => String(r.receiver?._id) === id)) return 'pending_sent';
         return 'none';
     },
+
+    // ── Presence helpers (called by notificationStore socket listeners) ────────
+
+    setOnlineUsers: (userIds) => {
+        set({ onlineUserIds: new Set(userIds.map(String)) });
+    },
+
+    addOnlineUser: (userId) => {
+        set((state) => ({
+            onlineUserIds: new Set([...state.onlineUserIds, String(userId)]),
+        }));
+    },
+
+    removeOnlineUser: (userId) => {
+        set((state) => {
+            const next = new Set(state.onlineUserIds);
+            next.delete(String(userId));
+            return { onlineUserIds: next };
+        });
+    },
+
+    isOnline: (userId) => get().onlineUserIds.has(String(userId)),
 }));
 
 export default useConnectionStore;

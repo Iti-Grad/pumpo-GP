@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import API from '../../../services/api';
 import useAuthStore from '../../auth/authStore';
 import useConnectionStore from '../../connections/connectionStore';
+import useCommunityStore from '../../community/communityStore';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
 
@@ -131,6 +132,45 @@ const useNotificationStore = create((set, get) => ({
         return { notifications: updated, unreadCount: updated.filter(n => !n.isRead).length };
       });
     });
+
+    // ── Community real-time events ────────────────────────────────────────────
+
+    socket.on('post_new', (post) => {
+      useCommunityStore.getState().handleNewPost(post);
+    });
+
+    socket.on('post_liked', (data) => {
+      useCommunityStore.getState().handlePostLiked(data);
+    });
+
+    socket.on('post_comment_added', (data) => {
+      useCommunityStore.getState().handleCommentAdded(data);
+    });
+
+    socket.on('post_comment_deleted', (data) => {
+      useCommunityStore.getState().handleCommentDeleted(data);
+    });
+
+    socket.on('post_deleted', (data) => {
+      useCommunityStore.getState().handlePostDeleted(data);
+    });
+
+    // ── Presence events ───────────────────────────────────────────────────────
+
+    // Full snapshot on connect
+    socket.on('online_users', ({ userIds }) => {
+      useConnectionStore.getState().setOnlineUsers(userIds);
+    });
+
+    socket.on('user_online', ({ userId }) => {
+      useConnectionStore.getState().addOnlineUser(userId);
+    });
+
+    socket.on('user_offline', ({ userId }) => {
+      useConnectionStore.getState().removeOnlineUser(userId);
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
 
     socket.on('connect_error', (err) => {
       console.error('❌ Socket connection error:', err.message);
