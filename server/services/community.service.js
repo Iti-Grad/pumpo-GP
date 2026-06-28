@@ -5,6 +5,7 @@ import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { supabase } from "../config/supabase.js";
 import { ConnectionService } from "./connection.service.js";
+import { getIO } from "../config/socket.js";
 
 // Reuse the existing Supabase bucket with a posts/ prefix — no new bucket needed
 const BUCKET_NAME = "pdf-library";
@@ -160,7 +161,18 @@ class CommunityService {
 
         try {
             const post = await Post.create({ userId, content, imageUrl, visibility });
-            return enrichPost(post.toObject(), userId);
+            const enriched = await enrichPost(post.toObject(), userId);
+
+            try {
+                getIO().to("community_feed").emit("feed:post_created", {
+                    post: enriched,
+                    authorId: userId.toString()
+                });
+            } catch (err) {
+                console.warn("⚠️ feed:post_created socket emit failed:", err.message);
+            }
+
+            return enriched;
         } catch (err) {
             if (imageUrl) await deleteImageFromSupabase(imageUrl);
             throw err;
@@ -197,6 +209,15 @@ class CommunityService {
         if (post.imageUrl) {
             await deleteImageFromSupabase(post.imageUrl);
         }
+
+        try {
+            getIO().to("community_feed").emit("feed:post_deleted", {
+                postId: postId.toString(),
+                deletedByUserId: post.userId.toString()
+            });
+        } catch (err) {
+            console.warn("⚠️ feed:post_deleted socket emit failed:", err.message);
+        }
     }
 
     /**
@@ -216,10 +237,19 @@ class CommunityService {
 
         await post.save();
 
-        return {
-            likesCount: post.likes.length,
-            isLiked: !alreadyLiked
-        };
+        const result = { likesCount: post.likes.length, isLiked: !alreadyLiked };
+
+        try {
+            getIO().to("community_feed").emit("feed:like_updated", {
+                postId: postId.toString(),
+                likesCount: result.likesCount,
+                likedByUserId: userId.toString()
+            });
+        } catch (err) {
+            console.warn("⚠️ feed:like_updated socket emit failed:", err.message);
+        }
+
+        return result;
     }
 
     /**
@@ -251,15 +281,37 @@ class CommunityService {
         if (!postExists) throw new ApiError(404, "Post not found");
 
         const comment = await Comment.create({ postId, userId, content });
-        return enrichComment(comment.toObject());
+        const enriched = await enrichComment(comment.toObject());
+
+        try {
+            getIO().to("community_feed").emit("feed:comment_added", {
+                postId: postId.toString(),
+                comment: enriched,
+                commenterId: userId.toString()
+            });
+        } catch (err) {
+            console.warn("⚠️ feed:comment_added socket emit failed:", err.message);
+        }
+
+        return enriched;
     }
 
     /**
      * @description Delete a comment
      */
-    static async deleteComment(commentId) {
+    static async deleteComment(commentId, deletedByUserId) {
         const comment = await Comment.findByIdAndDelete(commentId).lean();
         if (!comment) throw new ApiError(404, "Comment not found");
+
+        try {
+            getIO().to("community_feed").emit("feed:comment_deleted", {
+                postId: comment.postId.toString(),
+                commentId: commentId.toString(),
+                deletedByUserId: deletedByUserId.toString()
+            });
+        } catch (err) {
+            console.warn("⚠️ feed:comment_deleted socket emit failed:", err.message);
+        }
     }
 
     // ── Admin-only methods (no visibility / connection checks) ────────────────
