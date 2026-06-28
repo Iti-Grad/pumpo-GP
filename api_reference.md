@@ -51,7 +51,7 @@ All API responses follow this consistent structure:
 **Body:**
 ```json
 {
-  "email": "john@example.com", // Or username
+  "email": "john@example.com", // Or username or phoneNumber
   "password": "password123"
 }
 ```
@@ -91,7 +91,17 @@ All API responses follow this consistent structure:
 }
 ```
 
-### 6. Google OAuth
+### 6. Get Current User
+**Route:** `GET /current-user` (Requires JWT)
+**Response Data:**
+```json
+{
+  "user": { ... },
+  "accessToken": "ey..."
+}
+```
+
+### 7. Google OAuth
 **Route:** `GET /google`
 **Description:** Redirects to Google login page.
 
@@ -102,7 +112,18 @@ All API responses follow this consistent structure:
 
 ## 👤 User Routes (`/api/v1/users`)
 
-### 1. Get Profile
+### 1. Get All Coaches (Public)
+**Route:** `GET /coaches`
+**Query Params:** `page`, `limit`, `search`
+**Auth:** None required
+**Response Data:** Array of coach profile objects.
+
+### 2. Get Coach by ID (Public)
+**Route:** `GET /coaches/:id`
+**Auth:** None required
+**Response Data:** Single coach profile object.
+
+### 3. Get Profile
 **Route:** `GET /profile` (Requires JWT)
 **Response Data:**
 ```json
@@ -122,7 +143,7 @@ All API responses follow this consistent structure:
 }
 ```
 
-### 2. Update Profile
+### 4. Update Profile
 **Route:** `PATCH /update-profile` (Requires JWT)
 **Body:**
 ```json
@@ -142,17 +163,19 @@ All API responses follow this consistent structure:
 }
 ```
 
-### 3. Update Address
+### 5. Update Address
 **Route:** `POST /address` (Requires JWT)
 **Body:**
 ```json
 {
   "addressLine1": "123 Main St",
+  "addressLine2": "Apt 4B",
   "city": "New York",
   "state": "NY",
   "postalCode": "10001",
   "country": "USA",
-  "isDefault": true
+  "isDefault": true,
+  "_id": "optional-existing-address-id"
 }
 ```
 **Response Data:**
@@ -166,7 +189,15 @@ All API responses follow this consistent structure:
 ]
 ```
 
-### 4. Request/Link Coach
+### 6. Upload Avatar
+**Route:** `PATCH /avatar` (Requires JWT)
+**Content-Type:** `multipart/form-data`
+**Body:**
+- `avatar`: [File Upload — JPEG, PNG, or WebP, max 5MB]
+
+**Response Data:** Updated user object with new avatar URL.
+
+### 7. Request/Link Coach
 **Route:** `POST /request-coach` (Requires Customer JWT)
 **Body:** `{"coachId": "645b..."}`
 **Response Data:**
@@ -204,7 +235,7 @@ All API responses follow this consistent structure:
 **Route:** `GET /success` (Also available at `/payment/success`)
 **Query Params:** `session_id={CHECKOUT_SESSION_ID}`
 
-**Note :** must be login to redirect success page
+**Note:** Must be logged in to redirect to success page.
 
 **Description:** Handle Stripe success redirect. Verifies the session and returns a premium HTML success page.
 **Response:** HTML Page (Aesthetic UI)
@@ -231,7 +262,7 @@ All API responses follow this consistent structure:
 **Route:** `POST /webhook`
 **Body:** Raw Stripe Event JSON
 **Response Data:** Processing result
-**required in new terminal :** install webhook and run in terminal
+**Required in new terminal:** install webhook and run in terminal
 
 ```bash
 stripe login
@@ -239,18 +270,27 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 ```
 
 ### 5. Create Payment (Manual)
-**Route:** `POST /create`
-**Response Data:** (Created Payment Object)
+**Route:** `POST /create` (Requires JWT)
+**Body:**
+```json
+{
+  "userId": "645a...",
+  "coachId": "645b...",
+  "amount": 50.00,
+  "paymentMethod": "stripe",
+  "status": "paid",
+  "transactionId": "pi_..."
+}
+```
+**Response Data:** Created Payment Object.
 
 ### 6. Get All Payments
-**Route:** `GET /all`
+**Route:** `GET /all` (Requires JWT + Admin)
 **Response Data:** Array of Payment objects.
 
 ### 7. Get Payment by ID
-**Route:** `GET /:id`
-**Response Data:** (Payment Object)
-
-
+**Route:** `GET /:id` (Requires JWT)
+**Response Data:** Payment Object.
 
 ---
 
@@ -259,7 +299,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 
 ### 1. Get Admin Summary
 **Route:** `GET /summary`
-**Description:** Get global statistics (Total users, revenue, etc.) and recent activity.
+**Description:** Get global statistics (total users, revenue, etc.) and recent activity.
 **Response Data:**
 ```json
 {
@@ -276,17 +316,27 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 }
 ```
 
-### 2. Get All Payments
-**Route:** `GET /payments`
-**Query Params:** `page`, `limit`, `status`
-**Response Data:** Paginated list of all system payments.
+### 2. Get Revenue Stats
+**Route:** `GET /revenue-stats`
+**Query Params:** `period` (`daily` | `weekly` | `monthly`)
+**Response Data:** Array of revenue data points grouped by the selected period.
 
-### 3. Get All Users
+### 3. Get User Growth Stats
+**Route:** `GET /user-growth`
+**Query Params:** `period` (`daily` | `weekly` | `monthly`)
+**Response Data:** Array of registration count data points grouped by the selected period.
+
+### 4. Get All Users
 **Route:** `GET /users`
-**Response Data:** Array of all user objects.
+**Query Params:** `page`, `limit`, `role`, `search`
+**Response Data:** Paginated list of user objects.
 
-### 4. Update User Status
-**Route:** `PATCH /user-status/:userId`
+### 5. Get User by ID
+**Route:** `GET /users/:id`
+**Response Data:** Full user object with details.
+
+### 6. Update User Status
+**Route:** `PATCH /users/:id/status`
 **Body:**
 ```json
 {
@@ -295,7 +345,55 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
   "restrictionReason": "Violation of terms"
 }
 ```
-**Response Data:** (Updated User Object)
+**Response Data:** Updated User Object.
+
+### 7. Get All Coaches
+**Route:** `GET /coaches`
+**Query Params:** `page`, `limit`, `search`
+**Response Data:** Paginated list of coach objects with client count and revenue stats.
+
+### 8. Get Coach by ID
+**Route:** `GET /coaches/:id`
+**Response Data:** Full coach profile with stats.
+
+### 9. Update Coach Status
+**Route:** `PATCH /coaches/:id/status`
+**Body:**
+```json
+{
+  "isDeleted": false,
+  "isRestricted": true,
+  "restrictionReason": "Violation of terms"
+}
+```
+**Response Data:** Updated Coach Object.
+
+### 10. Get All Payments
+**Route:** `GET /payments`
+**Query Params:** `page`, `limit`, `status`
+**Response Data:** Paginated list of all system payments.
+
+### 11. Get All Posts (Admin)
+**Route:** `GET /posts`
+**Query Params:** `page`, `limit`, `userSearch`, `visibility`, `search`
+**Response Data:** Paginated list of all community posts.
+
+### 12. Get Post by ID (Admin)
+**Route:** `GET /posts/:id`
+**Response Data:** Full post object.
+
+### 13. Delete Post (Admin)
+**Route:** `DELETE /posts/:id`
+**Response Data:** `{}`
+
+### 14. Get Post Comments (Admin)
+**Route:** `GET /posts/:id/comments`
+**Query Params:** `page`, `limit`
+**Response Data:** Paginated list of comments for the post.
+
+### 15. Delete Comment (Admin)
+**Route:** `DELETE /comments/:id`
+**Response Data:** `{}`
 
 ---
 
@@ -325,7 +423,31 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 ]
 ```
 
-### 2. Get Customer Details
+### 2. Get Dashboard Summary
+**Route:** `GET /dashboard-summary`
+**Response Data:**
+```json
+{
+  "totalCustomers": 25,
+  "newCustomersLast7Days": 4,
+  "inactiveCustomers": 2,
+  "pendingLogs": 12,
+  "totalRevenue": 1500,
+  "activePlansCount": 18
+}
+```
+
+### 3. Get Recent Activity
+**Route:** `GET /recent-activity`
+**Description:** Returns a unified feed of recent client actions (logs, check-ins, etc.).
+**Response Data:** Array of recent activity objects.
+
+### 4. Link Customer
+**Route:** `POST /link-customer`
+**Body:** `{"email": "customer@example.com"}`
+**Response Data:** Linked customer object.
+
+### 5. Get Customer Details
 **Route:** `GET /customer-details/:id` (Requires Ownership)
 **Response Data:**
 ```json
@@ -342,7 +464,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 }
 ```
 
-### 3. Get Customer Logs
+### 6. Get Customer Logs
 **Route:** `GET /customer-logs/:id` (Requires Ownership)
 **Query Params:** `type` (workout/nutrition), `page`, `limit`
 **Response Data:**
@@ -357,39 +479,6 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
   }
 ]
 ```
-
-### 4. Submit Adherence Score
-**Route:** `POST /adherence-score` (Requires Ownership)
-**Body:**
-```json
-{
-  "userId": "645a...",
-  "weekStartDate": "2024-05-01",
-  "workoutAdherence": 90,
-  "nutritionAdherence": 85,
-  "aiFeedback": "Great job!"
-}
-```
-**Response Data:** Created AdherenceScore object.
-
-### 5. Get Dashboard Summary
-**Route:** `GET /dashboard-summary`
-**Response Data:**
-```json
-{
-  "totalCustomers": 25,
-  "newCustomersLast7Days": 4,
-  "inactiveCustomers": 2,
-  "pendingLogs": 12,
-  "totalRevenue": 1500,
-  "activePlansCount": 18
-}
-```
-
-### 6. Link Customer
-**Route:** `POST /link-customer`
-**Body:** `{"email": "customer@example.com"}`
-**Response Data:** Linked customer object.
 
 ### 7. Get Customer Progress (Analytics)
 **Route:** `GET /customer-progress/:id` (Requires Ownership)
@@ -407,6 +496,9 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 ```json
 {
   "age": 30,
+  "weight": 80,
+  "height": 175,
+  "gender": "Male",
   "goals": "Fat Loss",
   "medicalConditions": "Knee injury"
 }
@@ -417,12 +509,28 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 **Route:** `DELETE /unlink-customer/:id` (Requires Ownership)
 **Response Data:** `{}`
 
+### 10. Submit Adherence Score
+**Route:** `POST /adherence-score` (Requires Ownership)
+**Body:**
+```json
+{
+  "userId": "645a...",
+  "weekStartDate": "2024-05-01",
+  "workoutAdherence": 90,
+  "nutritionAdherence": 85,
+  "aiFeedback": "Great job!"
+}
+```
+**Response Data:** Created AdherenceScore object.
+
 ---
 
 ## 🏋️ Workout Routes (`/api/v1/workout`)
 
-### 1. Create Workout Log
-**Route:** `POST /logs` (Requires Customer JWT)
+### Workout Logs
+
+#### 1. Create Workout Log
+**Route:** `POST /logs` (Requires JWT)
 **Body:**
 ```json
 {
@@ -452,17 +560,17 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 }
 ```
 
-### 2. Get All Logs
+#### 2. Get All Logs
 **Route:** `GET /logs` (Requires JWT)
-**Query Params:** `userId` (Optional, for Coaches)
+**Query Params:** `userId` (Optional, for Coaches), `page`, `limit`
 **Response Data:** Array of WorkoutLog objects.
 
-### 3. Get Log by ID
+#### 3. Get Log by ID
 **Route:** `GET /logs/:id` (Requires JWT)
-**Response Data:** (WorkoutLog Object)
+**Response Data:** WorkoutLog Object.
 
-### 4. Update Log
-**Route:** `PATCH /logs/:id` (Requires JWT of coach)
+#### 4. Update Log
+**Route:** `PATCH /logs/:id` (Requires JWT)
 **Body:**
 ```json
 {
@@ -470,16 +578,65 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
   "status": "reviewed"
 }
 ```
+**Response Data:** Updated WorkoutLog Object.
 
-### 5. Delete Log
+#### 5. Delete Log
 **Route:** `DELETE /logs/:id` (Requires JWT)
+**Response Data:** `{}`
+
+---
+
+### Workout Plans
+
+#### 6. Create Workout Plan
+**Route:** `POST /plans` (Requires Coach or Admin JWT)
+**Body:**
+```json
+{
+  "customerId": "645a...",
+  "title": "Strength Phase 1",
+  "description": "4-week strength foundation",
+  "exercises": [
+    {
+      "exerciseName": "Squat",
+      "sets": 4,
+      "reps": 8,
+      "weight": 100
+    }
+  ],
+  "startDate": "2024-06-01",
+  "endDate": "2024-06-28",
+  "status": "active"
+}
+```
+**Response Data:** Created WorkoutPlan object.
+
+#### 7. Get All Workout Plans
+**Route:** `GET /plans` (Requires JWT)
+**Query Params:** `userId` (Optional), `page`, `limit`
+**Response Data:** Array of WorkoutPlan objects.
+
+#### 8. Get Workout Plan by ID
+**Route:** `GET /plans/:id` (Requires JWT)
+**Response Data:** WorkoutPlan Object.
+
+#### 9. Update Workout Plan
+**Route:** `PATCH /plans/:id` (Requires Coach or Admin JWT)
+**Body:** Any subset of plan fields to update.
+**Response Data:** Updated WorkoutPlan Object.
+
+#### 10. Delete Workout Plan
+**Route:** `DELETE /plans/:id` (Requires Coach or Admin JWT)
+**Response Data:** `{}`
 
 ---
 
 ## 🍎 Nutrition Routes (`/api/v1/nutrition`)
 
-### 1. Create Nutrition Log
-**Route:** `POST /logs` (Requires Customer JWT)
+### Nutrition Logs
+
+#### 1. Create Nutrition Log
+**Route:** `POST /logs` (Requires JWT)
 **Body:**
 ```json
 {
@@ -509,16 +666,16 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 }
 ```
 
-### 2. Get All Logs
+#### 2. Get All Logs
 **Route:** `GET /logs` (Requires JWT)
-**Query Params:** `userId` (Optional)
+**Query Params:** `userId` (Optional), `page`, `limit`
 **Response Data:** Array of NutritionLog objects.
 
-### 3. Get Log by ID
+#### 3. Get Log by ID
 **Route:** `GET /logs/:id` (Requires JWT)
-**Response Data:** (NutritionLog Object)
+**Response Data:** NutritionLog Object.
 
-### 4. Update Log
+#### 4. Update Log
 **Route:** `PATCH /logs/:id` (Requires JWT)
 **Body:**
 ```json
@@ -527,9 +684,60 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
   "status": "reviewed"
 }
 ```
+**Response Data:** Updated NutritionLog Object.
 
-### 5. Delete Log
+#### 5. Delete Log
 **Route:** `DELETE /logs/:id` (Requires JWT)
+**Response Data:** `{}`
+
+---
+
+### Nutrition Plans
+
+#### 6. Create Nutrition Plan
+**Route:** `POST /plans` (Requires Coach or Admin JWT)
+**Body:**
+```json
+{
+  "customerId": "645a...",
+  "title": "Cutting Plan",
+  "description": "Low-calorie deficit plan",
+  "targetCalories": 2000,
+  "targetProtein": 160,
+  "targetCarbs": 200,
+  "targetFats": 60,
+  "targetWater": 3000,
+  "meals": [
+    {
+      "mealName": "Breakfast",
+      "foods": ["Eggs", "Oats"],
+      "calories": 500
+    }
+  ],
+  "startDate": "2024-06-01",
+  "endDate": "2024-06-28",
+  "status": "active"
+}
+```
+**Response Data:** Created NutritionPlan object.
+
+#### 7. Get All Nutrition Plans
+**Route:** `GET /plans` (Requires JWT)
+**Query Params:** `userId` (Optional), `page`, `limit`
+**Response Data:** Array of NutritionPlan objects.
+
+#### 8. Get Nutrition Plan by ID
+**Route:** `GET /plans/:id` (Requires JWT)
+**Response Data:** NutritionPlan Object.
+
+#### 9. Update Nutrition Plan
+**Route:** `PATCH /plans/:id` (Requires Coach or Admin JWT)
+**Body:** Any subset of plan fields to update.
+**Response Data:** Updated NutritionPlan Object.
+
+#### 10. Delete Nutrition Plan
+**Route:** `DELETE /plans/:id` (Requires Coach or Admin JWT)
+**Response Data:** `{}`
 
 ---
 
@@ -540,7 +748,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 **Content-Type:** `multipart/form-data`
 **Body:**
 - `title`: "Optimal Protein Intake"
-- `category`: "Nutrition"
+- `category`: "Nutrition" | "Training" | "General"
 - `pdf`: [File Upload (PDF)]
 
 **Response Data:**
@@ -561,7 +769,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 
 ### 3. Get Knowledge Item by ID
 **Route:** `GET /:id` (Requires JWT)
-**Response Data:** (KnowledgeBase Object)
+**Response Data:** KnowledgeBase Object.
 
 ### 4. Update Knowledge Item
 **Route:** `PATCH /:id` (Requires Coach/Admin JWT)
@@ -572,7 +780,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
   "category": "Training"
 }
 ```
-**Response Data:** (Updated KnowledgeBase Object)
+**Response Data:** Updated KnowledgeBase Object.
 
 ### 5. Delete Knowledge Item
 **Route:** `DELETE /:id` (Requires Coach/Admin JWT)
@@ -588,10 +796,11 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 ```json
 {
   "userId": "645a...",
+  "checkInId": "abc123...",
   "weekStartDate": "2024-05-01",
   "workoutAdherence": 90,
   "nutritionAdherence": 85,
-  "aiFeedback": "Excellent consistency!"
+  "feedback": "Excellent consistency!"
 }
 ```
 **Response Data:**
@@ -602,24 +811,36 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
   "weekStartDate": "2024-05-01",
   "workoutAdherence": 90,
   "nutritionAdherence": 85,
-  "aiFeedback": "Excellent consistency!"
+  "feedback": "Excellent consistency!"
 }
 ```
 
-### 2. Get Scores
+### 2. Generate AI Feedback
+**Route:** `POST /generate-feedback` (Requires Coach/Admin JWT)
+**Body:**
+```json
+{
+  "userId": "645a...",
+  "weekStartDate": "2024-05-01"
+}
+```
+**Response Data:** AI-generated feedback string or object.
+
+### 3. Get Scores
 **Route:** `GET /` (Requires JWT)
 **Query Params:** `userId` (Optional)
 **Response Data:** Array of AdherenceScore objects.
 
-### 3. Update Score
+### 4. Update Score
 **Route:** `PATCH /:id` (Requires Coach/Admin JWT)
 **Body:**
 ```json
 {
   "workoutAdherence": 95,
-  "aiFeedback": "Revised feedback: Improved consistency in the second half of the week."
+  "feedback": "Revised feedback: Improved consistency in the second half of the week."
 }
 ```
+**Response Data:** Updated AdherenceScore Object.
 
 ---
 
@@ -667,12 +888,12 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 
 **Note:** Private posts are visible only to the author's connections in the feed.
 
-**Response Data:** (Enriched Post object — same shape as feed item above, includes `visibility` field)
+**Response Data:** Enriched Post object — same shape as feed item above, includes `visibility` field.
 
 ### 3. Get Post by ID
 **Route:** `GET /posts/:id` (Requires JWT)
 **Note:** Returns 403 if the post is private and the requesting user is not connected to the author.
-**Response Data:** (Enriched Post object)
+**Response Data:** Enriched Post object.
 
 ### 4. Update Post
 **Route:** `PATCH /posts/:id` (Requires JWT + ownership)
@@ -683,7 +904,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
   "visibility": "private"
 }
 ```
-**Response Data:** (Updated Post object)
+**Response Data:** Updated Post object.
 
 ### 5. Delete Post
 **Route:** `DELETE /posts/:id` (Requires JWT + ownership)
@@ -737,7 +958,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
   "content": "Great work!"
 }
 ```
-**Response Data:** (Enriched Comment object — same shape as comment in list above)
+**Response Data:** Enriched Comment object — same shape as comment in list above.
 
 ### 9. Delete Comment
 **Route:** `DELETE /comments/:id` (Requires JWT + ownership)
@@ -766,19 +987,24 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 ### 2. Accept Connection Request
 **Route:** `PATCH /:userId/accept` (Requires JWT — called by the receiver)
 **Body:** *(empty)*
-**Response Data:** (Updated Connection object with `status: "accepted"`)
+**Response Data:** Updated Connection object with `status: "accepted"`.
 
 ### 3. Reject Connection Request
 **Route:** `DELETE /:userId/reject` (Requires JWT — called by the receiver)
 **Body:** *(empty)*
 **Response Data:** `{}`
 
-### 4. Remove Connection
+### 4. Cancel Sent Request
+**Route:** `DELETE /:userId/cancel` (Requires JWT — called by the sender)
+**Body:** *(empty)*
+**Response Data:** `{}`
+
+### 5. Remove Connection
 **Route:** `DELETE /:userId` (Requires JWT — either party)
 **Body:** *(empty)*
 **Response Data:** `{}`
 
-### 5. Get My Connections
+### 6. Get My Connections
 **Route:** `GET /` (Requires JWT)
 **Query Params:** `page`, `limit`
 **Response Data:**
@@ -803,7 +1029,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 }
 ```
 
-### 6. Get Pending Requests (Incoming)
+### 7. Get Pending Requests (Incoming)
 **Route:** `GET /pending` (Requires JWT)
 **Description:** Returns connection requests sent to the authenticated user that are still pending.
 **Response Data:**
@@ -822,7 +1048,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 ]
 ```
 
-### 7. Get Sent Requests (Outgoing)
+### 8. Get Sent Requests (Outgoing)
 **Route:** `GET /sent` (Requires JWT)
 **Description:** Returns connection requests the authenticated user has sent that are still pending.
 **Response Data:**
@@ -840,3 +1066,145 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
   }
 ]
 ```
+
+---
+
+## 🔔 Notification Routes (`/api/v1/notifications`)
+*All routes require JWT.*
+
+### 1. Get Notifications
+**Route:** `GET /`
+**Query Params:** `page`, `limit`
+**Response Data:**
+```json
+{
+  "docs": [
+    {
+      "_id": "...",
+      "type": "CHECKIN_SUBMITTED",
+      "title": "Weekly Check-In Submitted",
+      "message": "Marcus Chen submitted their weekly check-in.",
+      "isRead": false,
+      "createdAt": "2026-06-10T14:00:00Z"
+    }
+  ],
+  "totalDocs": 5,
+  "page": 1,
+  "limit": 20,
+  "totalPages": 1
+}
+```
+
+### 2. Mark Notification as Read
+**Route:** `PATCH /:id/read`
+**Body:** *(empty)*
+**Response Data:** Updated notification object with `isRead: true`.
+
+### 3. Mark All Notifications as Read
+**Route:** `PATCH /read-all`
+**Body:** *(empty)*
+**Response Data:** Result of bulk update operation.
+
+### 4. Admin: Delete All Notifications for User
+**Route:** `DELETE /admin/users/:userId` (Requires Admin JWT)
+**Response Data:** Deletion result.
+
+### 5. Admin: Delete Specific Notification for User
+**Route:** `DELETE /admin/users/:userId/:notificationId` (Requires Admin JWT)
+**Response Data:** Deletion result.
+
+---
+
+## 📸 Progress Photo Routes (`/api/v1/progress`)
+*All routes require JWT. Customers can only upload/view their own; coaches see their clients'; admins see all.*
+
+### 1. Upload Progress Photo
+**Route:** `POST /` (Requires Customer JWT)
+**Body:**
+```json
+{
+  "frontImage": "https://supabase.co/storage/.../front.jpg",
+  "sideImage": "https://supabase.co/storage/.../side.jpg",
+  "backImage": "https://supabase.co/storage/.../back.jpg"
+}
+```
+**Response Data:**
+```json
+{
+  "_id": "...",
+  "userId": "645a...",
+  "coachId": "645b...",
+  "frontImage": "https://...",
+  "sideImage": "https://...",
+  "backImage": "https://...",
+  "createdAt": "2026-06-10T14:00:00Z"
+}
+```
+
+### 2. Get Progress Photos
+**Route:** `GET /`
+**Query Params:** `userId` (Optional, for Coach/Admin), `page`, `limit`
+**Response Data:** Paginated list of progress photo objects.
+
+### 3. Get Progress Photo by ID
+**Route:** `GET /:id`
+**Response Data:** Progress photo object.
+
+### 4. Delete Progress Photo
+**Route:** `DELETE /:id`
+**Response Data:** `{}`
+
+---
+
+## ✅ Check-In Routes (`/api/v1/checkin`)
+*All routes require JWT. Customers submit their own; coaches see their clients'; admins see all.*
+
+### 1. Submit Check-In
+**Route:** `POST /` (Requires Customer JWT)
+**Body:**
+```json
+{
+  "weight": 82.5,
+  "energyLevel": 8,
+  "mood": "Good",
+  "notes": "Feeling great this week, sleep was good.",
+  "progressPhotoId": "photo_id..."
+}
+```
+**Response Data:**
+```json
+{
+  "_id": "...",
+  "userId": "645a...",
+  "coachId": "645b...",
+  "weight": 82.5,
+  "energyLevel": 8,
+  "mood": "Good",
+  "notes": "Feeling great this week, sleep was good.",
+  "progressPhotoId": "photo_id...",
+  "createdAt": "2026-06-10T14:00:00Z"
+}
+```
+
+### 2. Get Check-Ins
+**Route:** `GET /`
+**Query Params:** `userId` (Optional, for Coach/Admin), `page`, `limit`
+**Response Data:** Paginated list of check-in objects.
+
+### 3. Get Check-In by ID
+**Route:** `GET /:id`
+**Response Data:** Check-in object.
+
+### 4. Update Check-In
+**Route:** `PATCH /:id`
+**Body:** Any subset of check-in fields to update.
+**Response Data:** Updated check-in object.
+
+### 5. Delete Check-In
+**Route:** `DELETE /:id`
+**Response Data:** `{}`
+
+### 6. Get AI Analysis for Check-In
+**Route:** `GET /:id/analysis`
+**Description:** Returns the AI-generated analysis associated with this check-in.
+**Response Data:** AI analysis object.
