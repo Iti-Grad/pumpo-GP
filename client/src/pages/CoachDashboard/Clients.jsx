@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   Box, Typography, Button, Tabs, Tab, useTheme,
-  Avatar, IconButton, LinearProgress, Skeleton,
+  Avatar, IconButton, Skeleton,
   Menu, MenuItem, TextField, InputAdornment, Tooltip,
 } from '@mui/material';
 import {
@@ -16,11 +16,17 @@ import {
   Close as CloseIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import DashboardSection from '../../components/dashboard/DashboardSection.jsx';
-import ClientTable from '../../components/dashboard/ClientTable.jsx';
+import DashboardSection from '../../components/coach-dashboard/DashboardSection';
+import ClientTable from '../../components/coach-dashboard/clients/ClientTable';
+import AddClientModal from '../../components/coach-dashboard/clients/AddClientModal';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
 import useClientsStore from '../../store/coach/clients/clientsStore';
+import {
+  useRecentActivity,
+  useIsLoadingActivity,
+  useFetchRecentActivity,
+} from '../../store/coach/overview/overviewSelectors';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
@@ -44,12 +50,18 @@ const Clients = () => {
   const { t, isRTL } = useLanguage();
   const isDark = theme.palette.mode === 'dark';
 
-  // ── store ──
+  // ── stores ──
+  const recentActivity = useRecentActivity();
+  const isLoadingActivity = useIsLoadingActivity();
+  const fetchRecentActivity = useFetchRecentActivity();
+
   const clients = useClientsStore((state) => state.clients);
   const pagination = useClientsStore((state) => state.pagination);
   const selectedClient = useClientsStore((state) => state.selectedClient);
   const isLoadingClients = useClientsStore((state) => state.isLoadingClients);
   const fetchClients = useClientsStore((state) => state.fetchClients);
+  const unlinkClient = useClientsStore((state) => state.unlinkClient);
+  const updateClientProfile = useClientsStore((state) => state.updateClientProfile);
 
   // ── local state ──
   const [page, setPage] = useState(1);
@@ -57,6 +69,7 @@ const Clients = () => {
   const [showSearch, setShowSearch] = useState(false);
   const [filterAnchor, setFilterAnchor] = useState(null);
   const [activeFilter, setActiveFilter] = useState('ALL');
+  const [addClientOpen, setAddClientOpen] = useState(false);
 
   // fetch on mount / tab / page change
   useEffect(() => {
@@ -64,17 +77,21 @@ const Clients = () => {
     fetchClients({ status: statusMap[tab], page, limit: 5 });
   }, [tab, page]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    fetchRecentActivity();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ── export CSV ──
   const handleExportCSV = useCallback(() => {
     if (!clients || clients.length === 0) return;
 
     const headers = ['Name', 'Email', 'Status', 'Plan', 'Last Check-in'];
     const rows = clients.map((c) => [
-      c.fullName || c.name || '',
+      c.profile?.fullName || c.username || '',
       c.email || '',
-      c.status || '',
-      c.plan || c.planType || '',
-      c.lastCheckIn || c.last || '',
+      c.isRestricted ? 'INACTIVE' : 'ACTIVE',
+      '',
+      c.lastLogDate || '',
     ]);
 
     const csvContent = [headers, ...rows]
@@ -90,27 +107,40 @@ const Clients = () => {
     URL.revokeObjectURL(url);
   }, [clients]);
 
-  // ── filter clients locally by search ──
-  const filteredClients = searchQuery.trim()
-    ? clients.filter((c) => {
-        const name = (c.fullName || c.name || '').toLowerCase();
-        const email = (c.email || '').toLowerCase();
-        const q = searchQuery.toLowerCase();
-        return name.includes(q) || email.includes(q);
-      })
-    : clients;
+  // ── filter clients locally by search + dropdown filter ──
+  // API shape: { _id, username, email, isRestricted, profile: { fullName } }
+  const filteredClients = clients.filter((c) => {
+    const name = (c.profile?.fullName || c.username || '').toLowerCase();
+    const email = (c.email || '').toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch = !q || name.includes(q) || email.includes(q);
+    const matchesFilter =
+      activeFilter === 'ALL' ||
+      (activeFilter === 'ACTIVE' && !c.isRestricted) ||
+      (activeFilter === 'INACTIVE' && c.isRestricted);
+    return matchesSearch && matchesFilter;
+  });
 
-  // ── delete client (local removal + TODO backend) ──
-  const handleDeleteClient = useCallback((clientId) => {
-    // TODO: call backend delete endpoint when ready — zomilek mesh hatag da dlwaqty
-    console.info('Delete client:', clientId);
-  }, []);
+  const STATUS_MAP = ['', 'ACTIVE', 'INACTIVE'];
 
-  // ── update client field (local + TODO backend) ──
-  const handleUpdateClient = useCallback((clientId, updates) => {
-    // TODO: call backend update endpoint when ready — zomilek mesh hatag da dlwaqty
-    console.info('Update client:', clientId, updates);
-  }, []);
+  // ── delete client ──
+  const handleDeleteClient = useCallback(async (clientId) => {
+    try {
+      await unlinkClient(clientId);
+      fetchClients({ status: STATUS_MAP[tab], page, limit: 5 });
+    } catch (err) {
+      console.error('Failed to unlink client:', err.message);
+    }
+  }, [unlinkClient, fetchClients, tab, page]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── update client field ──
+  const handleUpdateClient = useCallback(async (clientId, updates) => {
+    try {
+      await updateClientProfile(clientId, updates);
+    } catch (err) {
+      console.error('Failed to update client:', err.message);
+    }
+  }, [updateClientProfile]);
 
   const iconBtnSx = {
     border: '1px solid',
@@ -121,14 +151,19 @@ const Clients = () => {
 
   const focusedAthlete = selectedClient || clients?.[0];
 
-  const recentLogs = [
-    { name: 'Sarah Miller', action: 'Logged Power A', time: '12m ago', color: getAccentColor(isDark) },
-    { name: 'Marcus Thorne', action: 'Updated Weight', time: '1h ago', color: '#3b82f6' },
-    { name: 'Jordan Davies', action: 'Started Session', time: '2h ago', color: '#f59e0b' },
-  ];
+  const LOG_COLORS = [getAccentColor(isDark), '#3b82f6', '#f59e0b'];
+  const recentLogs = (recentActivity || []).slice(0, 5).map((a, i) => ({
+    name: a.clientName || a.name || a.title || '—',
+    action: a.activityType || a.action || a.description || 'Activity',
+    time: a.createdAt
+      ? new Date(a.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      : '—',
+    color: LOG_COLORS[i % LOG_COLORS.length],
+  }));
 
   return (
     <Box>
+      <AddClientModal open={addClientOpen} onClose={() => setAddClientOpen(false)} />
       {/* ── Header ── */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
@@ -145,7 +180,7 @@ const Clients = () => {
         <Button
           variant="contained"
           startIcon={<AddIcon />}
-          onClick={() => navigate('/coach/dashboard/clients/add')}
+          onClick={() => setAddClientOpen(true)}
           sx={{
             bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white',
             fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem',
@@ -171,7 +206,7 @@ const Clients = () => {
             }}>
               <Tabs
                 value={tab}
-                onChange={(e, v) => { setTab(v); setPage(1); setSearchQuery(''); }}
+                onChange={(e, v) => { setTab(v); setPage(1); setSearchQuery(''); setActiveFilter('ALL'); }}
                 sx={{
                   '& .MuiTab-root': { fontWeight: 800, fontSize: '0.7rem', fontFamily: FONT, letterSpacing: 1.5, minWidth: 90, color: 'text.disabled' },
                   '& .Mui-selected': { color: 'primary.main !important' },
@@ -323,37 +358,31 @@ const Clients = () => {
                   border: `1.5px solid ${getLimeAlpha(isDark, 0.25)}`,
                   boxShadow: `0 0 12px ${getLimeAlpha(isDark, 0.15)}`,
                 }}>
-                  {focusedAthlete?.fullName?.charAt(0).toUpperCase() || 'JD'}
+                  {(focusedAthlete?.profile?.fullName || focusedAthlete?.username || '?').charAt(0).toUpperCase()}
                 </Avatar>
                 <Box>
                   <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.5, lineHeight: 1.2 }}>
-                    {focusedAthlete?.fullName || focusedAthlete?.name || 'Jordan Davies'}
+                    {focusedAthlete?.profile?.fullName || focusedAthlete?.username || '—'}
                   </Typography>
                   <Typography variant="caption" sx={{ color: 'primary.main', fontSize: '0.6rem', fontWeight: 700, letterSpacing: 1, fontFamily: FONT, textTransform: 'uppercase' }}>
-                    Elite Performance • Phase 3
+                    {focusedAthlete?.isRestricted ? 'INACTIVE' : 'ACTIVE'}
                   </Typography>
                 </Box>
               </Box>
             )}
 
             <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, mb: 3 }}>
-              {[{ label: 'AVG RPE', value: '8.4' }, { label: 'SESSIONS', value: '12/15' }].map((item, i) => (
+              {[
+                { label: 'STATUS', value: focusedAthlete ? (focusedAthlete.isRestricted ? 'INACTIVE' : 'ACTIVE') : '—' },
+                { label: 'EMAIL', value: focusedAthlete?.email || '—' },
+              ].map((item, i) => (
                 <Box key={i} sx={{ p: 1.5, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
                   <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', display: 'block', mb: 0.5, fontSize: '0.6rem', letterSpacing: 1.5, fontFamily: FONT }}>
                     {item.label}
                   </Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1 }}>{item.value}</Typography>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1, fontSize: '0.78rem' }}>{item.value}</Typography>
                 </Box>
               ))}
-            </Box>
-
-            <SectionLabel>Completion Rate</SectionLabel>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-              <LinearProgress
-                variant="determinate" value={82}
-                sx={{ flex: 1, height: 4, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.05)', '& .MuiLinearProgress-bar': { bgcolor: getAccentColor(isDark), borderRadius: 2, boxShadow: `0 0 8px ${getLimeAlpha(isDark, 0.5)}` } }}
-              />
-              <Typography variant="caption" sx={{ fontWeight: 900, fontFamily: FONT, color: getAccentColor(isDark), fontSize: '0.75rem' }}>82%</Typography>
             </Box>
 
             <Button
@@ -389,7 +418,9 @@ const Clients = () => {
               </Typography>
             </Box>
             <Typography variant="body2" sx={{ opacity: 0.75, lineHeight: 1.7, fontSize: '0.82rem' }}>
-              Thomas Burke has missed 3 consecutive check-ins. His current protocol may need adjustment.
+              {recentActivity?.length > 0
+                ? `${recentActivity[0]?.clientName || 'A client'} recently submitted activity. Review their latest check-in to stay on track.`
+                : 'Check your clients\' recent activity and follow up with those who have missed check-ins.'}
             </Typography>
             <Button
               size="small"
@@ -407,16 +438,33 @@ const Clients = () => {
             '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
           }}>
             <SectionLabel>{t('coach.clients.recent_logs')}</SectionLabel>
-            {recentLogs.map((log, i) => (
-              <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1, borderBottom: i < recentLogs.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
-                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: log.color, boxShadow: `0 0 6px ${log.color}80`, flexShrink: 0 }} />
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant="caption" sx={{ fontWeight: 800, display: 'block', fontFamily: FONT, letterSpacing: 0.3 }}>{log.name}</Typography>
-                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>{log.action}</Typography>
-                </Box>
-                <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>{log.time}</Typography>
-              </Box>
-            ))}
+            {isLoadingActivity
+              ? [0, 1, 2].map((i) => (
+                  <Box key={i} sx={{ display: 'flex', gap: 1.5, py: 1 }}>
+                    <Skeleton variant="circular" width={8} height={8} sx={{ mt: 0.5, bgcolor: getLimeAlpha(isDark, 0.05) }} />
+                    <Box sx={{ flex: 1 }}>
+                      <Skeleton variant="text" width="55%" sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
+                      <Skeleton variant="text" width="35%" sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
+                    </Box>
+                  </Box>
+                ))
+              : recentLogs.length > 0
+                ? recentLogs.map((log, i) => (
+                    <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1, borderBottom: i < recentLogs.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
+                      <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: log.color, boxShadow: `0 0 6px ${log.color}80`, flexShrink: 0 }} />
+                      <Box sx={{ flex: 1 }}>
+                        <Typography variant="caption" sx={{ fontWeight: 800, display: 'block', fontFamily: FONT, letterSpacing: 0.3 }}>{log.name}</Typography>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>{log.action}</Typography>
+                      </Box>
+                      <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>{log.time}</Typography>
+                    </Box>
+                  ))
+                : (
+                  <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1 }}>
+                    No recent activity
+                  </Typography>
+                )
+            }
           </Box>
         </Box>
       </Box>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { List, ListItem, ListItemAvatar, ListItemText, Avatar, Typography, Divider, Box, IconButton, useTheme } from '@mui/material';
 import { ChevronRight, ChevronLeft } from '@mui/icons-material';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const ActivityList = ({ activities }) => {
   const theme = useTheme();
@@ -21,9 +21,13 @@ const ActivityList = ({ activities }) => {
           >
             <ListItemAvatar>
               <Avatar
-                src={item.avatar || `https://i.pravatar.cc/150?u=${index}`}
-                sx={{ width: 44, height: 44, border: `2px solid ${theme.palette.primary.main}20` }}
-              />
+                src={item.avatar || undefined}
+                sx={{ width: 44, height: 44, border: `2px solid ${theme.palette.primary.main}20`, bgcolor: `${item.color || theme.palette.primary.main}22`, color: item.color || theme.palette.primary.main, fontSize: '0.75rem', fontWeight: 800 }}
+              >
+                {!item.avatar && item.name
+                  ? item.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()
+                  : null}
+              </Avatar>
             </ListItemAvatar>
             <ListItemText
               primary={

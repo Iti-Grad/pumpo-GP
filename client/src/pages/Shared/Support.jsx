@@ -16,8 +16,8 @@ import {
   BugReport as BugReportIcon,
   Email as EmailIcon,
 } from '@mui/icons-material';
-import { useThemeMode } from '../context/ThemeContext';
-import { getGlowStripe, getAccentColor, getLimeAlpha } from '../theme/glowStripe';
+import { useThemeMode } from '../../context/ThemeContext';
+import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 

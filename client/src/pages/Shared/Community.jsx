@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import { Box, CircularProgress, Button, Typography } from '@mui/material';
-import MainLayout from '../components/layout/MainLayout';
-import CreatePost from '../components/community/CreatePost';
-import PostCard from '../components/community/PostCard';
-import CoachingWidget from '../components/community/CoachingWidget';
-import StatsWidget from '../components/community/StatsWidget';
-import { usePosts, useFeedPage, useFeedTotalPages, useLoadingFeed, useCommunityActions } from '../store/community/communitySelectors';
-import { useConnectionActions } from '../store/connections/connectionSelectors';
-import { useLanguage } from '../context/LanguageContext';
+import MainLayout from '../../components/layout/MainLayout';
+import CreatePost from '../../components/community/CreatePost';
+import PostCard from '../../components/community/PostCard';
+import CoachingWidget from '../../components/community/CoachingWidget';
+import StatsWidget from '../../components/community/StatsWidget';
+import { usePosts, useFeedPage, useFeedTotalPages, useLoadingFeed, useCommunityActions } from '../../store/community/communitySelectors';
+import { useConnectionActions } from '../../store/connections/connectionSelectors';
+import { useLanguage } from '../../context/LanguageContext';
 
 const STICKY_PANEL = {
   display: { xs: 'none', lg: 'flex' },

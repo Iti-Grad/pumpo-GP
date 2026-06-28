@@ -17,9 +17,9 @@ import {
   Notifications as NotificationsIcon,
   Save as SaveIcon,
 } from '@mui/icons-material';
-import { useThemeMode } from '../context/ThemeContext';
-import { useLanguage } from '../context/LanguageContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe } from '../theme/glowStripe';
+import { useThemeMode } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 import toast from 'react-hot-toast';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';

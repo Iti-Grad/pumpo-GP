@@ -21,7 +21,7 @@ import {
   Bolt as BoltIcon
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
-import useClientsStore from '../../store/coach/clients/clientsStore';
+import useClientsStore from '../../../store/coach/clients/clientsStore';
 
 const AddClientModal = ({ open, onClose }) => {
   const theme = useTheme();

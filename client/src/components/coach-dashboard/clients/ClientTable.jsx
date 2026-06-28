@@ -16,15 +16,15 @@ import {
   CalendarToday as CalendarIcon,
   ArrowForward as ArrowForwardIcon,
 } from '@mui/icons-material';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
-import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha } from '../../../theme/glowStripe';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 const ROWS_PER_PAGE = 5;
 
 // ── Inline editable cell ──
-const EditableCell = ({ value, type = 'text', options = [], onSave, isDark, accent }) => {
+const EditableCell = ({ value, type = 'text', options = [], onSave, isDark, accent, children }) => {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
 
@@ -108,7 +108,7 @@ const EditableCell = ({ value, type = 'text', options = [], onSave, isDark, acce
           '&:hover .edit-pencil': { opacity: 1 },
         }}
       >
-        {value}
+        {children ?? value}
         <EditIcon className="edit-pencil" sx={{ fontSize: 10, color: accent, opacity: 0, transition: 'opacity 0.15s' }} />
       </Box>
     </Tooltip>
@@ -203,29 +203,29 @@ const ClientPanel = ({ client, open, onClose, isDark, accent, onViewProfile, onV
           boxShadow: `0 0 16px ${getLimeAlpha(isDark, 0.15)}`,
         }}
       >
-        {(client?.fullName || client?.name || '?')
+        {(client?.profile?.fullName || client?.username || '?')
           .split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
       </Avatar>
       <Box>
         <Typography variant="subtitle1" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.5, lineHeight: 1.2 }}>
-          {client?.fullName || client?.name || '—'}
+          {client?.profile?.fullName || client?.username || '—'}
         </Typography>
         <Typography variant="caption" sx={{ color: accent, fontSize: '0.6rem', fontWeight: 700, letterSpacing: 1.5, fontFamily: FONT }}>
-          {(client?.plan || client?.planType || 'Standard').toUpperCase()}
+          {client?.email || ''}
         </Typography>
       </Box>
     </Box>
 
     {/* Status chip */}
     <Chip
-      label={client?.status === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE'}
+      label={!client?.isRestricted ? 'ACTIVE' : 'INACTIVE'}
       size="small"
       sx={{
         alignSelf: 'flex-start',
         fontSize: '0.6rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 1,
         borderRadius: 1, height: 20,
-        bgcolor: client?.status === 'ACTIVE' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
-        color: client?.status === 'ACTIVE' ? accent : 'text.disabled',
+        bgcolor: !client?.isRestricted ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
+        color: !client?.isRestricted ? accent : 'text.disabled',
       }}
     />
 
@@ -246,7 +246,7 @@ const ClientPanel = ({ client, open, onClose, isDark, accent, onViewProfile, onV
           <CalendarIcon sx={{ fontSize: 11 }} /> LAST CHECK-IN
         </Typography>
         <Typography variant="caption" sx={{ fontFamily: FONT, fontSize: '0.72rem', fontWeight: 600 }}>
-          {client?.lastCheckIn || client?.last || '—'}
+          {client?.lastLogDate ? new Date(client.lastLogDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
         </Typography>
       </Box>
     </Box>
@@ -358,7 +358,7 @@ const ClientTable = ({
               <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('coach.clients.client_name')}</TableCell>
               <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('coach.clients.status')}</TableCell>
               <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('coach.clients.last_checkin')}</TableCell>
-              <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('coach.clients.plan_type')}</TableCell>
+              <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>Goals</TableCell>
               <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('coach.clients.actions')}</TableCell>
             </TableRow>
           </TableHead>
@@ -394,11 +394,11 @@ const ClientTable = ({
                           fontFamily: FONT, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`,
                         }}
                       >
-                        {(row.fullName || row.name)?.split(' ').map((n) => n[0]).join('') || '?'}
+                        {(row.profile?.fullName || row.username || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
                       </Avatar>
                       <Box>
                         <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.82rem' }}>
-                          {row.fullName || row.name}
+                          {row.profile?.fullName || row.username || '—'}
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.65rem' }}>
                           {row.email}
@@ -408,55 +408,41 @@ const ClientTable = ({
                   </TableCell>
 
                   {/* Status — editable */}
-                  <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }} onClick={(e) => e.stopPropagation()}>
-                    <EditableCell
-                      isDark={isDark} accent={accent} type="select"
-                      value={row.status || 'INACTIVE'}
-                      options={[
-                        { value: 'ACTIVE', label: t('coach.clients.status_active') },
-                        { value: 'INACTIVE', label: t('coach.clients.status_inactive') },
-                      ]}
-                      onSave={(val) => handleUpdate(row._id || row.id, 'status', val)}
-                    >
-                      <Chip
-                        label={row.status === 'ACTIVE' ? t('coach.clients.status_active') : t('coach.clients.status_inactive')}
-                        size="small"
-                        sx={{
-                          fontSize: '0.6rem', fontWeight: 800, fontFamily: FONT,
-                          letterSpacing: 1, borderRadius: 1, height: 18,
-                          bgcolor: row.status === 'ACTIVE' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
-                          color: row.status === 'ACTIVE' ? accent : 'text.disabled',
-                          pointerEvents: 'none',
-                        }}
-                      />
-                    </EditableCell>
+                  {/* Status — derived from isRestricted */}
+                  <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>
+                    <Chip
+                      label={!row.isRestricted ? t('coach.clients.status_active') : t('coach.clients.status_inactive')}
+                      size="small"
+                      sx={{
+                        fontSize: '0.6rem', fontWeight: 800, fontFamily: FONT,
+                        letterSpacing: 1, borderRadius: 1, height: 18,
+                        bgcolor: !row.isRestricted ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
+                        color: !row.isRestricted ? accent : 'text.disabled',
+                      }}
+                    />
                   </TableCell>
 
                   {/* Last Check-in */}
                   <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>
                     <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', fontFamily: FONT }}>
-                      {row.last || row.lastCheckIn || '—'}
+                      {row.lastLogDate
+                        ? new Date(row.lastLogDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                        : '—'}
                     </Typography>
                   </TableCell>
 
-                  {/* Plan — editable */}
-                  <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }} onClick={(e) => e.stopPropagation()}>
-                    <EditableCell
-                      isDark={isDark} accent={accent} type="text"
-                      value={row.plan || row.planType || 'N/A'}
-                      onSave={(val) => handleUpdate(row._id || row.id, 'plan', val)}
+                  {/* Goals — from profile */}
+                  <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        fontWeight: 800, fontFamily: FONT, fontSize: '0.6rem', letterSpacing: 1,
+                        bgcolor: getLimeAlpha(isDark, 0.06), color: accent,
+                        px: 1, py: 0.4, borderRadius: 1, display: 'inline-block',
+                      }}
                     >
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontWeight: 800, fontFamily: FONT, fontSize: '0.6rem', letterSpacing: 1,
-                          bgcolor: getLimeAlpha(isDark, 0.06), color: accent,
-                          px: 1, py: 0.4, borderRadius: 1, pointerEvents: 'none',
-                        }}
-                      >
-                        {(row.plan || row.planType || 'N/A').toUpperCase()}
-                      </Typography>
-                    </EditableCell>
+                      {(row.profile?.fitnessGoal || row.profile?.goals || 'N/A').toUpperCase()}
+                    </Typography>
                   </TableCell>
 
                   {/* Actions */}
@@ -466,7 +452,7 @@ const ClientTable = ({
                       <Tooltip title="Check-ins">
                         <IconButton
                           size="small"
-                          onClick={() => navigate('/coach/dashboard/check-ins')}
+                          onClick={() => navigate(`/coach/dashboard/check-ins/${row._id}`)}
                           sx={{ ...iconBtnSx, '&:hover': { borderColor: '#3b82f6', color: '#3b82f6', bgcolor: 'rgba(59,130,246,0.06)' } }}
                         >
                           <ViewIcon sx={{ fontSize: 14 }} />
@@ -522,7 +508,7 @@ const ClientTable = ({
       {/* ── Delete Confirmation Dialog ── */}
       <DeleteDialog
         open={Boolean(deleteTarget)}
-        clientName={deleteTarget?.fullName || deleteTarget?.name || ''}
+        clientName={deleteTarget?.profile?.fullName || deleteTarget?.username || ''}
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeleteTarget(null)}
         isDark={isDark}
@@ -536,8 +522,9 @@ const ClientTable = ({
         isDark={isDark}
         accent={accent}
         onViewCheckIns={() => {
+          const id = panelClient?._id;
           setPanelClient(null);
-          navigate('/coach/dashboard/check-ins');
+          navigate(`/coach/dashboard/check-ins/${id}`);
         }}
         onViewProfile={() => {
           const id = panelClient?._id || panelClient?.id;

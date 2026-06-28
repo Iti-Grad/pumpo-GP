@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography, Card, CardContent, Chip, useTheme } from '@mui/material';
 import { TrendingUp, TrendingDown } from '@mui/icons-material';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../../context/LanguageContext';
 const StatCard = ({ title, value, trend, progress, color }) => {
   const theme = useTheme();
   const { t, isRTL } = useLanguage();

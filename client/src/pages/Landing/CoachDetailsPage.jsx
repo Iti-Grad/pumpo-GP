@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useLanguage } from '../context/LanguageContext';
-import LandingNavbar from '../components/landing/LandingNavbar';
-import LandingFooter from '../components/landing/LandingFooter';
+import { useLanguage } from '../../context/LanguageContext';
+import LandingNavbar from '../../components/landing/LandingNavbar';
+import LandingFooter from '../../components/landing/LandingFooter';
 import {
   Box, Typography, Container, Avatar, Chip, Button,
   CircularProgress, useTheme, Dialog, DialogContent, IconButton,
@@ -12,8 +12,8 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import CloseIcon from '@mui/icons-material/Close';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import toast from 'react-hot-toast';
-import { fetchCoachByIdService, createCheckoutSessionService } from '../services/coaches.service';
-import useAuthStore from '../store/auth/authStore';
+import { fetchCoachByIdService, createCheckoutSessionService } from '../../services/coaches.service';
+import useAuthStore from '../../store/auth/authStore';
 
 function getPlaceholderAvatar(coachId) {
   const hex = (coachId || '').slice(-2);
