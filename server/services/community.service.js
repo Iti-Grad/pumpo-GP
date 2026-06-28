@@ -2,9 +2,12 @@ import { Post } from "../models/Post.model.js";
 import { Comment } from "../models/Comment.model.js";
 import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
+import { Notification } from "../models/Notification.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { supabase } from "../config/supabase.js";
 import { ConnectionService } from "./connection.service.js";
+import { NotificationService } from "./notification.service.js";
+import { getIO } from "../config/socket.js";
 
 // Reuse the existing Supabase bucket with a posts/ prefix — no new bucket needed
 const BUCKET_NAME = "pdf-library";
@@ -160,7 +163,18 @@ class CommunityService {
 
         try {
             const post = await Post.create({ userId, content, imageUrl, visibility });
-            return enrichPost(post.toObject(), userId);
+            const enriched = await enrichPost(post.toObject(), userId);
+
+            try {
+                getIO().to("community_feed").emit("feed:post_created", {
+                    post: enriched,
+                    authorId: userId.toString()
+                });
+            } catch (err) {
+                console.warn("⚠️ feed:post_created socket emit failed:", err.message);
+            }
+
+            return enriched;
         } catch (err) {
             if (imageUrl) await deleteImageFromSupabase(imageUrl);
             throw err;
@@ -197,6 +211,15 @@ class CommunityService {
         if (post.imageUrl) {
             await deleteImageFromSupabase(post.imageUrl);
         }
+
+        try {
+            getIO().to("community_feed").emit("feed:post_deleted", {
+                postId: postId.toString(),
+                deletedByUserId: post.userId.toString()
+            });
+        } catch (err) {
+            console.warn("⚠️ feed:post_deleted socket emit failed:", err.message);
+        }
     }
 
     /**
@@ -216,10 +239,54 @@ class CommunityService {
 
         await post.save();
 
-        return {
-            likesCount: post.likes.length,
-            isLiked: !alreadyLiked
-        };
+        const result = { likesCount: post.likes.length, isLiked: !alreadyLiked };
+        const postAuthorId = post.userId.toString();
+        const likerId      = userId.toString();
+
+        try {
+            getIO().to("community_feed").emit("feed:like_updated", {
+                postId: postId.toString(),
+                likesCount: result.likesCount,
+                likedByUserId: likerId
+            });
+        } catch (err) {
+            console.warn("⚠️ feed:like_updated socket emit failed:", err.message);
+        }
+
+        // Send (or remove) a POST_LIKED notification to the post author — skip self-likes
+        if (postAuthorId !== likerId) {
+            if (!alreadyLiked) {
+                // Only notify once per (liker, post) pair — avoid duplicate on like→unlike→like
+                const existingLikeNotif = await Notification.exists({
+                    recipientId: post.userId,
+                    senderId: userId,
+                    type: "POST_LIKED",
+                    "metadata.postId": postId.toString()
+                });
+                if (!existingLikeNotif) {
+                    const likerProfile = await Profile.findOne({ userId }).select("fullName").lean();
+                    const likerName = likerProfile?.fullName || "Someone";
+                    NotificationService.sendNotification(
+                        post.userId,
+                        userId,
+                        "POST_LIKED",
+                        "New Like",
+                        `${likerName} liked your post`,
+                        { postId: postId.toString() }
+                    ).catch(err => console.warn("⚠️ POST_LIKED notification failed:", err.message));
+                }
+            } else {
+                // Remove the like notification when the user unlikes
+                NotificationService.deleteAndNotify(
+                    post.userId,
+                    userId,
+                    "POST_LIKED",
+                    { "metadata.postId": postId.toString() }
+                ).catch(err => console.warn("⚠️ POST_LIKED removal failed:", err.message));
+            }
+        }
+
+        return result;
     }
 
     /**
@@ -247,19 +314,56 @@ class CommunityService {
      * @description Add a comment to a post
      */
     static async addComment(postId, userId, content) {
-        const postExists = await Post.exists({ _id: postId });
-        if (!postExists) throw new ApiError(404, "Post not found");
+        const post = await Post.findById(postId).select("userId").lean();
+        if (!post) throw new ApiError(404, "Post not found");
 
         const comment = await Comment.create({ postId, userId, content });
-        return enrichComment(comment.toObject());
+        const enriched = await enrichComment(comment.toObject());
+
+        try {
+            getIO().to("community_feed").emit("feed:comment_added", {
+                postId: postId.toString(),
+                comment: enriched,
+                commenterId: userId.toString()
+            });
+        } catch (err) {
+            console.warn("⚠️ feed:comment_added socket emit failed:", err.message);
+        }
+
+        // Notify the post author — skip if they're the commenter
+        const postAuthorId = post.userId.toString();
+        if (postAuthorId !== userId.toString()) {
+            const commenterProfile = await Profile.findOne({ userId }).select("fullName").lean();
+            const commenterName = commenterProfile?.fullName || "Someone";
+            NotificationService.sendNotification(
+                post.userId,
+                userId,
+                "POST_COMMENTED",
+                "New Comment",
+                `${commenterName} commented on your post`,
+                { postId: postId.toString() }
+            ).catch(err => console.warn("⚠️ POST_COMMENTED notification failed:", err.message));
+        }
+
+        return enriched;
     }
 
     /**
      * @description Delete a comment
      */
-    static async deleteComment(commentId) {
+    static async deleteComment(commentId, deletedByUserId) {
         const comment = await Comment.findByIdAndDelete(commentId).lean();
         if (!comment) throw new ApiError(404, "Comment not found");
+
+        try {
+            getIO().to("community_feed").emit("feed:comment_deleted", {
+                postId: comment.postId.toString(),
+                commentId: commentId.toString(),
+                deletedByUserId: deletedByUserId.toString()
+            });
+        } catch (err) {
+            console.warn("⚠️ feed:comment_deleted socket emit failed:", err.message);
+        }
     }
 
     // ── Admin-only methods (no visibility / connection checks) ────────────────

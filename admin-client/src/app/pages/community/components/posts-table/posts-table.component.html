@@ -75,7 +75,7 @@
           <div class="actions">
             <button mat-icon-button
               matTooltip="View details"
-              (click)="viewPost.emit(p)">
+              (click)="viewPost.emit(p); $event.stopPropagation()">
               <mat-icon>open_in_new</mat-icon>
             </button>
             <button mat-icon-button class="delete-btn"

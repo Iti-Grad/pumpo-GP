@@ -37,6 +37,8 @@ const getNotificationRoute = (type, metadata, role) => {
 
     case 'CONNECTION_REQUEST':
     case 'CONNECTION_ACCEPTED':
+    case 'POST_LIKED':
+    case 'POST_COMMENTED':
       return '/community';
 
     default:

@@ -133,7 +133,9 @@ class NotificationService {
     }
 
     /**
-     * @description Fetch all notifications for a recipient
+     * @description Fetch all notifications for a recipient.
+     * Self-heals duplicate CONNECTION_REQUEST notifications (from before the reject-cleanup fix)
+     * by keeping only the most recent one per sender and silently deleting the older ones.
      */
     static async getNotifications(recipientId, { page = 1, limit = 20 } = {}) {
         const skip = (page - 1) * limit;
@@ -158,14 +160,59 @@ class NotificationService {
                 delete item.senderId.profile;
             }
         });
-        
+
+        // Deduplicate CONNECTION_REQUEST notifications: for each sender keep only the newest.
+        // Items are already sorted newest-first so the first occurrence per sender wins.
+        const seenRequestSenders = new Set();
+        const staleIds = [];
+        const deduped = items.filter(item => {
+            if (item.type !== "CONNECTION_REQUEST") return true;
+            const senderId = item.senderId?._id?.toString() ?? item.senderId?.toString();
+            if (seenRequestSenders.has(senderId)) {
+                staleIds.push(item._id);
+                return false;
+            }
+            seenRequestSenders.add(senderId);
+            return true;
+        });
+
+        if (staleIds.length > 0) {
+            Notification.deleteMany({ _id: { $in: staleIds } }).catch(() => {});
+        }
+
         return {
-            docs: items,
-            totalDocs: total,
+            docs: deduped,
+            totalDocs: total - staleIds.length,
             limit: Number(limit),
             page: Number(page),
-            totalPages: Math.ceil(total / limit)
+            totalPages: Math.ceil((total - staleIds.length) / limit)
         };
+    }
+
+    /**
+     * @description Delete ALL notifications matching { recipientId, senderId, type } and emit
+     * notification_removed for each — used before re-sending a request to wipe stale copies.
+     */
+    static async purgeStaleByType(recipientId, senderId, type) {
+        const stale = await Notification.find({ recipientId, senderId, type }).lean();
+        if (stale.length === 0) return;
+
+        await Notification.deleteMany({ _id: { $in: stale.map(n => n._id) } });
+
+        try {
+            const recipientUser = await User.findById(recipientId).select("role").lean();
+            let roomName = "";
+            if (recipientUser?.role === "Coach")         roomName = `coach_${recipientId}`;
+            else if (recipientUser?.role === "Customer") roomName = `customer_${recipientId}`;
+            else if (recipientUser?.role === "Admin")    roomName = `admin_${recipientId}`;
+
+            if (roomName) {
+                const io = getIO();
+                stale.forEach(n => io.to(roomName).emit("notification_removed", { _id: n._id.toString() }));
+            }
+        } catch (err) {
+            console.warn("⚠️ purgeStaleByType socket emit failed:", err.message);
+        }
     }
 
     /**
@@ -195,11 +242,51 @@ class NotificationService {
     }
 
     /**
-     * @description Delete a notification matching a query and emit removal event to the recipient's socket room
+     * @description Update a notification's type (and title/message) in-place and emit notification_updated
+     * so the recipient's panel reflects the change without a full refetch.
+     * Used after accepting a connection request to prevent duplication if the same user re-sends later.
      */
-    static async deleteAndNotify(recipientId, senderId, type) {
+    static async updateTypeAndNotify(recipientId, senderId, currentType, newType, newTitle, newMessage) {
+        const update = { type: newType };
+        if (newTitle)   update.title   = newTitle;
+        if (newMessage) update.message = newMessage;
+
+        const notification = await Notification.findOneAndUpdate(
+            { recipientId, senderId, type: currentType },
+            { $set: update },
+            { new: true, sort: { createdAt: -1 } }
+        );
+        if (!notification) return null;
+
+        try {
+            const recipientUser = await User.findById(recipientId).select("role").lean();
+            let roomName = "";
+            if (recipientUser?.role === "Coach")    roomName = `coach_${recipientId}`;
+            else if (recipientUser?.role === "Customer") roomName = `customer_${recipientId}`;
+            else if (recipientUser?.role === "Admin")    roomName = `admin_${recipientId}`;
+
+            if (roomName) {
+                getIO().to(roomName).emit("notification_updated", {
+                    _id:     notification._id.toString(),
+                    type:    newType,
+                    title:   notification.title,
+                    message: notification.message
+                });
+            }
+        } catch (err) {
+            console.warn("⚠️ Socket notification_updated failed:", err.message);
+        }
+
+        return notification;
+    }
+
+    /**
+     * @description Delete a notification matching a query and emit removal event to the recipient's socket room.
+     * Pass extraQuery to narrow by metadata fields (e.g. { 'metadata.postId': id }).
+     */
+    static async deleteAndNotify(recipientId, senderId, type, extraQuery = {}) {
         const notification = await Notification.findOneAndDelete(
-            { recipientId, senderId, type },
+            { recipientId, senderId, type, ...extraQuery },
             { sort: { createdAt: 1 } }
         );
         if (!notification) return null;

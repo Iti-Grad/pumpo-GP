@@ -49,21 +49,24 @@ export const initSocket = (httpServer) => {
         const { _id, username, role } = socket.user;
         console.log(`🔌 Socket connected: ${socket.id} (User: ${username}, Role: ${role})`);
 
+        // All authenticated users join the community feed room for real-time feed updates
+        socket.join("community_feed");
+
         // Join appropriate rooms securely based on user role
         if (role === "Coach") {
             const coachRoom = `coach_${_id}`;
             socket.join(coachRoom);
-            console.log(`👥 Coach ${username} joined room: ${coachRoom}`);
+            console.log(`👥 Coach ${username} joined rooms: ${coachRoom}, community_feed`);
             socket.emit("room_joined", { room: coachRoom, success: true });
         } else if (role === "Customer") {
             const customerRoom = `customer_${_id}`;
             socket.join(customerRoom);
-            console.log(`👥 Customer ${username} joined room: ${customerRoom}`);
+            console.log(`👥 Customer ${username} joined rooms: ${customerRoom}, community_feed`);
             socket.emit("room_joined", { room: customerRoom, success: true });
         } else if (role === "Admin") {
             const adminRoom = "admin_global";
             socket.join(adminRoom);
-            
+
             // Join individual admin room for private notifications
             const privateAdminRoom = `admin_${_id}`;
             socket.join(privateAdminRoom);
@@ -71,7 +74,7 @@ export const initSocket = (httpServer) => {
             // Also join a personal coach room in case the Admin performs coaching tasks
             const coachRoom = `coach_${_id}`;
             socket.join(coachRoom);
-            console.log(`👥 Admin ${username} joined rooms: ${adminRoom}, ${privateAdminRoom}, ${coachRoom}`);
+            console.log(`👥 Admin ${username} joined rooms: ${adminRoom}, ${privateAdminRoom}, ${coachRoom}, community_feed`);
             socket.emit("room_joined", { room: adminRoom, success: true });
         }
 

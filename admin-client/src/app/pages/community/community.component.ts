@@ -100,7 +100,11 @@ export class CommunityComponent {
       width:         '660px',
       autoFocus:     false,
     });
-    ref.afterClosed().subscribe(() => document.body.classList.remove('dialog-open'));
+    ref.afterClosed().subscribe(() => {
+      if (this.dialog.openDialogs.length === 0) {
+        document.body.classList.remove('dialog-open');
+      }
+    });
   }
 
   onDeletePost(post: Post): void {
