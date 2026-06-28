@@ -1,59 +1,25 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { Box, Typography, Button, CircularProgress, Menu, MenuItem, Avatar, useTheme, Chip } from '@mui/material';
+import { Save as SaveIcon, Send as SendIcon, ArrowDropDown, CheckCircle as CheckIcon } from '@mui/icons-material';
+import toast from 'react-hot-toast';
 import {
-  Box,
-  Typography,
-  Button,
-  IconButton,
-  Chip,
-  useTheme,
-  Paper,
-  Skeleton,
-  MenuItem,
-  Select,
-  FormControl,
-  Tooltip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-} from '@mui/material';
-import {
-  Delete as DeleteIcon,
-  Save as SaveIcon,
-  CheckCircle as PublishIcon,
-  FitnessCenter,
-  Edit as EditIcon,
-  Add as AddIcon,
-  DragIndicator as DragIcon,
-  Close as CloseIcon,
-} from '@mui/icons-material';
-import {
-  DndContext,
-  DragOverlay,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  closestCenter,
-  useDroppable,
+  DndContext, DragOverlay, PointerSensor, useSensor, useSensors, closestCenter,
 } from '@dnd-kit/core';
-import {
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy,
-  arrayMove,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { arrayMove } from '@dnd-kit/sortable';
 import { useLanguage } from '../../context/LanguageContext';
 import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
 import useWorkoutsStore from '../../store/coach/workouts/workoutsStore';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+import ExerciseLibrary from '../../components/coach-dashboard/workouts/ExerciseLibrary';
+import WorkoutPlanner from '../../components/coach-dashboard/workouts/WorkoutPlanner';
+import AddExerciseModal from '../../components/coach-dashboard/workouts/AddExerciseModal';
+import EditExerciseModal from '../../components/coach-dashboard/workouts/EditExerciseModal';
 
-const DAYS_OF_WEEK = [
-  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
-];
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const EXERCISE_CATEGORIES = [
   { key: 'all', label: 'All' },
@@ -65,7 +31,6 @@ const EXERCISE_CATEGORIES = [
   { key: 'endurance', label: 'Endurance' },
 ];
 
-// Static exercise library — hardcoded until backend endpoint is ready
 const INITIAL_EXERCISES = [
   { id: 'ex-1', name: 'Back Squat', target: 'Lower Body / Compound', category: 'strength', img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=200' },
   { id: 'ex-2', name: 'Bench Press', target: 'Upper Body / Push', category: 'strength', img: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&q=80&w=200' },
@@ -77,59 +42,29 @@ const INITIAL_EXERCISES = [
   { id: 'ex-8', name: 'Bulgarian Split Squat', target: 'Lower Body / Unilateral', category: 'hypertrophy', img: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&q=80&w=200' },
 ];
 
-// Fallback sessions when no backend data exists
-const FALLBACK_SESSIONS = [
-  {
-    id: 'day-mon',
-    day: 'Monday',
-    tag: 'Primary Session',
-    workouts: [
-      {
-        uid: 'w-1', name: 'Back Squat', technique: 'Tempo 3-1-0-1',
-        stats: [
-          { label: 'Sets', val: '4' },
-          { label: 'Reps', val: '6-8' },
-          { label: 'Intensity (%)', val: '75%' },
-          { label: 'Rest (Min)', val: '3' },
-        ],
-      },
-      {
-        uid: 'w-2', name: 'Bulgarian Split Squat', technique: 'Unilateral Accessory',
-        stats: [
-          { label: 'Sets', val: '3' },
-          { label: 'Reps', val: '10/ea' },
-          { label: 'RPE', val: '8' },
-          { label: 'Rest (Sec)', val: '90' },
-        ],
-      },
-    ],
-  },
-  { id: 'day-tue', day: 'Tuesday', tag: 'Active Recovery', workouts: [] },
-  { id: 'day-wed', day: 'Wednesday', tag: 'Push Volume', workouts: [] },
-];
+// ── Data helpers ──────────────────────────────────────────────────────────────
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
+// Converts workout PLANS from the store into planner session shape
+const buildSessionsFromPlans = (plans) =>
+  plans.map((plan, i) => ({
+    id: plan._id,
+    day: DAYS_OF_WEEK[i % 7],
+    tag: plan.title || 'Assigned Plan',
+    workouts: (plan.exercises || []).map((ex, idx) => ({
+      uid: `${plan._id}-${idx}`,
+      _id: plan._id,
+      name: ex.exerciseName,
+      technique: ex.notes || '',
+      stats: [
+        { label: 'Sets', val: String(ex.sets || '—') },
+        { label: 'Reps', val: String(ex.reps || '—') },
+        { label: 'Weight', val: ex.targetWeight ? `${ex.targetWeight}kg` : '—' },
+        { label: 'RPE', val: '—' },
+      ],
+    })),
+  }));
 
-const SectionLabel = ({ children, sx = {} }) => (
-  <Typography
-    variant="caption"
-    sx={{
-      fontWeight: 800,
-      color: 'text.disabled',
-      letterSpacing: 2.5,
-      fontSize: '0.62rem',
-      fontFamily: FONT,
-      textTransform: 'uppercase',
-      display: 'block',
-      mb: 1.5,
-      ...sx,
-    }}
-  >
-    {children}
-  </Typography>
-);
-
-// Converts workout logs from the store into session objects
+// Fallback: converts workout LOGS when no plans exist
 const buildSessionsFromLogs = (logs) =>
   logs.slice(0, 3).map((log) => ({
     id: log._id,
@@ -149,464 +84,10 @@ const buildSessionsFromLogs = (logs) =>
     })),
   }));
 
-// ── Draggable exercise card (Library) ────────────────────────────────────────
-
-const DraggableExercise = ({ exercise, isDark }) => {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useSortable({
-    id: `library-${exercise.id}`,
-    data: { type: 'library-exercise', exercise },
-  });
-
-  return (
-    <Box
-      ref={setNodeRef}
-      style={{
-        transform: CSS.Transform.toString(transform),
-        opacity: isDragging ? 0.4 : 1,
-        cursor: isDragging ? 'grabbing' : 'grab',
-      }}
-      {...attributes}
-      {...listeners}
-      sx={{
-        ...getGlowStripe(isDark),
-        display: 'flex', alignItems: 'center', gap: 1.5,
-        p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-        transition: 'all 0.2s',
-        '&:hover': {
-          borderColor: getLimeAlpha(isDark, 0.3),
-          bgcolor: getLimeAlpha(isDark, 0.03),
-          boxShadow: `0 0 16px ${getLimeAlpha(isDark, 0.06)}`,
-        },
-      }}
-    >
-      <DragIcon sx={{ fontSize: 14, color: 'text.disabled', flexShrink: 0 }} />
-      <Box
-        component="img"
-        src={exercise.img}
-        sx={{ width: 44, height: 44, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }}
-      />
-      <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.78rem', lineHeight: 1.2 }}>
-          {exercise.name}
-        </Typography>
-        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>
-          {exercise.target}
-        </Typography>
-      </Box>
-    </Box>
-  );
-};
-
-// ── Sortable exercise card (Planner) ─────────────────────────────────────────
-
-const SortableWorkoutItem = ({ workout, sessionId, onDelete, onEdit, isDark, t }) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: workout.uid,
-    data: { type: 'planner-exercise', sessionId },
-  });
-
-  return (
-    <Box
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }}
-      sx={{
-        ...getGlowStripe(isDark),
-        p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-        bgcolor: 'background.default', transition: 'border-color 0.2s',
-        '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
-      }}
-    >
-      {/* Exercise header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flex: 1, minWidth: 0 }}>
-          <Box
-            {...attributes}
-            {...listeners}
-            sx={{ cursor: 'grab', color: 'text.disabled', display: 'flex', alignItems: 'center', flexShrink: 0 }}
-          >
-            <DragIcon sx={{ fontSize: 14 }} />
-          </Box>
-          <Typography
-            variant="subtitle2"
-            sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-          >
-            {workout.name}
-          </Typography>
-        </Box>
-
-        <Box sx={{ display: 'flex', gap: 0.3, flexShrink: 0 }}>
-          <Tooltip title="Edit exercise">
-            <IconButton
-              size="small"
-              sx={{ color: 'text.disabled', p: 0.3, '&:hover': { color: getAccentColor(isDark) } }}
-              onClick={() => onEdit(workout, sessionId)}
-            >
-              <EditIcon sx={{ fontSize: 13 }} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Remove exercise">
-            <IconButton
-              size="small"
-              sx={{ color: 'text.disabled', p: 0.3, '&:hover': { color: 'error.main' } }}
-              onClick={() => onDelete(workout, sessionId)}
-            >
-              <DeleteIcon sx={{ fontSize: 13 }} />
-            </IconButton>
-          </Tooltip>
-        </Box>
-      </Box>
-
-      {/* Technique note */}
-      {workout.technique && (
-        <Typography
-          variant="caption"
-          sx={{ color: 'text.disabled', display: 'block', mb: 1.5, fontFamily: FONT, fontSize: '0.62rem', letterSpacing: 0.5 }}
-        >
-          {t('coach.workouts.technique')}: {workout.technique}
-        </Typography>
-      )}
-
-      {/* Stats grid */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 1 }}>
-        {(workout.stats || []).map((stat, k) => (
-          <Box key={k} sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
-            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1, fontFamily: FONT }}>
-              {stat.label.toUpperCase()}
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT }}>{stat.val}</Typography>
-          </Box>
-        ))}
-      </Box>
-    </Box>
-  );
-};
-
-// ── Drop zone per day card ────────────────────────────────────────────────────
-
-const DayDropZone = ({ sessionId, hasWorkouts, isDark, children }) => {
-  const { isOver, setNodeRef } = useDroppable({ id: `drop-${sessionId}` });
-
-  return (
-    <Box
-      ref={setNodeRef}
-      sx={{
-        flex: 1, minHeight: hasWorkouts ? 'auto' : 120,
-        borderRadius: 2, border: '2px dashed',
-        borderColor: isOver ? getAccentColor(isDark) : 'divider',
-        bgcolor: isOver ? getLimeAlpha(isDark, 0.04) : 'transparent',
-        transition: 'all 0.2s',
-        display: 'flex', flexDirection: 'column',
-      }}
-    >
-      {children}
-    </Box>
-  );
-};
-
-// ── Add Exercise Modal (Library) ──────────────────────────────────────────────
-
-const AddExerciseModal = ({ open, onClose, onAdd, isDark }) => {
-  const emptyForm = { name: '', target: '', category: 'strength', img: '' };
-  const [form, setForm] = useState(emptyForm);
-
-  const handleChange = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
-
-  const handleSubmit = () => {
-    if (!form.name.trim()) return;
-    onAdd({
-      id: `ex-custom-${Date.now()}`,
-      name: form.name.trim(),
-      target: form.target.trim() || 'General',
-      category: form.category,
-      img: form.img.trim() || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=200',
-    });
-    setForm(emptyForm);
-    onClose();
-  };
-
-  const handleClose = () => {
-    setForm(emptyForm);
-    onClose();
-  };
-
-  const inputSx = {
-    '& .MuiOutlinedInput-root': {
-      fontFamily: FONT, fontSize: '0.85rem', fontWeight: 700,
-      '& fieldset': { borderColor: 'divider' },
-      '&:hover fieldset': { borderColor: getLimeAlpha(isDark, 0.3) },
-      '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
-    },
-    '& .MuiInputLabel-root': { fontFamily: FONT, fontSize: '0.8rem' },
-    '& .MuiInputLabel-root.Mui-focused': { color: getAccentColor(isDark) },
-  };
-
-  return (
-    <Dialog
-      open={open}
-      onClose={handleClose}
-      maxWidth="xs"
-      fullWidth
-      PaperProps={{
-        sx: {
-          ...getGlowStripe(isDark),
-          bgcolor: 'background.paper',
-          border: '1px solid', borderColor: 'divider',
-          borderRadius: 3, backgroundImage: 'none',
-        },
-      }}
-    >
-      <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
-        <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '1rem', letterSpacing: 1 }}>
-          ADD EXERCISE TO LIBRARY
-        </Typography>
-        <IconButton size="small" onClick={handleClose} sx={{ color: 'text.disabled' }}>
-          <CloseIcon sx={{ fontSize: 18 }} />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, pt: 2 }}>
-        {/* Name */}
-        <TextField
-          label="Exercise Name"
-          value={form.name}
-          onChange={handleChange('name')}
-          fullWidth
-          size="small"
-          sx={inputSx}
-        />
-
-        {/* Target muscle */}
-        <TextField
-          label="Target / Muscle Group"
-          value={form.target}
-          onChange={handleChange('target')}
-          fullWidth
-          size="small"
-          placeholder="e.g. Lower Body / Compound"
-          sx={inputSx}
-        />
-
-        {/* Category select */}
-        <FormControl fullWidth size="small" sx={inputSx}>
-          <Typography variant="caption" sx={{ fontFamily: FONT, fontSize: '0.72rem', color: 'text.disabled', mb: 0.5, letterSpacing: 1 }}>
-            CATEGORY
-          </Typography>
-          <Select
-            value={form.category}
-            onChange={handleChange('category')}
-            sx={{
-              fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem',
-              '& .MuiOutlinedInput-notchedOutline': { borderColor: 'divider' },
-              '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: getLimeAlpha(isDark, 0.3) },
-              '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: getAccentColor(isDark) },
-            }}
-          >
-            {EXERCISE_CATEGORIES.filter((c) => c.key !== 'all').map((cat) => (
-              <MenuItem key={cat.key} value={cat.key} sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.82rem' }}>
-                {cat.label}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-        {/* Image URL (optional) */}
-        <TextField
-          label="Image URL (optional)"
-          value={form.img}
-          onChange={handleChange('img')}
-          fullWidth
-          size="small"
-          placeholder="https://..."
-          sx={inputSx}
-        />
-
-        {/* Preview */}
-        {form.name && (
-          <Box sx={{
-            display: 'flex', alignItems: 'center', gap: 1.5,
-            p: 1.5, borderRadius: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2),
-            bgcolor: getLimeAlpha(isDark, 0.03),
-          }}>
-            <Box
-              component="img"
-              src={form.img || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=200'}
-              sx={{ width: 40, height: 40, borderRadius: 1, objectFit: 'cover' }}
-              onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=200'; }}
-            />
-            <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.8rem' }}>
-                {form.name}
-              </Typography>
-              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT }}>
-                {form.target || 'General'} · {form.category}
-              </Typography>
-            </Box>
-          </Box>
-        )}
-      </DialogContent>
-
-      <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
-        <Button
-          onClick={handleClose}
-          sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1, color: 'text.secondary' }}
-        >
-          CANCEL
-        </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          disabled={!form.name.trim()}
-          sx={{
-            bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white',
-            fontFamily: FONT, fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5,
-            borderRadius: 1.5, px: 3,
-            '&:hover': { bgcolor: 'primary.main', boxShadow: `0 4px 16px ${getLimeAlpha(isDark, 0.3)}` },
-            '&.Mui-disabled': { opacity: 0.4 },
-          }}
-        >
-          ADD TO LIBRARY
-        </Button>
-      </DialogActions>
-    </Dialog>
-  );
-};
-
-// ── Edit Exercise Modal (Planner) ─────────────────────────────────────────────
-
-const EditExerciseModal = ({ open, workout, onClose, onSave, isDark }) => {
-  const [form, setForm] = useState(null);
-
-  // Sync form when workout changes
-  if (open && workout && (!form || form.uid !== workout.uid)) {
-    setForm({ ...workout, stats: workout.stats.map((s) => ({ ...s })) });
-  }
-  if (!open && form) {
-    setForm(null);
-  }
-
-  if (!form) return null;
-
-  const handleField = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
-  const handleStat = (idx, field) => (e) =>
-    setForm((prev) => ({
-      ...prev,
-      stats: prev.stats.map((s, i) => (i === idx ? { ...s, [field]: e.target.value } : s)),
-    }));
-
-  const handleSubmit = () => {
-    onSave(form);
-    onClose();
-  };
-
-  const inputSx = {
-    '& .MuiOutlinedInput-root': {
-      fontFamily: FONT, fontSize: '0.82rem', fontWeight: 700,
-      '& fieldset': { borderColor: 'divider' },
-      '&:hover fieldset': { borderColor: getLimeAlpha(isDark, 0.3) },
-      '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
-    },
-    '& .MuiInputLabel-root': { fontFamily: FONT, fontSize: '0.78rem' },
-    '& .MuiInputLabel-root.Mui-focused': { color: getAccentColor(isDark) },
-  };
-
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{
-        sx: {
-          ...getGlowStripe(isDark),
-          bgcolor: 'background.paper',
-          border: '1px solid', borderColor: 'divider',
-          borderRadius: 3, backgroundImage: 'none',
-        },
-      }}
-    >
-      <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
-        <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '1rem', letterSpacing: 1 }}>
-          EDIT EXERCISE
-        </Typography>
-        <IconButton size="small" onClick={onClose} sx={{ color: 'text.disabled' }}>
-          <CloseIcon sx={{ fontSize: 18 }} />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, pt: 2 }}>
-        {/* Exercise name */}
-        <TextField
-          label="Exercise Name"
-          value={form.name}
-          onChange={handleField('name')}
-          fullWidth
-          size="small"
-          sx={inputSx}
-        />
-
-        {/* Technique note */}
-        <TextField
-          label="Technique / Notes"
-          value={form.technique}
-          onChange={handleField('technique')}
-          fullWidth
-          size="small"
-          placeholder="e.g. Tempo 3-1-0-1"
-          sx={inputSx}
-        />
-
-        {/* Stats grid */}
-        <Box>
-          <Typography variant="caption" sx={{ fontFamily: FONT, fontSize: '0.7rem', color: 'text.disabled', letterSpacing: 1.5, display: 'block', mb: 1.5 }}>
-            STATS
-          </Typography>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.5 }}>
-            {form.stats.map((stat, idx) => (
-              <Box key={idx} sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
-                <TextField
-                  label="Label"
-                  value={stat.label}
-                  onChange={handleStat(idx, 'label')}
-                  size="small"
-                  fullWidth
-                  sx={inputSx}
-                />
-                <TextField
-                  label="Value"
-                  value={stat.val}
-                  onChange={handleStat(idx, 'val')}
-                  size="small"
-                  fullWidth
-                  sx={inputSx}
-                />
-              </Box>
-            ))}
-          </Box>
-        </Box>
-      </DialogContent>
-
-      <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
-        <Button
-          onClick={onClose}
-          sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1, color: 'text.secondary' }}
-        >
-          CANCEL
-        </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          sx={{
-            bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white',
-            fontFamily: FONT, fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5,
-            borderRadius: 1.5, px: 3,
-            '&:hover': { bgcolor: 'primary.main', boxShadow: `0 4px 16px ${getLimeAlpha(isDark, 0.3)}` },
-          }}
-        >
-          SAVE CHANGES
-        </Button>
-      </DialogActions>
-    </Dialog>
-  );
+const parseStatVal = (stats, label) => {
+  const found = stats?.find((s) => s.label === label);
+  const num = parseFloat(found?.val);
+  return isNaN(num) ? undefined : num;
 };
 
 // ── Main Component ────────────────────────────────────────────────────────────
@@ -615,70 +96,80 @@ const Workouts = () => {
   const { t, isRTL } = useLanguage();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const accent = getAccentColor(isDark);
 
   // ── store ──
+  const workoutPlans = useWorkoutsStore((state) => state.workoutPlans);
   const workoutLogs = useWorkoutsStore((state) => state.workoutLogs);
-  const isLoadingLogs = useWorkoutsStore((state) => state.isLoadingLogs);
+  const isLoadingPlans = useWorkoutsStore((state) => state.isLoadingPlans);
+  const fetchWorkoutPlans = useWorkoutsStore((state) => state.fetchWorkoutPlans);
   const fetchWorkoutLogs = useWorkoutsStore((state) => state.fetchWorkoutLogs);
+  const createWorkoutPlan = useWorkoutsStore((state) => state.createWorkoutPlan);
+  const updateWorkoutPlan = useWorkoutsStore((state) => state.updateWorkoutPlan);
   const deleteWorkoutLog = useWorkoutsStore((state) => state.deleteWorkoutLog);
+  const updateWorkoutLog = useWorkoutsStore((state) => state.updateWorkoutLog);
 
   const selectedClient = useClientsStore((state) => state.selectedClient);
   const clients = useClientsStore((state) => state.clients);
+  const fetchClients = useClientsStore((state) => state.fetchClients);
   const activeClient = selectedClient || clients?.[0];
 
-  // ── local state ──
-  const [activeFilter, setActiveFilter] = useState('all');
-  const [activeDragItem, setActiveDragItem] = useState(null);
-  const [libraryExercises, setLibraryExercises] = useState(INITIAL_EXERCISES);
+  // fetch active clients on mount (for Send To menu)
+  useEffect(() => {
+    if (clients.length === 0) fetchClients({ status: 'active', limit: 100 });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Sessions are derived from store — no setState inside useEffect
-  const baseSessions = useMemo(
-    () => (workoutLogs.length > 0 ? buildSessionsFromLogs(workoutLogs) : FALLBACK_SESSIONS),
-    [workoutLogs]
-  );
-  const [sessions, setSessions] = useState(() => baseSessions);
+  // fetch plans + logs when client changes; reset edit state
+  useEffect(() => {
+    const uid = activeClient?._id || '';
+    fetchWorkoutPlans({ userId: uid });
+    fetchWorkoutLogs({ userId: uid });
+    setSynced(false);
+    setIsDirty(false);
+  }, [activeClient?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Keep sessions in sync when store updates (but only on first real load)
+  // ── sessions derived from real data: plans first, logs as fallback ──
+  const baseSessions = useMemo(() => {
+    if (workoutPlans.length > 0) return buildSessionsFromPlans(workoutPlans);
+    if (workoutLogs.length > 0) return buildSessionsFromLogs(workoutLogs);
+    return [];
+  }, [workoutPlans, workoutLogs]);
+
+  const [sessions, setSessions] = useState([]);
   const [synced, setSynced] = useState(false);
-  if (!synced && workoutLogs.length > 0) {
+
+  if (!synced && baseSessions.length > 0) {
     setSynced(true);
-    setSessions(buildSessionsFromLogs(workoutLogs));
+    setSessions(baseSessions);
   }
 
-  // Modals
+  // ── send-to menu state ──
+  const [sendMenuAnchor, setSendMenuAnchor] = useState(null);
+  const [isSending, setIsSending] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+
+  // ── library ──
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [libraryExercises, setLibraryExercises] = useState(INITIAL_EXERCISES);
+  const [activeDragItem, setActiveDragItem] = useState(null);
+
+  // ── modals ──
   const [addExOpen, setAddExOpen] = useState(false);
-  const [editTarget, setEditTarget] = useState(null); // { workout, sessionId }
-
-  // ── dnd sensors ──
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
-  );
-
-  // Fetch on activeClient change
-  const clientId = activeClient?._id || '';
-  const prevClientId = useState(clientId)[0];
-  if (clientId !== prevClientId) {
-    fetchWorkoutLogs({ userId: clientId });
-  }
+  const [editTarget, setEditTarget] = useState(null);
 
   // ── filtered exercises ──
   const filteredExercises = useMemo(
-    () =>
-      activeFilter === 'all'
-        ? libraryExercises
-        : libraryExercises.filter((ex) => ex.category === activeFilter),
+    () => activeFilter === 'all' ? libraryExercises : libraryExercises.filter((ex) => ex.category === activeFilter),
     [activeFilter, libraryExercises]
   );
 
-  // ── add exercise to library ──
-  const handleAddToLibrary = useCallback((newExercise) => {
-    setLibraryExercises((prev) => [...prev, newExercise]);
-  }, []);
+  // ── dnd sensors ──
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
 
-  // ── dnd handlers ──
-  const handleDragStart = useCallback((event) => {
-    setActiveDragItem(event.active.data.current);
-  }, []);
+  // ── handlers ──
+  const handleAddToLibrary = useCallback((ex) => setLibraryExercises((prev) => [...prev, ex]), []);
+
+  const handleDragStart = useCallback((event) => setActiveDragItem(event.active.data.current), []);
 
   const handleDragEnd = useCallback((event) => {
     const { active, over } = event;
@@ -688,31 +179,29 @@ const Workouts = () => {
     const activeData = active.data.current;
     const overId = String(over.id);
 
-    // Drop from library onto a day drop zone
     if (activeData?.type === 'library-exercise' && overId.startsWith('drop-')) {
       const sessionId = overId.replace('drop-', '');
       const exercise = activeData.exercise;
       setSessions((prev) =>
         prev.map((session) => {
           if (session.id !== sessionId) return session;
-          const newWorkout = {
-            uid: `${exercise.id}-${Date.now()}`,
-            name: exercise.name,
-            technique: '',
-            stats: [
-              { label: 'Sets', val: '—' },
-              { label: 'Reps', val: '—' },
-              { label: 'Weight', val: '—' },
-              { label: 'RPE', val: '—' },
-            ],
+          return {
+            ...session,
+            workouts: [...session.workouts, {
+              uid: `${exercise.id}-${Date.now()}`,
+              name: exercise.name, technique: '',
+              stats: [
+                { label: 'Sets', val: '—' }, { label: 'Reps', val: '—' },
+                { label: 'Weight', val: '—' }, { label: 'RPE', val: '—' },
+              ],
+            }],
           };
-          return { ...session, workouts: [...session.workouts, newWorkout] };
         })
       );
+      setIsDirty(true);
       return;
     }
 
-    // Reorder inside the same day
     if (activeData?.type === 'planner-exercise') {
       const sessionId = activeData.sessionId;
       setSessions((prev) =>
@@ -725,83 +214,192 @@ const Workouts = () => {
           return { ...session, workouts: arrayMove(session.workouts, oldIndex, newIndex) };
         })
       );
+      setIsDirty(true);
     }
   }, []);
 
-  // ── change day for a session ──
   const handleDayChange = useCallback((sessionId, newDay) => {
     setSessions((prev) => prev.map((s) => (s.id === sessionId ? { ...s, day: newDay } : s)));
-    // TODO: call backend endpoint when zomilek finishes it
+    setIsDirty(true);
   }, []);
 
-  // ── delete a workout from a session ──
   const handleDeleteWorkout = useCallback((workout, sessionId) => {
     setSessions((prev) =>
-      prev.map((session) => {
-        if (session.id !== sessionId) return session;
-        return { ...session, workouts: session.workouts.filter((w) => w.uid !== workout.uid) };
-      })
+      prev.map((session) =>
+        session.id !== sessionId
+          ? session
+          : { ...session, workouts: session.workouts.filter((w) => w.uid !== workout.uid) }
+      )
     );
-    // If workout has a real backend _id, delete it from the server too
-    if (workout._id && workout._id !== workout.uid) {
-      deleteWorkoutLog(workout._id);
-    }
+    setIsDirty(true);
+    if (workout._id && workout._id !== workout.uid) deleteWorkoutLog(workout._id);
   }, [deleteWorkoutLog]);
 
-  // ── open edit modal ──
-  const handleOpenEdit = useCallback((workout, sessionId) => {
-    setEditTarget({ workout, sessionId });
-  }, []);
+  const handleOpenEdit = useCallback((workout, sessionId) => setEditTarget({ workout, sessionId }), []);
 
-  // ── save edited workout ──
   const handleSaveEdit = useCallback((updatedWorkout) => {
     setSessions((prev) =>
       prev.map((session) => {
         if (session.id !== editTarget?.sessionId) return session;
-        return {
-          ...session,
-          workouts: session.workouts.map((w) =>
-            w.uid === updatedWorkout.uid ? updatedWorkout : w
-          ),
-        };
+        return { ...session, workouts: session.workouts.map((w) => w.uid === updatedWorkout.uid ? updatedWorkout : w) };
       })
     );
-    // TODO: call backend update endpoint when ready
-  }, [editTarget]);
+    setIsDirty(true);
+    const logId = updatedWorkout._id;
+    if (logId) {
+      const sessionWorkouts = sessions.find((s) => s.id === editTarget?.sessionId)?.workouts || [];
+      const exercises = sessionWorkouts
+        .map((w) => w.uid === updatedWorkout.uid ? updatedWorkout : w)
+        .filter((w) => w._id === logId)
+        .map((w) => ({
+          exerciseName: w.name,
+          notes: w.technique || '',
+          sets: parseStatVal(w.stats, 'Sets'),
+          reps: parseStatVal(w.stats, 'Reps'),
+          weight: parseStatVal(w.stats, 'Weight'),
+        }));
+      updateWorkoutLog(logId, { exercises }).catch((err) => console.error('Failed to sync workout edit:', err.message));
+    }
+  }, [editTarget, sessions, updateWorkoutLog]);
 
-  // ── add new day card ──
   const handleAddDay = useCallback(() => {
     const usedDays = sessions.map((s) => s.day);
     const nextDay = DAYS_OF_WEEK.find((d) => !usedDays.includes(d));
     if (!nextDay) return;
-    setSessions((prev) => [
-      ...prev,
-      { id: `day-${Date.now()}`, day: nextDay, tag: 'New Session', workouts: [] },
-    ]);
+    setSessions((prev) => [...prev, { id: `day-${Date.now()}`, day: nextDay, tag: 'New Session', workouts: [] }]);
+    setIsDirty(true);
   }, [sessions]);
 
-  // ── delete a day card ──
   const handleDeleteSession = useCallback((sessionId) => {
     setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+    setIsDirty(true);
   }, []);
 
-  // ── fetch on mount ──
-  useState(() => {
-    fetchWorkoutLogs({ userId: clientId });
-  });
+  // ── generate printable HTML and open print dialog ──
+  const printPlanAsPdf = useCallback((planSessions, clientName) => {
+    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    const sessionsHtml = planSessions.map((session) => {
+      const exercisesHtml = session.workouts.length === 0
+        ? '<p class="empty">No exercises assigned to this day.</p>'
+        : session.workouts.map((w) => `
+            <div class="exercise">
+              <p class="exercise-name">${w.name}</p>
+              ${w.technique ? `<p class="exercise-technique">${w.technique}</p>` : ''}
+              <div class="stats">
+                ${(w.stats || []).map((s) => `<div class="stat"><span class="stat-label">${s.label}</span><span class="stat-val">${s.val}</span></div>`).join('')}
+              </div>
+            </div>`).join('');
+
+      return `
+        <div class="day">
+          <div class="day-header">
+            <span class="day-name">${session.day}</span>
+            <span class="day-tag">${session.tag}</span>
+          </div>
+          ${exercisesHtml}
+        </div>`;
+    }).join('');
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Workout Plan — ${clientName}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; padding: 32px; color: #111; font-size: 14px; }
+  h1 { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .meta { color: #555; font-size: 12px; margin-bottom: 36px; }
+  .day { margin-bottom: 28px; page-break-inside: avoid; }
+  .day-header { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 2px solid #111; margin-bottom: 14px; }
+  .day-name { font-size: 17px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; }
+  .day-tag { font-size: 10px; font-weight: 700; background: #f0f0f0; padding: 2px 8px; border-radius: 4px; letter-spacing: 1px; text-transform: uppercase; }
+  .exercise { margin-bottom: 10px; padding: 12px 14px; border: 1px solid #ddd; border-radius: 6px; }
+  .exercise-name { font-size: 13px; font-weight: 800; margin-bottom: 3px; }
+  .exercise-technique { font-size: 11px; color: #666; margin-bottom: 10px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stat { text-align: center; background: #f8f8f8; padding: 6px 4px; border-radius: 4px; }
+  .stat-label { font-size: 9px; font-weight: 800; color: #888; display: block; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+  .stat-val { font-size: 14px; font-weight: 900; display: block; }
+  .empty { color: #aaa; font-style: italic; font-size: 12px; padding: 12px 0; }
+  @media print {
+    @page { margin: 1.5cm 2cm; }
+    body { padding: 0; }
+    .day { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <h1>Workout Plan</h1>
+  <p class="meta">Client: <strong>${clientName}</strong> &nbsp;·&nbsp; Generated: ${date}</p>
+  ${sessionsHtml}
+</body>
+</html>`;
+
+    const win = window.open('', '_blank', 'width=860,height=700');
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 400);
+  }, []);
+
+  // ── send plan to a specific client ──
+  const handleSendToClient = useCallback(async (targetClient) => {
+    setSendMenuAnchor(null);
+    if (sessions.length === 0) {
+      toast.error('No sessions to send');
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      const exercises = sessions.flatMap((session) =>
+        session.workouts.map((w) => ({
+          exerciseName: w.name,
+          sets: parseStatVal(w.stats, 'Sets') || undefined,
+          reps: parseStatVal(w.stats, 'Reps') || undefined,
+          targetWeight: parseStatVal(w.stats, 'Weight') || undefined,
+          notes: w.technique || undefined,
+        }))
+      );
+
+      const clientName = targetClient?.profile?.fullName || targetClient?.username || 'Client';
+      const body = {
+        customerId: targetClient._id,
+        title: `${clientName} — Workout Plan`,
+        exercises,
+        status: 'active',
+        startDate: new Date().toISOString(),
+        endDate: new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString(),
+      };
+
+      // Update existing plan for this client or create a new one
+      const existingPlan = workoutPlans.find((p) => p.customerId === targetClient._id || p.customerId?._id === targetClient._id);
+      if (existingPlan) {
+        await updateWorkoutPlan(existingPlan._id, body);
+      } else {
+        await createWorkoutPlan(body);
+      }
+
+      toast.success(`Plan sent to ${clientName} successfully`);
+      setIsDirty(false);
+    } catch (err) {
+      toast.error(err.message || 'Failed to send plan');
+    } finally {
+      setIsSending(false);
+    }
+  }, [sessions, workoutPlans, createWorkoutPlan, updateWorkoutPlan, printPlanAsPdf]);
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-    >
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
       <Box>
         {/* ── Header ── */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
           <Box>
-            <SectionLabel>Coach Dashboard</SectionLabel>
+            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
+              Coach Dashboard
+            </Typography>
             <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
               {t('coach.workouts.periodization')}
             </Typography>
@@ -813,260 +411,120 @@ const Workouts = () => {
             <Button
               variant="outlined"
               startIcon={<SaveIcon />}
-              sx={{
-                fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem',
-                borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary',
-                '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) },
+              disabled={sessions.length === 0}
+              onClick={() => {
+                const clientName = activeClient?.profile?.fullName || activeClient?.username || 'Client';
+                printPlanAsPdf(sessions, clientName);
               }}
+              sx={{ fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
             >
               {t('coach.workouts.save_template')}
             </Button>
+
+            {/* ── Send To button + client dropdown ── */}
             <Button
               variant="contained"
-              startIcon={<PublishIcon />}
-              sx={{
-                bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white',
-                fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem',
-                borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)',
-                '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' },
-              }}
+              onClick={(e) => setSendMenuAnchor(e.currentTarget)}
+              disabled={isSending || sessions.length === 0}
+              startIcon={isSending ? <CircularProgress size={14} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <SendIcon />}
+              endIcon={<ArrowDropDown />}
+              sx={{ bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)', '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' }, '&.Mui-disabled': { opacity: 0.6 } }}
             >
-              {t('coach.workouts.publish_plan')}
+              {isSending ? 'SENDING…' : 'SEND TO'}
             </Button>
+
+            <Menu
+              anchorEl={sendMenuAnchor}
+              open={Boolean(sendMenuAnchor)}
+              onClose={() => setSendMenuAnchor(null)}
+              PaperProps={{
+                sx: {
+                  ...getGlowStripe(isDark),
+                  mt: 1, minWidth: 240,
+                  bgcolor: 'background.paper',
+                  border: '1px solid', borderColor: 'divider',
+                  borderRadius: 2, backgroundImage: 'none',
+                  boxShadow: `0 8px 32px ${getLimeAlpha(isDark, 0.12)}`,
+                },
+              }}
+              transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+              anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+            >
+              {clients.length === 0 ? (
+                <MenuItem disabled sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.disabled' }}>No active clients</MenuItem>
+              ) : (
+                clients.map((client) => {
+                  const name = client.profile?.fullName || client.username || 'Unknown';
+                  const initials = name.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase();
+                  const hasPlan = workoutPlans.some((p) => p.customerId === client._id || p.customerId?._id === client._id);
+                  const upToDate = hasPlan && !isDirty;
+                  return (
+                    <MenuItem
+                      key={client._id}
+                      onClick={() => !upToDate && handleSendToClient(client)}
+                      disabled={upToDate}
+                      sx={{ gap: 1.5, py: 1.2, px: 2, '&:hover': { bgcolor: upToDate ? 'transparent' : getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 1 } }}
+                    >
+                      <Avatar
+                        src={client.profile?.avatar}
+                        sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: upToDate ? 'text.disabled' : accent, border: `1px solid ${getLimeAlpha(isDark, 0.2)}` }}
+                      >
+                        {initials}
+                      </Avatar>
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography variant="body2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.82rem', lineHeight: 1.2, color: upToDate ? 'text.disabled' : 'text.primary' }}>
+                          {name}
+                        </Typography>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.62rem' }}>
+                          {client.email || client.profile?.email || ''}
+                        </Typography>
+                      </Box>
+                      {upToDate && (
+                        <Chip
+                          icon={<CheckIcon sx={{ fontSize: '12px !important' }} />}
+                          label="Up to date"
+                          size="small"
+                          sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.08), color: 'text.disabled', letterSpacing: 0.5, '& .MuiChip-icon': { color: 'text.disabled' } }}
+                        />
+                      )}
+                    </MenuItem>
+                  );
+                })
+              )}
+            </Menu>
           </Box>
         </Box>
 
         {/* ── Main Grid ── */}
-        <Box sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: '280px 1fr' },
-          gap: 0, border: '1px solid', borderColor: 'divider',
-          borderRadius: 3, overflow: 'hidden',
-        }}>
-
-          {/* ── Left: Exercise Library ── */}
-          <Box sx={{
-            ...getGlowStripe(isDark),
-            borderRight: '1px solid', borderColor: 'divider',
-            p: 3, bgcolor: 'background.paper',
-            display: 'flex', flexDirection: 'column',
-          }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
-              <SectionLabel sx={{ mb: 0 }}>{t('coach.workouts.library')}</SectionLabel>
-              <Tooltip title="Add custom exercise">
-                <IconButton
-                  size="small"
-                  onClick={() => setAddExOpen(true)}
-                  sx={{
-                    color: getAccentColor(isDark),
-                    border: `1px solid ${getLimeAlpha(isDark, 0.2)}`,
-                    borderRadius: 1, p: 0.4,
-                    '&:hover': { bgcolor: getLimeAlpha(isDark, 0.08) },
-                  }}
-                >
-                  <AddIcon sx={{ fontSize: 14 }} />
-                </IconButton>
-              </Tooltip>
-            </Box>
-
-            {/* Category filter chips */}
-            <Box sx={{ display: 'flex', gap: 0.8, mb: 3, flexWrap: 'wrap' }}>
-              {EXERCISE_CATEGORIES.map((cat) => {
-                const isActive = activeFilter === cat.key;
-                return (
-                  <Chip
-                    key={cat.key}
-                    label={cat.label}
-                    size="small"
-                    onClick={() => setActiveFilter(cat.key)}
-                    sx={{
-                      fontWeight: 800, fontSize: '0.6rem', fontFamily: FONT, letterSpacing: 1,
-                      borderRadius: 1, cursor: 'pointer',
-                      bgcolor: isActive ? getAccentColor(isDark) : 'rgba(255,255,255,0.05)',
-                      color: isActive ? '#0A0A0A' : 'text.secondary',
-                      '&:hover': {
-                        bgcolor: isActive ? getAccentColor(isDark) : getLimeAlpha(isDark, 0.08),
-                        color: isActive ? '#0A0A0A' : 'primary.main',
-                      },
-                    }}
-                  />
-                );
-              })}
-            </Box>
-
-            {/* Draggable exercise list */}
-            <SortableContext
-              items={filteredExercises.map((ex) => `library-${ex.id}`)}
-              strategy={verticalListSortingStrategy}
-            >
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1, overflowY: 'auto' }}>
-                {filteredExercises.length === 0 ? (
-                  <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, textAlign: 'center', py: 3 }}>
-                    No exercises in this category
-                  </Typography>
-                ) : (
-                  filteredExercises.map((ex) => (
-                    <DraggableExercise key={ex.id} exercise={ex} isDark={isDark} />
-                  ))
-                )}
-              </Box>
-            </SortableContext>
-          </Box>
-
-          {/* ── Right: Planner ── */}
-          <Box sx={{ p: 3, bgcolor: 'background.default' }}>
-            {isLoadingLogs ? (
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2,1fr)', xl: 'repeat(3,1fr)' }, gap: 2.5 }}>
-                {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} variant="rounded" height={460} sx={{ borderRadius: 3, bgcolor: getLimeAlpha(isDark, 0.05) }} />
-                ))}
-              </Box>
-            ) : (
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2,1fr)', xl: 'repeat(3,1fr)' }, gap: 2.5 }}>
-                {sessions.map((session) => (
-                  <Paper
-                    key={session.id}
-                    sx={{
-                      ...getGlowStripe(isDark),
-                      p: 2.5, borderRadius: 3, bgcolor: 'background.paper',
-                      border: '1px solid', borderColor: 'divider',
-                      boxShadow: 'none', minHeight: 420,
-                      transition: 'border-color 0.3s',
-                      '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
-                      display: 'flex', flexDirection: 'column', gap: 2,
-                    }}
-                  >
-                    {/* Day header with dropdown */}
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <FormControl size="small" variant="standard">
-                        <Select
-                          value={session.day}
-                          onChange={(e) => handleDayChange(session.id, e.target.value)}
-                          disableUnderline
-                          sx={{
-                            fontWeight: 900, fontFamily: FONT, fontSize: '1rem', letterSpacing: 0.5,
-                            '& .MuiSelect-select': { p: 0 },
-                            '& .MuiSvgIcon-root': { color: 'text.disabled' },
-                          }}
-                        >
-                          {DAYS_OF_WEEK.map((day) => (
-                            <MenuItem key={day} value={day} sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem' }}>
-                              {day.toUpperCase()}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Chip
-                          label={session.tag}
-                          size="small"
-                          sx={{
-                            fontSize: '0.6rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 0.5, borderRadius: 1,
-                            bgcolor: session.workouts.length ? getLimeAlpha(isDark, 0.1) : 'rgba(59,130,246,0.1)',
-                            color: session.workouts.length ? getAccentColor(isDark) : '#3b82f6',
-                          }}
-                        />
-                        <Tooltip title="Remove day">
-                          <IconButton
-                            size="small"
-                            sx={{ color: 'text.disabled', p: 0.3, '&:hover': { color: 'error.main' } }}
-                            onClick={() => handleDeleteSession(session.id)}
-                          >
-                            <DeleteIcon sx={{ fontSize: 13 }} />
-                          </IconButton>
-                        </Tooltip>
-                      </Box>
-                    </Box>
-
-                    {/* Drop zone */}
-                    <DayDropZone sessionId={session.id} hasWorkouts={session.workouts.length > 0} isDark={isDark}>
-                      {session.workouts.length > 0 ? (
-                        <SortableContext
-                          items={session.workouts.map((w) => w.uid)}
-                          strategy={verticalListSortingStrategy}
-                        >
-                          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 1.5 }}>
-                            {session.workouts.map((w) => (
-                              <SortableWorkoutItem
-                                key={w.uid}
-                                workout={w}
-                                sessionId={session.id}
-                                isDark={isDark}
-                                t={t}
-                                onDelete={handleDeleteWorkout}
-                                onEdit={handleOpenEdit}
-                              />
-                            ))}
-                            <Typography
-                              variant="caption"
-                              sx={{
-                                textAlign: 'center', color: 'text.disabled',
-                                fontFamily: FONT, fontSize: '0.6rem', letterSpacing: 1,
-                                py: 1, opacity: 0.5,
-                              }}
-                            >
-                              {t('coach.workouts.drop_exercise')}
-                            </Typography>
-                          </Box>
-                        </SortableContext>
-                      ) : (
-                        <Box sx={{
-                          flex: 1, display: 'flex', flexDirection: 'column',
-                          justifyContent: 'center', alignItems: 'center', gap: 2, py: 4,
-                        }}>
-                          <FitnessCenter sx={{ fontSize: 36, opacity: 0.08 }} />
-                          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, fontSize: '0.65rem' }}>
-                            {t('coach.workouts.no_exercises')}
-                          </Typography>
-                        </Box>
-                      )}
-                    </DayDropZone>
-                  </Paper>
-                ))}
-
-                {/* Add new day card */}
-                {sessions.length < 7 && (
-                  <Paper
-                    onClick={handleAddDay}
-                    sx={{
-                      p: 2.5, borderRadius: 3, bgcolor: 'background.paper',
-                      border: '2px dashed', borderColor: 'divider',
-                      boxShadow: 'none', minHeight: 200,
-                      display: 'flex', flexDirection: 'column',
-                      justifyContent: 'center', alignItems: 'center', gap: 2,
-                      cursor: 'pointer', transition: 'all 0.2s',
-                      '&:hover': { borderColor: getAccentColor(isDark), bgcolor: getLimeAlpha(isDark, 0.02) },
-                    }}
-                  >
-                    <AddIcon sx={{ fontSize: 32, color: 'text.disabled', opacity: 0.4 }} />
-                    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.65rem' }}>
-                      ADD DAY
-                    </Typography>
-                  </Paper>
-                )}
-              </Box>
-            )}
-          </Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '280px 1fr' }, gap: 0, border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden' }}>
+          <ExerciseLibrary
+            exercises={filteredExercises}
+            activeFilter={activeFilter}
+            categories={EXERCISE_CATEGORIES}
+            onFilterChange={setActiveFilter}
+            onOpenAdd={() => setAddExOpen(true)}
+            isDark={isDark}
+            accent={accent}
+          />
+          <WorkoutPlanner
+            sessions={sessions}
+            isLoading={isLoadingPlans}
+            isDark={isDark}
+            t={t}
+            onDayChange={handleDayChange}
+            onDeleteSession={handleDeleteSession}
+            onDeleteWorkout={handleDeleteWorkout}
+            onOpenEdit={handleOpenEdit}
+            onAddDay={handleAddDay}
+          />
         </Box>
       </Box>
 
       {/* ── Drag Overlay ── */}
       <DragOverlay>
         {activeDragItem?.type === 'library-exercise' && (
-          <Box sx={{
-            display: 'flex', alignItems: 'center', gap: 1.5,
-            p: 1.5, borderRadius: 2, border: '1px solid',
-            borderColor: getAccentColor(isDark),
-            bgcolor: 'background.paper',
-            boxShadow: `0 8px 24px ${getLimeAlpha(isDark, 0.2)}`,
-            cursor: 'grabbing',
-          }}>
-            <Box
-              component="img"
-              src={activeDragItem.exercise.img}
-              sx={{ width: 44, height: 44, borderRadius: 1.5, objectFit: 'cover' }}
-            />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, borderRadius: 2, border: '1px solid', borderColor: accent, bgcolor: 'background.paper', boxShadow: `0 8px 24px ${getLimeAlpha(isDark, 0.2)}`, cursor: 'grabbing' }}>
+            <Box component="img" src={activeDragItem.exercise.img} sx={{ width: 44, height: 44, borderRadius: 1.5, objectFit: 'cover' }} />
             <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.78rem' }}>
               {activeDragItem.exercise.name}
             </Typography>
@@ -1074,22 +532,8 @@ const Workouts = () => {
         )}
       </DragOverlay>
 
-      {/* ── Add Exercise Modal ── */}
-      <AddExerciseModal
-        open={addExOpen}
-        onClose={() => setAddExOpen(false)}
-        onAdd={handleAddToLibrary}
-        isDark={isDark}
-      />
-
-      {/* ── Edit Exercise Modal ── */}
-      <EditExerciseModal
-        open={Boolean(editTarget)}
-        workout={editTarget?.workout || null}
-        onClose={() => setEditTarget(null)}
-        onSave={handleSaveEdit}
-        isDark={isDark}
-      />
+      <AddExerciseModal open={addExOpen} onClose={() => setAddExOpen(false)} onAdd={handleAddToLibrary} isDark={isDark} />
+      <EditExerciseModal open={Boolean(editTarget)} workout={editTarget?.workout || null} onClose={() => setEditTarget(null)} onSave={handleSaveEdit} isDark={isDark} />
     </DndContext>
   );
 };
