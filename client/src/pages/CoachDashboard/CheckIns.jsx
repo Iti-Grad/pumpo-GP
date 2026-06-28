@@ -90,9 +90,9 @@ const CheckIns = () => {
 
   const weightData = last7CheckIns.length > 0
     ? last7CheckIns.map((ci, i) => ({
-        day: ci.createdAt
-          ? new Date(ci.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-          : `C${i + 1}`,
+        day: (ci.weekStartDate || ci.createdAt)
+          ? new Date(ci.weekStartDate || ci.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+          : `W${i + 1}`,
         val: ci.weight || 0,
         active: i === last7CheckIns.length - 1,
       }))
