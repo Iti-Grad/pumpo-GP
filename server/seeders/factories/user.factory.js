@@ -21,7 +21,7 @@ export const createUserFactory = (overrides = {}) => {
             "Lower back pain", 
             "High blood pressure (controlled)"
         ]),
-        goals: faker.helpers.arrayElement([
+        fitnessGoal: faker.helpers.arrayElement([
             "Weight Loss", 
             "Muscle Gain", 
             "General Fitness", 

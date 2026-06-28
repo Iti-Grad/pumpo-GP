@@ -2,8 +2,14 @@ import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
+import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
+import { NutritionPlan } from "../models/NutritionPlan.model.js";
+import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
+import { CheckIn } from "../models/CheckIn.model.js";
 import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
+import { Post } from "../models/Post.model.js";
+import { Comment } from "../models/Comment.model.js";
 
 /**
  * @description Dynamic Ownership Middleware (ABAC)
@@ -18,7 +24,13 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
     let resource;
     if (modelName === "WorkoutLog") resource = await WorkoutLog.findById(resourceId);
     if (modelName === "NutritionLog") resource = await NutritionLog.findById(resourceId);
+    if (modelName === "WorkoutPlan") resource = await WorkoutPlan.findById(resourceId);
+    if (modelName === "NutritionPlan") resource = await NutritionPlan.findById(resourceId);
+    if (modelName === "ProgressPhoto") resource = await ProgressPhoto.findById(resourceId);
+    if (modelName === "CheckIn") resource = await CheckIn.findById(resourceId);
     if (modelName === "User") resource = await User.findById(resourceId);
+    if (modelName === "Post") resource = await Post.findById(resourceId);
+    if (modelName === "Comment") resource = await Comment.findById(resourceId);
 
     if (!resource) {
         throw new ApiError(404, `${modelName} not found`);
@@ -28,7 +40,16 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
     if (user.role === "Admin") return next();
 
     // Determine the owner user ID of the resource
-    const ownerUserId = modelName === "User" ? resource._id : resource.userId;
+    let ownerUserId;
+    if (modelName === "User") {
+        ownerUserId = resource._id;
+    } else if (modelName === "WorkoutPlan" || modelName === "NutritionPlan") {
+        ownerUserId = resource.customerId;
+    } else if (modelName === "ProgressPhoto" || modelName === "CheckIn") {
+        ownerUserId = resource.userId;
+    } else {
+        ownerUserId = resource.userId;
+    }
 
     if (!ownerUserId) {
         throw new ApiError(403, "Resource ownership could not be determined");
@@ -42,10 +63,19 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
         return next();
     }
 
-    // 3. COACH: Must be the assigned coach of the owner
+    // 3. COACH
     if (user.role === "Coach") {
-        // Option A: If coachId is stored directly on the resource
-        if (resource.coachId && resource.coachId.toString() === user._id.toString()) {
+        // User model: coachId lives in Profile, not User — look it up by resource._id
+        if (modelName === "User") {
+            const targetProfile = await Profile.findOne({ userId: resource._id });
+            if (targetProfile?.coachId?.toString() === user._id.toString()) {
+                return next();
+            }
+            throw new ApiError(403, "This customer is not assigned to you");
+        }
+
+        // All resource models (logs, posts, comments): direct ownership takes priority
+        if (resource.userId?.toString() === user._id.toString()) {
             return next();
         }
 

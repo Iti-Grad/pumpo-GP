@@ -10,6 +10,11 @@ import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 
 class CoachService {
+    static async getCoachName(coachId) {
+        const coach = await User.findById(coachId).populate("profile");
+        return coach?.profile?.fullName || coach?.username || "Coach";
+    }
+
     /**
      * @description Fetch all customers linked to a coach with filters
      */
@@ -76,7 +81,7 @@ class CoachService {
                     height: updateData.height,
                     gender: updateData.gender,
                     medicalConditions: updateData.medicalConditions,
-                    goals: updateData.goals
+                    fitnessGoal: updateData.fitnessGoal
                 } 
             },
             { new: true, runValidators: true }
@@ -84,8 +89,7 @@ class CoachService {
 
         if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
 
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Coach";
+        const coachName = await CoachService.getCoachName(coachId);
 
         await NotificationService.sendNotification(
             customerId,
@@ -111,8 +115,7 @@ class CoachService {
 
         if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
 
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Coach";
+        const coachName = await CoachService.getCoachName(coachId);
 
         await NotificationService.sendNotification(
             customerId,
@@ -151,15 +154,25 @@ class CoachService {
      * @description Submit or update a weekly adherence score
      */
     static async submitAdherenceScore(coachId, data) {
-        const { userId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = data;
+        const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, feedback } = data;
 
         // Verify assignment
         const customerProfile = await Profile.findOne({ userId, coachId });
         if (!customerProfile) throw new ApiError(403, "Cannot score a customer not assigned to you");
 
+        const adherenceScore = Math.round((workoutAdherence + nutritionAdherence) / 2);
+
         const score = await AdherenceScore.findOneAndUpdate(
             { userId, coachId, weekStartDate },
-            { $set: { workoutAdherence, nutritionAdherence, aiFeedback } },
+            { 
+                $set: { 
+                    checkInId,
+                    workoutAdherence, 
+                    nutritionAdherence, 
+                    adherenceScore,
+                    feedback 
+                } 
+            },
             { upsert: true, new: true, runValidators: true }
         );
 
@@ -323,8 +336,7 @@ class CoachService {
         );
 
         // Notify Customer
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Mohamed";
+        const coachName = await CoachService.getCoachName(coachId);
         await NotificationService.sendNotification(
             customer._id,
             coachId,
@@ -406,45 +418,32 @@ class CoachService {
     static async getRecentActivity(coachId) {
         const limit = 15;
         
-        // Fetch recent workouts
-        const workouts = await WorkoutLog.find({ coachId })
-            .sort("-createdAt")
-            .limit(limit)
-            .populate("userId", "fullName username")
-            .lean();
+        const profilePopulate = { path: "userId", select: "username", populate: { path: "profile", select: "fullName" } };
 
-        // Fetch recent nutrition logs
-        const nutrition = await NutritionLog.find({ coachId })
-            .sort("-createdAt")
-            .limit(limit)
-            .populate("userId", "fullName username")
-            .lean();
-
-        // Fetch recent payments
-        const payments = await Payment.find({ coachId, status: "completed" })
-            .sort("-createdAt")
-            .limit(limit)
-            .populate("userId", "fullName username")
-            .lean();
+        const [workouts, nutrition, payments] = await Promise.all([
+            WorkoutLog.find({ coachId }).sort("-createdAt").limit(limit).populate(profilePopulate).lean(),
+            NutritionLog.find({ coachId }).sort("-createdAt").limit(limit).populate(profilePopulate).lean(),
+            Payment.find({ coachId, status: "completed" }).sort("-createdAt").limit(limit).populate(profilePopulate).lean()
+        ]);
 
         // Map and merge
         const activities = [
             ...workouts.map(w => ({
-                userName: w.userId?.fullName || w.userId?.username || "Unknown Client",
+                userName: w.userId?.profile?.fullName || w.userId?.username || "Unknown Client",
                 type: "workout",
                 content: `Completed workout session with ${w.exercises?.length || 0} exercises.`,
                 timestamp: w.createdAt,
                 status: w.status
             })),
             ...nutrition.map(n => ({
-                userName: n.userId?.fullName || n.userId?.username || "Unknown Client",
+                userName: n.userId?.profile?.fullName || n.userId?.username || "Unknown Client",
                 type: "nutrition",
                 content: `Logged daily macros: ${n.totalDailyCalories || 0} kcal.`,
                 timestamp: n.createdAt,
                 status: n.status
             })),
             ...payments.map(p => ({
-                userName: p.userId?.fullName || p.userId?.username || "Unknown Client",
+                userName: p.userId?.profile?.fullName || p.userId?.username || "Unknown Client",
                 type: "payment",
                 content: `Received payment of $${p.amount}.`,
                 timestamp: p.createdAt,

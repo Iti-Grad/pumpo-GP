@@ -3,7 +3,7 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Avatar, Box, Typography, Chip, IconButton, useTheme,
   Dialog, DialogTitle, DialogContent, DialogActions, Button,
-  Select, MenuItem, TextField, Tooltip,
+  Select, MenuItem, TextField, Tooltip, Drawer,
 } from '@mui/material';
 import {
   Visibility as ViewIcon,
@@ -13,6 +13,8 @@ import {
   Close as CloseIcon,
   ChevronLeft,
   ChevronRight,
+  CalendarToday as CalendarIcon,
+  ArrowForward as ArrowForwardIcon,
 } from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
@@ -120,12 +122,8 @@ const DeleteDialog = ({ open, clientName, onConfirm, onCancel, isDark }) => (
     onClose={onCancel}
     PaperProps={{
       sx: {
-        bgcolor: 'background.paper',
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 3,
-        boxShadow: '0 24px 64px rgba(0,0,0,0.4)',
-        minWidth: 340,
+        bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider',
+        borderRadius: 3, boxShadow: '0 24px 64px rgba(0,0,0,0.4)', minWidth: 340,
       },
     }}
   >
@@ -165,6 +163,129 @@ const DeleteDialog = ({ open, clientName, onConfirm, onCancel, isDark }) => (
   </Dialog>
 );
 
+// ── Client side panel ──
+const ClientPanel = ({ client, open, onClose, isDark, accent, onViewProfile, onViewCheckIns }) => (
+  <Drawer
+    anchor="right"
+    open={open}
+    onClose={onClose}
+    PaperProps={{
+      sx: {
+        width: 300,
+        bgcolor: 'background.paper',
+        border: '1px solid',
+        borderColor: 'divider',
+        p: 3,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2.5,
+      },
+    }}
+  >
+    {/* Header */}
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2, fontSize: '0.62rem', fontFamily: FONT }}>
+        CLIENT OVERVIEW
+      </Typography>
+      <IconButton size="small" onClick={onClose} sx={{ color: 'text.disabled' }}>
+        <CloseIcon sx={{ fontSize: 16 }} />
+      </IconButton>
+    </Box>
+
+    {/* Avatar + name */}
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+      <Avatar
+        sx={{
+          width: 56, height: 56,
+          bgcolor: getLimeAlpha(isDark, 0.12), color: accent,
+          fontSize: '1.2rem', fontWeight: 900, fontFamily: FONT,
+          border: `2px solid ${getLimeAlpha(isDark, 0.25)}`,
+          boxShadow: `0 0 16px ${getLimeAlpha(isDark, 0.15)}`,
+        }}
+      >
+        {(client?.fullName || client?.name || '?')
+          .split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
+      </Avatar>
+      <Box>
+        <Typography variant="subtitle1" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.5, lineHeight: 1.2 }}>
+          {client?.fullName || client?.name || '—'}
+        </Typography>
+        <Typography variant="caption" sx={{ color: accent, fontSize: '0.6rem', fontWeight: 700, letterSpacing: 1.5, fontFamily: FONT }}>
+          {(client?.plan || client?.planType || 'Standard').toUpperCase()}
+        </Typography>
+      </Box>
+    </Box>
+
+    {/* Status chip */}
+    <Chip
+      label={client?.status === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE'}
+      size="small"
+      sx={{
+        alignSelf: 'flex-start',
+        fontSize: '0.6rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 1,
+        borderRadius: 1, height: 20,
+        bgcolor: client?.status === 'ACTIVE' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
+        color: client?.status === 'ACTIVE' ? accent : 'text.disabled',
+      }}
+    />
+
+    {/* Info rows */}
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+      {client?.email && (
+        <Box>
+          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.58rem', fontWeight: 800, letterSpacing: 1.5, fontFamily: FONT, display: 'block', mb: 0.3 }}>
+            EMAIL
+          </Typography>
+          <Typography variant="caption" sx={{ fontFamily: FONT, fontSize: '0.72rem', fontWeight: 600 }}>
+            {client.email}
+          </Typography>
+        </Box>
+      )}
+      <Box>
+        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.58rem', fontWeight: 800, letterSpacing: 1.5, fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.3 }}>
+          <CalendarIcon sx={{ fontSize: 11 }} /> LAST CHECK-IN
+        </Typography>
+        <Typography variant="caption" sx={{ fontFamily: FONT, fontSize: '0.72rem', fontWeight: 600 }}>
+          {client?.lastCheckIn || client?.last || '—'}
+        </Typography>
+      </Box>
+    </Box>
+
+    {/* Divider */}
+    <Box sx={{ borderTop: '1px solid', borderColor: 'divider' }} />
+
+    {/* Actions */}
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 'auto' }}>
+      <Button
+        fullWidth
+        variant="outlined"
+        onClick={onViewCheckIns}
+        sx={{
+          fontFamily: FONT, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.68rem',
+          borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary',
+          '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) },
+        }}
+      >
+        VIEW CHECK-INS
+      </Button>
+      <Button
+        fullWidth
+        variant="contained"
+        endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />}
+        onClick={onViewProfile}
+        sx={{
+          bgcolor: accent, color: isDark ? '#0A0A0A' : 'white',
+          fontFamily: FONT, fontWeight: 900, letterSpacing: 1.5, fontSize: '0.68rem',
+          borderRadius: 1.5, boxShadow: `0 8px 20px ${getLimeAlpha(isDark, 0.25)}`,
+          '&:hover': { bgcolor: accent, boxShadow: `0 8px 28px ${getLimeAlpha(isDark, 0.4)}` },
+        }}
+      >
+        VIEW FULL PROFILE
+      </Button>
+    </Box>
+  </Drawer>
+);
+
 const ClientTable = ({
   clients,
   page,
@@ -183,6 +304,7 @@ const ClientTable = ({
   // ── local state ──
   const [localPage, setLocalPage] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [panelClient, setPanelClient] = useState(null);
 
   const isBackend = useBackendPagination;
 
@@ -202,7 +324,6 @@ const ClientTable = ({
     ? (page - 1) * ROWS_PER_PAGE + displayedClients.length
     : Math.min((localPage + 1) * ROWS_PER_PAGE, clients.length);
 
-  // ── delete flow ──
   const handleDeleteConfirm = () => {
     if (deleteTarget && onDeleteClient) {
       onDeleteClient(deleteTarget._id || deleteTarget.id);
@@ -210,7 +331,6 @@ const ClientTable = ({
     setDeleteTarget(null);
   };
 
-  // ── update field ──
   const handleUpdate = (clientId, field, value) => {
     if (onUpdateClient) {
       onUpdateClient(clientId, { [field]: value });
@@ -220,9 +340,7 @@ const ClientTable = ({
 
   const iconBtnSx = {
     border: '1px solid rgba(255,255,255,0.07)',
-    borderRadius: 1.5,
-    color: 'text.disabled',
-    transition: 'all 0.2s',
+    borderRadius: 1.5, color: 'text.disabled', transition: 'all 0.2s',
   };
 
   return (
@@ -257,11 +375,13 @@ const ClientTable = ({
               displayedClients.map((row, index) => (
                 <TableRow
                   key={row._id || index}
+                  onClick={() => setPanelClient(row)}
                   sx={{
                     '&:last-child td': { border: 0 },
                     '&:hover': { bgcolor: getLimeAlpha(isDark, 0.03) },
                     transition: 'background-color 0.2s ease',
                     '& td': { borderBottom: '1px solid', borderColor: 'divider', py: 1.5 },
+                    cursor: 'pointer',
                   }}
                 >
                   {/* Name */}
@@ -288,11 +408,9 @@ const ClientTable = ({
                   </TableCell>
 
                   {/* Status — editable */}
-                  <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>
+                  <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }} onClick={(e) => e.stopPropagation()}>
                     <EditableCell
-                      isDark={isDark}
-                      accent={accent}
-                      type="select"
+                      isDark={isDark} accent={accent} type="select"
                       value={row.status || 'INACTIVE'}
                       options={[
                         { value: 'ACTIVE', label: t('coach.clients.status_active') },
@@ -322,11 +440,9 @@ const ClientTable = ({
                   </TableCell>
 
                   {/* Plan — editable */}
-                  <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>
+                  <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }} onClick={(e) => e.stopPropagation()}>
                     <EditableCell
-                      isDark={isDark}
-                      accent={accent}
-                      type="text"
+                      isDark={isDark} accent={accent} type="text"
                       value={row.plan || row.planType || 'N/A'}
                       onSave={(val) => handleUpdate(row._id || row.id, 'plan', val)}
                     >
@@ -335,8 +451,7 @@ const ClientTable = ({
                         sx={{
                           fontWeight: 800, fontFamily: FONT, fontSize: '0.6rem', letterSpacing: 1,
                           bgcolor: getLimeAlpha(isDark, 0.06), color: accent,
-                          px: 1, py: 0.4, borderRadius: 1,
-                          pointerEvents: 'none',
+                          px: 1, py: 0.4, borderRadius: 1, pointerEvents: 'none',
                         }}
                       >
                         {(row.plan || row.planType || 'N/A').toUpperCase()}
@@ -345,26 +460,28 @@ const ClientTable = ({
                   </TableCell>
 
                   {/* Actions */}
-                  <TableCell align={isRTL ? 'right' : 'left'}>
+                  <TableCell align={isRTL ? 'right' : 'left'} onClick={(e) => e.stopPropagation()}>
                     <Box sx={{ display: 'flex', gap: 0.5 }}>
-                      <Tooltip title="View Profile">
-                        <IconButton
-                          size="small"
-                          onClick={() => navigate(`/coach/dashboard/clients/${row._id || row.id}`)}
-                          sx={{ ...iconBtnSx, '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) } }}
-                        >
-                          <ViewIcon sx={{ fontSize: 14 }} />
-                        </IconButton>
-                      </Tooltip>
+                      {/* Eye icon — check-ins */}
                       <Tooltip title="Check-ins">
                         <IconButton
                           size="small"
                           onClick={() => navigate('/coach/dashboard/check-ins')}
                           sx={{ ...iconBtnSx, '&:hover': { borderColor: '#3b82f6', color: '#3b82f6', bgcolor: 'rgba(59,130,246,0.06)' } }}
                         >
+                          <ViewIcon sx={{ fontSize: 14 }} />
+                        </IconButton>
+                      </Tooltip>
+                      {/* Edit icon */}
+                      <Tooltip title="Edit">
+                        <IconButton
+                          size="small"
+                          sx={{ ...iconBtnSx, '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) } }}
+                        >
                           <EditIcon sx={{ fontSize: 14 }} />
                         </IconButton>
                       </Tooltip>
+                      {/* Delete */}
                       <Tooltip title="Remove Client">
                         <IconButton
                           size="small"
@@ -409,7 +526,24 @@ const ClientTable = ({
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeleteTarget(null)}
         isDark={isDark}
+      />
+
+      {/* ── Client Side Panel ── */}
+      <ClientPanel
+        open={Boolean(panelClient)}
+        client={panelClient}
+        onClose={() => setPanelClient(null)}
+        isDark={isDark}
         accent={accent}
+        onViewCheckIns={() => {
+          setPanelClient(null);
+          navigate('/coach/dashboard/check-ins');
+        }}
+        onViewProfile={() => {
+          const id = panelClient?._id || panelClient?.id;
+          setPanelClient(null);
+          navigate(`/coach/dashboard/clients/${id}`);
+        }}
       />
     </>
   );

@@ -65,6 +65,8 @@ class AuthService {
             throw new ApiError(500, "Something went wrong while registering the user");
         }
 
+        const displayName = createdUser.profile?.fullName || createdUser.username;
+
         // Trigger USER_REGISTERED Notification to Admins
         await NotificationService.sendNotification(
             "admins",
@@ -82,7 +84,7 @@ class AuthService {
             const htmlContent = `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
                     <h2 style="color: #333; text-align: center;">Welcome to Our Platform!</h2>
-                    <p style="font-size: 16px; color: #555;">Hi ${createdUser.fullName},</p>
+                    <p style="font-size: 16px; color: #555;">Hi ${displayName},</p>
                     <p style="font-size: 16px; color: #555;">Thank you for registering. To complete your sign-up, please verify your email address by clicking the button below:</p>
                     <div style="text-align: center; margin: 30px 0;">
                         <a href="${verificationUrl}" style="background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;">Verify Email Address</a>
@@ -97,7 +99,7 @@ class AuthService {
             await sendEmail({
                 email: createdUser.email,
                 subject: "Verify Your Email Address",
-                message: `Hi ${createdUser.fullName}, please verify your email by clicking: ${verificationUrl}`,
+                message: `Hi ${displayName}, please verify your email by clicking: ${verificationUrl}`,
                 html: htmlContent
             });
         } catch (error) {
@@ -108,12 +110,11 @@ class AuthService {
             _id: createdUser._id,
             username: createdUser.username,
             email: createdUser.email,
-            fullName: createdUser.fullName,
-            phoneNumber: createdUser.phoneNumber,
+            fullName: displayName,
+            phoneNumber: createdUser.profile?.phoneNumber,
             role: createdUser.role,
             isEmailVerified: createdUser.isEmailVerified,
             createdAt: createdUser.createdAt,
-            verificationToken // Return plain token for testing; remove for production
         };
     }
 
@@ -154,14 +155,16 @@ class AuthService {
      * @description Login user
      */
     static async loginUser({ email, username, phoneNumber, password }) {
-        // Find user by email, username, or phone
-        const user = await User.findOne({
-            $or: [
-                { email: email || "" },
-                { username: username || "" },
-                { phoneNumber: phoneNumber || "" }
-            ]
-        }).select("+isDeleted");
+        // Find user by email, username, or phone (phone lives in Profile, not User)
+        const orClauses = [];
+        if (email) orClauses.push({ email });
+        if (username) orClauses.push({ username });
+        if (phoneNumber) {
+            const phoneProfile = await Profile.findOne({ phoneNumber }).select("userId").lean();
+            if (phoneProfile) orClauses.push({ _id: phoneProfile.userId });
+        }
+        if (!orClauses.length) throw new ApiError(400, "Provide email, username, or phone number");
+        const user = await User.findOne({ $or: orClauses }).select("+isDeleted");
 
         if (!user) {
             throw new ApiError(404, "User does not exist");

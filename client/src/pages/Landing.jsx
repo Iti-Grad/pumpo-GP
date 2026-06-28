@@ -9,6 +9,7 @@ import CTASection from '../components/landing/CTASection';
 import LandingFooter from '../components/landing/LandingFooter';
 import StatsSection from '../components/landing/StatsSection';
 import FlipCardsSection from '../components/landing/FlipCardsSection';
+import CoachesSection from '../components/landing/CoachesSection';
 
 export default function Landing() {
   return (
@@ -24,6 +25,8 @@ export default function Landing() {
       <OnboardingSection />
       <WorkoutLoggingSection />
       <SocialFeedSection />
+      {/* Coaches Section - clicking "View all coaches" goes to /coaches */}
+      <CoachesSection />
       <CTASection />
       <LandingFooter />
     </Box>

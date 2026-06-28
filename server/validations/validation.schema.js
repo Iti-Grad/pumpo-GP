@@ -20,7 +20,8 @@ const schemas = {
     user: {
         updateProfile: Joi.object({
             fullName: Joi.string().optional().min(3).max(50),
-            phoneNumber: Joi.string().optional()
+            phoneNumber: Joi.string().optional(),
+            fitnessGoal: Joi.string().optional().allow("")
         }),
         address: Joi.object({
             addressLine1: Joi.string().required(),
@@ -37,6 +38,54 @@ const schemas = {
         knowledge: Joi.object({
             title: Joi.string().required().min(5).max(100),
             category: Joi.string().required().valid("Nutrition", "Training", "General")
+        }),
+        workoutPlan: Joi.object({
+            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
+            title: Joi.string().required().min(3).max(100),
+            description: Joi.string().optional().allow(""),
+            exercises: Joi.array().items(Joi.object({
+                exerciseName: Joi.string().required(),
+                sets: Joi.number().required().min(1),
+                reps: Joi.string().required(),
+                targetWeight: Joi.number().optional().min(0),
+                notes: Joi.string().optional().allow("")
+            })).required(),
+            startDate: Joi.date().iso().required(),
+            endDate: Joi.date().iso().required(),
+            status: Joi.string().valid("active", "completed", "cancelled").optional().default("active")
+        }),
+        nutritionPlan: Joi.object({
+            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
+            title: Joi.string().required().min(3).max(100),
+            description: Joi.string().optional().allow(""),
+            targetCalories: Joi.number().required().min(0),
+            targetProtein: Joi.number().optional().min(0),
+            targetCarbs: Joi.number().optional().min(0),
+            targetFats: Joi.number().optional().min(0),
+            targetWater: Joi.number().optional().min(0),
+            meals: Joi.array().items(Joi.object({
+                mealName: Joi.string().required(),
+                foods: Joi.array().items(Joi.string()).required(),
+                calories: Joi.number().optional().min(0),
+                protein: Joi.number().optional().min(0),
+                carbs: Joi.number().optional().min(0),
+                fat: Joi.number().optional().min(0)
+            })).required(),
+            startDate: Joi.date().iso().required(),
+            endDate: Joi.date().iso().required(),
+            status: Joi.string().valid("active", "completed", "cancelled").optional().default("active")
+        }),
+        progressPhoto: Joi.object({
+            frontImage: Joi.string().required().uri(),
+            sideImage: Joi.string().required().uri(),
+            backImage: Joi.string().required().uri()
+        }),
+        checkIn: Joi.object({
+            weight: Joi.number().required().min(0),
+            energyLevel: Joi.number().required().min(1).max(10),
+            mood: Joi.string().optional().allow(""),
+            notes: Joi.string().optional().allow(""),
+            progressPhotoId: Joi.string().optional().regex(/^[0-9a-fA-F]{24}$/)
         })
     },
     admin: {
@@ -56,14 +105,15 @@ const schemas = {
             height: Joi.number().min(0).max(300).optional(),
             gender: Joi.string().valid("Male", "Female", "Other").optional(),
             medicalConditions: Joi.string().optional().allow(""),
-            goals: Joi.string().optional().allow("")
+            fitnessGoal: Joi.string().optional().allow("")
         }),
         submitAdherenceScore: Joi.object({
             userId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
+            checkInId: Joi.string().optional().regex(/^[0-9a-fA-F]{24}$/),
             weekStartDate: Joi.date().iso().required(),
             workoutAdherence: Joi.number().min(0).max(100).optional().default(0),
             nutritionAdherence: Joi.number().min(0).max(100).optional().default(0),
-            aiFeedback: Joi.string().optional().allow("")
+            feedback: Joi.string().optional().allow("")
         })
     }
 };

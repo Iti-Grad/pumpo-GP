@@ -54,6 +54,24 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
   const handleMenuOpen  = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
 
+  const handleProfileClick = () => {
+    handleMenuClose();
+    if (user?.role === 'Coach') {
+      navigate('/coach/dashboard/clients');
+    } else {
+      navigate('/dashboard/profile');
+    }
+  };
+
+  const handleSettingsClick = () => {
+    handleMenuClose();
+    if (user?.role === 'Coach') {
+      navigate('/coach/dashboard/settings');
+    } else {
+      navigate('/dashboard/settings');
+    }
+  };
+
   const handleLogout = async () => {
     handleMenuClose();
     const confirmed = await confirm({
@@ -98,81 +116,17 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
     >
       <Toolbar sx={{ justifyContent: 'space-between', gap: 2, minHeight: '56px !important', px: { xs: 2, md: 3 } }}>
 
-        {/* ─── Left: Hamburger + Breadcrumb ─── */}
+        {/* Left: Hamburger + Breadcrumb */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <IconButton
-            color="inherit"
-            onClick={onMenuClick}
-            sx={{ ...iconBtnSx, display: { md: 'none' } }}
-          >
+          <IconButton color="inherit" onClick={onMenuClick} sx={{ ...iconBtnSx, display: { md: 'none' } }}>
             <MenuIcon sx={{ fontSize: '1.1rem' }} />
           </IconButton>
-
-          <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-            <Typography
-              variant="caption"
-              sx={{
-                color: 'text.disabled',
-                fontWeight: 700,
-                letterSpacing: 1.5,
-                fontSize: '0.65rem',
-                fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
-                textTransform: 'uppercase',
-              }}
-            >
-              {t('navbar.dashboard')}
-              {' / '}
-              <Box component="span" sx={{ color: 'primary.main', fontWeight: 800 }}>
-                {t('navbar.performance_view')}
-              </Box>
-            </Typography>
-          </Box>
+         
         </Box>
 
-        {/* ─── Center: Search ─── */}
-        <Box sx={{ flex: 1, maxWidth: 340, display: { xs: 'none', md: 'block' } }}>
-          <TextField
-            fullWidth
-            size="small"
-            placeholder={t('placeholders.search')}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon fontSize="small" sx={{ color: 'text.disabled', fontSize: '0.9rem' }} />
-                  </InputAdornment>
-                ),
-              },
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 1.5,
-                backgroundColor: 'background.default',
-                height: 34,
-                fontSize: '0.78rem',
-                letterSpacing: 0.5,
-                fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
-                fontWeight: 600,
-                '& fieldset': { borderColor: 'rgba(255,255,255,0.06)', borderWidth: '1px' },
-                '&:hover fieldset': { borderColor: 'rgba(198,241,53,0.25)' },
-                '&.Mui-focused fieldset': {
-                  borderColor: 'primary.main',
-                  borderWidth: '1px',
-                  boxShadow: '0 0 0 3px rgba(198,241,53,0.08)',
-                },
-              },
-              '& input::placeholder': {
-                color: 'text.disabled',
-                opacity: 1,
-                fontSize: '0.75rem',
-                letterSpacing: 1,
-                textTransform: 'uppercase',
-              },
-            }}
-          />
-        </Box>
+       
 
-        {/* ─── Right: Actions ─── */}
+        {/* Right: Actions */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 
           {/* Language Toggle */}
@@ -192,11 +146,11 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
           </Tooltip>
 
           {/* Notifications */}
-          <NotificationPanel t={t} iconBtnSx={iconBtnSx} />
+          <NotificationPanel iconBtnSx={iconBtnSx} />
 
           <Divider orientation="vertical" flexItem sx={{ mx: 0.5, opacity: 0.1 }} />
 
-          {/* Profile */}
+          {/* Profile trigger */}
           <Box
             onClick={handleMenuOpen}
             sx={{
@@ -293,8 +247,8 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
               },
             }}
           >
-            <MenuItem onClick={handleMenuClose}>{t('sidebar.profile')}</MenuItem>
-            <MenuItem onClick={handleMenuClose}>{t('sidebar.settings')}</MenuItem>
+            <MenuItem onClick={handleProfileClick}>{t('sidebar.profile')}</MenuItem>
+            <MenuItem onClick={handleSettingsClick}>{t('sidebar.settings')}</MenuItem>
             <Divider sx={{ opacity: 0.1 }} />
             <MenuItem onClick={handleLogout} sx={{ color: 'error.main !important' }}>
               {t('sidebar.logout')}

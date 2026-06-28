@@ -36,13 +36,22 @@ const profileSchema = new Schema({
         ref: "User",
         index: true
     },
+    subscriptionPlan: {
+        type: String,
+        default: "Free Tier"
+    },
+    subscriptionStatus: {
+        type: String,
+        enum: ["active", "inactive", "past_due"],
+        default: "inactive"
+    },
     addresses: [addressSchema],
     age: { type: Number },
     weight: { type: Number }, // in kg
     height: { type: Number }, // in cm
     gender: { type: String, enum: ["Male", "Female", "Other"] },
     medicalConditions: { type: String },
-    goals: { type: String }
+    fitnessGoal: { type: String }
 }, {
     timestamps: true
 });

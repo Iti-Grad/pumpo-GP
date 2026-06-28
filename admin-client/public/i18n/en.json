@@ -1,13 +1,14 @@
 {
   "nav": {
     "administration": "ADMINISTRATION",
-    "overview":  "Overview",
-    "users":     "Users",
-    "coaches":   "Coaches",
-    "payments":  "Payments",
-    "analytics": "Analytics",
-    "signOut":   "Sign Out",
-    "adminUser": "Admin User"
+    "overview":   "Overview",
+    "users":      "Users",
+    "coaches":    "Coaches",
+    "payments":   "Payments",
+    "community":  "Community",
+    "analytics":  "Analytics",
+    "signOut":    "Sign Out",
+    "adminUser":  "Admin User"
   },
   "common": {
     "retry":   "Retry",
@@ -122,6 +123,51 @@
     "minutes_ago": "{{ mins }}m ago",
     "hours_ago":   "{{ hrs }}h ago",
     "days_ago":    "{{ days }}d ago"
+  },
+  "community": {
+    "title":    "COMMUNITY POSTS",
+    "subtitle": "Moderate posts and comments across the platform",
+    "noPosts":  "No posts found",
+    "columns": {
+      "author":     "AUTHOR",
+      "content":    "CONTENT",
+      "likes":      "LIKES",
+      "comments":   "COMMENTS",
+      "visibility": "VISIBILITY",
+      "date":       "DATE",
+      "actions":    "ACTIONS"
+    },
+    "filters": {
+      "search_placeholder": "Search content...",
+      "user_placeholder":   "Filter by name or email...",
+      "visibility_all":     "All",
+      "visibility_public":  "Public",
+      "visibility_private": "Private"
+    },
+    "visibility": {
+      "public":  "Public",
+      "private": "Private"
+    },
+    "detail": {
+      "title":          "Post Detail",
+      "comments_title": "Comments",
+      "no_comments":    "No comments yet",
+      "no_image":       "No image"
+    },
+    "confirm_delete_post": {
+      "title":      "DELETE POST?",
+      "message":    "This will permanently delete the post and all its comments.",
+      "confirmBtn": "Delete"
+    },
+    "confirm_delete_comment": {
+      "title":      "DELETE COMMENT?",
+      "message":    "This will permanently delete this comment.",
+      "confirmBtn": "Delete"
+    },
+    "toast": {
+      "post_deleted":    "Post deleted",
+      "comment_deleted": "Comment deleted"
+    }
   },
   "confirm": {
     "logout": {

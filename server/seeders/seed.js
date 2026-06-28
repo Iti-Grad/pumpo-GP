@@ -1,9 +1,6 @@
 import mongoose from "mongoose";
 import dotenv from "dotenv";
-import dns from "dns";
-
-// Fix for DNS resolution issues in certain regions (e.g., Egypt)
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
+import { connectDB } from "../config/db.js";
 
 import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
@@ -12,13 +9,27 @@ import { NutritionLog } from "../models/NutritionLog.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
 import { KnowledgeBase } from "../models/RAG.model.js";
 import Payment from "../models/Payment.model.js";
+import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
+import { NutritionPlan } from "../models/NutritionPlan.model.js";
+import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
+import { CheckIn } from "../models/CheckIn.model.js";
+import { AIAnalysis } from "../models/AIAnalysis.model.js";
+import { Notification } from "../models/Notification.model.js";
 
 import { createUserFactory } from "./factories/user.factory.js";
-import { createWorkoutLogFactory, createNutritionLogFactory, createAdherenceScoreFactory } from "./factories/fitness.factory.js";
+import { 
+    createWorkoutLogFactory, 
+    createNutritionLogFactory, 
+    createAdherenceScoreFactory,
+    createWorkoutPlanFactory,
+    createNutritionPlanFactory,
+    createProgressPhotoFactory,
+    createCheckInFactory,
+    createAIAnalysisFactory
+} from "./factories/fitness.factory.js";
 import { createPaymentFactory } from "./factories/payment.factory.js";
 import { createKnowledgeFactory } from "./factories/knowledge.factory.js";
 import { createNotificationFactory } from "./factories/notification.factory.js";
-import { Notification } from "../models/Notification.model.js";
 
 dotenv.config();
 
@@ -41,12 +52,17 @@ const clearDatabase = async () => {
     await KnowledgeBase.deleteMany({});
     await Payment.deleteMany({});
     await Notification.deleteMany({});
+    await WorkoutPlan.deleteMany({});
+    await NutritionPlan.deleteMany({});
+    await ProgressPhoto.deleteMany({});
+    await CheckIn.deleteMany({});
+    await AIAnalysis.deleteMany({});
     console.log("✅ Database cleared.");
 };
 
 const seed = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        await connectDB();
         console.log("🚀 Connected to MongoDB for seeding...");
 
         await clearDatabase();
@@ -103,10 +119,14 @@ const seed = async () => {
                     height: customerData.height,
                     gender: customerData.gender,
                     medicalConditions: customerData.medicalConditions,
-                    goals: customerData.goals
+                    fitnessGoal: customerData.fitnessGoal
                 });
 
-                // Seed Logs for each customer
+                // Seed Workout and Nutrition Plans
+                await WorkoutPlan.create(createWorkoutPlanFactory(customer._id, coach._id));
+                await NutritionPlan.create(createNutritionPlanFactory(customer._id, coach._id));
+
+                // Seed Daily Logs for each customer
                 for (let j = 0; j < SEED_CONFIG.LOGS_PER_CUSTOMER; j++) {
                     const date = new Date();
                     date.setDate(date.getDate() - j);
@@ -115,17 +135,39 @@ const seed = async () => {
                     await NutritionLog.create(createNutritionLogFactory(customer._id, coach._id, date));
                 }
 
-                // Seed Adherence Scores
-                await AdherenceScore.create(createAdherenceScoreFactory(customer._id, coach._id));
+                // Seed weekly check-ins loop (3 weeks of history)
+                for (let j = 0; j < 3; j++) {
+                    const weekStartDate = new Date();
+                    // Normalize to Monday 00:00:00 UTC
+                    const day = weekStartDate.getDay();
+                    const diff = weekStartDate.getDate() - day + (day === 0 ? -6 : 1) - (j * 7);
+                    weekStartDate.setDate(diff);
+                    weekStartDate.setHours(0, 0, 0, 0);
+
+                    // 1. Create ProgressPhoto
+                    const photo = await ProgressPhoto.create(createProgressPhotoFactory(customer._id, coach._id, weekStartDate));
+
+                    // 2. Create CheckIn linking the progress photo
+                    const checkIn = await CheckIn.create(createCheckInFactory(customer._id, coach._id, photo._id, weekStartDate));
+
+                    // 3. Create AI Analysis linking the check-in
+                    await AIAnalysis.create(createAIAnalysisFactory(checkIn._id, customer._id));
+
+                    // 4. Create Adherence Score (from coach) linking the check-in
+                    await AdherenceScore.create(createAdherenceScoreFactory(customer._id, coach._id, checkIn._id, weekStartDate));
+                }
 
                 // Seed Payments
                 for (let k = 0; k < SEED_CONFIG.PAYMENTS_PER_CUSTOMER; k++) {
                     await Payment.create(createPaymentFactory(customer._id, coach._id));
                 }
 
-                // Seed Notifications
-                for (let n = 0; n < 3; n++) {
-                    await Notification.create(createNotificationFactory(coach._id, customer._id));
+                // Seed Notifications — coach receives log/payment alerts, customer receives plan/score alerts
+                for (let n = 0; n < 2; n++) {
+                    await Notification.create(createNotificationFactory(coach._id, customer._id, null, 'Coach'));
+                }
+                for (let n = 0; n < 2; n++) {
+                    await Notification.create(createNotificationFactory(customer._id, coach._id, null, 'Customer'));
                 }
             }
         }

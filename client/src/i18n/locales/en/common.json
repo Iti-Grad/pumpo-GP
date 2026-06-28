@@ -253,6 +253,162 @@
     "profile": "Profile",
     "settings": "Settings"
   },
+  "settings": {
+    "title": "App Settings",
+    "breadcrumb": "Pumpo / Settings",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "theme_desc_dark": "Currently using Dark mode",
+    "theme_desc_light": "Currently using Light mode",
+    "theme_dark": "Dark",
+    "theme_light": "Light",
+    "language": "Language",
+    "language_desc": "Choose your preferred language",
+    "notifications_title": "Notification Preferences",
+    "workout_reminders": "Workout Reminders",
+    "workout_reminders_desc": "Daily reminders to log your workout",
+    "nutrition_reminders": "Nutrition Reminders",
+    "nutrition_reminders_desc": "Daily reminders to log your meals",
+    "coach_messages": "Coach Messages",
+    "coach_messages_desc": "Notifications from your assigned coach",
+    "adherence_scores": "Adherence Scores",
+    "adherence_scores_desc": "Weekly score updates from your coach",
+    "security": "Security",
+    "change_password": "Change Password",
+    "current_password": "Current Password",
+    "new_password": "New Password",
+    "confirm_new_password": "Confirm New Password",
+    "update_password": "Update Password",
+    "saving": "Saving...",
+    "password_updated": "Password updated successfully",
+    "password_fill_all": "Please fill in all password fields",
+    "password_no_match": "New passwords do not match",
+    "password_min_length": "Password must be at least 8 characters"
+  },
+  "support": {
+    "title": "How can we help you?",
+    "breadcrumb": "Pumpo / Help Center",
+    "subtitle": "Browse the frequently asked questions below, or reach out to us directly via email.",
+    "still_need_help": "Still need help?",
+    "response_time": "Our support team typically responds within 24 hours.",
+    "email_label": "Email support@pumpo.app",
+    "categories": {
+      "workouts": "Workouts",
+      "nutrition": "Nutrition",
+      "profile": "Profile & Account",
+      "payments": "Payments"
+    },
+    "faq": {
+      "workout_log_q": "How do I log a workout?",
+      "workout_log_a": "Go to the Workouts page from the sidebar, then click \"Add Workout Log\". Fill in the exercise details and submit.",
+      "workout_edit_q": "Can I edit a workout log after submitting?",
+      "workout_edit_a": "Yes. Open the Workouts page, find your log, and use the edit action. Your coach will be notified of the update.",
+      "nutrition_track_q": "How do I track my daily nutrition?",
+      "nutrition_track_a": "Navigate to the Nutrition page and add your meals for the day. Your coach can view your logs and provide feedback.",
+      "nutrition_targets_q": "Where can I see my nutrition targets?",
+      "nutrition_targets_a": "Your assigned coach sets your nutrition targets. They appear at the top of the Nutrition page once configured.",
+      "profile_update_q": "How do I update my profile information?",
+      "profile_update_a": "Go to Profile from the sidebar or the top navigation menu. You can update your name, contact details, and fitness goals.",
+      "coach_request_q": "How do I request a coach?",
+      "coach_request_a": "Visit your Profile page and use the \"Request Coach\" option to link with an available coach on the platform.",
+      "payment_methods_q": "What payment methods are accepted?",
+      "payment_methods_a": "Pumpo accepts all major credit and debit cards via Stripe. Payments are processed securely.",
+      "payment_history_q": "How do I view my payment history?",
+      "payment_history_a": "Payment history is available in your Profile page under the Subscription section."
+    }
+  },
+  "customer": {
+    "overview": {
+      "title": "Overview",
+      "subtitle": "Your fitness journey at a glance",
+      "welcome": "Welcome back",
+      "today_workout": "Today's Workout",
+      "today_nutrition": "Today's Nutrition",
+      "weekly_score": "Weekly Score",
+      "no_workout": "No workout logged today",
+      "no_nutrition": "No nutrition logged today",
+      "no_score": "No score yet this week",
+      "log_workout": "Log Workout",
+      "log_meal": "Log Meal"
+    },
+    "workouts": {
+      "title": "Workouts",
+      "subtitle": "Track and log your training sessions",
+      "add_log": "Add Workout Log",
+      "no_logs": "No workout logs yet",
+      "exercise": "Exercise",
+      "sets": "Sets",
+      "reps": "Reps",
+      "weight": "Weight",
+      "notes": "Notes",
+      "delete_confirm": "Are you sure you want to delete this log?",
+      "logged_on": "Logged on"
+    },
+    "nutrition": {
+      "title": "Nutrition",
+      "subtitle": "Track your daily meals and macros",
+      "add_log": "Add Meal Log",
+      "no_logs": "No nutrition logs yet",
+      "meal_name": "Meal Name",
+      "calories": "Calories",
+      "protein": "Protein (g)",
+      "carbs": "Carbs (g)",
+      "fats": "Fats (g)",
+      "logged_on": "Logged on",
+      "targets": "Daily Targets",
+      "no_targets": "No targets set by coach yet"
+    },
+    "progress": {
+      "title": "Progress",
+      "subtitle": "Visualize your fitness evolution",
+      "weight_trend": "Weight Trend",
+      "strength_trend": "Strength Trend",
+      "no_data": "Not enough data to display charts yet"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "subtitle": "Deep dive into your performance data",
+      "workout_volume": "Workout Volume",
+      "nutrition_adherence": "Nutrition Adherence",
+      "weekly_summary": "Weekly Summary",
+      "no_data": "No analytics data available yet"
+    },
+    "profile": {
+      "title": "Profile",
+      "subtitle": "Your personal info and subscription",
+      "personal_info": "Personal Info",
+      "full_name": "Full Name",
+      "email": "Email",
+      "phone": "Phone",
+      "fitness_goal": "Fitness Goal",
+      "subscription": "Subscription",
+      "no_plan": "No Active Plan",
+      "contact_coach": "Contact your coach to activate a plan",
+      "active": "Active",
+      "inactive": "Inactive",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "update_success": "Profile updated successfully",
+      "update_failed": "Failed to update profile",
+      "photo_coming_soon": "Photo upload coming soon",
+      "change_photo": "Change photo"
+    },
+    "checkin": {
+      "title": "Check In",
+      "subtitle": "Submit your weekly check-in to your coach",
+      "energy_level": "Energy Level",
+      "sleep_quality": "Sleep Quality",
+      "stress_level": "Stress Level",
+      "notes": "Additional Notes",
+      "submit": "Submit Check-In",
+      "submitting": "Submitting...",
+      "submit_success": "Check-in submitted successfully",
+      "submit_failed": "Failed to submit check-in",
+      "no_coach": "You need a coach to submit check-ins"
+    }
+  },
   "tagline": "YOUR FITNESS JOURNEY STARTS HERE",
   "zod": {
     "errors": {
@@ -381,6 +537,7 @@
   },
   "landing": {
     "navbar": {
+      "home": "HOME",
       "features": "FEATURES",
       "programs": "PROGRAMS",
       "coaches": "COACHES",
@@ -451,7 +608,7 @@
       "desc": "Experience a feed that filters for your success. Our Smart Feed intelligently manages visibility, showing you public motivation or exclusive private content from your personal coach. Share your progress with high-speed media delivery powered by Cloudinary.",
       "public_feed_title": "Public Feed",
       "public_feed_desc": "Connect with the global Pumpo athlete community.",
-      "coaches_only_title": "Coaches-Only",
+      "coaches_only_title": "Users-Only",
       "coaches_only_desc": "Exclusive access to private plans and client-only media.",
       "clients_only": "CLIENTS ONLY",
       "coach_caption": "New hypertrophy plan uploaded for the team. Focus on eccentric control this week! 🦾"
@@ -481,6 +638,13 @@
       "goal_title": "GOAL TRACKING",
       "goal_desc": "Set targets, track milestones, and get AI predictions on when you will hit your next PR."
     },
+    "coaches_section": {
+      "overline": "Expert Coaches",
+      "headline": "Train with the",
+      "headline_accent": "best in the game",
+      "subtitle": "World-class certified coaches ready to guide your transformation journey.",
+      "view_all": "View all coaches"
+    },
     "footer": {
       "brand": "PUMPO",
       "desc": "The world's most advanced AI-powered fitness platform. Built for athletes who demand excellence and precision in their training.",
@@ -504,8 +668,29 @@
     "create_post": {
       "placeholder": "Share your progress...",
       "photo": "Photo",
-      "emoji": "Emoji",
-      "post": "POST"
+      "post": "POST",
+      "visibility_public": "Public — click to make private",
+      "visibility_private": "Private — click to make public",
+      "image_too_large": "Image must be under 5 MB"
+    },
+    "feed": {
+      "empty": "No posts yet. Be the first to post!",
+      "load_more": "Load more"
+    },
+    "comments": {
+      "placeholder": "Write a comment…",
+      "no_comments": "No comments yet",
+      "failed_add": "Failed to add comment",
+      "failed_delete": "Failed to delete comment"
+    },
+    "posts": {
+      "delete": "Delete",
+      "toast_deleting": "Deleting…",
+      "toast_deleted": "Post deleted",
+      "toast_delete_failed": "Failed to delete post",
+      "toast_posting": "Posting…",
+      "toast_posted": "Posted!",
+      "toast_post_failed": "Failed to post"
     },
     "coaching_widget": {
       "title": "COACHING INSIGHT",
@@ -528,10 +713,12 @@
         "challenge1_desc": "Run 30k this month",
         "challenge2_name": "Vertical Velocity",
         "challenge2_desc": "Climb 1km total"
-      }
+      },
+      "view_all": "View All Challenges"
     },
-    "posts": {
+    "posts_feed": {
       "minutes_ago": "Minutes Ago",
+      "pro_badge": "PRO",
       "post1": {
         "name": "Marcus Chen",
         "time": "5",
@@ -543,5 +730,70 @@
         "text": "Never underestimate the power of mobility. Today's active recovery focused on hips and thoracic spine opening. Ready for the heavy loads tomorrow."
       }
     }
+  },
+  "connections": {
+    "title": "Connections",
+    "tabs": {
+      "my_connections": "My Connections",
+      "pending": "Pending",
+      "sent": "Sent"
+    },
+    "empty": {
+      "connections": "No connections yet. Connect with people from the feed!",
+      "pending": "No pending requests.",
+      "sent": "No sent requests."
+    },
+    "actions": {
+      "connect": "Connect",
+      "pending": "Pending",
+      "request_sent": "Request Sent",
+      "accept": "Accept",
+      "reject": "Reject",
+      "connected": "Connected",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "action_failed": "Action failed"
+    },
+    "notifications": {
+      "request_title": "Connection Request",
+      "request_msg": "sent you a connection request",
+      "accepted_title": "Connection Accepted",
+      "accepted_msg": "accepted your connection request"
+    },
+    "cancel_dialog": {
+      "title": "Cancel Request?",
+      "message": "Do you want to withdraw this connection request?",
+      "keep": "Keep",
+      "confirm": "Cancel Request"
+    },
+    "remove_dialog": {
+      "title": "Remove Connection?",
+      "message": "Are you sure you want to remove this connection?",
+      "keep": "Keep",
+      "confirm": "Remove"
+    }
+  },
+  "coaches": {
+    "find_your_coach": "FIND YOUR COACH",
+    "world_class_coaches": "Meet Our",
+    "world_class": "Coaches",
+    "coaches_subtitle": "Browse our certified coaches and find the perfect match for your fitness goals.",
+    "search_placeholder": "Search coaches by name...",
+    "coaches_found": "{{count}} coaches found",
+    "coaches_found_one": "1 coach found",
+    "no_coaches_found": "No coaches found matching your criteria.",
+    "professional_coach": "Professional Coach",
+    "clients": "clients",
+    "view_profile": "View Profile",
+    "all_coaches": "All Coaches",
+    "coach_not_found": "Coach Not Found",
+    "back_to_coaches": "Back to Coaches",
+    "joined": "Joined",
+    "book_session": "Book Session",
+    "subscribe": "Subscribe",
+    "request_coach": "Request Coach",
+    "about": "About",
+    "specializations": "Specializations",
+    "error_loading_coaches": "Failed to load coaches."
   }
 }
