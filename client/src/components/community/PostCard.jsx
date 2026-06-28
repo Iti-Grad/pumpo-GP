@@ -75,7 +75,7 @@ export default function PostCard({ post }) {
             {post.visibility === 'private' && (
               <LockIcon sx={{ fontSize: 11, color: 'warning.main' }} />
             )}
-            <ConnectionButton targetUserId={post.author?._id} />
+            <ConnectionButton targetUserId={post.author?._id} targetUserRole={post.author?.role} />
           </Box>
           <Typography sx={{ fontSize: 10, color: 'text.secondary' }}>
             {post.createdAtReadable}

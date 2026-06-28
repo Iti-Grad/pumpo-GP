@@ -84,7 +84,14 @@ const googleAuthSuccess = asyncHandler(async (req, res) => {
     return res
         .cookie("accessToken", accessToken, options)
         .cookie("refreshToken", refreshToken, options)
-        .redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/auth-success?token=${accessToken}`);
+        .redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/auth-success`);
+});
+
+const getCurrentUser = asyncHandler(async (req, res) => {
+    const accessToken = req.cookies.accessToken;
+    return res.status(200).json(
+        new ApiResponse(200, { user: req.user, accessToken }, "Session retrieved successfully")
+    );
 });
 
 export {
@@ -93,5 +100,6 @@ export {
     loginUser,
     logoutUser,
     refreshAccessToken,
-    googleAuthSuccess
+    googleAuthSuccess,
+    getCurrentUser
 };

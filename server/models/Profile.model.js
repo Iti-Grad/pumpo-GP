@@ -25,7 +25,7 @@ const profileSchema = new Schema({
         required: true,
         trim: true
     },
-    phone: {
+    phoneNumber: {
         type: String
     },
     avatar: {

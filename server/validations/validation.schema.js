@@ -7,20 +7,20 @@ const schemas = {
             email: Joi.string().required().email(),
             username: Joi.string().required().min(3).max(30),
             password: Joi.string().required().min(8),
-            phone: Joi.string().optional(),
+            phoneNumber: Joi.string().optional(),
             role: Joi.string().valid("Customer", "Coach", "Admin").optional()
         }),
         login: Joi.object({
             email: Joi.string().email().optional(),
             username: Joi.string().optional(),
-            phone: Joi.string().optional(),
+            phoneNumber: Joi.string().optional(),
             password: Joi.string().required()
-        }).or("email", "username", "phone")
+        }).or("email", "username", "phoneNumber")
     },
     user: {
         updateProfile: Joi.object({
             fullName: Joi.string().optional().min(3).max(50),
-            phone: Joi.string().optional(),
+            phoneNumber: Joi.string().optional(),
             fitnessGoal: Joi.string().optional().allow("")
         }),
         address: Joi.object({

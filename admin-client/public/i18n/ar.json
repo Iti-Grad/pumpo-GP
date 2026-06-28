@@ -1,13 +1,14 @@
 {
   "nav": {
     "administration": "الإدارة",
-    "overview":  "نظرة عامة",
-    "users":     "المستخدمون",
-    "coaches":   "المدربون",
-    "payments":  "المدفوعات",
-    "analytics": "التحليلات",
-    "signOut":   "تسجيل الخروج",
-    "adminUser": "مدير النظام"
+    "overview":   "نظرة عامة",
+    "users":      "المستخدمون",
+    "coaches":    "المدربون",
+    "payments":   "المدفوعات",
+    "community":  "المجتمع",
+    "analytics":  "التحليلات",
+    "signOut":    "تسجيل الخروج",
+    "adminUser":  "مدير النظام"
   },
   "common": {
     "retry":   "إعادة المحاولة",
@@ -122,6 +123,51 @@
     "minutes_ago": "منذ {{ mins }} د",
     "hours_ago":   "منذ {{ hrs }} س",
     "days_ago":    "منذ {{ days }} ي"
+  },
+  "community": {
+    "title":    "منشورات المجتمع",
+    "subtitle": "إدارة المنشورات والتعليقات عبر المنصة",
+    "noPosts":  "لا توجد منشورات",
+    "columns": {
+      "author":     "الكاتب",
+      "content":    "المحتوى",
+      "likes":      "الإعجابات",
+      "comments":   "التعليقات",
+      "visibility": "الرؤية",
+      "date":       "التاريخ",
+      "actions":    "الإجراءات"
+    },
+    "filters": {
+      "search_placeholder": "البحث في المحتوى...",
+      "user_placeholder":   "البحث بالاسم أو البريد الإلكتروني...",
+      "visibility_all":     "الكل",
+      "visibility_public":  "عام",
+      "visibility_private": "خاص"
+    },
+    "visibility": {
+      "public":  "عام",
+      "private": "خاص"
+    },
+    "detail": {
+      "title":          "تفاصيل المنشور",
+      "comments_title": "التعليقات",
+      "no_comments":    "لا توجد تعليقات بعد",
+      "no_image":       "لا توجد صورة"
+    },
+    "confirm_delete_post": {
+      "title":      "حذف المنشور؟",
+      "message":    "سيؤدي هذا إلى حذف المنشور وجميع تعليقاته نهائياً.",
+      "confirmBtn": "حذف"
+    },
+    "confirm_delete_comment": {
+      "title":      "حذف التعليق؟",
+      "message":    "سيؤدي هذا إلى حذف هذا التعليق نهائياً.",
+      "confirmBtn": "حذف"
+    },
+    "toast": {
+      "post_deleted":    "تم حذف المنشور",
+      "comment_deleted": "تم حذف التعليق"
+    }
   },
   "confirm": {
     "logout": {

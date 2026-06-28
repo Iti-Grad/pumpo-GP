@@ -105,3 +105,36 @@ export interface GrowthDataPoint {
   coaches: number;
   total: number;
 }
+
+export interface PostAuthor {
+  _id: string;
+  fullName: string | null;
+  avatar: string | null;
+  role: string | null;
+  isPro: boolean;
+}
+
+export interface Post {
+  _id: string;
+  content: string;
+  imageUrl?: string | null;
+  likesCount: number;
+  commentsCount: number;
+  visibility: 'public' | 'private';
+  createdAt: string;
+  createdAtReadable?: string;
+  author: PostAuthor;
+}
+
+export interface PostComment {
+  _id: string;
+  postId: string;
+  content: string;
+  createdAt: string;
+  createdAtReadable?: string;
+  author: {
+    _id: string;
+    fullName: string | null;
+    avatar: string | null;
+  };
+}

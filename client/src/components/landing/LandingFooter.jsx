@@ -8,7 +8,7 @@ import { useLanguage } from '../../context/LanguageContext';
 const MotionBox = motion.create(Box);
 
 export default function LandingFooter() {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
 
   const menuItems = [
     t('landing.footer.menu_programs'),
@@ -24,9 +24,9 @@ export default function LandingFooter() {
   ];
 
   return (
-    <Box sx={{ py: { xs: 10, md: 15 }, borderTop: '1px solid rgba(255,255,255,0.05)', bgcolor: '#0A0A0A' }}>
+    <Box dir={isRTL ? 'rtl' : 'ltr'} sx={{ py: { xs: 5, md: 6 }, borderTop: '1px solid rgba(255,255,255,0.05)', bgcolor: '#0A0A0A' }}>
       <Container maxWidth="lg">
-        <Grid container spacing={8}>
+        <Grid container spacing={4}>
 
           {/* Column 1 — Brand */}
           <Grid item xs={12} md={4}>
@@ -36,10 +36,10 @@ export default function LandingFooter() {
               viewport={{ once: true, margin: '-60px' }}
               transition={{ duration: 0.6, delay: 0, ease: [0.4, 0, 0.2, 1] }}
             >
-              <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 900, mb: 3, fontStyle: 'italic', letterSpacing: 1 }}>
+              <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 900, mb: 1.5, fontStyle: 'italic', letterSpacing: 1 }}>
                 {t('landing.footer.brand')}
               </Typography>
-              <Typography sx={{ color: 'rgba(255,255,255,0.5)', mb: 4, lineHeight: 1.8, fontSize: '0.9rem' }}>
+              <Typography sx={{ color: 'rgba(255,255,255,0.5)', mb: 1.5, lineHeight: 1.6, fontSize: '0.85rem' }}>
                 {t('landing.footer.desc')}
               </Typography>
               <Stack direction="row" spacing={2}>
@@ -58,7 +58,7 @@ export default function LandingFooter() {
               viewport={{ once: true, margin: '-60px' }}
               transition={{ duration: 0.6, delay: 0.1, ease: [0.4, 0, 0.2, 1] }}
             >
-              <Typography sx={{ fontWeight: 900, mb: 3, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>
+              <Typography sx={{ fontWeight: 900, mb: 1.5, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>
                 {t('landing.footer.menu_title')}
               </Typography>
               <Stack spacing={2}>
@@ -79,7 +79,7 @@ export default function LandingFooter() {
               viewport={{ once: true, margin: '-60px' }}
               transition={{ duration: 0.6, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
             >
-              <Typography sx={{ fontWeight: 900, mb: 3, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>
+              <Typography sx={{ fontWeight: 900, mb: 1.5, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>
                 {t('landing.footer.legal_title')}
               </Typography>
               <Stack spacing={2}>
@@ -100,10 +100,10 @@ export default function LandingFooter() {
               viewport={{ once: true, margin: '-60px' }}
               transition={{ duration: 0.6, delay: 0.3, ease: [0.4, 0, 0.2, 1] }}
             >
-              <Typography sx={{ fontWeight: 900, mb: 3, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>
+              <Typography sx={{ fontWeight: 900, mb: 1.5, fontSize: '0.7rem', letterSpacing: 2, color: 'white' }}>
                 {t('landing.footer.newsletter_title')}
               </Typography>
-              <Typography sx={{ color: 'rgba(255,255,255,0.5)', mb: 3, fontSize: '0.9rem' }}>
+              <Typography sx={{ color: 'rgba(255,255,255,0.5)', mb: 1.5, fontSize: '0.9rem' }}>
                 {t('landing.footer.newsletter_desc')}
               </Typography>
               <Box sx={{
@@ -136,7 +136,7 @@ export default function LandingFooter() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.4 }}
-          sx={{ mt: { xs: 10, md: 15 }, pt: 4, borderTop: '1px solid rgba(255,255,255,0.05)', textAlign: 'center' }}
+          sx={{ mt: { xs: 4, md: 5 }, pt: 3, borderTop: '1px solid rgba(255,255,255,0.05)', textAlign: 'center' }}
         >
           <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.3)', letterSpacing: 2, fontWeight: 700 }}>
             {t('landing.footer.copyright')}

@@ -13,8 +13,6 @@ import {
 import {
   Send as SendIcon,
   CheckCircle as CheckCircleIcon,
-  FitnessCenter as FitnessCenterIcon,
-  Restaurant as RestaurantIcon,
   MonitorWeight as WeightIcon,
   BoltOutlined as EnergyIcon,
   AddPhotoAlternate as AddPhotoIcon,
@@ -88,8 +86,6 @@ const PHOTO_SLOTS = ['Front', 'Side', 'Back'];
 const EMPTY_FORM = {
   weight: '',
   energyLevel: 5,
-  workoutAdherence: 80,
-  nutritionAdherence: 80,
   notes: '',
 };
 
@@ -164,8 +160,6 @@ const CustomerCheckIn = () => {
       await submitCheckin({
         weight: Number(form.weight),
         energyLevel: form.energyLevel,
-        workoutAdherence: form.workoutAdherence,
-        nutritionAdherence: form.nutritionAdherence,
         notes: form.notes,
         // TODO: upload photos to storage when backend supports it
         // photos: { front: photos.Front, side: photos.Side, back: photos.Back }
@@ -311,54 +305,6 @@ const CustomerCheckIn = () => {
                     onChange={handleSlider('energyLevel')}
                     min={1} max={10} step={1}
                     marks={[{ value: 1, label: '1' }, { value: 5, label: '5' }, { value: 10, label: '10' }]}
-                    sx={sliderSx(isDark)}
-                  />
-                </Box>
-
-                {/* Workout Adherence */}
-                <Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <FitnessCenterIcon sx={{ fontSize: '1rem', color: getAccentColor(isDark) }} />
-                      <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
-                        Workout Adherence
-                      </Typography>
-                    </Box>
-                    <Chip
-                      label={`${form.workoutAdherence}%`}
-                      size="small"
-                      sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: getAccentColor(isDark), fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1 }}
-                    />
-                  </Box>
-                  <Slider
-                    value={form.workoutAdherence}
-                    onChange={handleSlider('workoutAdherence')}
-                    min={0} max={100} step={5}
-                    marks={[{ value: 0, label: '0%' }, { value: 50, label: '50%' }, { value: 100, label: '100%' }]}
-                    sx={sliderSx(isDark)}
-                  />
-                </Box>
-
-                {/* Nutrition Adherence */}
-                <Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <RestaurantIcon sx={{ fontSize: '1rem', color: getAccentColor(isDark) }} />
-                      <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
-                        Nutrition Adherence
-                      </Typography>
-                    </Box>
-                    <Chip
-                      label={`${form.nutritionAdherence}%`}
-                      size="small"
-                      sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: getAccentColor(isDark), fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1 }}
-                    />
-                  </Box>
-                  <Slider
-                    value={form.nutritionAdherence}
-                    onChange={handleSlider('nutritionAdherence')}
-                    min={0} max={100} step={5}
-                    marks={[{ value: 0, label: '0%' }, { value: 50, label: '50%' }, { value: 100, label: '100%' }]}
                     sx={sliderSx(isDark)}
                   />
                 </Box>
@@ -512,25 +458,6 @@ const CustomerCheckIn = () => {
                         ? new Date(checkin.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                         : '—'}
                     </Typography>
-
-                    <Box sx={{ display: 'flex', gap: 1, mb: checkin.aiFeedback ? 1.5 : 0, flexWrap: 'wrap' }}>
-                      {checkin.workoutAdherence !== undefined && (
-                        <Chip
-                          icon={<FitnessCenterIcon sx={{ fontSize: '0.75rem !important' }} />}
-                          label={`Workout ${checkin.workoutAdherence}%`}
-                          size="small"
-                          sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: getAccentColor(isDark), fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.65rem' }}
-                        />
-                      )}
-                      {checkin.nutritionAdherence !== undefined && (
-                        <Chip
-                          icon={<RestaurantIcon sx={{ fontSize: '0.75rem !important' }} />}
-                          label={`Nutrition ${checkin.nutritionAdherence}%`}
-                          size="small"
-                          sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: '#38bdf8', fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.65rem' }}
-                        />
-                      )}
-                    </Box>
 
                     {checkin.aiFeedback && (
                       <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.04), border: '1px solid', borderColor: getLimeAlpha(isDark, 0.1) }}>

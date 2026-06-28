@@ -3,6 +3,7 @@ import {
     sendRequest,
     acceptRequest,
     rejectRequest,
+    cancelRequest,
     removeConnection,
     getMyConnections,
     getPendingRequests,
@@ -23,6 +24,7 @@ router.get("/sent", getSentRequests);
 router.post("/:userId", sendRequest);
 router.patch("/:userId/accept", acceptRequest);
 router.delete("/:userId/reject", rejectRequest);
+router.delete("/:userId/cancel", cancelRequest);
 router.delete("/:userId", removeConnection);
 
 export default router;

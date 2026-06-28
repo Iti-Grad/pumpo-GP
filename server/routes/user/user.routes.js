@@ -4,7 +4,9 @@ import {
     updateProfile,
     updateAddress,
     requestCoach,
-    uploadAvatar
+    uploadAvatar,
+    getCoaches,
+    getCoachById,
 } from "../../controllers/user.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { validate } from "../../middleware/validation.middleware.js";
@@ -39,6 +41,10 @@ const uploadAvatarMiddleware = (req, res, next) => {
 };
 
 const router = Router();
+
+// Public coach browsing routes (no auth required)
+router.get("/coaches", getCoaches);
+router.get("/coaches/:id", getCoachById);
 
 router.use(verifyJWT);
 

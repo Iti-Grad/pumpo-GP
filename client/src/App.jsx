@@ -10,6 +10,7 @@ import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
 import { toastConfig } from './theme/toastConfig.js';
+
 import CoachDashboard from './pages/CoachDashboard/index.jsx';
 import Overview from './pages/CoachDashboard/Overview.jsx';
 import Clients from './pages/CoachDashboard/Clients.jsx';
@@ -18,6 +19,10 @@ import Nutrition from './pages/CoachDashboard/Nutrition.jsx';
 import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import AddClient from './pages/CoachDashboard/AddClient.jsx';
 import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
+
+import CoachesPage from './pages/CoachesPage.jsx';
+import CoachDetailsPage from './pages/CoachDetailsPage.jsx';
+
 import Unauthorized from './pages/Unauthorized.jsx';
 import NotFound from './pages/NotFound.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
@@ -29,14 +34,16 @@ import CustomerProgress from './pages/CustomerDashboard/CustomerProgress.jsx';
 import CustomerAnalytics from './pages/CustomerDashboard/CustomerAnalytics.jsx';
 import CustomerProfile from './pages/CustomerDashboard/CustomerProfile.jsx';
 import CustomerCheckIn from './pages/CustomerDashboard/CustomerCheckIn.jsx';
-
+import Support from './pages/Support.jsx';
+import Settings from './pages/Settings.jsx';
 
 function App() {
   return (
     <>
       <Toaster {...toastConfig} />
+
       <Routes>
-        {/* public routes */}
+        {/* Public Routes */}
         <Route path="/" element={<Navigate to="/landing" />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/login" element={<Login />} />
@@ -46,7 +53,11 @@ function App() {
         <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="/community" element={<Community />} />
 
-        {/* coach protected routes */}
+        {/* Coaches Pages */}
+        <Route path="/coaches" element={<CoachesPage />} />
+        <Route path="/coaches/:id" element={<CoachDetailsPage />} />
+
+        {/* Coach Protected Routes */}
         <Route
           path="/coach/dashboard"
           element={
@@ -63,9 +74,11 @@ function App() {
           <Route path="workouts" element={<Workouts />} />
           <Route path="nutrition" element={<Nutrition />} />
           <Route path="check-ins" element={<CheckIns />} />
+          <Route path="support" element={<Support />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
 
-        {/* customer protected routes */}
+        {/* Customer Protected Routes */}
         <Route
           path="/dashboard"
           element={
@@ -82,6 +95,8 @@ function App() {
           <Route path="analytics" element={<CustomerAnalytics />} />
           <Route path="profile" element={<CustomerProfile />} />
           <Route path="checkin" element={<CustomerCheckIn />} />
+          <Route path="support" element={<Support />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
         <Route
           path="/community"

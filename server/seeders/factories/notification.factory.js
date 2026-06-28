@@ -1,16 +1,21 @@
 import { faker } from "@faker-js/faker";
 
-export const createNotificationFactory = (recipientId, senderId, type = null) => {
-    const types = [
-        'PAYMENT_SUCCESS', 
-        'COACH_LINK_REQUEST', 
-        'COACH_ASSIGNED', 
-        'WORKOUT_PLAN_ASSIGNED', 
-        'NUTRITION_PLAN_ASSIGNED', 
-        'WORKOUT_LOG_SUBMITTED', 
-        'NUTRITION_LOG_SUBMITTED', 
-        'ADHERENCE_SCORE_SUBMITTED'
-    ];
+const COACH_TYPES = [
+    'WORKOUT_LOG_SUBMITTED',
+    'NUTRITION_LOG_SUBMITTED',
+    'COACH_LINK_REQUEST',
+    'PAYMENT_SUCCESS',
+];
+
+const CUSTOMER_TYPES = [
+    'WORKOUT_PLAN_ASSIGNED',
+    'NUTRITION_PLAN_ASSIGNED',
+    'COACH_ASSIGNED',
+    'ADHERENCE_SCORE_SUBMITTED',
+];
+
+export const createNotificationFactory = (recipientId, senderId, type = null, recipientRole = 'Coach') => {
+    const types = recipientRole === 'Customer' ? CUSTOMER_TYPES : COACH_TYPES;
     const selectedType = type || faker.helpers.arrayElement(types);
     
     let title = "";

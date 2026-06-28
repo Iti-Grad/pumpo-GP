@@ -9,6 +9,7 @@ export const useIsLoadingProfile = () => useCustomerOverviewStore((state) => sta
 export const useIsLoadingWorkouts = () => useCustomerOverviewStore((state) => state.isLoadingWorkouts);
 export const useIsLoadingNutrition = () => useCustomerOverviewStore((state) => state.isLoadingNutrition);
 export const useIsLoadingScores = () => useCustomerOverviewStore((state) => state.isLoadingScores);
+export const useIsUploadingAvatar = () => useCustomerOverviewStore((state) => state.isUploadingAvatar);
 
 export const useOverviewError = () => useCustomerOverviewStore((state) => state.error);
 
@@ -16,5 +17,5 @@ export const useFetchProfile = () => useCustomerOverviewStore((state) => state.f
 export const useFetchTodayWorkout = () => useCustomerOverviewStore((state) => state.fetchTodayWorkout);
 export const useFetchTodayNutrition = () => useCustomerOverviewStore((state) => state.fetchTodayNutrition);
 export const useFetchScores = () => useCustomerOverviewStore((state) => state.fetchScores);
-
 export const useUpdateProfile = () => useCustomerOverviewStore((state) => state.updateProfile);
+export const useUploadAvatar = () => useCustomerOverviewStore((state) => state.uploadAvatar);

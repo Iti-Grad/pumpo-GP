@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
 import useAuthStore from '../../store/auth/authStore';
+import API from '../../services/api';
 
 function decodeJwtPayload(token) {
   try {
@@ -14,7 +15,7 @@ function decodeJwtPayload(token) {
 }
 
 function getRedirectPath(role) {
-  if (role === 'Admin') return null; // external redirect
+  if (role === 'Admin') return null;
   if (role === 'Coach') return '/coach/dashboard';
   return '/dashboard';
 }
@@ -22,37 +23,38 @@ function getRedirectPath(role) {
 export default function AuthSuccess() {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const setAuth = useAuthStore((s) => s.setAuth);
 
   useEffect(() => {
-    const token = searchParams.get('token');
+    const finishAuth = async () => {
+      try {
+        const res = await API.get('/auth/current-user');
+        const { accessToken } = res.data.data;
 
-    if (!token) {
-      toast.error(t('auth.authentication_failed'));
-      setTimeout(() => navigate('/login'), 1500);
-      return;
-    }
+        const payload = decodeJwtPayload(accessToken);
+        if (!payload) {
+          throw new Error('Invalid token');
+        }
 
-    const payload = decodeJwtPayload(token);
-    if (!payload) {
-      toast.error(t('auth.authentication_failed'));
-      setTimeout(() => navigate('/login'), 1500);
-      return;
-    }
+        setAuth(accessToken, payload);
+        toast.success(t('auth.welcome'));
 
-    setAuth(token, payload);
-    toast.success(t('auth.welcome'));
-
-    const path = getRedirectPath(payload.role);
-    setTimeout(() => {
-      if (!path) {
-        window.location.href = import.meta.env.VITE_ADMIN_URL || 'http://localhost:4200';
-      } else {
-        navigate(path);
+        const path = getRedirectPath(payload.role);
+        setTimeout(() => {
+          if (!path) {
+            window.location.href = import.meta.env.VITE_ADMIN_URL || 'http://localhost:4200';
+          } else {
+            navigate(path);
+          }
+        }, 1500);
+      } catch {
+        toast.error(t('auth.authentication_failed'));
+        setTimeout(() => navigate('/login'), 1500);
       }
-    }, 1500);
-  }, [navigate, searchParams, setAuth]);
+    };
+
+    finishAuth();
+  }, [navigate, setAuth, t]);
 
   return (
     <Box sx={{

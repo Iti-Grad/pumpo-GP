@@ -55,6 +55,7 @@ async function enrichPost(post, requestingUserId) {
         _id: post._id,
         content: post.content,
         imageUrl: post.imageUrl,
+        visibility: post.visibility,
         likesCount: likesArray.length,
         commentsCount,
         isLiked: requestingUserId
@@ -67,7 +68,8 @@ async function enrichPost(post, requestingUserId) {
             _id: post.userId,
             fullName: profile?.fullName || null,
             avatar: profile?.avatar || null,
-            isPro: user?.role === "Coach"
+            isPro: user?.role === "Coach",
+            role: user?.role || null
         }
     };
 }
@@ -96,14 +98,22 @@ class CommunityService {
     /**
      * @description Get paginated feed of all posts
      */
-    static async getPosts(requestingUserId, { page = 1, limit = 10 }) {
-        const connectedIds = await ConnectionService.getConnectionIds(requestingUserId);
-        const filter = {
-            $or: [
-                { visibility: "public" },
-                { visibility: "private", userId: { $in: [...connectedIds, requestingUserId] } }
-            ]
-        };
+    static async getPosts(requestingUser, { page = 1, limit = 10 }) {
+        const requestingUserId = requestingUser._id ?? requestingUser;
+        const isAdmin = requestingUser.role === "Admin";
+
+        let filter;
+        if (isAdmin) {
+            filter = {};
+        } else {
+            const connectedIds = await ConnectionService.getConnectionIds(requestingUserId);
+            filter = {
+                $or: [
+                    { visibility: "public" },
+                    { visibility: "private", userId: { $in: [...connectedIds, requestingUserId] } }
+                ]
+            };
+        }
 
         const result = await Post.paginate(filter, {
             page,
@@ -250,6 +260,47 @@ class CommunityService {
     static async deleteComment(commentId) {
         const comment = await Comment.findByIdAndDelete(commentId).lean();
         if (!comment) throw new ApiError(404, "Comment not found");
+    }
+
+    // ── Admin-only methods (no visibility / connection checks) ────────────────
+
+    static async adminGetAllPosts({ page = 1, limit = 10, userSearch, visibility, search } = {}) {
+        const filter = {};
+
+        if (userSearch) {
+            const regex = { $regex: userSearch, $options: "i" };
+            const [matchedUsers, matchedProfiles] = await Promise.all([
+                User.find({ email: regex }).select("_id").lean(),
+                Profile.find({ fullName: regex }).select("userId").lean(),
+            ]);
+            const ids = [
+                ...matchedUsers.map(u => u._id.toString()),
+                ...matchedProfiles.map(p => p.userId.toString()),
+            ];
+            filter.userId = { $in: [...new Set(ids)] };
+        }
+
+        if (visibility) filter.visibility = visibility;
+        if (search) filter.content = { $regex: search, $options: "i" };
+
+        const result = await Post.paginate(filter, {
+            page,
+            limit,
+            sort: "-createdAt",
+            lean: true
+        });
+
+        const enrichedDocs = await Promise.all(
+            result.docs.map(post => enrichPost(post, null))
+        );
+
+        return { ...result, docs: enrichedDocs };
+    }
+
+    static async adminGetPostById(postId) {
+        const post = await Post.findById(postId).lean();
+        if (!post) throw new ApiError(404, "Post not found");
+        return enrichPost(post, null);
     }
 }
 

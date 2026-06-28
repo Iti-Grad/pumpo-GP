@@ -82,7 +82,7 @@ const seed = async () => {
         await Profile.create({
             userId: admin._id,
             fullName: adminData.fullName,
-            phone: adminData.phone
+            phoneNumber: adminData.phoneNumber
         });
 
         // 2. Seed Coaches
@@ -96,7 +96,7 @@ const seed = async () => {
             await Profile.create({
                 userId: coach._id,
                 fullName: coachData.fullName,
-                phone: coachData.phone
+                phoneNumber: coachData.phoneNumber
             });
             
             // Seed KnowledgeBase for each coach
@@ -115,7 +115,7 @@ const seed = async () => {
                 await Profile.create({
                     userId: customer._id,
                     fullName: customerData.fullName,
-                    phone: customerData.phone,
+                    phoneNumber: customerData.phoneNumber,
                     coachId: coach._id,
                     age: customerData.age,
                     weight: customerData.weight,
@@ -168,9 +168,12 @@ const seed = async () => {
                     await Payment.create(createPaymentFactory(customer._id, coach._id));
                 }
 
-                // Seed Notifications
-                for (let n = 0; n < 3; n++) {
-                    await Notification.create(createNotificationFactory(coach._id, customer._id));
+                // Seed Notifications — coach receives log/payment alerts, customer receives plan/score alerts
+                for (let n = 0; n < 2; n++) {
+                    await Notification.create(createNotificationFactory(coach._id, customer._id, null, 'Coach'));
+                }
+                for (let n = 0; n < 2; n++) {
+                    await Notification.create(createNotificationFactory(customer._id, coach._id, null, 'Customer'));
                 }
             }
         }

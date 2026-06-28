@@ -1,4 +1,4 @@
-import { Box, Typography, Container, Stack, Step, Stepper, StepLabel, Paper } from '@mui/material';
+import { Box, Typography, Container, Stack, Paper } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -23,19 +23,19 @@ export default function OnboardingSection() {
     <Box dir={isRTL ? 'rtl' : 'ltr'} sx={{ py: { xs: 10, md: 15 }, bgcolor: '#0A0A0A' }}>
       <Container maxWidth="lg">
         <Stack
-          direction={{ xs: 'column', md: isRTL ? 'row' : 'row' }}
+          direction={{ xs: 'column', md: 'row' }}
           sx={{ alignItems: 'center', gap: { xs: 6, md: 12 } }}
         >
 
           {/* Text */}
           <MotionBox
-            sx={{ flex: 1 }}
+            sx={{ flex: 1, textAlign: isRTL ? 'right' : 'left' }}
             initial={{ opacity: 0, x: isRTL ? 60 : -60 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
           >
-            <Typography variant="overline" sx={{ color: 'primary.main', fontWeight: 900, letterSpacing: 3 }}>
+            <Typography variant="overline" sx={{ color: 'primary.main', fontWeight: 900, letterSpacing: 3, display: 'block' }}>
               {t('landing.onboarding.overline')}
             </Typography>
             <Typography variant="h2" sx={{ fontWeight: 900, mt: 2, mb: 4, textTransform: 'uppercase', lineHeight: 1 }}>
@@ -46,23 +46,52 @@ export default function OnboardingSection() {
               {t('landing.onboarding.desc')}
             </Typography>
 
-            <Stepper activeStep={1} orientation="vertical" sx={{
-              '& .MuiStepIcon-root.Mui-active': { color: 'primary.main' },
-              '& .MuiStepIcon-root.Mui-completed': { color: 'primary.main' },
-              '& .MuiStepLabel-label': { color: 'rgba(255,255,255,0.7)', fontWeight: 700 },
-              '& .MuiStepLabel-label.Mui-active': { color: 'white' },
-            }}>
-              {steps.map((label) => (
-                <Step key={label}>
-                  <StepLabel>{label}</StepLabel>
-                </Step>
-              ))}
-            </Stepper>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+              {steps.map((label, i) => {
+                const done = i < 1;
+                const active = i === 1;
+                return (
+                  <Box key={label} sx={{ display: 'flex', alignItems: 'stretch'}}>
+                    {/* Track: circle + connector line */}
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mx: 0 }}>
+                      <Box sx={{
+                        width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        fontWeight: 900, fontSize: '12px',
+                        bgcolor: done || active ? 'primary.main' : 'rgba(255,255,255,0.08)',
+                        color: done || active ? '#000' : 'rgba(255,255,255,0.35)',
+                        border: done || active ? 'none' : '1px solid rgba(255,255,255,0.2)',
+                      }}>
+                        {i + 1}
+                      </Box>
+                      {i < steps.length - 1 && (
+                        <Box sx={{ width: '1px', flex: 1, minHeight: 24, bgcolor: 'rgba(255,255,255,0.12)', my: 0.5 }} />
+                      )}
+                    </Box>
+                    {/* Label */}
+                    <Box sx={{
+                      pb: i < steps.length - 1 ? 3 : 0,
+                      pt: '5px',
+                      ml: isRTL ? 0 : 2,
+                      mr: isRTL ? 2 : 0,
+                    }}>
+                      <Typography sx={{
+                        color: active ? 'white' : done ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.4)',
+                        fontWeight: active ? 800 : 600,
+                        lineHeight: 1.5,
+                      }}>
+                        {label}
+                      </Typography>
+                    </Box>
+                  </Box>
+                );
+              })}
+            </Box>
           </MotionBox>
 
           {/* Math Engine Card */}
           <MotionBox
-            sx={{ flex: 1, position: 'relative', width: '100%' }}
+            sx={{ flex: 1, position: 'relative', width: '100%', textAlign: isRTL ? 'right' : 'left' }}
             initial={{ opacity: 0, x: isRTL ? -60 : 60 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-80px' }}

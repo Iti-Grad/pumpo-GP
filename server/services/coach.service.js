@@ -10,6 +10,11 @@ import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 
 class CoachService {
+    static async getCoachName(coachId) {
+        const coach = await User.findById(coachId).populate("profile");
+        return coach?.profile?.fullName || coach?.username || "Coach";
+    }
+
     /**
      * @description Fetch all customers linked to a coach with filters
      */
@@ -42,12 +47,12 @@ class CoachService {
             query.isRestricted = true;
         }
 
-        return await User.paginate(query, {
-            page,
-            limit,
-            select: "-password -refreshToken",
+        return await User.paginate(query, { 
+            page, 
+            limit, 
+            select: "-password -refreshToken", 
             populate: { path: "profile", select: "fullName phoneNumber avatar coachId addresses" },
-            sort: "username"
+            sort: "username" 
         });
     }
 
@@ -84,8 +89,7 @@ class CoachService {
 
         if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
 
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Coach";
+        const coachName = await CoachService.getCoachName(coachId);
 
         await NotificationService.sendNotification(
             customerId,
@@ -111,8 +115,7 @@ class CoachService {
 
         if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
 
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Coach";
+        const coachName = await CoachService.getCoachName(coachId);
 
         await NotificationService.sendNotification(
             customerId,
@@ -333,8 +336,7 @@ class CoachService {
         );
 
         // Notify Customer
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Mohamed";
+        const coachName = await CoachService.getCoachName(coachId);
         await NotificationService.sendNotification(
             customer._id,
             coachId,
@@ -416,6 +418,7 @@ class CoachService {
     static async getRecentActivity(coachId) {
         const limit = 15;
 
+        
         const profilePopulate = { path: "userId", select: "username", populate: { path: "profile", select: "fullName" } };
 
         const [workouts, nutrition, payments] = await Promise.all([
