@@ -35,6 +35,7 @@ export class CoachesTableComponent {
   pageChange    = output<PageEvent>();
   restrictCoach = output<Coach>();
   deleteCoach   = output<Coach>();
+  viewCoach     = output<Coach>();
 
   readonly cols = ['avatar', 'name', 'status', 'clients', 'revenue', 'adherence', 'joined', 'actions'];
   readonly pageSizeOptions = [10, 25, 50];
