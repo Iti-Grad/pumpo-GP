@@ -54,7 +54,8 @@
       "ai_intelligence": "مركز الذكاء الاصطناعي",
       "quick_actions": "الإجراءات السريعة",
       "onboard_client": "إضافة عميل جديد",
-      "schedule_workout": "جدولة تمرين",
+      "schedule_workout": "جدولة خطة تمرين",
+      "schedule_nutrition": "جدولة خطة تغذية",
       "generate_report": "إنشاء تقرير",
       "priority_target": "الهدف الأولوي",
       "priority_description": "راجع إخراج ذروة القوة لمارك من جلسة الصباح. يُظهر زيادة 15٪ في سرعة القرفصاء."
@@ -241,6 +242,7 @@
     "overview": "نظره عامه",
     "clients": "العملاء",
     "checkins": "المراجعات",
+    "reports": "التقارير",
     "workouts": "التمارين",
     "nutrition": "التغذية",
     "progress": "التقدم",

@@ -19,6 +19,7 @@ import Nutrition from './pages/CoachDashboard/Nutrition.jsx';
 import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import AddClient from './pages/CoachDashboard/AddClient.jsx';
 import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
+import Reports from './pages/CoachDashboard/Reports.jsx';
 
 import CoachesPage from './pages/Landing/CoachesPage.jsx';
 import CoachDetailsPage from './pages/Landing/CoachDetailsPage.jsx';
@@ -75,6 +76,7 @@ function App() {
           <Route path="nutrition" element={<Nutrition />} />
           <Route path="check-ins" element={<CheckIns />} />
           <Route path="check-ins/:clientId" element={<CheckIns />} />
+          <Route path="reports" element={<Reports />} />
           <Route path="support" element={<Support />} />
           <Route path="settings" element={<Settings />} />
         </Route>

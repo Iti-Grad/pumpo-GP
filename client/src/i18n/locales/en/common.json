@@ -56,7 +56,8 @@
       "ai_intelligence": "AI Intelligence Hub",
       "quick_actions": "Quick Actions",
       "onboard_client": "Onboard New Client",
-      "schedule_workout": "Schedule Workout",
+      "schedule_workout": "Schedule Workout Plan",
+      "schedule_nutrition": "Schedule Nutrition Plan",
       "generate_report": "Generate Report",
       "priority_target": "Priority Target",
       "priority_description": "Review Marcus Chen's peak power output from the morning session. He's showing 15% increase in squat velocity."
@@ -243,6 +244,7 @@
     "overview": "OVERVIEW",
     "clients": "CLIENTS",
     "checkins": "CHECK INS",
+    "reports": "REPORTS",
     "workouts": "WORKOUTS",
     "nutrition": "NUTRITION",
     "progress": "PROGRESS",

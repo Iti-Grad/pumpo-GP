@@ -124,9 +124,9 @@ const Overview = () => {
   }));
 
   const actions = [
-    { label: t('coach.overview.onboard_client'), icon: <AddIcon />, variant: 'contained', onClick: () => navigate('/coach/dashboard/clients/add') },
-    { label: t('coach.overview.schedule_workout'), icon: <CalendarToday /> },
-    { label: t('coach.overview.generate_report'), icon: <Assessment /> },
+    { label: t('coach.overview.schedule_workout'), icon: <CalendarToday />, onClick: () => navigate('/coach/dashboard/workouts') },
+    { label: t('coach.overview.schedule_nutrition'), icon: <AddIcon />, onClick: () => navigate('/coach/dashboard/nutrition') },
+    { label: t('coach.overview.generate_report'), icon: <Assessment />, onClick: () => navigate('/coach/dashboard/reports') },
   ];
 
   // ── top athletes — real clients ──
