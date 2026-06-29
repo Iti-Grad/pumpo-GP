@@ -135,8 +135,7 @@ export default function CreatePost() {
             startIcon={<ImageIcon sx={{ fontSize: '15px !important' }} />}
             size="small"
             onClick={() => fileInputRef.current?.click()}
-            sx={{ color: 'text.secondary', fontSize: 11, px: 0.75, minWidth: 0, gap: 1,
-              ...(isRTL && { '& .MuiButton-startIcon': { margin: 0 } }) }}
+            sx={{ color: 'text.secondary', fontSize: 11, px: 0.75, minWidth: 0, gap: 1 }}
           >
             {t('community.create_post.photo')}
           </Button>
@@ -163,8 +162,7 @@ export default function CreatePost() {
             ? <CircularProgress size={12} color="inherit" />
             : <SendIcon sx={{ fontSize: '14px !important', transform: isRTL ? 'scaleX(-1)' : 'none', }} />}
           onClick={handleSubmit}
-          sx={{ color: 'primary.contrastText', fontWeight: 700, borderRadius: 1, fontSize: 12, py: 0.75, gap: 1,
-            ...(isRTL && { '& .MuiButton-endIcon': { margin: 0 } }) }}
+          sx={{ color: 'primary.contrastText', fontWeight: 700, borderRadius: 1, fontSize: 12, py: 0.75, gap: 1 }}
         >
           {t('community.create_post.post')}
         </Button>

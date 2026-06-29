@@ -145,6 +145,8 @@
       "calories": "CALORIES",
       "ratio": "Ratio",
       "coach_nutritional_notes": "Coach's Nutritional Notes",
+      "metabolic_strategy": "Metabolic Strategy",
+      "digestion_notes": "Digestion Management",
       "defining_physiological_demand": "Defining physiological demand and nutritional architecture.",
       "meal_plan_structure": "Meal Plan Structure"
     },

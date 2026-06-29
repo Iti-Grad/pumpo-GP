@@ -30,3 +30,23 @@ body {
 html, body {
   overflow-x: hidden;
 }
+
+/* ── RTL: flip MUI Button icon margins ───────────────────────────────────────
+   MUI uses physical margin-right/left on .MuiButton-startIcon/.MuiButton-endIcon.
+   These don't auto-flip with dir="rtl", so we override them here globally.    */
+[dir="rtl"] .MuiButton-startIcon {
+  margin-right: -4px;
+  margin-left: 8px;
+}
+[dir="rtl"] .MuiButton-endIcon {
+  margin-left: -4px;
+  margin-right: 8px;
+}
+[dir="rtl"] .MuiButton-startIcon.MuiButton-iconSizeSmall {
+  margin-right: -2px;
+  margin-left: 4px;
+}
+[dir="rtl"] .MuiButton-endIcon.MuiButton-iconSizeSmall {
+  margin-left: -2px;
+  margin-right: 4px;
+}

@@ -505,12 +505,14 @@ const Workouts = () => {
             onOpenAdd={() => setAddExOpen(true)}
             isDark={isDark}
             accent={accent}
+            isRTL={isRTL}
           />
           <WorkoutPlanner
             sessions={sessions}
             isLoading={isLoadingPlans}
             isDark={isDark}
             t={t}
+            isRTL={isRTL}
             onDayChange={handleDayChange}
             onDeleteSession={handleDeleteSession}
             onDeleteWorkout={handleDeleteWorkout}

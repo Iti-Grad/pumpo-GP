@@ -191,7 +191,7 @@ const DayCard = ({ session, isDark, t, onDayChange, onRequestDelete, onOpenEdit 
  *  onOpenEdit        — (workout, sessionId) => void
  *  onAddDay          — () => void
  */
-const WorkoutPlanner = ({ sessions, isLoading, isDark, t, onDayChange, onDeleteSession, onDeleteWorkout, onOpenEdit, onAddDay }) => {
+const WorkoutPlanner = ({ sessions, isLoading, isDark, t, isRTL, onDayChange, onDeleteSession, onDeleteWorkout, onOpenEdit, onAddDay }) => {
   const accent = getAccentColor(isDark);
 
   // ── pending delete state — intercepted here before calling parent handlers ──

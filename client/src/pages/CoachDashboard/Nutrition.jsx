@@ -261,7 +261,7 @@ const Nutrition = () => {
 
       {/* ── Main Grid ── */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '320px 1fr' }, gap: 0, border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden', mb: 3 }}>
-        <MacroPanel targets={targets} macros={macros} isLoading={isLoading} isDark={isDark} t={t} onUpdateTarget={handleUpdateTarget} />
+        <MacroPanel targets={targets} macros={macros} isLoading={isLoading} isDark={isDark} t={t} isRTL={isRTL} onUpdateTarget={handleUpdateTarget} />
 
         <Box sx={{ p: 3, bgcolor: 'background.default' }}>
           <MealBuilder
@@ -282,6 +282,7 @@ const Nutrition = () => {
             onUpdateNotes={handleUpdateNotes}
             isDark={isDark}
             t={t}
+            isRTL={isRTL}
           />
         </Box>
       </Box>

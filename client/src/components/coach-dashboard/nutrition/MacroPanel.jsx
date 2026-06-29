@@ -63,7 +63,7 @@ const InlineEditField = ({ value, unit, onSave, isDark, typographyProps = {}, in
  *  t           — i18n function
  *  onUpdateTarget — (field, rawValue) => void
  */
-const MacroPanel = ({ targets, macros, isLoading, isDark, t, onUpdateTarget }) => {
+const MacroPanel = ({ targets, macros, isLoading, isDark, t, isRTL, onUpdateTarget }) => {
   const accent = getAccentColor(isDark);
 
   return (
@@ -125,7 +125,7 @@ const MacroPanel = ({ targets, macros, isLoading, isDark, t, onUpdateTarget }) =
                   </Typography>
                   <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>{macro.sub}</Typography>
                 </Box>
-                <Box sx={{ textAlign: 'right' }}>
+                <Box sx={{ textAlign: isRTL ? 'left' : 'right' }}>
                   <InlineEditField
                     value={String(macro.value)}
                     unit={macro.unit}

@@ -49,8 +49,8 @@ const DraggableExercise = ({ exercise, isDark, accent }) => {
  *  onOpenAdd      — () => void  (opens AddExerciseModal)
  *  isDark, accent
  */
-const ExerciseLibrary = ({ exercises, activeFilter, categories, onFilterChange, onOpenAdd, isDark, accent }) => (
-  <Box sx={{ ...getGlowStripe(isDark), borderRight: '1px solid', borderColor: 'divider', p: 3, bgcolor: 'background.paper', display: 'flex', flexDirection: 'column' }}>
+const ExerciseLibrary = ({ exercises, activeFilter, categories, onFilterChange, onOpenAdd, isDark, accent, isRTL }) => (
+  <Box sx={{ ...getGlowStripe(isDark), borderRight: isRTL ? 'none' : '1px solid', borderLeft: isRTL ? '1px solid' : 'none', borderColor: 'divider', p: 3, bgcolor: 'background.paper', display: 'flex', flexDirection: 'column' }}>
     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
       <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase' }}>
         Exercise Library

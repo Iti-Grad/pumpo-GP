@@ -13,9 +13,9 @@ const PLACEHOLDERS = {
   digestionNotes: 'Add digestion management notes (e.g. fasted weight tracking, adjustments to calorie ceiling…)',
 };
 
-const NOTE_LABELS = {
-  metabolicStrategy: 'Metabolic Strategy',
-  digestionNotes: 'Digestion Management',
+const NOTE_LABEL_KEYS = {
+  metabolicStrategy: 'coach.nutrition.metabolic_strategy',
+  digestionNotes: 'coach.nutrition.digestion_notes',
 };
 
 /**
@@ -25,7 +25,7 @@ const NOTE_LABELS = {
  *  isDark         — bool
  *  t              — i18n function
  */
-const NutritionalNotes = ({ notes, onUpdateNotes, isDark, t }) => {
+const NutritionalNotes = ({ notes, onUpdateNotes, isDark, t, isRTL }) => {
   const accent = getAccentColor(isDark);
 
   const iconBtnSx = {
@@ -46,7 +46,7 @@ const NutritionalNotes = ({ notes, onUpdateNotes, isDark, t }) => {
   return (
     <Paper sx={{ ...getGlowStripe(isDark), borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflow: 'hidden' }}>
       {/* Toolbar */}
-      <Box sx={{ p: 1.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+      <Box sx={{ p: 1.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, flexDirection: isRTL ? 'row-reverse' : 'row' }}>
         <EditIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
         <Typography variant="subtitle2" sx={{ fontWeight: 900, flex: 1, fontFamily: FONT, letterSpacing: 0.5, fontSize: '0.82rem' }}>
           {t('coach.nutrition.coach_nutritional_notes')}
@@ -68,7 +68,7 @@ const NutritionalNotes = ({ notes, onUpdateNotes, isDark, t }) => {
               variant="caption"
               sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 0.8 }}
             >
-              {NOTE_LABELS[field]}
+              {t(NOTE_LABEL_KEYS[field])}
             </Typography>
             <TextField
               multiline
