@@ -82,7 +82,7 @@ const addComment = asyncHandler(async (req, res) => {
  * @route DELETE /api/v1/community/comments/:id
  */
 const deleteComment = asyncHandler(async (req, res) => {
-    await CommunityService.deleteComment(req.params.id);
+    await CommunityService.deleteComment(req.params.id, req.user._id);
     return res.status(200).json(new ApiResponse(200, {}, "Comment deleted successfully"));
 });
 

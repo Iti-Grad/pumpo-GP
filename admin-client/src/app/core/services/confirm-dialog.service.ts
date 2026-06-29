@@ -19,7 +19,13 @@ export class ConfirmDialogService {
       disableClose: true,
       autoFocus: false,
     }).afterClosed().pipe(
-      tap(() => document.body.classList.remove('dialog-open')),
+      // Only remove the blur when every dialog is closed — if a parent dialog
+      // (e.g. post detail) is still open, the blur must stay.
+      tap(() => {
+        if (this.dialog.openDialogs.length === 0) {
+          document.body.classList.remove('dialog-open');
+        }
+      }),
       map(result => !!result),
     );
   }
