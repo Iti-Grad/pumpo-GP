@@ -206,6 +206,24 @@
       "bmi_description": "Metric will automatically synchronize as physiological data points are captured.",
       "consult_medical": "CONSULT MEDICAL RECORDS",
       "tip_description": "Establishing a baseline weight and body fat composition is critical for our AI engine to architect the initial 4-week performance forecast."
+    },
+    "payments": {
+      "title": "Payments",
+      "total_revenue": "Total Revenue",
+      "total_payments": "Total Payments",
+      "status_completed": "Completed",
+      "status_pending": "Pending",
+      "status_failed": "Failed",
+      "filter_all": "All",
+      "method_card": "Card",
+      "method_manual": "Manual",
+      "method_stripe": "Stripe",
+      "col_client": "Client",
+      "col_amount": "Amount",
+      "col_method": "Method",
+      "col_status": "Status",
+      "col_date": "Date",
+      "empty": "No payments found"
     }
   },
   "toast": {
@@ -244,6 +262,7 @@
     "overview": "OVERVIEW",
     "clients": "CLIENTS",
     "checkins": "CHECK INS",
+    "payments": "PAYMENTS",
     "reports": "REPORTS",
     "workouts": "WORKOUTS",
     "nutrition": "NUTRITION",

@@ -121,6 +121,7 @@ const Overview = () => {
       : '—',
     color:  TYPE_COLOR[a.type] || 'text.secondary',
     detail: a.type ? a.type.charAt(0).toUpperCase() + a.type.slice(1) : '',
+    type:   a.type || '',
   }));
 
   const actions = [
@@ -306,7 +307,7 @@ const Overview = () => {
               </Box>
 
               <Typography variant="body2" sx={{ opacity: 0.75, lineHeight: 1.7, fontSize: '0.82rem' }}>
-                {t('coach.overview.priority_target_text')}
+                {t('coach.overview.priority_description')}
               </Typography>
 
               <Button

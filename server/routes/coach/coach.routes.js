@@ -9,7 +9,8 @@ import {
     getCustomerProgress,
     getRecentActivity,
     updateCustomerProfile,
-    unlinkCustomer
+    unlinkCustomer,
+    getCoachPayments
 } from "../../controllers/coach.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
@@ -26,6 +27,7 @@ router.use(authorizeRoles("Coach"));
 router.get("/my-customers", getMyCustomers);
 router.get("/dashboard-summary", getDashboardSummary);
 router.get("/recent-activity", getRecentActivity);
+router.get("/payments", getCoachPayments);
 router.post("/link-customer", validate(schemas.coach.linkCustomer), linkCustomer);
 
 // Resource-specific routes with ownership check

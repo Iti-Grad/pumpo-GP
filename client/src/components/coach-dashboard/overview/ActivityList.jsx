@@ -1,76 +1,116 @@
-import React from 'react';
-import { List, ListItem, ListItemAvatar, ListItemText, Avatar, Typography, Divider, Box, IconButton, useTheme } from '@mui/material';
+import { Avatar, Typography, Box, useTheme } from '@mui/material';
 import { ChevronRight, ChevronLeft } from '@mui/icons-material';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useNavigate } from 'react-router-dom';
+
+const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+
+const TYPE_ROUTE = {
+  workout:   '/coach/dashboard/workouts',
+  nutrition: '/coach/dashboard/nutrition',
+  payment:   '/coach/dashboard/clients',
+};
 
 const ActivityList = ({ activities }) => {
   const theme = useTheme();
   const { isRTL } = useLanguage();
+  const navigate = useNavigate();
 
   return (
-    <List disablePadding>
+    <Box
+      sx={{
+        maxHeight: 300,
+        overflowY: 'auto',
+        '&::-webkit-scrollbar': { width: 3 },
+        '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
+        '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(255,255,255,0.1)', borderRadius: 99 },
+      }}
+    >
       {activities.map((item, index) => (
-        <React.Fragment key={index}>
-          <ListItem
+        <Box
+          key={index}
+          onClick={() => navigate(TYPE_ROUTE[item.type] || '/coach/dashboard/overview')}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            px: 2,
+            py: 1.4,
+            cursor: 'pointer',
+            flexDirection: isRTL ? 'row-reverse' : 'row',
+            borderBottom: index < activities.length - 1 ? '1px solid' : 'none',
+            borderColor: 'divider',
+            transition: 'background-color 0.15s ease',
+            '&:hover': {
+              bgcolor: theme.palette.mode === 'dark'
+                ? 'rgba(255,255,255,0.03)'
+                : 'rgba(0,0,0,0.03)',
+              '& .activity-chevron': { opacity: 1, transform: isRTL ? 'translateX(-3px)' : 'translateX(3px)' },
+            },
+          }}
+        >
+          {/* Avatar */}
+          <Avatar
             sx={{
-              py: 2.5,
-              px: 3,
-              '&:hover': { bgcolor: 'action.hover' },
-              transition: 'background-color 0.2s ease',
+              width: 34,
+              height: 34,
+              flexShrink: 0,
+              bgcolor: `${item.color || theme.palette.primary.main}20`,
+              color: item.color || theme.palette.primary.main,
+              fontSize: '0.65rem',
+              fontWeight: 800,
+              fontFamily: FONT,
+              border: `1px solid ${item.color || theme.palette.primary.main}30`,
             }}
           >
-            <ListItemAvatar>
-              <Avatar
-                src={item.avatar || undefined}
-                sx={{ width: 44, height: 44, border: `2px solid ${theme.palette.primary.main}20`, bgcolor: `${item.color || theme.palette.primary.main}22`, color: item.color || theme.palette.primary.main, fontSize: '0.75rem', fontWeight: 800 }}
-              >
-                {!item.avatar && item.name
-                  ? item.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()
-                  : null}
-              </Avatar>
-            </ListItemAvatar>
-            <ListItemText
-              primary={
-                <Typography
-                  component="span"
-                  variant="subtitle2"
-                  sx={{ fontWeight: 600, textAlign: isRTL ? 'right' : 'left', display: 'block' }}
-                >
-                  <strong>{item.name}</strong> {item.action}
-                </Typography>
-              }
-              secondary={
-                <Box
-                  component="span"
-                  sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}
-                >
-                  <Typography component="span" variant="caption" color="text.secondary">
-                    {item.time}
-                  </Typography>
-                  <Box
-                    component="span"
-                    sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: 'text.disabled', display: 'inline-block' }}
-                  />
-                  <Typography
-                    component="span"
-                    variant="caption"
-                    sx={{ color: item.color || 'text.secondary', fontWeight: 600 }}
-                  >
-                    {item.detail}
-                  </Typography>
-                </Box>
-              }
-            />
-            <IconButton size="small">
-              {isRTL
-                ? <ChevronLeft sx={{ color: 'text.disabled' }} />
-                : <ChevronRight sx={{ color: 'text.disabled' }} />}
-            </IconButton>
-          </ListItem>
-          {index < activities.length - 1 && <Divider sx={{ opacity: 0.05 }} />}
-        </React.Fragment>
+            {item.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
+          </Avatar>
+
+          {/* Text */}
+          <Box sx={{ flex: 1, minWidth: 0, textAlign: isRTL ? 'right' : 'left' }}>
+            <Typography
+              sx={{
+                fontWeight: 700,
+                fontSize: '0.78rem',
+                fontFamily: FONT,
+                lineHeight: 1.2,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {item.name}
+            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, mt: 0.3, flexDirection: isRTL ? 'row-reverse' : 'row' }}>
+              <Typography sx={{ color: item.color || 'text.secondary', fontSize: '0.6rem', fontWeight: 800, fontFamily: FONT, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                {item.detail}
+              </Typography>
+              <Box sx={{ width: 2, height: 2, borderRadius: '50%', bgcolor: 'text.disabled', flexShrink: 0 }} />
+              <Typography sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>
+                {item.time}
+              </Typography>
+            </Box>
+          </Box>
+
+          {/* Chevron */}
+          <Box
+            className="activity-chevron"
+            sx={{
+              flexShrink: 0,
+              opacity: 0,
+              transition: 'opacity 0.15s ease, transform 0.15s ease',
+              color: 'text.disabled',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            {isRTL
+              ? <ChevronLeft sx={{ fontSize: 16 }} />
+              : <ChevronRight sx={{ fontSize: 16 }} />}
+          </Box>
+        </Box>
       ))}
-    </List>
+    </Box>
   );
 };
 

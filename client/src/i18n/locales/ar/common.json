@@ -204,6 +204,24 @@
       "bmi_description": "سيتم مزامنة هذا المقياس تلقائياً مع البيانات الفسيولوجية.",
       "consult_medical": "مراجعة السجلات الطبية",
       "tip_description": "تحديد وزن الخط الأساسي وتكوين الدهون في الجسم أمر بالغ الأهمية لمحرك الذكاء الاصطناعي لبناء توقعات الأداء الأولية لمدة 4 أسابيع."
+    },
+    "payments": {
+      "title": "المدفوعات",
+      "total_revenue": "إجمالي الإيرادات",
+      "total_payments": "إجمالي المدفوعات",
+      "status_completed": "مكتملة",
+      "status_pending": "قيد الانتظار",
+      "status_failed": "فاشلة",
+      "filter_all": "الكل",
+      "method_card": "بطاقة",
+      "method_manual": "يدوي",
+      "method_stripe": "Stripe",
+      "col_client": "العميل",
+      "col_amount": "المبلغ",
+      "col_method": "طريقة الدفع",
+      "col_status": "الحالة",
+      "col_date": "التاريخ",
+      "empty": "لا توجد مدفوعات"
     }
   },
   "toast": {
@@ -242,6 +260,7 @@
     "overview": "نظره عامه",
     "clients": "العملاء",
     "checkins": "المراجعات",
+    "payments": "المدفوعات",
     "reports": "التقارير",
     "workouts": "التمارين",
     "nutrition": "التغذية",

@@ -2,6 +2,7 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { CoachService } from "../services/coach.service.js";
 import { ApiError } from "../utils/ApiError.js";
+import Payment from "../models/Payment.model.js";
 
 /**
  * @description Fetch all customers linked to the logged-in coach
@@ -152,6 +153,43 @@ const unlinkCustomer = asyncHandler(async (req, res) => {
     );
 });
 
+const getCoachPayments = asyncHandler(async (req, res) => {
+    const { page = 1, limit = 20, status } = req.query;
+    const filter = { coachId: req.user._id };
+    if (status && status !== 'all') filter.status = status;
+
+    const populate = {
+        path: 'userId',
+        select: 'username email',
+        populate: { path: 'profile', select: 'fullName avatar' }
+    };
+
+    const [docs, total] = await Promise.all([
+        Payment.find(filter)
+            .populate(populate)
+            .sort({ createdAt: -1 })
+            .skip((Number(page) - 1) * Number(limit))
+            .limit(Number(limit))
+            .lean(),
+        Payment.countDocuments(filter)
+    ]);
+
+    const totalRevenue = await Payment.aggregate([
+        { $match: { coachId: req.user._id, status: 'completed' } },
+        { $group: { _id: null, total: { $sum: '$amount' } } }
+    ]);
+
+    return res.status(200).json(
+        new ApiResponse(200, {
+            docs,
+            total,
+            page: Number(page),
+            pages: Math.ceil(total / Number(limit)),
+            totalRevenue: totalRevenue[0]?.total || 0
+        }, 'Coach payments retrieved')
+    );
+});
+
 export {
     getMyCustomers,
     getCustomerDetails,
@@ -162,5 +200,6 @@ export {
     getCustomerProgress,
     getRecentActivity,
     updateCustomerProfile,
-    unlinkCustomer
+    unlinkCustomer,
+    getCoachPayments
 };
