@@ -135,7 +135,22 @@ export const createAIAnalysisFactory = (checkInId, userId) => {
         summary: faker.lorem.paragraph(),
         strengths: ["Great compliance with training schedule", "Logged daily macros consistently"],
         weaknesses: ["Water intake is slightly below the daily target"],
-        recommendations: ["Increase water intake during training sessions", "Keep the same caloric targets for next week"],
+        recommendations: [
+            {
+                category: "hydration",
+                title: "Increase Water Intake",
+                reason: "Water intake is slightly below the daily target.",
+                action: "Increase water intake during training sessions.",
+                priority: "medium"
+            },
+            {
+                category: "nutrition",
+                title: "Maintain Caloric Targets",
+                reason: "Consistent adherence score.",
+                action: "Keep the same caloric targets for next week.",
+                priority: "low"
+            }
+        ],
         workoutAdjustment: "Keep current training volume",
         nutritionAdjustment: "Keep current calorie targets",
         riskLevel: faker.helpers.arrayElement(["low", "medium"]),

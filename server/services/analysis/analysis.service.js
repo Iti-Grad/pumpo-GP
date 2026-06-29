@@ -152,6 +152,24 @@ class AnalysisService {
         if (!analysis) throw new ApiError(404, "AI Analysis not found for this check-in");
         return analysis;
     }
+
+    /**
+     * @description Updates recommendations for a specific AI Analysis ID
+     * @param {string} analysisId 
+     * @param {Array} recommendations 
+     * @returns {Promise<Object>} The updated AIAnalysis document
+     */
+    static async updateRecommendations(analysisId, recommendations) {
+        const updatedAnalysis = await AIAnalysis.findByIdAndUpdate(
+            analysisId,
+            { $set: { recommendations } },
+            { new: true }
+        );
+        if (!updatedAnalysis) {
+            throw new ApiError(404, "AI Analysis document not found");
+        }
+        return updatedAnalysis;
+    }
 }
 
 export { AnalysisService };
