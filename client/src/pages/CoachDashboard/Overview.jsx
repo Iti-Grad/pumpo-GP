@@ -114,14 +114,15 @@ const Overview = () => {
     payment:   '#3b82f6',
   };
   const activities = (recentActivity || []).map((a) => ({
-    name:   a.userName || '—',
-    action: a.content  || '',
-    time:   a.timestamp
+    clientId: a.clientId || null,
+    name:     a.userName || '—',
+    action:   a.content  || '',
+    time:     a.timestamp
       ? new Date(a.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
       : '—',
-    color:  TYPE_COLOR[a.type] || 'text.secondary',
-    detail: a.type ? a.type.charAt(0).toUpperCase() + a.type.slice(1) : '',
-    type:   a.type || '',
+    color:    TYPE_COLOR[a.type] || 'text.secondary',
+    detail:   a.type ? a.type.charAt(0).toUpperCase() + a.type.slice(1) : '',
+    type:     a.type || '',
   }));
 
   const actions = [

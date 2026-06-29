@@ -5,11 +5,7 @@ import { useNavigate } from 'react-router-dom';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
-const TYPE_ROUTE = {
-  workout:   '/coach/dashboard/workouts',
-  nutrition: '/coach/dashboard/nutrition',
-  payment:   '/coach/dashboard/clients',
-};
+const LOGS_TYPES = new Set(['workout', 'nutrition', 'log', 'checkin']);
 
 const ActivityList = ({ activities }) => {
   const theme = useTheme();
@@ -29,14 +25,20 @@ const ActivityList = ({ activities }) => {
       {activities.map((item, index) => (
         <Box
           key={index}
-          onClick={() => navigate(TYPE_ROUTE[item.type] || '/coach/dashboard/overview')}
+          onClick={() => {
+            if (LOGS_TYPES.has(item.type)) {
+              navigate('/coach/dashboard/logs', { state: { clientId: item.clientId, tab: item.type === 'nutrition' ? 'nutrition' : 'workout' } });
+            } else if (item.type === 'payment') {
+              navigate('/coach/dashboard/payments');
+            }
+          }}
           sx={{
             display: 'flex',
             alignItems: 'center',
             gap: 1.5,
             px: 2,
             py: 1.4,
-            cursor: 'pointer',
+            cursor: (LOGS_TYPES.has(item.type) || item.type === 'payment') ? 'pointer' : 'default',
             flexDirection: isRTL ? 'row-reverse' : 'row',
             borderBottom: index < activities.length - 1 ? '1px solid' : 'none',
             borderColor: 'divider',
@@ -63,7 +65,7 @@ const ActivityList = ({ activities }) => {
               border: `1px solid ${item.color || theme.palette.primary.main}30`,
             }}
           >
-            {item.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
+            {(item.name || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
           </Avatar>
 
           {/* Text */}

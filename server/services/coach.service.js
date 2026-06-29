@@ -429,6 +429,7 @@ class CoachService {
         // Map and merge
         const activities = [
             ...workouts.map(w => ({
+                clientId: w.userId?._id,
                 userName: w.userId?.profile?.fullName || w.userId?.username || "Unknown Client",
                 type: "workout",
                 content: `Completed workout session with ${w.exercises?.length || 0} exercises.`,
@@ -436,6 +437,7 @@ class CoachService {
                 status: w.status
             })),
             ...nutrition.map(n => ({
+                clientId: n.userId?._id,
                 userName: n.userId?.profile?.fullName || n.userId?.username || "Unknown Client",
                 type: "nutrition",
                 content: `Logged daily macros: ${n.totalDailyCalories || 0} kcal.`,
@@ -443,6 +445,7 @@ class CoachService {
                 status: n.status
             })),
             ...payments.map(p => ({
+                clientId: p.userId?._id,
                 userName: p.userId?.profile?.fullName || p.userId?.username || "Unknown Client",
                 type: "payment",
                 content: `Received payment of $${p.amount}.`,
