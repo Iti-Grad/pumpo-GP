@@ -1,62 +1,150 @@
 import React from 'react';
-import { Box, Typography, Card, CardContent, Chip, useTheme } from '@mui/material';
+import { Box, Typography, Card, CardContent, useTheme } from '@mui/material';
 import { TrendingUp, TrendingDown } from '@mui/icons-material';
 import { useLanguage } from '../../../context/LanguageContext';
-const StatCard = ({ title, value, trend, progress, color }) => {
+
+const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+
+const StatCard = ({ title, value, trend, progress, color, icon }) => {
   const theme = useTheme();
-  const { t, isRTL } = useLanguage();
-  const primaryColor = color || theme.palette.primary.main;
+  const { isRTL } = useLanguage();
+  const isDark = theme.palette.mode === 'dark';
+  const accent = color || theme.palette.primary.main;
+
+  const isPositive = typeof trend === 'string' && trend.startsWith('+');
+  const isNegative = typeof trend === 'string' && trend.startsWith('-');
+  const hasTrend = trend && trend !== '—';
+  const trendColor = isPositive
+    ? theme.palette.primary.main
+    : isNegative
+    ? theme.palette.error.main
+    : theme.palette.text.secondary;
 
   return (
-    <Card sx={{
-      borderRadius: 4,
-      boxShadow: theme.palette.mode === 'light' ? '0 10px 30px rgba(0,0,0,0.04)' : 'none',
-      border: theme.palette.mode === 'dark' ? '1px solid rgba(255,255,255,0.05)' : 'none',
-      overflow: 'hidden',
-      height: '100%',
-      position: 'relative'
-    }}>
-      <CardContent sx={{ p: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-          <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', letterSpacing: 1 }}>
-            {title.toUpperCase()}
+    <Card
+      sx={{
+        borderRadius: 3,
+        border: '1px solid',
+        borderColor: 'divider',
+        overflow: 'hidden',
+        height: '100%',
+        position: 'relative',
+        bgcolor: 'background.paper',
+        boxShadow: 'none',
+        transition: 'all 0.25s ease',
+        '&:hover': {
+          borderColor: `${accent}50`,
+          boxShadow: `0 8px 28px ${accent}18`,
+          transform: 'translateY(-3px)',
+        },
+        // accent stripe on the start edge
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: '12%',
+          [isRTL ? 'right' : 'left']: 0,
+          width: 3,
+          height: '76%',
+          bgcolor: accent,
+          borderRadius: 99,
+          opacity: 0.85,
+          boxShadow: `0 0 12px ${accent}`,
+        },
+      }}
+    >
+      <CardContent sx={{ p: 2.5 }}>
+        {/* Header row: label + icon */}
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexDirection: isRTL ? 'row-reverse' : 'row',
+            mb: 2,
+          }}
+        >
+          <Typography
+            variant="caption"
+            sx={{
+              fontWeight: 800,
+              color: 'text.secondary',
+              letterSpacing: 1.5,
+              textTransform: 'uppercase',
+              fontSize: '0.58rem',
+              fontFamily: FONT,
+              lineHeight: 1,
+            }}
+          >
+            {title}
           </Typography>
-          {trend && (
-            <Chip
-              label={trend}
-              size="small"
-              icon={trend.startsWith('+') ? <TrendingUp sx={{ fontSize: 14 }} /> : <TrendingDown sx={{ fontSize: 14 }} />}
+
+          {icon && (
+            <Box
               sx={{
-                bgcolor: trend.startsWith('+') ? 'rgba(198,241,53,0.15)' : trend.startsWith('-') ? 'error.light' : 'rgba(255,255,255,0.08)',
-                color: trend.startsWith('+') ? '#C6F135' : trend.startsWith('-') ? 'error.dark' : 'text.secondary',
-                fontWeight: 700,
-                fontSize: '0.65rem',
-                height: 20,
-                '& .MuiChip-icon': { color: 'inherit' },
-                direction: isRTL ? 'rtl' : 'ltr',
-                padding: isRTL ? '0 8px 0 4px' : '0 4px 0 8px',
+                width: 34,
+                height: 34,
+                borderRadius: 2,
+                bgcolor: isDark ? `${accent}18` : `${accent}22`,
+                border: `1px solid ${accent}30`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: accent,
+                flexShrink: 0,
               }}
-            />
+            >
+              {React.cloneElement(icon, { sx: { fontSize: 16 } })}
+            </Box>
           )}
         </Box>
 
-        <Typography variant="h3" sx={{ fontWeight: 800, mb: 1 }}>
+        {/* Value */}
+        <Typography
+          variant="h3"
+          sx={{
+            fontWeight: 900,
+            fontFamily: FONT,
+            lineHeight: 1,
+            letterSpacing: -1,
+            mb: hasTrend ? 1.5 : 0,
+          }}
+        >
           {value}
         </Typography>
 
-        {progress !== undefined && (
-          <Box sx={{ mt: 2, height: 6, bgcolor: theme.palette.mode === 'light' ? '#f0f0f0' : 'rgba(255,255,255,0.05)', borderRadius: 3 }}>
-            <Box
+        {/* Trend badge */}
+        {hasTrend && (
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.4,
+              px: 1,
+              py: 0.35,
+              borderRadius: 1,
+              bgcolor: isDark ? `${trendColor}18` : `${trendColor}14`,
+              border: `1px solid ${trendColor}25`,
+              flexDirection: isRTL ? 'row-reverse' : 'row',
+            }}
+          >
+            {isPositive && <TrendingUp sx={{ fontSize: 11, color: trendColor }} />}
+            {isNegative && <TrendingDown sx={{ fontSize: 11, color: trendColor }} />}
+            <Typography
               sx={{
-                width: `${progress}%`,
-                height: '100%',
-                bgcolor: primaryColor,
-                borderRadius: 3,
-                boxShadow: `0 0 10px ${primaryColor}40`
+                fontSize: '0.58rem',
+                fontWeight: 900,
+                color: trendColor,
+                letterSpacing: 0.8,
+                textTransform: 'uppercase',
+                fontFamily: FONT,
+                lineHeight: 1,
               }}
-            />
+            >
+              {trend}
+            </Typography>
           </Box>
         )}
+
       </CardContent>
     </Card>
   );

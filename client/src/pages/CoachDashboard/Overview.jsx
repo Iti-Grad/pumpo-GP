@@ -17,6 +17,9 @@ import {
   Assessment,
   ChevronRight,
   ChevronLeft,
+  People as PeopleIcon,
+  NotificationsActive as CheckInIcon,
+  TrendingUp as TrendingUpIcon,
 } from '@mui/icons-material';
 import StatCard from '../../components/coach-dashboard/overview/StatCard';
 import ActivityList from '../../components/coach-dashboard/overview/ActivityList';
@@ -87,23 +90,20 @@ const Overview = () => {
       title: t('coach.overview.active_clients'),
       value: summary?.totalCustomers ?? '—',
       trend: newThisWeek > 0 ? `+${newThisWeek} new` : '—',
-      progress: summary?.activePlansCount && summary?.totalCustomers
-        ? Math.round((summary.activePlansCount / summary.totalCustomers) * 100)
-        : 0,
+      icon: <PeopleIcon />,
     },
     {
       title: t('coach.overview.pending_checkins'),
       value: summary?.pendingLogs ?? '—',
       trend: t('buttons.priority'),
       color: theme.palette.error.main,
-      progress: summary?.pendingLogs && summary?.totalCustomers
-        ? Math.round((summary.pendingLogs / summary.totalCustomers) * 100)
-        : 0,
+      icon: <CheckInIcon />,
     },
     {
       title: t('navbar.tooltips.notifications') || 'New This Week',
       value: summary?.newCustomersLast7Days ?? '—',
       trend: t('buttons.recent'),
+      icon: <TrendingUpIcon />,
     },
   ];
 
