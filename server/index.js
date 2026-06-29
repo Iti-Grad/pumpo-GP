@@ -40,6 +40,7 @@ import checkinRouter from './routes/fitness/checkin.routes.js';
 import analyticsRouter from './routes/analysis/analytics.routes.js';
 import analysisRouter from './routes/analysis.routes.js';
 import recommendationRouter from './routes/recommendation.routes.js';
+import { generationRouter as planAdjustmentGenerationRouter, approvalRouter as planAdjustmentApprovalRouter } from './routes/planAdjustment.routes.js';
 
 dotenv.config();
 
@@ -131,6 +132,8 @@ const startServer = async () => {
   app.use('/api/v1/analytics', analyticsRouter);
   app.use('/api/v1/analysis', analysisRouter);
   app.use('/api/v1/analysis', recommendationRouter);
+  app.use('/api/v1/analysis', planAdjustmentGenerationRouter);
+  app.use('/api/v1/plan-adjustments', planAdjustmentApprovalRouter);
 
   // Health Check
   app.get('/health', (req, res) => {

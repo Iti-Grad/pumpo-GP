@@ -18,7 +18,8 @@ const planSchema = new Schema({
         default: "active",
         index: true
     },
-    isActive: { type: Boolean, default: true }
+    isActive: { type: Boolean, default: true },
+    currentVersion: { type: Number, default: 1 }
 }, { timestamps: true });
 
 // Enforce single active plan per customer using a unique partial index
