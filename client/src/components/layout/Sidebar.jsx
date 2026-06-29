@@ -28,6 +28,7 @@ import {
   FactCheck as CheckInIcon,
   Assessment as ReportsIcon,
   Payments as PaymentsIcon,
+  ListAlt as LogsIcon,
 } from '@mui/icons-material';
 import { useUser } from '../../store/auth/authSelectors';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
@@ -61,6 +62,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/coach/dashboard/nutrition' },
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/coach/dashboard/check-ins' },
     { text: t('sidebar.payments'), icon: <PaymentsIcon />, path: '/coach/dashboard/payments' },
+    { text: t('sidebar.logs'),    icon: <LogsIcon />,     path: '/coach/dashboard/logs' },
     { text: t('sidebar.reports'), icon: <ReportsIcon />, path: '/coach/dashboard/reports' },
     { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
   ];

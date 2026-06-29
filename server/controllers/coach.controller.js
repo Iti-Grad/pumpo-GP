@@ -3,6 +3,8 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { CoachService } from "../services/coach.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import Payment from "../models/Payment.model.js";
+import { WorkoutLog } from "../models/WorkoutLog.model.js";
+import { NutritionLog } from "../models/NutritionLog.model.js";
 
 /**
  * @description Fetch all customers linked to the logged-in coach
@@ -153,6 +155,53 @@ const unlinkCustomer = asyncHandler(async (req, res) => {
     );
 });
 
+const updateLogStatus = asyncHandler(async (req, res) => {
+    const { type, id } = req.params;
+    const { status } = req.body;
+
+    if (!['pending', 'reviewed'].includes(status)) {
+        throw new ApiError(400, "Status must be 'pending' or 'reviewed'");
+    }
+
+    const Model = type === 'nutrition' ? NutritionLog : WorkoutLog;
+    const log = await Model.findOne({ _id: id, coachId: req.user._id });
+
+    if (!log) throw new ApiError(404, "Log not found or access denied");
+
+    log.status = status;
+    await log.save();
+
+    return res.status(200).json(new ApiResponse(200, { _id: log._id, status: log.status }, "Log status updated"));
+});
+
+const getCoachLogs = asyncHandler(async (req, res) => {
+    const { type = 'workout', clientId, page = 1, limit = 20, status } = req.query;
+    const coachId = req.user._id;
+
+    const filter = { coachId };
+    if (clientId) filter.userId = clientId;
+    if (status && status !== 'all') filter.status = status;
+
+    const populate = {
+        path: 'userId',
+        select: 'username email',
+        populate: { path: 'profile', select: 'fullName avatar' }
+    };
+    const opts = { page: Number(page), limit: Number(limit), sort: { date: -1 }, populate, lean: true };
+
+    const Model = type === 'nutrition' ? NutritionLog : WorkoutLog;
+    const data = await Model.paginate(filter, opts);
+
+    return res.status(200).json(
+        new ApiResponse(200, {
+            docs:  data.docs,
+            total: data.totalDocs,
+            page:  data.page,
+            pages: data.totalPages,
+        }, 'Logs retrieved')
+    );
+});
+
 const getCoachPayments = asyncHandler(async (req, res) => {
     const { page = 1, limit = 20, status } = req.query;
     const filter = { coachId: req.user._id };
@@ -201,5 +250,7 @@ export {
     getRecentActivity,
     updateCustomerProfile,
     unlinkCustomer,
-    getCoachPayments
+    getCoachPayments,
+    getCoachLogs,
+    updateLogStatus
 };

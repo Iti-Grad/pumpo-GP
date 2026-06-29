@@ -224,6 +224,28 @@
       "col_status": "Status",
       "col_date": "Date",
       "empty": "No payments found"
+    },
+    "logs": {
+      "tab_workouts": "Workouts",
+      "tab_nutrition": "Nutrition",
+      "all_clients": "All Clients",
+      "status_all": "All",
+      "status_pending": "Pending",
+      "status_reviewed": "Reviewed",
+      "col_client": "Client",
+      "col_date": "Date",
+      "col_exercises": "Exercises",
+      "col_notes": "Notes",
+      "col_calories": "Calories",
+      "col_meals": "Meals",
+      "col_status": "Status",
+      "exercises": "exercises",
+      "meals": "meals",
+      "no_exercises": "No exercises logged",
+      "no_meals": "No meals logged",
+      "logs_found": "logs",
+      "select_client": "Select a client to view their logs",
+      "empty": "No logs found"
     }
   },
   "toast": {
@@ -263,6 +285,7 @@
     "clients": "CLIENTS",
     "checkins": "CHECK INS",
     "payments": "PAYMENTS",
+    "logs": "LOGS",
     "reports": "REPORTS",
     "workouts": "WORKOUTS",
     "nutrition": "NUTRITION",

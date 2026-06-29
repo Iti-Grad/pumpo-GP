@@ -222,6 +222,28 @@
       "col_status": "الحالة",
       "col_date": "التاريخ",
       "empty": "لا توجد مدفوعات"
+    },
+    "logs": {
+      "tab_workouts": "التمارين",
+      "tab_nutrition": "التغذية",
+      "all_clients": "جميع العملاء",
+      "status_all": "الكل",
+      "status_pending": "قيد المراجعة",
+      "status_reviewed": "تمت المراجعة",
+      "col_client": "العميل",
+      "col_date": "التاريخ",
+      "col_exercises": "التمارين",
+      "col_notes": "الملاحظات",
+      "col_calories": "السعرات",
+      "col_meals": "الوجبات",
+      "col_status": "الحالة",
+      "exercises": "تمارين",
+      "meals": "وجبات",
+      "no_exercises": "لا توجد تمارين مسجلة",
+      "no_meals": "لا توجد وجبات مسجلة",
+      "logs_found": "سجل",
+      "select_client": "اختر عميلاً لعرض سجلاته",
+      "empty": "لا توجد سجلات"
     }
   },
   "toast": {
@@ -261,6 +283,7 @@
     "clients": "العملاء",
     "checkins": "المراجعات",
     "payments": "المدفوعات",
+    "logs": "السجلات",
     "reports": "التقارير",
     "workouts": "التمارين",
     "nutrition": "التغذية",
