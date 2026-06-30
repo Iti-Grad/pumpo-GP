@@ -60,7 +60,8 @@
       "schedule_nutrition": "Schedule Nutrition Plan",
       "generate_report": "Generate Report",
       "priority_target": "Priority Target",
-      "priority_description": "Review Marcus Chen's peak power output from the morning session. He's showing 15% increase in squat velocity."
+      "priority_description": "Review Marcus Chen's peak power output from the morning session. He's showing 15% increase in squat velocity.",
+      "top_performers": "Top Performers"
     },
     "clients": {
       "management": "Clients",
@@ -246,6 +247,30 @@
       "logs_found": "logs",
       "select_client": "Select a client to view their logs",
       "empty": "No logs found"
+    },
+    "profile": {
+      "title": "My Profile",
+      "subtitle": "Manage what clients see on your public page",
+      "section_basic": "Basic Information",
+      "section_expertise": "Expertise",
+      "section_social": "Social Links",
+      "field_fullname": "Full Name",
+      "field_bio": "Bio",
+      "field_bio_hint": "Tell clients about yourself...",
+      "field_experience": "Years of Experience",
+      "field_certifications": "Certifications",
+      "field_certifications_hint": "Type and press Enter",
+      "field_specializations": "Specializations",
+      "field_specializations_hint": "Type and press Enter",
+      "field_fitness_goal": "Fitness Goal / Specialty",
+      "field_gender": "Gender",
+      "field_age": "Age",
+      "field_phone": "Phone Number",
+      "avatar_hint": "JPG, PNG or WebP · Max 5 MB",
+      "save": "Save Profile",
+      "saved": "Profile saved!",
+      "preview_label": "Public Preview",
+      "preview_hint": "This is how your profile appears to clients"
     }
   },
   "toast": {
@@ -297,6 +322,7 @@
     "performance_analytics": "PERFORMANCE ANALYTICS",
     "community": "Community",
     "profile": "Profile",
+    "my_profile": "MY PROFILE",
     "settings": "Settings"
   },
   "settings": {

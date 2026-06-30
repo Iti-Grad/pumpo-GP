@@ -6,8 +6,10 @@ class WorkoutService {
         return await WorkoutLog.create(data);
     }
 
-    static async getWorkoutLogs(filter = {}) {
-        return await WorkoutLog.find(filter).sort("-date").lean();
+    static async getWorkoutLogs(filter = {}, options = {}) {
+        const page = parseInt(options.page) || 1;
+        const limit = parseInt(options.limit) || 10;
+        return await WorkoutLog.paginate(filter, { page, limit, sort: { date: -1 }, lean: true });
     }
 
     static async getWorkoutLogById(id) {

@@ -11,6 +11,11 @@ import PeopleIcon from '@mui/icons-material/People';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import CloseIcon from '@mui/icons-material/Close';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+import Instagram from '@mui/icons-material/Instagram';
+import Twitter from '@mui/icons-material/Twitter';
+import YouTube from '@mui/icons-material/YouTube';
+import Language from '@mui/icons-material/Language';
 import toast from 'react-hot-toast';
 import { fetchCoachByIdService, createCheckoutSessionService } from '../../services/coaches.service';
 import useAuthStore from '../../store/auth/authStore';
@@ -204,31 +209,78 @@ export default function CoachDetailsPage() {
             <Box sx={{ pb: 12 }}>
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 300px' }, gap: 4 }}>
 
-                {/* Left: Bio */}
+                {/* Left: Bio + expertise */}
                 <Box>
                   <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '18px', mb: 2 }}>
                     {t('coaches.about')} {coach.fullName?.split(' ')[0]}
                   </Typography>
                   <Typography sx={{ color: 'rgba(255,255,255,0.55)', fontSize: '15px', lineHeight: 1.9, mb: 3 }}>
-                    {coach.fitnessGoal
-                      ? `${coach.fullName} is a professional coach specializing in ${coach.fitnessGoal}. Passionate about helping clients reach their fitness goals through personalized guidance and evidence-based training methods.`
-                      : `${coach.fullName} is a certified professional coach dedicated to helping clients achieve their fitness goals through personalized training and nutrition guidance.`}
+                    {coach.bio ||
+                      (coach.fitnessGoal
+                        ? `${coach.fullName} is a professional coach specializing in ${coach.fitnessGoal}. Passionate about helping clients reach their fitness goals through personalized guidance and evidence-based training methods.`
+                        : `${coach.fullName} is a certified professional coach dedicated to helping clients achieve their fitness goals through personalized training and nutrition guidance.`)
+                    }
                   </Typography>
 
-                  {coach.fitnessGoal && (
-                    <Box>
+                  {/* Specializations */}
+                  {(coach.specializations?.length > 0 || coach.fitnessGoal) && (
+                    <Box sx={{ mb: 3 }}>
                       <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontWeight: 600, fontSize: '14px', mb: 1.5 }}>
                         {t('coaches.specializations')}
                       </Typography>
-                      <Chip
-                        label={coach.fitnessGoal}
-                        sx={{
-                          bgcolor: 'rgba(255,255,255,0.06)',
-                          color: 'rgba(255,255,255,0.6)',
-                          border: '1px solid rgba(255,255,255,0.1)',
-                          fontSize: '13px',
-                        }}
-                      />
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                        {(coach.specializations?.length > 0 ? coach.specializations : [coach.fitnessGoal]).map((s) => (
+                          <Chip key={s} label={s} sx={{ bgcolor: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.6)', border: '1px solid rgba(255,255,255,0.1)', fontSize: '13px' }} />
+                        ))}
+                      </Box>
+                    </Box>
+                  )}
+
+                  {/* Certifications */}
+                  {coach.certifications?.length > 0 && (
+                    <Box sx={{ mb: 3 }}>
+                      <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontWeight: 600, fontSize: '14px', mb: 1.5, display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                        <WorkspacePremiumIcon sx={{ fontSize: 16, color: theme.palette.primary.main }} />
+                        Certifications
+                      </Typography>
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
+                        {coach.certifications.map((c) => (
+                          <Box key={c} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: theme.palette.primary.main, flexShrink: 0 }} />
+                            <Typography sx={{ color: 'rgba(255,255,255,0.6)', fontSize: '14px' }}>{c}</Typography>
+                          </Box>
+                        ))}
+                      </Box>
+                    </Box>
+                  )}
+
+                  {/* Social links */}
+                  {coach.socialLinks && Object.values(coach.socialLinks).some(Boolean) && (
+                    <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+                      {coach.socialLinks.instagram && (
+                        <Box component="a" href={coach.socialLinks.instagram.startsWith('http') ? coach.socialLinks.instagram : `https://${coach.socialLinks.instagram}`} target="_blank" rel="noopener noreferrer"
+                          sx={{ display: 'flex', alignItems: 'center', gap: 0.6, color: '#e1306c', textDecoration: 'none', fontSize: '13px', '&:hover': { opacity: 0.8 } }}>
+                          <Instagram sx={{ fontSize: 18 }} /> Instagram
+                        </Box>
+                      )}
+                      {coach.socialLinks.twitter && (
+                        <Box component="a" href={coach.socialLinks.twitter.startsWith('http') ? coach.socialLinks.twitter : `https://${coach.socialLinks.twitter}`} target="_blank" rel="noopener noreferrer"
+                          sx={{ display: 'flex', alignItems: 'center', gap: 0.6, color: '#1da1f2', textDecoration: 'none', fontSize: '13px', '&:hover': { opacity: 0.8 } }}>
+                          <Twitter sx={{ fontSize: 18 }} /> Twitter
+                        </Box>
+                      )}
+                      {coach.socialLinks.youtube && (
+                        <Box component="a" href={coach.socialLinks.youtube.startsWith('http') ? coach.socialLinks.youtube : `https://${coach.socialLinks.youtube}`} target="_blank" rel="noopener noreferrer"
+                          sx={{ display: 'flex', alignItems: 'center', gap: 0.6, color: '#ff0000', textDecoration: 'none', fontSize: '13px', '&:hover': { opacity: 0.8 } }}>
+                          <YouTube sx={{ fontSize: 18 }} /> YouTube
+                        </Box>
+                      )}
+                      {coach.socialLinks.website && (
+                        <Box component="a" href={coach.socialLinks.website.startsWith('http') ? coach.socialLinks.website : `https://${coach.socialLinks.website}`} target="_blank" rel="noopener noreferrer"
+                          sx={{ display: 'flex', alignItems: 'center', gap: 0.6, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', fontSize: '13px', '&:hover': { opacity: 0.8 } }}>
+                          <Language sx={{ fontSize: 18 }} /> Website
+                        </Box>
+                      )}
                     </Box>
                   )}
                 </Box>
@@ -261,6 +313,12 @@ export default function CoachDetailsPage() {
                         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                           <Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px' }}>Gender</Typography>
                           <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '14px' }}>{coach.gender}</Typography>
+                        </Box>
+                      )}
+                      {coach.experience != null && (
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px' }}>Experience</Typography>
+                          <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '14px' }}>{coach.experience} yrs</Typography>
                         </Box>
                       )}
                       {joinedYear && (

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { Box, Typography, Button, useTheme } from '@mui/material';
-import { CheckCircle as PublishIcon } from '@mui/icons-material';
+import { Box, Typography, Button, Avatar, Menu, MenuItem, useTheme } from '@mui/material';
+import { Save as SaveIcon, Print as PrintIcon, ArrowDropDown, CheckCircle as CheckIcon } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 import useNutritionStore from '../../store/coach/nutrition/nutritionStore';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 
@@ -74,11 +74,27 @@ const Nutrition = () => {
   const isLoadingLogs = useNutritionStore((state) => state.isLoadingLogs);
   const fetchNutritionPlans = useNutritionStore((state) => state.fetchNutritionPlans);
   const fetchNutritionLogs = useNutritionStore((state) => state.fetchNutritionLogs);
+  const createNutritionPlan = useNutritionStore((state) => state.createNutritionPlan);
   const updateNutritionPlan = useNutritionStore((state) => state.updateNutritionPlan);
 
   const selectedClient = useClientsStore((state) => state.selectedClient);
   const clients = useClientsStore((state) => state.clients);
-  const activeClient = selectedClient || clients?.[0];
+  const fetchClients = useClientsStore((state) => state.fetchClients);
+
+  const [pickedClientId, setPickedClientId] = useState(null);
+  const [clientAnchor, setClientAnchor] = useState(null);
+  const activeClient = clients.find((c) => c._id === pickedClientId) || selectedClient || clients?.[0];
+
+  // fetch clients on mount; initialize picker once list is available
+  useEffect(() => {
+    if (clients.length === 0) fetchClients({ status: 'active', limit: 100 });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (pickedClientId == null && clients.length > 0) {
+      setPickedClientId(selectedClient?._id || clients[0]?._id);
+    }
+  }, [clients.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // fetch on client change
   useEffect(() => {
@@ -207,19 +223,100 @@ const Nutrition = () => {
     { key: 'fats', label: t('coach.nutrition.fats'), sub: t('coach.nutrition.hormonal_support'), value: targets.fats, unit: 'g', ratio: `${fatsRatio}%`, color: '#f59e0b' },
   ];
 
-  // ── deploy plan ──
+  // ── print nutrition plan as PDF ──
+  const printNutritionPlanAsPdf = useCallback(() => {
+    const clientName = activeClient?.profile?.fullName || activeClient?.username || 'Client';
+    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    const mealsHtml = editableMeals.map((meal) => {
+      const foodItems = meal.sources
+        .filter((s) => s.label !== 'PROTEIN' && s.label !== 'CARBS' && s.label !== 'FAT')
+        .map((s) => `<li>${s.val}</li>`).join('');
+      const macros = meal.sources
+        .filter((s) => ['PROTEIN', 'CARBS', 'FAT'].includes(s.label))
+        .map((s) => `<span class="macro">${s.label}: ${s.val}</span>`).join('');
+
+      return `
+        <div class="meal">
+          <div class="meal-header">
+            <span class="meal-name">${meal.name}</span>
+            <span class="meal-time">${meal.time || ''}</span>
+            <span class="meal-tag">${meal.tag || ''}</span>
+          </div>
+          ${foodItems ? `<ul class="foods">${foodItems}</ul>` : ''}
+          ${macros ? `<div class="macros">${macros}</div>` : ''}
+        </div>`;
+    }).join('');
+
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Nutrition Plan — ${clientName}</title>
+    <style>
+      body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 40px; color: #111; background: #fff; }
+      .header { border-bottom: 3px solid #c6f135; padding-bottom: 20px; margin-bottom: 32px; }
+      .title { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; margin: 0 0 4px; }
+      .meta { font-size: 13px; color: #666; }
+      .targets { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+      .target { background: #f5f5f5; border-radius: 8px; padding: 10px 18px; font-size: 13px; }
+      .target strong { display: block; font-size: 18px; font-weight: 900; }
+      .meal { border: 1px solid #e5e5e5; border-radius: 10px; padding: 18px 22px; margin-bottom: 16px; }
+      .meal-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+      .meal-name { font-weight: 800; font-size: 15px; }
+      .meal-time { color: #888; font-size: 12px; }
+      .meal-tag { margin-left: auto; font-size: 11px; font-weight: 700; background: #f0ffd0; color: #4a7c00; border-radius: 4px; padding: 2px 8px; }
+      .foods { margin: 0 0 10px; padding-left: 20px; font-size: 13px; color: #333; }
+      .foods li { margin-bottom: 3px; }
+      .macros { display: flex; gap: 12px; flex-wrap: wrap; }
+      .macro { font-size: 12px; font-weight: 700; background: #f5f5f5; border-radius: 4px; padding: 3px 10px; }
+      @media print { body { padding: 24px; } }
+    </style></head><body>
+    <div class="header">
+      <p class="title">Nutrition Plan — ${clientName}</p>
+      <p class="meta">${activePlan?.title || 'Custom Plan'} · Generated ${date}</p>
+    </div>
+    <div class="targets">
+      <div class="target"><strong>${targets.calories}</strong> Calories</div>
+      <div class="target"><strong>${targets.protein}g</strong> Protein</div>
+      <div class="target"><strong>${targets.carbs}g</strong> Carbs</div>
+      <div class="target"><strong>${targets.fats}g</strong> Fats</div>
+      ${targets.water ? `<div class="target"><strong>${targets.water}L</strong> Water</div>` : ''}
+    </div>
+    ${mealsHtml}
+    </body></html>`;
+
+    const win = window.open('', '_blank', 'width=860,height=700');
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 400);
+  }, [activeClient, editableMeals, activePlan, targets]);
+
+  // ── deploy plan — create if none exists, update otherwise ──
   const handleDeployPlan = async () => {
-    if (!activePlan?._id) { toast.error('No active plan to deploy'); return; }
+    const payload = {
+      meals: mealsToApiShape(editableMeals),
+      targetCalories: targets.calories,
+      targetProtein: targets.protein,
+      targetCarbs: targets.carbs,
+      targetFats: targets.fats,
+      targetWater: targets.water,
+      status: 'active',
+    };
+
     try {
-      await updateNutritionPlan(activePlan._id, {
-        meals: mealsToApiShape(editableMeals),
-        targetCalories: targets.calories,
-        targetProtein: targets.protein,
-        targetCarbs: targets.carbs,
-        targetFats: targets.fats,
-        targetWater: targets.water,
-        status: 'active',
-      });
+      if (activePlan?._id) {
+        await updateNutritionPlan(activePlan._id, payload);
+      } else {
+        if (!activeClient?._id) { toast.error('No client selected'); return; }
+        const clientName = activeClient.profile?.fullName || activeClient.username || 'Client';
+        const now = new Date();
+        await createNutritionPlan({
+          customerId: activeClient._id,
+          title: `${clientName} — Nutrition Plan`,
+          description: '',
+          ...payload,
+          startDate: now.toISOString(),
+          endDate: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        });
+      }
       toast.success('Nutrition plan deployed successfully');
     } catch (err) {
       toast.error(err.message || 'Failed to deploy plan');
@@ -229,7 +326,7 @@ const Nutrition = () => {
   return (
     <Box>
       {/* ── Header ── */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Box>
           <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
             Coach Dashboard
@@ -241,20 +338,79 @@ const Nutrition = () => {
             {activePlan ? activePlan.title : t('coach.nutrition.defining_physiological_demand')}
           </Typography>
         </Box>
+
+        {/* ── Client Picker ── */}
+        <Box>
+          <Button
+            onClick={(e) => setClientAnchor(e.currentTarget)}
+            startIcon={
+              <Avatar
+                src={activeClient?.profile?.avatar}
+                sx={{ width: 28, height: 28, fontSize: '0.68rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: accent }}
+              >
+                {(activeClient?.profile?.fullName || activeClient?.username || '?').split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()}
+              </Avatar>
+            }
+            endIcon={<ArrowDropDown sx={{ fontSize: '1rem' }} />}
+            sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.8rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.primary', bgcolor: getLimeAlpha(isDark, 0.04), '&:hover': { borderColor: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.08) }, px: 1.5, gap: 1, textTransform: 'none' }}
+          >
+            {activeClient?.profile?.fullName || activeClient?.username || 'Select Client'}
+          </Button>
+          <Menu
+            anchorEl={clientAnchor}
+            open={Boolean(clientAnchor)}
+            onClose={() => setClientAnchor(null)}
+            PaperProps={{ sx: { ...getGlowStripe(isDark), mt: 1, minWidth: 240, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 2, backgroundImage: 'none', boxShadow: `0 8px 32px ${getLimeAlpha(isDark, 0.12)}` } }}
+            transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+          >
+            {clients.length === 0 ? (
+              <MenuItem disabled sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.disabled' }}>No active clients</MenuItem>
+            ) : (
+              clients.map((client) => {
+                const name = client.profile?.fullName || client.username || 'Unknown';
+                const initials = name.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase();
+                const isSelected = client._id === activeClient?._id;
+                return (
+                  <MenuItem
+                    key={client._id}
+                    onClick={() => { setPickedClientId(client._id); setClientAnchor(null); }}
+                    selected={isSelected}
+                    sx={{ gap: 1.5, py: 1.2, px: 2, '&.Mui-selected': { bgcolor: getLimeAlpha(isDark, 0.1) }, '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06) } }}
+                  >
+                    <Avatar src={client.profile?.avatar} sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: isSelected ? accent : 'text.secondary' }}>
+                      {initials}
+                    </Avatar>
+                    <Box>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.83rem', fontFamily: FONT, color: isSelected ? accent : 'text.primary' }}>{name}</Typography>
+                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>{client.email}</Typography>
+                    </Box>
+                    {isSelected && <CheckIcon sx={{ ml: 'auto', fontSize: '1rem', color: accent }} />}
+                  </MenuItem>
+                );
+              })
+            )}
+          </Menu>
+        </Box>
+
         <Box sx={{ display: 'flex', gap: 1.5 }}>
           <Button
             variant="outlined"
-            sx={{ fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) } }}
+            startIcon={<PrintIcon />}
+            disabled={editableMeals.length === 0}
+            onClick={printNutritionPlanAsPdf}
+            sx={{ fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
           >
-            {t('coach.nutrition.save_draft')}
+            PRINT PDF
           </Button>
           <Button
             variant="contained"
-            startIcon={<PublishIcon />}
+            startIcon={<SaveIcon />}
             onClick={handleDeployPlan}
-            sx={{ bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)', '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' } }}
+            disabled={!activeClient}
+            sx={{ bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)', '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' }, '&.Mui-disabled': { opacity: 0.6 } }}
           >
-            {t('coach.nutrition.deploy_plan')}
+            SAVE PLAN
           </Button>
         </Box>
       </Box>

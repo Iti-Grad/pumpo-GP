@@ -27,7 +27,8 @@ import QuickActions from '../../components/coach-dashboard/overview/QuickActions
 import DashboardSection from '../../components/coach-dashboard/DashboardSection';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
-import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import SectionLabel from '../../components/ui/SectionLabel';
 import {
   useDashboardSummary,
   useRecentActivity,
@@ -38,26 +39,6 @@ import {
 } from '../../store/coach/overview/overviewSelectors';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
-const SectionLabel = ({ children, sx = {} }) => (
-  <Typography
-    variant="caption"
-    sx={{
-      fontWeight: 800,
-      color: 'text.disabled',
-      letterSpacing: 2.5,
-      fontSize: '0.62rem',
-      fontFamily: FONT,
-      textTransform: 'uppercase',
-      display: 'block',
-      mb: 1.5,
-      ...sx,
-    }}
-  >
-    {children}
-  </Typography>
-);
 
 const Overview = () => {
   const theme = useTheme();
@@ -114,14 +95,15 @@ const Overview = () => {
     payment:   '#3b82f6',
   };
   const activities = (recentActivity || []).map((a) => ({
-    name:   a.userName || '—',
-    action: a.content  || '',
-    time:   a.timestamp
+    clientId: a.clientId || null,
+    name:     a.userName || '—',
+    action:   a.content  || '',
+    time:     a.timestamp
       ? new Date(a.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
       : '—',
-    color:  TYPE_COLOR[a.type] || 'text.secondary',
-    detail: a.type ? a.type.charAt(0).toUpperCase() + a.type.slice(1) : '',
-    type:   a.type || '',
+    color:    TYPE_COLOR[a.type] || 'text.secondary',
+    detail:   a.type ? a.type.charAt(0).toUpperCase() + a.type.slice(1) : '',
+    type:     a.type || '',
   }));
 
   const actions = [
@@ -236,7 +218,7 @@ const Overview = () => {
               '&:hover': { borderColor: getLimeAlpha(isDark, 0.25) },
             }}
           >
-            <SectionLabel>Your Athletes</SectionLabel>
+            <SectionLabel>{t('coach.overview.top_performers')}</SectionLabel>
             {topAthletes.length === 0 && (
               <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1 }}>
                 No clients yet
@@ -279,56 +261,7 @@ const Overview = () => {
             <QuickActions actions={actions} />
           </Box>
 
-          <SectionLabel sx={{ textAlign: isRTL ? 'right' : 'left' }}>
-            {t('coach.clients.insight') || 'Insight'}
-          </SectionLabel>
-          <Card
-            sx={{
-              bgcolor: isDark ? getLimeAlpha(isDark, 0.03) : '#0f172a',
-              color: 'white',
-              borderRadius: 3,
-              border: `1px solid ${getLimeAlpha(isDark, 0.15)}`,
-              boxShadow: 'none',
-              transition: 'border-color 0.3s, box-shadow 0.3s',
-              '&:hover': { borderColor: getLimeAlpha(isDark, 0.35), boxShadow: `0 0 24px ${getLimeAlpha(isDark, 0.07)}` },
-            }}
-          >
-            <CardContent sx={{ p: 2.5 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                <Box sx={{ p: 0.7, bgcolor: getAccentColor(isDark), borderRadius: 1.5, display: 'flex' }}>
-                  <BoltIcon sx={{ color: isDark ? '#0A0A0A' : 'white', fontSize: 16 }} />
-                </Box>
-                <Typography
-                  variant="subtitle2"
-                  sx={{ fontWeight: 800, letterSpacing: 1.5, fontSize: '0.65rem', fontFamily: FONT, textTransform: 'uppercase', color: getAccentColor(isDark) }}
-                >
-                  {t('coach.overview.priority_target')}
-                </Typography>
-              </Box>
-
-              <Typography variant="body2" sx={{ opacity: 0.75, lineHeight: 1.7, fontSize: '0.82rem' }}>
-                {t('coach.overview.priority_description')}
-              </Typography>
-
-              <Button
-                size="small"
-                endIcon={isRTL ? <ChevronLeft sx={{ fontSize: 14 }} /> : <ChevronRight sx={{ fontSize: 14 }} />}
-                sx={{
-                  mt: 2,
-                  color: isDark ? getAccentColor(isDark) : 'white',
-                  fontWeight: 800,
-                  fontSize: '0.65rem',
-                  letterSpacing: 1.5,
-                  fontFamily: FONT,
-                  textTransform: 'uppercase',
-                  p: 0,
-                  '&:hover': { bgcolor: 'transparent', opacity: 0.8 },
-                }}
-              >
-                View Profile
-              </Button>
-            </CardContent>
-          </Card>
+          
         </Box>
       </Box>
     </Box>

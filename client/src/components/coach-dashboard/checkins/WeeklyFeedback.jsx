@@ -1,14 +1,8 @@
 import { Box, Typography, Chip, LinearProgress, Skeleton } from '@mui/material';
-import { getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
+import {FONT, getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
+import SectionLabel from '../../ui/SectionLabel';
 import { useLanguage } from '../../../context/LanguageContext';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
-const SectionLabel = ({ children, sx = {} }) => (
-  <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1.5, ...sx }}>
-    {children}
-  </Typography>
-);
 
 /**
  * Props:

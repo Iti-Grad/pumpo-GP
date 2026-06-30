@@ -2,120 +2,20 @@ import { useState } from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Avatar, Box, Typography, Chip, IconButton, useTheme,
-  Dialog, DialogTitle, DialogContent, DialogActions, Button,
-  Select, MenuItem, TextField, Tooltip, Drawer,
+  Dialog, DialogTitle, DialogContent, DialogActions, Button, Tooltip,
 } from '@mui/material';
 import {
   Visibility as ViewIcon,
-  Edit as EditIcon,
   Delete as DeleteIcon,
-  Check as CheckIcon,
-  Close as CloseIcon,
   ChevronLeft,
   ChevronRight,
-  CalendarToday as CalendarIcon,
-  ArrowForward as ArrowForwardIcon,
 } from '@mui/icons-material';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
-import { getAccentColor, getLimeAlpha } from '../../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, FONT } from '../../../theme/glowStripe';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 const ROWS_PER_PAGE = 5;
 
-// ── Inline editable cell ──
-const EditableCell = ({ value, type = 'text', options = [], onSave, isDark, accent, children }) => {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(value);
-
-  const handleSave = () => {
-    onSave(draft);
-    setEditing(false);
-  };
-
-  const handleCancel = () => {
-    setDraft(value);
-    setEditing(false);
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') handleSave();
-    if (e.key === 'Escape') handleCancel();
-  };
-
-  if (editing) {
-    return (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-        {type === 'select' ? (
-          <Select
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            size="small"
-            autoFocus
-            sx={{
-              fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem',
-              height: 28, minWidth: 100,
-              '& .MuiOutlinedInput-notchedOutline': { borderColor: accent },
-            }}
-          >
-            {options.map((opt) => (
-              <MenuItem key={opt.value} value={opt.value} sx={{ fontFamily: FONT, fontSize: '0.78rem', fontWeight: 700 }}>
-                {opt.label}
-              </MenuItem>
-            ))}
-          </Select>
-        ) : (
-          <TextField
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={handleKeyDown}
-            autoFocus
-            size="small"
-            sx={{
-              width: 120,
-              '& .MuiOutlinedInput-root': {
-                fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', height: 28,
-                '& fieldset': { borderColor: accent },
-                '&.Mui-focused fieldset': { borderColor: accent },
-              },
-              '& input': { p: '4px 8px' },
-            }}
-          />
-        )}
-        <Tooltip title="Save">
-          <IconButton size="small" onClick={handleSave} sx={{ color: accent, p: 0.3 }}>
-            <CheckIcon sx={{ fontSize: 13 }} />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title="Cancel">
-          <IconButton size="small" onClick={handleCancel} sx={{ color: 'text.disabled', p: 0.3 }}>
-            <CloseIcon sx={{ fontSize: 13 }} />
-          </IconButton>
-        </Tooltip>
-      </Box>
-    );
-  }
-
-  return (
-    <Tooltip title="Click to edit">
-      <Box
-        onClick={() => setEditing(true)}
-        sx={{
-          display: 'inline-flex', alignItems: 'center', gap: 0.5,
-          cursor: 'pointer', borderRadius: 1, px: 0.5, mx: -0.5,
-          transition: 'background 0.15s',
-          '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06) },
-          '&:hover .edit-pencil': { opacity: 1 },
-        }}
-      >
-        {children ?? value}
-        <EditIcon className="edit-pencil" sx={{ fontSize: 10, color: accent, opacity: 0, transition: 'opacity 0.15s' }} />
-      </Box>
-    </Tooltip>
-  );
-};
-
-// ── Delete confirmation dialog ──
 const DeleteDialog = ({ open, clientName, onConfirm, onCancel, isDark }) => (
   <Dialog
     open={open}
@@ -163,129 +63,6 @@ const DeleteDialog = ({ open, clientName, onConfirm, onCancel, isDark }) => (
   </Dialog>
 );
 
-// ── Client side panel ──
-const ClientPanel = ({ client, open, onClose, isDark, accent, onViewProfile, onViewCheckIns }) => (
-  <Drawer
-    anchor="right"
-    open={open}
-    onClose={onClose}
-    PaperProps={{
-      sx: {
-        width: 300,
-        bgcolor: 'background.paper',
-        border: '1px solid',
-        borderColor: 'divider',
-        p: 3,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2.5,
-      },
-    }}
-  >
-    {/* Header */}
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2, fontSize: '0.62rem', fontFamily: FONT }}>
-        CLIENT OVERVIEW
-      </Typography>
-      <IconButton size="small" onClick={onClose} sx={{ color: 'text.disabled' }}>
-        <CloseIcon sx={{ fontSize: 16 }} />
-      </IconButton>
-    </Box>
-
-    {/* Avatar + name */}
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-      <Avatar
-        sx={{
-          width: 56, height: 56,
-          bgcolor: getLimeAlpha(isDark, 0.12), color: accent,
-          fontSize: '1.2rem', fontWeight: 900, fontFamily: FONT,
-          border: `2px solid ${getLimeAlpha(isDark, 0.25)}`,
-          boxShadow: `0 0 16px ${getLimeAlpha(isDark, 0.15)}`,
-        }}
-      >
-        {(client?.profile?.fullName || client?.username || '?')
-          .split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
-      </Avatar>
-      <Box>
-        <Typography variant="subtitle1" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.5, lineHeight: 1.2 }}>
-          {client?.profile?.fullName || client?.username || '—'}
-        </Typography>
-        <Typography variant="caption" sx={{ color: accent, fontSize: '0.6rem', fontWeight: 700, letterSpacing: 1.5, fontFamily: FONT }}>
-          {client?.email || ''}
-        </Typography>
-      </Box>
-    </Box>
-
-    {/* Status chip */}
-    <Chip
-      label={!client?.isRestricted ? 'ACTIVE' : 'INACTIVE'}
-      size="small"
-      sx={{
-        alignSelf: 'flex-start',
-        fontSize: '0.6rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 1,
-        borderRadius: 1, height: 20,
-        bgcolor: !client?.isRestricted ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
-        color: !client?.isRestricted ? accent : 'text.disabled',
-      }}
-    />
-
-    {/* Info rows */}
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-      {client?.email && (
-        <Box>
-          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.58rem', fontWeight: 800, letterSpacing: 1.5, fontFamily: FONT, display: 'block', mb: 0.3 }}>
-            EMAIL
-          </Typography>
-          <Typography variant="caption" sx={{ fontFamily: FONT, fontSize: '0.72rem', fontWeight: 600 }}>
-            {client.email}
-          </Typography>
-        </Box>
-      )}
-      <Box>
-        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.58rem', fontWeight: 800, letterSpacing: 1.5, fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.3 }}>
-          <CalendarIcon sx={{ fontSize: 11 }} /> LAST CHECK-IN
-        </Typography>
-        <Typography variant="caption" sx={{ fontFamily: FONT, fontSize: '0.72rem', fontWeight: 600 }}>
-          {client?.lastLogDate ? new Date(client.lastLogDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
-        </Typography>
-      </Box>
-    </Box>
-
-    {/* Divider */}
-    <Box sx={{ borderTop: '1px solid', borderColor: 'divider' }} />
-
-    {/* Actions */}
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 'auto' }}>
-      <Button
-        fullWidth
-        variant="outlined"
-        onClick={onViewCheckIns}
-        sx={{
-          fontFamily: FONT, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.68rem',
-          borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary',
-          '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) },
-        }}
-      >
-        VIEW CHECK-INS
-      </Button>
-      <Button
-        fullWidth
-        variant="contained"
-        endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />}
-        onClick={onViewProfile}
-        sx={{
-          bgcolor: accent, color: isDark ? '#0A0A0A' : 'white',
-          fontFamily: FONT, fontWeight: 900, letterSpacing: 1.5, fontSize: '0.68rem',
-          borderRadius: 1.5, boxShadow: `0 8px 20px ${getLimeAlpha(isDark, 0.25)}`,
-          '&:hover': { bgcolor: accent, boxShadow: `0 8px 28px ${getLimeAlpha(isDark, 0.4)}` },
-        }}
-      >
-        VIEW FULL PROFILE
-      </Button>
-    </Box>
-  </Drawer>
-);
-
 const ClientTable = ({
   clients,
   page,
@@ -293,7 +70,6 @@ const ClientTable = ({
   onPageChange,
   useBackendPagination = false,
   onDeleteClient,
-  onUpdateClient,
 }) => {
   const theme = useTheme();
   const { t, isRTL } = useLanguage();
@@ -301,10 +77,8 @@ const ClientTable = ({
   const isDark = theme.palette.mode === 'dark';
   const accent = getAccentColor(isDark);
 
-  // ── local state ──
   const [localPage, setLocalPage] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const [panelClient, setPanelClient] = useState(null);
 
   const isBackend = useBackendPagination;
 
@@ -331,22 +105,17 @@ const ClientTable = ({
     setDeleteTarget(null);
   };
 
-  const handleUpdate = (clientId, field, value) => {
-    if (onUpdateClient) {
-      onUpdateClient(clientId, { [field]: value });
-    }
-    // TODO: call backend endpoint when ready — zomilek mesh hatag da dlwaqty
-  };
-
   const iconBtnSx = {
     border: '1px solid rgba(255,255,255,0.07)',
     borderRadius: 1.5, color: 'text.disabled', transition: 'all 0.2s',
   };
 
+  const goToProfile = (id) => navigate(`/coach/dashboard/clients/${id}`);
+
   return (
     <>
       <TableContainer>
-        <Table sx={{ minWidth: 650 }}>
+        <Table sx={{ minWidth: 580 }}>
           <TableHead>
             <TableRow sx={{
               '& th': {
@@ -357,15 +126,14 @@ const ClientTable = ({
             }}>
               <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('coach.clients.client_name')}</TableCell>
               <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('coach.clients.status')}</TableCell>
-              <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('coach.clients.last_checkin')}</TableCell>
-              <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>Goals</TableCell>
+              <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>Joined</TableCell>
               <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('coach.clients.actions')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {displayedClients.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} sx={{ textAlign: 'center', py: 6, border: 0 }}>
+                <TableCell colSpan={4} sx={{ textAlign: 'center', py: 6, border: 0 }}>
                   <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, fontSize: '0.7rem' }}>
                     NO CLIENTS FOUND
                   </Typography>
@@ -375,7 +143,7 @@ const ClientTable = ({
               displayedClients.map((row, index) => (
                 <TableRow
                   key={row._id || index}
-                  onClick={() => setPanelClient(row)}
+                  onClick={() => goToProfile(row._id)}
                   sx={{
                     '&:last-child td': { border: 0 },
                     '&:hover': { bgcolor: getLimeAlpha(isDark, 0.03) },
@@ -407,8 +175,7 @@ const ClientTable = ({
                     </Box>
                   </TableCell>
 
-                  {/* Status — editable */}
-                  {/* Status — derived from isRestricted */}
+                  {/* Status */}
                   <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>
                     <Chip
                       label={!row.isRestricted ? t('coach.clients.status_active') : t('coach.clients.status_inactive')}
@@ -422,53 +189,28 @@ const ClientTable = ({
                     />
                   </TableCell>
 
-                  {/* Last Check-in */}
+                  {/* Joined At */}
                   <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>
-                    <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', fontFamily: FONT }}>
-                      {row.lastLogDate
-                        ? new Date(row.lastLogDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                    <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', fontFamily: FONT, color: 'text.secondary' }}>
+                      {row.createdAt
+                        ? new Date(row.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
                         : '—'}
-                    </Typography>
-                  </TableCell>
-
-                  {/* Goals — from profile */}
-                  <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        fontWeight: 800, fontFamily: FONT, fontSize: '0.6rem', letterSpacing: 1,
-                        bgcolor: getLimeAlpha(isDark, 0.06), color: accent,
-                        px: 1, py: 0.4, borderRadius: 1, display: 'inline-block',
-                      }}
-                    >
-                      {(row.profile?.fitnessGoal || row.profile?.goals || 'N/A').toUpperCase()}
                     </Typography>
                   </TableCell>
 
                   {/* Actions */}
                   <TableCell align={isRTL ? 'right' : 'left'} onClick={(e) => e.stopPropagation()}>
                     <Box sx={{ display: 'flex', gap: 0.5 }}>
-                      {/* Eye icon — check-ins */}
-                      <Tooltip title="Check-ins">
+                      <Tooltip title="View profile">
                         <IconButton
                           size="small"
-                          onClick={() => navigate(`/coach/dashboard/check-ins/${row._id}`)}
-                          sx={{ ...iconBtnSx, '&:hover': { borderColor: '#3b82f6', color: '#3b82f6', bgcolor: 'rgba(59,130,246,0.06)' } }}
+                          onClick={() => goToProfile(row._id)}
+                          sx={{ ...iconBtnSx, '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) } }}
                         >
                           <ViewIcon sx={{ fontSize: 14 }} />
                         </IconButton>
                       </Tooltip>
-                      {/* Edit icon */}
-                      <Tooltip title="Edit">
-                        <IconButton
-                          size="small"
-                          sx={{ ...iconBtnSx, '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) } }}
-                        >
-                          <EditIcon sx={{ fontSize: 14 }} />
-                        </IconButton>
-                      </Tooltip>
-                      {/* Delete */}
-                      <Tooltip title="Remove Client">
+                      <Tooltip title="Remove client">
                         <IconButton
                           size="small"
                           onClick={() => setDeleteTarget(row)}
@@ -486,7 +228,7 @@ const ClientTable = ({
         </Table>
       </TableContainer>
 
-      {/* ── Pagination ── */}
+      {/* Pagination */}
       {totalPagesCount > 1 && (
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2, py: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
           <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 1 }}>
@@ -505,32 +247,12 @@ const ClientTable = ({
         </Box>
       )}
 
-      {/* ── Delete Confirmation Dialog ── */}
       <DeleteDialog
         open={Boolean(deleteTarget)}
         clientName={deleteTarget?.profile?.fullName || deleteTarget?.username || ''}
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeleteTarget(null)}
         isDark={isDark}
-      />
-
-      {/* ── Client Side Panel ── */}
-      <ClientPanel
-        open={Boolean(panelClient)}
-        client={panelClient}
-        onClose={() => setPanelClient(null)}
-        isDark={isDark}
-        accent={accent}
-        onViewCheckIns={() => {
-          const id = panelClient?._id;
-          setPanelClient(null);
-          navigate(`/coach/dashboard/check-ins/${id}`);
-        }}
-        onViewProfile={() => {
-          const id = panelClient?._id || panelClient?.id;
-          setPanelClient(null);
-          navigate(`/coach/dashboard/clients/${id}`);
-        }}
       />
     </>
   );

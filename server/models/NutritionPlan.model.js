@@ -4,6 +4,7 @@ import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
 const planMealSchema = new Schema({
     mealName: { type: String, required: true },
+    time: { type: String },
     foods: [{ type: String, required: true }],
     calories: Number,
     protein: Number,

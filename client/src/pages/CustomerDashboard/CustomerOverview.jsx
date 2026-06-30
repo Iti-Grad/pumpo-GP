@@ -13,6 +13,7 @@ import {
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+import SectionLabel from '../../components/ui/SectionLabel';
 import {
   useProfile,
   useWorkoutLogs,
@@ -155,22 +156,6 @@ const MacroBar = ({ label, current, goal, color, isDark }) => (
   </Box>
 );
 
-// Section label
-const SectionLabel = ({ children }) => (
-  <Typography
-    sx={{
-      fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
-      fontWeight: 800,
-      fontSize: '0.65rem',
-      letterSpacing: 2.5,
-      textTransform: 'uppercase',
-      color: 'text.disabled',
-      mb: 2,
-    }}
-  >
-    {children}
-  </Typography>
-);
 
 const CustomerOverview = () => {
   const { mode } = useThemeMode();

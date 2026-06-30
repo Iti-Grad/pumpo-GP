@@ -12,7 +12,9 @@ import {
     unlinkCustomer,
     getCoachPayments,
     getCoachLogs,
-    updateLogStatus
+    updateLogStatus,
+    getCoachProfile,
+    updateCoachProfile,
 } from "../../controllers/coach.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
@@ -26,6 +28,8 @@ const router = express.Router();
 router.use(verifyJWT);
 router.use(authorizeRoles("Coach"));
 
+router.get("/profile", getCoachProfile);
+router.patch("/profile", updateCoachProfile);
 router.get("/my-customers", getMyCustomers);
 router.get("/dashboard-summary", getDashboardSummary);
 router.get("/recent-activity", getRecentActivity);

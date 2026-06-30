@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Box, Skeleton, TablePagination, Typography } from '@mui/material';
 import { useTheme } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
@@ -15,10 +16,11 @@ const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 export default function Logs() {
   const theme = useTheme();
   const { t, isRTL } = useLanguage();
+  const { state: navState } = useLocation();
   const isDark = theme.palette.mode === 'dark';
   const accent = getAccentColor(isDark);
 
-  const [tab, setTab]             = useState('workout');
+  const [tab, setTab]             = useState(navState?.tab || 'workout');
   const [selectedClient, setSelected] = useState(null);
   const [search, setSearch]       = useState('');
   const [statusFilter, setStatus] = useState('all');
@@ -34,7 +36,13 @@ export default function Logs() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (clients.length > 0 && !selectedClient) setSelected(clients[0]);
+    if (clients.length === 0) return;
+    if (navState?.clientId) {
+      const match = clients.find((c) => c._id === navState.clientId);
+      setSelected(match || clients[0]);
+    } else if (!selectedClient) {
+      setSelected(clients[0]);
+    }
   }, [clients]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

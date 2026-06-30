@@ -6,8 +6,10 @@ class NutritionService {
         return await NutritionLog.create(data);
     }
 
-    static async getNutritionLogs(filter = {}) {
-        return await NutritionLog.find(filter).sort("-date").lean();
+    static async getNutritionLogs(filter = {}, options = {}) {
+        const page = parseInt(options.page) || 1;
+        const limit = parseInt(options.limit) || 10;
+        return await NutritionLog.paginate(filter, { page, limit, sort: { date: -1 }, lean: true });
     }
 
     static async getNutritionLogById(id) {

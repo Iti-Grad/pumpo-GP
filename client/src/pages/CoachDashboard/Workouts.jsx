@@ -1,9 +1,9 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { Box, Typography, Button, CircularProgress, Menu, MenuItem, Avatar, useTheme, Chip } from '@mui/material';
-import { Save as SaveIcon, Send as SendIcon, ArrowDropDown, CheckCircle as CheckIcon } from '@mui/icons-material';
+import { Save as SaveIcon, Print as PrintIcon, ArrowDropDown, CheckCircle as CheckIcon } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import {
-  DndContext, DragOverlay, PointerSensor, useSensor, useSensors, closestCenter,
+  DndContext, DragOverlay, PointerSensor, useSensor, useSensors, pointerWithin, rectIntersection,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { useLanguage } from '../../context/LanguageContext';
@@ -15,6 +15,12 @@ import ExerciseLibrary from '../../components/coach-dashboard/workouts/ExerciseL
 import WorkoutPlanner from '../../components/coach-dashboard/workouts/WorkoutPlanner';
 import AddExerciseModal from '../../components/coach-dashboard/workouts/AddExerciseModal';
 import EditExerciseModal from '../../components/coach-dashboard/workouts/EditExerciseModal';
+
+// Prefer pointer-within (good for large drop zones), fall back to rect intersection
+const dndCollision = (args) => {
+  const within = pointerWithin(args);
+  return within.length > 0 ? within : rectIntersection(args);
+};
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -44,25 +50,43 @@ const INITIAL_EXERCISES = [
 
 // ── Data helpers ──────────────────────────────────────────────────────────────
 
-// Converts workout PLANS from the store into planner session shape
-const buildSessionsFromPlans = (plans) =>
-  plans.map((plan, i) => ({
-    id: plan._id,
-    day: DAYS_OF_WEEK[i % 7],
-    tag: plan.title || 'Assigned Plan',
-    workouts: (plan.exercises || []).map((ex, idx) => ({
-      uid: `${plan._id}-${idx}`,
-      _id: plan._id,
-      name: ex.exerciseName,
-      technique: ex.notes || '',
-      stats: [
-        { label: 'Sets', val: String(ex.sets || '—') },
-        { label: 'Reps', val: String(ex.reps || '—') },
-        { label: 'Weight', val: ex.targetWeight ? `${ex.targetWeight}kg` : '—' },
-        { label: 'RPE', val: '—' },
-      ],
-    })),
-  }));
+// Converts workout PLANS from the store into planner session shape,
+// grouping exercises by their stored `day` field so days survive save/reload.
+const buildSessionsFromPlans = (plans) => {
+  const byDay = {};
+
+  plans.forEach((plan) => {
+    (plan.exercises || []).forEach((ex, idx) => {
+      const day = ex.day || 'Monday';
+      if (!byDay[day]) byDay[day] = { planId: plan._id, title: plan.title, exercises: [] };
+      byDay[day].exercises.push({ ex, idx });
+    });
+  });
+
+  return Object.entries(byDay)
+    .sort(([a], [b]) => {
+      const order = DAYS_OF_WEEK.indexOf(a) === -1 ? 99 : DAYS_OF_WEEK.indexOf(a);
+      const orderB = DAYS_OF_WEEK.indexOf(b) === -1 ? 99 : DAYS_OF_WEEK.indexOf(b);
+      return order - orderB;
+    })
+    .map(([day, { planId, title, exercises }]) => ({
+      id: `${planId}-${day}`,
+      day,
+      tag: title || 'Assigned Plan',
+      workouts: exercises.map(({ ex, idx }) => ({
+        uid: `${planId}-${idx}`,
+        _id: planId,
+        name: ex.exerciseName,
+        technique: ex.notes || '',
+        stats: [
+          { label: 'Sets', val: String(ex.sets || '—') },
+          { label: 'Reps', val: String(ex.reps || '—') },
+          { label: 'Weight', val: ex.targetWeight ? `${ex.targetWeight}kg` : '—' },
+          { label: 'RPE', val: '—' },
+        ],
+      })),
+    }));
+};
 
 // Fallback: converts workout LOGS when no plans exist
 const buildSessionsFromLogs = (logs) =>
@@ -90,6 +114,12 @@ const parseStatVal = (stats, label) => {
   return isNaN(num) ? undefined : num;
 };
 
+// Returns the raw string value for fields that support non-numeric input (e.g. "8-12", "AMRAP")
+const parseStatStr = (stats, label) => {
+  const found = stats?.find((s) => s.label === label);
+  return found?.val && found.val !== '—' ? String(found.val) : undefined;
+};
+
 // ── Main Component ────────────────────────────────────────────────────────────
 
 const Workouts = () => {
@@ -112,12 +142,21 @@ const Workouts = () => {
   const selectedClient = useClientsStore((state) => state.selectedClient);
   const clients = useClientsStore((state) => state.clients);
   const fetchClients = useClientsStore((state) => state.fetchClients);
-  const activeClient = selectedClient || clients?.[0];
 
-  // fetch active clients on mount (for Send To menu)
+  const [pickedClientId, setPickedClientId] = useState(null);
+  const [clientAnchor, setClientAnchor] = useState(null);
+  const activeClient = clients.find((c) => c._id === pickedClientId) || selectedClient || clients?.[0];
+
+  // fetch clients on mount; initialize picker once list is available
   useEffect(() => {
     if (clients.length === 0) fetchClients({ status: 'active', limit: 100 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (pickedClientId == null && clients.length > 0) {
+      setPickedClientId(selectedClient?._id || clients[0]?._id);
+    }
+  }, [clients.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // fetch plans + logs when client changes; reset edit state
   useEffect(() => {
@@ -143,8 +182,7 @@ const Workouts = () => {
     setSessions(baseSessions);
   }
 
-  // ── send-to menu state ──
-  const [sendMenuAnchor, setSendMenuAnchor] = useState(null);
+  // ── save state ──
   const [isSending, setIsSending] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
 
@@ -179,26 +217,35 @@ const Workouts = () => {
     const activeData = active.data.current;
     const overId = String(over.id);
 
-    if (activeData?.type === 'library-exercise' && overId.startsWith('drop-')) {
-      const sessionId = overId.replace('drop-', '');
-      const exercise = activeData.exercise;
-      setSessions((prev) =>
-        prev.map((session) => {
-          if (session.id !== sessionId) return session;
-          return {
-            ...session,
-            workouts: [...session.workouts, {
-              uid: `${exercise.id}-${Date.now()}`,
-              name: exercise.name, technique: '',
-              stats: [
-                { label: 'Sets', val: '—' }, { label: 'Reps', val: '—' },
-                { label: 'Weight', val: '—' }, { label: 'RPE', val: '—' },
-              ],
-            }],
-          };
-        })
-      );
-      setIsDirty(true);
+    if (activeData?.type === 'library-exercise') {
+      // Resolve target session: dropped on the zone itself OR on an existing exercise inside it
+      let targetSessionId = null;
+      if (overId.startsWith('drop-')) {
+        targetSessionId = overId.replace('drop-', '');
+      } else if (over?.data?.current?.type === 'planner-exercise') {
+        targetSessionId = over.data.current.sessionId;
+      }
+
+      if (targetSessionId) {
+        const exercise = activeData.exercise;
+        setSessions((prev) =>
+          prev.map((session) => {
+            if (session.id !== targetSessionId) return session;
+            return {
+              ...session,
+              workouts: [...session.workouts, {
+                uid: `${exercise.id}-${Date.now()}`,
+                name: exercise.name, technique: '',
+                stats: [
+                  { label: 'Sets', val: '—' }, { label: 'Reps', val: '—' },
+                  { label: 'Weight', val: '—' }, { label: 'RPE', val: '—' },
+                ],
+              }],
+            };
+          })
+        );
+        setIsDirty(true);
+      }
       return;
     }
 
@@ -346,7 +393,6 @@ const Workouts = () => {
 
   // ── send plan to a specific client ──
   const handleSendToClient = useCallback(async (targetClient) => {
-    setSendMenuAnchor(null);
     if (sessions.length === 0) {
       toast.error('No sessions to send');
       return;
@@ -357,8 +403,9 @@ const Workouts = () => {
       const exercises = sessions.flatMap((session) =>
         session.workouts.map((w) => ({
           exerciseName: w.name,
+          day: session.day,
           sets: parseStatVal(w.stats, 'Sets') || undefined,
-          reps: parseStatVal(w.stats, 'Reps') || undefined,
+          reps: parseStatStr(w.stats, 'Reps'),
           targetWeight: parseStatVal(w.stats, 'Weight') || undefined,
           notes: w.technique || undefined,
         }))
@@ -392,10 +439,10 @@ const Workouts = () => {
   }, [sessions, workoutPlans, createWorkoutPlan, updateWorkoutPlan, printPlanAsPdf]);
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+    <DndContext sensors={sensors} collisionDetection={dndCollision} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
       <Box>
         {/* ── Header ── */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
           <Box>
             <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
               Coach Dashboard
@@ -407,46 +454,29 @@ const Workouts = () => {
               {t('coach.workouts.macro_cycle')}
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1.5 }}>
-            <Button
-              variant="outlined"
-              startIcon={<SaveIcon />}
-              disabled={sessions.length === 0}
-              onClick={() => {
-                const clientName = activeClient?.profile?.fullName || activeClient?.username || 'Client';
-                printPlanAsPdf(sessions, clientName);
-              }}
-              sx={{ fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
-            >
-              {t('coach.workouts.save_template')}
-            </Button>
 
-            {/* ── Send To button + client dropdown ── */}
+          {/* ── Client Picker ── */}
+          <Box>
             <Button
-              variant="contained"
-              onClick={(e) => setSendMenuAnchor(e.currentTarget)}
-              disabled={isSending || sessions.length === 0}
-              startIcon={isSending ? <CircularProgress size={14} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <SendIcon />}
-              endIcon={<ArrowDropDown />}
-              sx={{ bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)', '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' }, '&.Mui-disabled': { opacity: 0.6 } }}
+              onClick={(e) => setClientAnchor(e.currentTarget)}
+              startIcon={
+                <Avatar
+                  src={activeClient?.profile?.avatar}
+                  sx={{ width: 28, height: 28, fontSize: '0.68rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: accent }}
+                >
+                  {(activeClient?.profile?.fullName || activeClient?.username || '?').split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()}
+                </Avatar>
+              }
+              endIcon={<ArrowDropDown sx={{ fontSize: '1rem' }} />}
+              sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.8rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.primary', bgcolor: getLimeAlpha(isDark, 0.04), '&:hover': { borderColor: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.08) }, px: 1.5, gap: 1, textTransform: 'none' }}
             >
-              {isSending ? 'SENDING…' : 'SEND TO'}
+              {activeClient?.profile?.fullName || activeClient?.username || 'Select Client'}
             </Button>
-
             <Menu
-              anchorEl={sendMenuAnchor}
-              open={Boolean(sendMenuAnchor)}
-              onClose={() => setSendMenuAnchor(null)}
-              PaperProps={{
-                sx: {
-                  ...getGlowStripe(isDark),
-                  mt: 1, minWidth: 240,
-                  bgcolor: 'background.paper',
-                  border: '1px solid', borderColor: 'divider',
-                  borderRadius: 2, backgroundImage: 'none',
-                  boxShadow: `0 8px 32px ${getLimeAlpha(isDark, 0.12)}`,
-                },
-              }}
+              anchorEl={clientAnchor}
+              open={Boolean(clientAnchor)}
+              onClose={() => setClientAnchor(null)}
+              PaperProps={{ sx: { ...getGlowStripe(isDark), mt: 1, minWidth: 240, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 2, backgroundImage: 'none', boxShadow: `0 8px 32px ${getLimeAlpha(isDark, 0.12)}` } }}
               transformOrigin={{ horizontal: 'right', vertical: 'top' }}
               anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
             >
@@ -456,42 +486,52 @@ const Workouts = () => {
                 clients.map((client) => {
                   const name = client.profile?.fullName || client.username || 'Unknown';
                   const initials = name.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase();
-                  const hasPlan = workoutPlans.some((p) => p.customerId === client._id || p.customerId?._id === client._id);
-                  const upToDate = hasPlan && !isDirty;
+                  const isSelected = client._id === activeClient?._id;
                   return (
                     <MenuItem
                       key={client._id}
-                      onClick={() => !upToDate && handleSendToClient(client)}
-                      disabled={upToDate}
-                      sx={{ gap: 1.5, py: 1.2, px: 2, '&:hover': { bgcolor: upToDate ? 'transparent' : getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 1 } }}
+                      onClick={() => { setPickedClientId(client._id); setClientAnchor(null); }}
+                      selected={isSelected}
+                      sx={{ gap: 1.5, py: 1.2, px: 2, '&.Mui-selected': { bgcolor: getLimeAlpha(isDark, 0.1) }, '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06) } }}
                     >
-                      <Avatar
-                        src={client.profile?.avatar}
-                        sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: upToDate ? 'text.disabled' : accent, border: `1px solid ${getLimeAlpha(isDark, 0.2)}` }}
-                      >
+                      <Avatar src={client.profile?.avatar} sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: isSelected ? accent : 'text.secondary' }}>
                         {initials}
                       </Avatar>
-                      <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography variant="body2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.82rem', lineHeight: 1.2, color: upToDate ? 'text.disabled' : 'text.primary' }}>
-                          {name}
-                        </Typography>
-                        <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.62rem' }}>
-                          {client.email || client.profile?.email || ''}
-                        </Typography>
+                      <Box>
+                        <Typography sx={{ fontWeight: 700, fontSize: '0.83rem', fontFamily: FONT, color: isSelected ? accent : 'text.primary' }}>{name}</Typography>
+                        <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>{client.email}</Typography>
                       </Box>
-                      {upToDate && (
-                        <Chip
-                          icon={<CheckIcon sx={{ fontSize: '12px !important' }} />}
-                          label="Up to date"
-                          size="small"
-                          sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.08), color: 'text.disabled', letterSpacing: 0.5, '& .MuiChip-icon': { color: 'text.disabled' } }}
-                        />
-                      )}
+                      {isSelected && <CheckIcon sx={{ ml: 'auto', fontSize: '1rem', color: accent }} />}
                     </MenuItem>
                   );
                 })
               )}
             </Menu>
+          </Box>
+
+          <Box sx={{ display: 'flex', gap: 1.5 }}>
+            <Button
+              variant="outlined"
+              startIcon={<PrintIcon />}
+              disabled={sessions.length === 0}
+              onClick={() => {
+                const clientName = activeClient?.profile?.fullName || activeClient?.username || 'Client';
+                printPlanAsPdf(sessions, clientName);
+              }}
+              sx={{ fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
+            >
+              PRINT PDF
+            </Button>
+
+            <Button
+              variant="contained"
+              onClick={() => handleSendToClient(activeClient)}
+              disabled={isSending || sessions.length === 0 || !activeClient}
+              startIcon={isSending ? <CircularProgress size={14} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <SaveIcon />}
+              sx={{ bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)', '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' }, '&.Mui-disabled': { opacity: 0.6 } }}
+            >
+              {isSending ? 'SAVING…' : 'SAVE PLAN'}
+            </Button>
           </Box>
         </Box>
 
