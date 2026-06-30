@@ -58,7 +58,8 @@
       "schedule_nutrition": "جدولة خطة تغذية",
       "generate_report": "إنشاء تقرير",
       "priority_target": "الهدف الأولوي",
-      "priority_description": "راجع إخراج ذروة القوة لمارك من جلسة الصباح. يُظهر زيادة 15٪ في سرعة القرفصاء."
+      "priority_description": "راجع إخراج ذروة القوة لمارك من جلسة الصباح. يُظهر زيادة 15٪ في سرعة القرفصاء.",
+      "top_performers": "أفضل الرياضيين"
     },
     "clients": {
       "management": "العملاء",

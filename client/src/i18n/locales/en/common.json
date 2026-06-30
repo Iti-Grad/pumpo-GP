@@ -60,7 +60,8 @@
       "schedule_nutrition": "Schedule Nutrition Plan",
       "generate_report": "Generate Report",
       "priority_target": "Priority Target",
-      "priority_description": "Review Marcus Chen's peak power output from the morning session. He's showing 15% increase in squat velocity."
+      "priority_description": "Review Marcus Chen's peak power output from the morning session. He's showing 15% increase in squat velocity.",
+      "top_performers": "Top Performers"
     },
     "clients": {
       "management": "Clients",
