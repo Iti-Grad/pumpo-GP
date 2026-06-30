@@ -106,25 +106,30 @@ const CustomerProfile = () => {
     fitnessGoal: '',
   });
 
+  const hasCoach      = !!profile?.coachId;
+  const isActive      = profile?.subscriptionStatus === 'active';
+  const avatarSrc     = avatarPreview || profile?.avatar || null;
+  const avatarLetter  = profile?.fullName?.charAt(0).toUpperCase() || 'U';
+
   useEffect(() => {
     fetchProfile();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleEdit = () => {
-  setForm({
-    fullName: profile?.fullName || '',
-    phoneNumber: profile?.phoneNumber || '',
-    fitnessGoal: profile?.fitnessGoal || '',
-  });
-  setIsEditing(true);
-};
+    setForm({
+      fullName: profile?.fullName || '',
+      phoneNumber: profile?.phoneNumber || '',
+      fitnessGoal: profile?.fitnessGoal || profile?.fitnessGoals || '',
+    });
+    setIsEditing(true);
+  };
 
   const handleCancel = () => {
     setIsEditing(false);
     setForm({
       fullName: profile?.fullName || '',
       phoneNumber: profile?.phoneNumber || '',
-      fitnessGoal: profile?.fitnessGoal || '',
+      fitnessGoal: profile?.fitnessGoal || profile?.fitnessGoals || '',
     });
   };
 
@@ -218,11 +223,7 @@ const CustomerProfile = () => {
     transition: 'border-color 0.3s',
   };
 
-  const skeletonSx    = { bgcolor: getLimeAlpha(isDark, 0.05), borderRadius: 3 };
-  const avatarSrc     = avatarPreview || profile?.avatar || null;
-  const avatarLetter  = profile?.fullName?.charAt(0).toUpperCase() || 'U';
-  const hasCoach      = !!profile?.coachId;
-  const isActive      = profile?.subscriptionStatus === 'active';
+  const skeletonSx = { bgcolor: getLimeAlpha(isDark, 0.05), borderRadius: 3 };
 
   return (
     <Box>
@@ -464,7 +465,7 @@ const CustomerProfile = () => {
                     { icon: <PersonIcon sx={{ fontSize: '1rem' }} />,        label: 'Full Name',    value: profile?.fullName },
                     { icon: <EmailIcon sx={{ fontSize: '1rem' }} />,         label: 'Email',        value: profile?.email },
                     { icon: <PhoneIcon sx={{ fontSize: '1rem' }} />,         label: 'Phone',        value: profile?.phoneNumber },
-                    { icon: <FitnessCenterIcon sx={{ fontSize: '1rem' }} />, label: 'Fitness Goal', value: profile?.fitnessGoal },
+                    { icon: <FitnessCenterIcon sx={{ fontSize: '1rem' }} />, label: 'Fitness Goal', value: profile?.fitnessGoal || profile?.fitnessGoals },
                   ].map((row) => (
                     <Box
                       key={row.label}
