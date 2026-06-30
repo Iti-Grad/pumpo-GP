@@ -51,7 +51,17 @@ const profileSchema = new Schema({
     height: { type: Number }, // in cm
     gender: { type: String, enum: ["Male", "Female", "Other"] },
     medicalConditions: { type: String },
-    fitnessGoal: { type: String }
+    fitnessGoal: { type: String },
+    bio:             { type: String, maxlength: 1000 },
+    experience:      { type: Number },
+    certifications:  [{ type: String }],
+    specializations: [{ type: String }],
+    socialLinks: {
+        instagram: { type: String },
+        twitter:   { type: String },
+        youtube:   { type: String },
+        website:   { type: String },
+    },
 }, {
     timestamps: true
 });

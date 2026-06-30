@@ -22,6 +22,7 @@ import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
 import Reports from './pages/CoachDashboard/Reports.jsx';
 import Payments from './pages/CoachDashboard/Payments.jsx';
 import Logs from './pages/CoachDashboard/Logs.jsx';
+import CoachProfile from './pages/CoachDashboard/CoachProfile.jsx';
 
 import CoachesPage from './pages/Landing/CoachesPage.jsx';
 import CoachDetailsPage from './pages/Landing/CoachDetailsPage.jsx';
@@ -81,6 +82,7 @@ function App() {
           <Route path="reports" element={<Reports />} />
           <Route path="payments" element={<Payments />} />
           <Route path="logs" element={<Logs />} />
+          <Route path="profile" element={<CoachProfile />} />
           <Route path="support" element={<Support />} />
           <Route path="settings" element={<Settings />} />
         </Route>

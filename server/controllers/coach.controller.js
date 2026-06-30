@@ -5,6 +5,7 @@ import { ApiError } from "../utils/ApiError.js";
 import Payment from "../models/Payment.model.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
+import { Profile } from "../models/Profile.model.js";
 
 /**
  * @description Fetch all customers linked to the logged-in coach
@@ -239,6 +240,37 @@ const getCoachPayments = asyncHandler(async (req, res) => {
     );
 });
 
+const getCoachProfile = asyncHandler(async (req, res) => {
+    const profile = await Profile.findOne({ userId: req.user._id }).lean();
+    return res.status(200).json(new ApiResponse(200, profile || {}, "Coach profile fetched"));
+});
+
+const updateCoachProfile = asyncHandler(async (req, res) => {
+    const { fullName, bio, experience, certifications, specializations, socialLinks, gender, age, fitnessGoal, phoneNumber } = req.body;
+    if (fullName !== undefined && !String(fullName).trim()) throw new ApiError(400, "Full name cannot be empty");
+
+    // Build update — skip empty strings so enum/Number fields don't fail validation
+    const update = {};
+    if (fullName    !== undefined)       update.fullName        = fullName;
+    if (bio         !== undefined)       update.bio             = bio;
+    if (fitnessGoal !== undefined)       update.fitnessGoal     = fitnessGoal;
+    if (phoneNumber !== undefined)       update.phoneNumber     = phoneNumber;
+    if (gender      && gender !== '')    update.gender          = gender;
+    if (age         !== '' && age != null)  update.age          = Number(age);
+    if (experience  !== '' && experience != null) update.experience = Number(experience);
+    if (Array.isArray(certifications))   update.certifications  = certifications;
+    if (Array.isArray(specializations))  update.specializations = specializations;
+    if (socialLinks !== undefined)       update.socialLinks     = socialLinks;
+
+    const profile = await Profile.findOneAndUpdate(
+        { userId: req.user._id },
+        { $set: update },
+        { new: true }
+    );
+    if (!profile) throw new ApiError(404, "Profile not found");
+    return res.status(200).json(new ApiResponse(200, profile, "Profile updated successfully"));
+});
+
 export {
     getMyCustomers,
     getCustomerDetails,
@@ -252,5 +284,7 @@ export {
     unlinkCustomer,
     getCoachPayments,
     getCoachLogs,
-    updateLogStatus
+    updateLogStatus,
+    getCoachProfile,
+    updateCoachProfile,
 };

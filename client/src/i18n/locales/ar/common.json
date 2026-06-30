@@ -244,6 +244,30 @@
       "logs_found": "سجل",
       "select_client": "اختر عميلاً لعرض سجلاته",
       "empty": "لا توجد سجلات"
+    },
+    "profile": {
+      "title": "ملفي الشخصي",
+      "subtitle": "إدارة ما يراه العملاء في صفحتك العامة",
+      "section_basic": "المعلومات الأساسية",
+      "section_expertise": "الخبرة والتخصص",
+      "section_social": "روابط التواصل الاجتماعي",
+      "field_fullname": "الاسم الكامل",
+      "field_bio": "نبذة تعريفية",
+      "field_bio_hint": "أخبر العملاء عن نفسك...",
+      "field_experience": "سنوات الخبرة",
+      "field_certifications": "الشهادات",
+      "field_certifications_hint": "اكتب واضغط Enter",
+      "field_specializations": "التخصصات",
+      "field_specializations_hint": "اكتب واضغط Enter",
+      "field_fitness_goal": "الهدف الرياضي / التخصص",
+      "field_gender": "الجنس",
+      "field_age": "العمر",
+      "field_phone": "رقم الهاتف",
+      "avatar_hint": "JPG أو PNG أو WebP · الحد الأقصى 5 ميجابايت",
+      "save": "حفظ الملف",
+      "saved": "تم حفظ الملف بنجاح!",
+      "preview_label": "معاينة عامة",
+      "preview_hint": "هكذا يظهر ملفك للعملاء"
     }
   },
   "toast": {
@@ -295,6 +319,7 @@
     "performance_analytics": "تحليلات الأداء",
     "community": "المجتمع",
     "profile": "الملف الشخصي",
+    "my_profile": "ملفي الشخصي",
     "settings": "الإعدادات"
   },
   "settings": {

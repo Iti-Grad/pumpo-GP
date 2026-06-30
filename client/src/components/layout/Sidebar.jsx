@@ -56,8 +56,9 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
   ];
 
   const coachItems = [
-    { text: t('sidebar.overview'), icon: <DashboardIcon />, path: '/coach/dashboard/overview' },
-    { text: t('sidebar.clients'), icon: <PeopleIcon />, path: '/coach/dashboard/clients' },
+    { text: t('sidebar.overview'),    icon: <DashboardIcon />, path: '/coach/dashboard/overview' },
+    { text: t('sidebar.my_profile'),  icon: <PersonIcon />,    path: '/coach/dashboard/profile' },
+    { text: t('sidebar.clients'),     icon: <PeopleIcon />,    path: '/coach/dashboard/clients' },
     { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/coach/dashboard/workouts' },
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/coach/dashboard/nutrition' },
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/coach/dashboard/check-ins' },
