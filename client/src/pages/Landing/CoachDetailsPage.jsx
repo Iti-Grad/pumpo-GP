@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useLanguage } from '../context/LanguageContext';
-import LandingNavbar from '../components/landing/LandingNavbar';
-import LandingFooter from '../components/landing/LandingFooter';
+import { useLanguage } from '../../context/LanguageContext';
+import LandingNavbar from '../../components/landing/LandingNavbar';
+import LandingFooter from '../../components/landing/LandingFooter';
 import {
   Box, Typography, Container, Avatar, Chip, Button,
   CircularProgress, useTheme, Dialog, DialogContent, IconButton,
@@ -12,8 +12,8 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import CloseIcon from '@mui/icons-material/Close';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import toast from 'react-hot-toast';
-import { fetchCoachByIdService, createCheckoutSessionService } from '../services/coaches.service';
-import useAuthStore from '../store/auth/authStore';
+import { fetchCoachByIdService, createCheckoutSessionService } from '../../services/coaches.service';
+import useAuthStore from '../../store/auth/authStore';
 
 function getPlaceholderAvatar(coachId) {
   const hex = (coachId || '').slice(-2);
@@ -27,13 +27,15 @@ export default function CoachDetailsPage() {
   const navigate = useNavigate();
   const { t, isRTL } = useLanguage();
   const theme = useTheme();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
+  const isClient = user?.role === 'Customer';
 
   const [coach, setCoach] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [subscribing, setSubscribing] = useState(false);
   const [authModal, setAuthModal] = useState(false);
+  const [roleModal, setRoleModal] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +56,7 @@ export default function CoachDetailsPage() {
 
   const handleSubscribe = async () => {
     if (!isAuthenticated) { setAuthModal(true); return; }
+    if (!isClient) { setRoleModal(true); return; }
     setSubscribing(true);
     try {
       const res = await createCheckoutSessionService(id, 99);
@@ -422,6 +425,64 @@ export default function CoachDetailsPage() {
             }}
           >
             Already have an account? Log in
+          </Button>
+        </DialogContent>
+      </Dialog>
+
+      {/* Role restriction modal — logged-in but not a client */}
+      <Dialog
+        open={roleModal}
+        onClose={() => setRoleModal(false)}
+        PaperProps={{
+          sx: {
+            bgcolor: '#111213',
+            border: '1px solid rgba(255,255,255,0.08)',
+            borderRadius: '20px',
+            px: { xs: 2, sm: 1 },
+            py: 1,
+            maxWidth: 400,
+            width: '100%',
+            m: 2,
+          },
+        }}
+        slotProps={{ backdrop: { sx: { backdropFilter: 'blur(6px)', bgcolor: 'rgba(0,0,0,0.7)' } } }}
+      >
+        <DialogContent sx={{ pt: 4, pb: 3, px: 3, textAlign: 'center' }}>
+          <IconButton
+            onClick={() => setRoleModal(false)}
+            size="small"
+            sx={{ position: 'absolute', top: 14, right: 14, color: 'rgba(255,255,255,0.35)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.07)' } }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+
+          <Box
+            sx={{
+              width: 64, height: 64, borderRadius: '18px',
+              bgcolor: 'rgba(239,68,68,0.12)',
+              border: '1px solid rgba(239,68,68,0.3)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              mx: 'auto', mb: 3,
+            }}
+          >
+            <LockOutlinedIcon sx={{ color: '#ef4444', fontSize: 28 }} />
+          </Box>
+
+          <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '20px', mb: 1, letterSpacing: '-0.01em' }}>
+            Clients Only
+          </Typography>
+          <Typography sx={{ color: 'rgba(255,255,255,0.45)', fontSize: '14px', lineHeight: 1.7, mb: 3.5 }}>
+            Subscribing to a coach is available for client accounts only.
+            {user?.role === 'Coach' ? ' Coaches cannot subscribe to other coaches.' : ' Admin accounts cannot subscribe to coaches.'}
+          </Typography>
+
+          <Button
+            fullWidth
+            variant="text"
+            onClick={() => setRoleModal(false)}
+            sx={{ color: 'rgba(255,255,255,0.5)', fontWeight: 600, fontSize: '14px', textTransform: 'none', borderRadius: '12px', py: 1.25, '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.05)' } }}
+          >
+            Got it
           </Button>
         </DialogContent>
       </Dialog>

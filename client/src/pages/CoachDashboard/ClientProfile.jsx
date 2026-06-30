@@ -19,6 +19,8 @@ import { useTheme } from '@mui/material/styles';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
 import useClientsStore from '../../store/coach/clients/clientsStore';
+import useCheckinsStore from '../../store/coach/checkins/checkinsStore';
+import useNutritionStore from '../../store/coach/nutrition/nutritionStore';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
@@ -65,10 +67,24 @@ const ClientProfile = () => {
   const { isRTL } = useLanguage();
   const isDark = theme.palette.mode === 'dark';
 
-  // ── get client from store ──
+  // ── clients store ──
   const clients = useClientsStore((state) => state.clients);
   const isLoadingClients = useClientsStore((state) => state.isLoadingClients);
   const fetchClients = useClientsStore((state) => state.fetchClients);
+  const clientProgress = useClientsStore((state) => state.clientProgress);
+  const fetchClientProgress = useClientsStore((state) => state.fetchClientProgress);
+
+  // ── checkins store ──
+  const clientLogs = useCheckinsStore((state) => state.clientLogs);
+  const scores = useCheckinsStore((state) => state.scores);
+  const isLoadingLogs = useCheckinsStore((state) => state.isLoadingLogs);
+  const fetchClientLogs = useCheckinsStore((state) => state.fetchClientLogs);
+  const fetchScores = useCheckinsStore((state) => state.fetchScores);
+
+  // ── nutrition store ──
+  const nutritionLogs = useNutritionStore((state) => state.nutritionLogs);
+  const isLoadingNutrition = useNutritionStore((state) => state.isLoadingLogs);
+  const fetchNutritionLogs = useNutritionStore((state) => state.fetchNutritionLogs);
 
   useEffect(() => {
     if (clients.length === 0) {
@@ -76,28 +92,89 @@ const ClientProfile = () => {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (id) {
+      fetchClientLogs(id, { type: 'workout', limit: 5 });
+      fetchScores(id);
+      fetchClientProgress(id, 'weekly');
+      fetchNutritionLogs({ userId: id, page: 1, limit: 1 });
+    }
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const client = clients.find((c) => c._id === id || c.id === id);
 
-  // ── static stats — will come from backend later ──
+  // ── stats — derived from real data ──
+  const workoutLogs = Array.isArray(clientLogs) ? clientLogs : [];
+  const latestScore = scores?.[0];
+  const latestProgress = clientProgress?.at(-1);
   const stats = [
-    { label: 'Sessions Completed', value: '24', sub: 'This month', color: getAccentColor(isDark) },
-    { label: 'Avg RPE', value: '7.8', sub: 'Last 7 sessions' },
-    { label: 'Check-in Rate', value: '91%', sub: '4-week average', color: '#3b82f6' },
-    { label: 'Streak', value: '12d', sub: 'Current streak', color: '#f59e0b' },
+    {
+      label: 'Sessions Completed',
+      value: workoutLogs.length > 0 ? workoutLogs.length : '—',
+      sub: 'Fetched logs',
+      color: getAccentColor(isDark),
+    },
+    {
+      label: 'Workout Adherence',
+      value: latestScore?.workoutAdherence != null ? `${latestScore.workoutAdherence}%` : '—',
+      sub: 'Latest score',
+    },
+    {
+      label: 'Nutrition Adherence',
+      value: latestScore?.nutritionAdherence != null ? `${latestScore.nutritionAdherence}%` : '—',
+      sub: 'Latest score',
+      color: '#3b82f6',
+    },
+    {
+      label: 'Avg Weight',
+      value: latestProgress?.avgWeight != null ? `${latestProgress.avgWeight} kg` : '—',
+      sub: 'Latest week',
+      color: '#f59e0b',
+    },
   ];
 
-  const recentWorkouts = [
-    { day: 'Monday', name: 'Primary — Power A', sets: 4, rpe: 8, date: '2 days ago' },
-    { day: 'Wednesday', name: 'Hypertrophy — Push', sets: 5, rpe: 7, date: '4 days ago' },
-    { day: 'Friday', name: 'Mobility + Recovery', sets: 3, rpe: 5, date: '6 days ago' },
-  ];
+  // ── recent workouts — from customer logs ──
+  const recentWorkouts = workoutLogs.slice(0, 3).map((log) => ({
+    day: new Date(log.date).toLocaleDateString('en-US', { weekday: 'long' }),
+    name: log.summary || 'Workout Session',
+    date: new Date(log.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    status: log.status,
+  }));
 
+  // ── macros — from latest nutrition log ──
+  const latestNutrition = nutritionLogs?.[0];
+  const totalProtein = latestNutrition?.meals?.reduce((s, m) => s + (m.protein || 0), 0) || 0;
+  const totalCarbs = latestNutrition?.meals?.reduce((s, m) => s + (m.carbs || 0), 0) || 0;
+  const totalFat = latestNutrition?.meals?.reduce((s, m) => s + (m.fat || 0), 0) || 0;
   const macros = [
-    { label: 'Calories', value: '2,850', unit: 'kcal', progress: 88, color: getAccentColor(isDark) },
-    { label: 'Protein', value: '220', unit: 'g', progress: 94, color: '#3b82f6' },
-    { label: 'Carbs', value: '310', unit: 'g', progress: 76, color: '#f59e0b' },
-    { label: 'Fats', value: '80', unit: 'g', progress: 82, color: '#a855f7' },
+    { label: 'Calories', value: latestNutrition?.totalDailyCalories?.toLocaleString() ?? '—', unit: 'kcal', progress: latestNutrition ? Math.min(100, Math.round((latestNutrition.totalDailyCalories / 2500) * 100)) : 0, color: getAccentColor(isDark) },
+    { label: 'Protein', value: totalProtein > 0 ? String(totalProtein) : '—', unit: 'g', progress: totalProtein > 0 ? Math.min(100, Math.round((totalProtein / 220) * 100)) : 0, color: '#3b82f6' },
+    { label: 'Carbs', value: totalCarbs > 0 ? String(totalCarbs) : '—', unit: 'g', progress: totalCarbs > 0 ? Math.min(100, Math.round((totalCarbs / 310) * 100)) : 0, color: '#f59e0b' },
+    { label: 'Fats', value: totalFat > 0 ? String(totalFat) : '—', unit: 'g', progress: totalFat > 0 ? Math.min(100, Math.round((totalFat / 80) * 100)) : 0, color: '#a855f7' },
   ];
+
+  // ── progress section — from clientProgress ──
+  const prevProgress = clientProgress?.at(-2);
+  const progressMetrics = clientProgress?.length > 0 ? [
+    {
+      label: 'Avg Weight',
+      value: latestProgress?.avgWeight != null ? `${latestProgress.avgWeight} kg` : '—',
+      change: latestProgress?.avgWeight != null && prevProgress?.avgWeight != null
+        ? `${(latestProgress.avgWeight - prevProgress.avgWeight) >= 0 ? '+' : ''}${(latestProgress.avgWeight - prevProgress.avgWeight).toFixed(1)} kg`
+        : null,
+      positive: latestProgress?.avgWeight != null && prevProgress?.avgWeight != null
+        ? latestProgress.avgWeight <= prevProgress.avgWeight
+        : true,
+    },
+    {
+      label: 'Avg Calories',
+      value: latestProgress?.avgCalories != null ? `${Math.round(latestProgress.avgCalories)} kcal` : '—',
+      change: latestProgress?.avgCalories != null && prevProgress?.avgCalories != null
+        ? `${(latestProgress.avgCalories - prevProgress.avgCalories) >= 0 ? '+' : ''}${Math.round(latestProgress.avgCalories - prevProgress.avgCalories)} kcal`
+        : null,
+      positive: true,
+    },
+  ] : null;
 
   const iconBtnSx = {
     border: '1px solid rgba(255,255,255,0.07)',
@@ -150,7 +227,7 @@ const ClientProfile = () => {
                   boxShadow: `0 0 24px ${getLimeAlpha(isDark, 0.15)}`,
                 }}
               >
-                {(client?.fullName || client?.name || 'JD')
+                {(client?.profile?.fullName || client?.username || '?')
                   .split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
               </Avatar>
 
@@ -158,21 +235,21 @@ const ClientProfile = () => {
               <Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
                   <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
-                    {client?.fullName || client?.name || 'Client Profile'}
+                    {client?.profile?.fullName || client?.username || 'Client Profile'}
                   </Typography>
                   <Chip
-                    label={client?.status === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE'}
+                    label={!client?.isRestricted ? 'ACTIVE' : 'INACTIVE'}
                     size="small"
                     sx={{
                       fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 1,
                       borderRadius: 1, height: 18,
-                      bgcolor: client?.status === 'ACTIVE' ? getLimeAlpha(isDark, 0.12) : 'rgba(255,255,255,0.05)',
-                      color: client?.status === 'ACTIVE' ? getAccentColor(isDark) : 'text.disabled',
+                      bgcolor: !client?.isRestricted ? getLimeAlpha(isDark, 0.12) : 'rgba(255,255,255,0.05)',
+                      color: !client?.isRestricted ? getAccentColor(isDark) : 'text.disabled',
                     }}
                   />
                 </Box>
                 <Typography variant="caption" sx={{ color: 'primary.main', fontSize: '0.62rem', fontWeight: 700, letterSpacing: 1.5, fontFamily: FONT, textTransform: 'uppercase' }}>
-                  {client?.plan || client?.planType || 'Standard Plan'} • Phase 3
+                  {client?.profile?.fitnessGoal || client?.profile?.goals || 'No goal set'}
                 </Typography>
 
                 {/* Contact info */}
@@ -196,7 +273,7 @@ const ClientProfile = () => {
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <CalendarIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
                     <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.68rem' }}>
-                      Last check-in: {client?.lastCheckIn || client?.last || '—'}
+                      Last check-in: {client?.lastLogDate ? new Date(client.lastLogDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}
                     </Typography>
                   </Box>
                 </Box>
@@ -230,7 +307,7 @@ const ClientProfile = () => {
 
       {/* ── Stats Row ── */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,1fr)', md: 'repeat(4,1fr)' }, gap: 2, mb: 3 }}>
-        {isLoadingClients
+        {(isLoadingClients || isLoadingLogs)
           ? [0, 1, 2, 3].map((i) => (
               <Skeleton key={i} variant="rounded" height={90} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />
             ))
@@ -264,40 +341,48 @@ const ClientProfile = () => {
           </Box>
 
           <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {recentWorkouts.map((w, i) => (
-              <Box
-                key={i}
-                sx={{
-                  ...getGlowStripe(isDark),
-                  p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-                  bgcolor: 'background.default', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  transition: 'border-color 0.2s',
-                  '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
-                }}
-              >
-                <Box>
-                  <Typography variant="caption" sx={{ color: getAccentColor(isDark), fontWeight: 800, letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, display: 'block' }}>
-                    {w.day.toUpperCase()}
-                  </Typography>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem', lineHeight: 1.3, mt: 0.3 }}>
-                    {w.name}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-                  <Box sx={{ textAlign: 'center' }}>
-                    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', display: 'block', fontSize: '0.58rem', letterSpacing: 1, fontFamily: FONT }}>SETS</Typography>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT }}>{w.sets}</Typography>
+            {isLoadingLogs
+              ? [0, 1, 2].map((i) => (
+                  <Skeleton key={i} variant="rounded" height={60} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />
+                ))
+              : recentWorkouts.length > 0
+                ? recentWorkouts.map((w, i) => (
+                    <Box
+                      key={i}
+                      sx={{
+                        ...getGlowStripe(isDark),
+                        p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
+                        bgcolor: 'background.default', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                        transition: 'border-color 0.2s',
+                        '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
+                      }}
+                    >
+                      <Box>
+                        <Typography variant="caption" sx={{ color: getAccentColor(isDark), fontWeight: 800, letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, display: 'block' }}>
+                          {w.day.toUpperCase()}
+                        </Typography>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem', lineHeight: 1.3, mt: 0.3 }}>
+                          {w.name}
+                        </Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                        <Typography variant="caption" sx={{ color: w.status === 'reviewed' ? getAccentColor(isDark) : 'text.disabled', fontSize: '0.62rem', fontFamily: FONT, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1 }}>
+                          {w.status || 'pending'}
+                        </Typography>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT, minWidth: 60, textAlign: 'right' }}>
+                          {w.date}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  ))
+                : (
+                  <Box sx={{ py: 3, textAlign: 'center' }}>
+                    <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1 }}>
+                      No workout logs found
+                    </Typography>
                   </Box>
-                  <Box sx={{ textAlign: 'center' }}>
-                    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', display: 'block', fontSize: '0.58rem', letterSpacing: 1, fontFamily: FONT }}>RPE</Typography>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, color: w.rpe >= 8 ? '#ef4444' : w.rpe >= 6 ? '#f59e0b' : getAccentColor(isDark) }}>{w.rpe}</Typography>
-                  </Box>
-                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT, minWidth: 60, textAlign: 'right' }}>
-                    {w.date}
-                  </Typography>
-                </Box>
-              </Box>
-            ))}
+                )
+            }
           </Box>
         </Paper>
 
@@ -309,7 +394,10 @@ const ClientProfile = () => {
               <SectionLabel sx={{ mb: 0 }}>Nutrition Today</SectionLabel>
             </Box>
             <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {macros.map((macro, i) => (
+              {isLoadingNutrition && [0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} variant="rounded" height={32} sx={{ borderRadius: 1, bgcolor: getLimeAlpha(isDark, 0.05) }} />
+              ))}
+              {!isLoadingNutrition && macros.map((macro, i) => (
                 <Box key={i}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
                     <Typography variant="caption" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.68rem', letterSpacing: 0.5 }}>
@@ -356,25 +444,30 @@ const ClientProfile = () => {
               <TrendIcon sx={{ fontSize: 18, color: getAccentColor(isDark) }} />
               <SectionLabel sx={{ mb: 0, color: getAccentColor(isDark) }}>Progress</SectionLabel>
             </Box>
-            {[
-              { label: 'Body Weight', value: '84.2 kg', change: '-1.3 kg', positive: true },
-              { label: 'Body Fat %', value: '14.1%', change: '-0.8%', positive: true },
-              { label: '1RM Squat', value: '140 kg', change: '+5 kg', positive: true },
-            ].map((item, i) => (
-              <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1, borderBottom: i < 2 ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontFamily: FONT, fontSize: '0.7rem', fontWeight: 700 }}>
-                  {item.label}
+            {progressMetrics
+              ? progressMetrics.map((item, i) => (
+                  <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1, borderBottom: i < progressMetrics.length - 1 ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
+                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontFamily: FONT, fontSize: '0.7rem', fontWeight: 700 }}>
+                      {item.label}
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <Typography variant="caption" sx={{ color: 'white', fontFamily: FONT, fontWeight: 900, fontSize: '0.78rem' }}>
+                        {item.value}
+                      </Typography>
+                      {item.change && (
+                        <Typography variant="caption" sx={{ color: item.positive ? getAccentColor(isDark) : '#ef4444', fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem' }}>
+                          {item.change}
+                        </Typography>
+                      )}
+                    </Box>
+                  </Box>
+                ))
+              : (
+                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontFamily: FONT, letterSpacing: 1 }}>
+                  No progress data yet
                 </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <Typography variant="caption" sx={{ color: 'white', fontFamily: FONT, fontWeight: 900, fontSize: '0.78rem' }}>
-                    {item.value}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: item.positive ? getAccentColor(isDark) : '#ef4444', fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem' }}>
-                    {item.change}
-                  </Typography>
-                </Box>
-              </Box>
-            ))}
+              )
+            }
           </Paper>
         </Box>
       </Box>

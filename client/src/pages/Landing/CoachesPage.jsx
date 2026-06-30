@@ -4,11 +4,11 @@ import {
   CircularProgress, useTheme,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
-import CoachCard from '../components/coach/CoachCard';
-import LandingNavbar from '../components/landing/LandingNavbar';
-import LandingFooter from '../components/landing/LandingFooter';
-import { useLanguage } from '../context/LanguageContext';
-import { fetchCoachesService } from '../services/coaches.service';
+import CoachCard from '../../components/landing/CoachCard';
+import LandingNavbar from '../../components/landing/LandingNavbar';
+import LandingFooter from '../../components/landing/LandingFooter';
+import { useLanguage } from '../../context/LanguageContext';
+import { fetchCoachesService } from '../../services/coaches.service';
 
 export default function CoachesPage() {
   const theme = useTheme();

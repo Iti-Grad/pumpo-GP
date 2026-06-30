@@ -83,12 +83,14 @@ export const createNutritionPlanFactory = (customerId, coachId) => {
 };
 
 export const createProgressPhotoFactory = (userId, coachId, date = new Date()) => {
+    // Use Lorem Picsum with a stable seed so each photo set has distinct but real images
+    const seed = faker.string.alphanumeric(10);
     return {
         userId,
         coachId,
-        frontImage: "https://pumpo-cdn.supabase.co/progress/front_" + faker.string.uuid() + ".jpg",
-        sideImage: "https://pumpo-cdn.supabase.co/progress/side_" + faker.string.uuid() + ".jpg",
-        backImage: "https://pumpo-cdn.supabase.co/progress/back_" + faker.string.uuid() + ".jpg",
+        frontImage: `https://picsum.photos/seed/${seed}f/400/600`,
+        sideImage:  `https://picsum.photos/seed/${seed}s/400/600`,
+        backImage:  `https://picsum.photos/seed/${seed}b/400/600`,
         date
     };
 };

@@ -16,7 +16,7 @@ export default function ConnectionButton({ targetUserId, targetUserRole }) {
     const [cancelOpen, setCancelOpen] = useState(false);
     const [removeOpen, setRemoveOpen] = useState(false);
     const { t, isRTL } = useLanguage();
-    const iconRTL = isRTL ? { '& .MuiButton-startIcon': { marginLeft: '8px', marginRight: '-2px' } } : {};
+    const iconRTL = {};
     const currentUser = useUser();
     const status = useConnectionStatus(targetUserId);
     const { sendRequest, acceptRequest, rejectRequest, cancelSentRequest, removeConnection } = useConnectionActions();

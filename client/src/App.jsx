@@ -1,10 +1,10 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Landing from './pages/Landing.jsx';
+import Landing from './pages/Landing/Landing.jsx';
 import Login from './pages/Auth/Login.jsx';
 import Register from './pages/Auth/Register.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
-import Community from './pages/Community';
-import Connections from './pages/Connections';
+import Community from './pages/Shared/Community.jsx';
+import Connections from './pages/Shared/Connections.jsx';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
@@ -19,12 +19,15 @@ import Nutrition from './pages/CoachDashboard/Nutrition.jsx';
 import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import AddClient from './pages/CoachDashboard/AddClient.jsx';
 import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
+import Reports from './pages/CoachDashboard/Reports.jsx';
+import Payments from './pages/CoachDashboard/Payments.jsx';
+import Logs from './pages/CoachDashboard/Logs.jsx';
 
-import CoachesPage from './pages/CoachesPage.jsx';
-import CoachDetailsPage from './pages/CoachDetailsPage.jsx';
+import CoachesPage from './pages/Landing/CoachesPage.jsx';
+import CoachDetailsPage from './pages/Landing/CoachDetailsPage.jsx';
 
-import Unauthorized from './pages/Unauthorized.jsx';
-import NotFound from './pages/NotFound.jsx';
+import Unauthorized from './pages/Auth/Unauthorized.jsx';
+import NotFound from './pages/Auth/NotFound.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
 import CustomerDashboard from './pages/CustomerDashboard/index.jsx';
 import CustomerOverview from './pages/CustomerDashboard/CustomerOverview.jsx';
@@ -34,8 +37,8 @@ import CustomerProgress from './pages/CustomerDashboard/CustomerProgress.jsx';
 import CustomerAnalytics from './pages/CustomerDashboard/CustomerAnalytics.jsx';
 import CustomerProfile from './pages/CustomerDashboard/CustomerProfile.jsx';
 import CustomerCheckIn from './pages/CustomerDashboard/CustomerCheckIn.jsx';
-import Support from './pages/Support.jsx';
-import Settings from './pages/Settings.jsx';
+import Support from './pages/Shared/Support.jsx';
+import Settings from './pages/Shared/Settings.jsx';
 
 function App() {
   return (
@@ -74,6 +77,10 @@ function App() {
           <Route path="workouts" element={<Workouts />} />
           <Route path="nutrition" element={<Nutrition />} />
           <Route path="check-ins" element={<CheckIns />} />
+          <Route path="check-ins/:clientId" element={<CheckIns />} />
+          <Route path="reports" element={<Reports />} />
+          <Route path="payments" element={<Payments />} />
+          <Route path="logs" element={<Logs />} />
           <Route path="support" element={<Support />} />
           <Route path="settings" element={<Settings />} />
         </Route>

@@ -41,12 +41,15 @@ export default function MainLayout({ children, role }) {
   };
 
   return (
-    <Box sx={{
-      display: 'flex',
-      minHeight: '100vh',
-      bgcolor: 'background.default',
-      direction: isRTL ? 'rtl' : 'ltr',
-    }}>
+    <Box
+      dir={isRTL ? 'rtl' : 'ltr'}
+      sx={{
+        display: 'flex',
+        minHeight: '100vh',
+        bgcolor: 'background.default',
+        direction: isRTL ? 'rtl' : 'ltr',
+      }}
+    >
       <Sidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}

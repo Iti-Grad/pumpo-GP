@@ -1,12 +1,16 @@
-import { Box, Typography, Link, Button } from '@mui/material';
+import { Box, Typography, Link, Button, Avatar } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import LanguageIcon from '@mui/icons-material/Language';
+import useAuthStore from '../../store/auth/authStore';
 
 export default function LandingNavbar() {
   const { t, lang, setLang, isRTL } = useLanguage();
   const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuthStore();
+
+  const dashboardPath = user?.role === 'Coach' ? '/coach/dashboard' : '/dashboard';
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -135,46 +139,67 @@ export default function LandingNavbar() {
           </Typography>
         </Box>
 
-        {/* Login */}
-        <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', height: '40px' }}>
-          <Link
-            component={RouterLink}
-            to="/login"
-            underline="none"
+        {isAuthenticated ? (
+          /* ── Logged-in user → go to dashboard ── */
+          <Button
+            onClick={() => navigate(dashboardPath)}
             sx={{
-              color: 'white',
-              fontWeight: 800,
-              fontSize: '0.75rem',
-              letterSpacing: 1,
-              opacity: 0.8,
-              whiteSpace: 'nowrap',
-              '&:hover': { opacity: 1 },
+              display: 'flex', alignItems: 'center', gap: 1.2,
+              borderRadius: 10, px: 1.5, py: 0.6,
+              bgcolor: 'rgba(255,255,255,0.06)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              color: 'white', textTransform: 'none',
+              transition: 'all 0.2s',
+              '&:hover': { bgcolor: 'rgba(255,255,255,0.1)', borderColor: 'primary.main' },
             }}
           >
-            {t('landing.navbar.login')}
-          </Link>
-        </Box>
+            <Avatar
+              src={user?.profile?.avatar}
+              sx={{ width: 28, height: 28, fontSize: '0.7rem', fontWeight: 900, bgcolor: 'primary.main', color: '#000' }}
+            >
+              {(user?.username || user?.email || '?')[0].toUpperCase()}
+            </Avatar>
+            <Box sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'left' }}>
+              <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, lineHeight: 1.1, color: '#fff' }}>
+                {user?.profile?.fullName || user?.username || 'My Account'}
+              </Typography>
+              <Typography sx={{ fontSize: '0.58rem', fontWeight: 600, color: 'primary.main', letterSpacing: 0.5, textTransform: 'uppercase' }}>
+                {user?.role === 'Coach' ? 'Coach Dashboard' : 'My Dashboard'}
+              </Typography>
+            </Box>
+          </Button>
+        ) : (
+          <>
+            {/* Login */}
+            <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', height: '40px' }}>
+              <Link
+                component={RouterLink}
+                to="/login"
+                underline="none"
+                sx={{ color: 'white', fontWeight: 800, fontSize: '0.75rem', letterSpacing: 1, opacity: 0.8, whiteSpace: 'nowrap', '&:hover': { opacity: 1 } }}
+              >
+                {t('landing.navbar.login')}
+              </Link>
+            </Box>
 
-        {/* Join Now */}
-        <Button
-          component={RouterLink}
-          to="/register"
-          variant="contained"
-          sx={{
-            borderRadius: 10,
-            px: scrolled ? 2.5 : 3.5,
-            py: scrolled ? 0.8 : 1.2,
-            bgcolor: 'primary.main',
-            color: 'black',
-            fontWeight: 900,
-            fontSize: '0.75rem',
-            whiteSpace: 'nowrap',
-            transition: '0.4s',
-            '&:hover': { bgcolor: 'white' },
-          }}
-        >
-          {t('landing.navbar.join_now')}
-        </Button>
+            {/* Join Now */}
+            <Button
+              component={RouterLink}
+              to="/register"
+              variant="contained"
+              sx={{
+                borderRadius: 10,
+                px: scrolled ? 2.5 : 3.5,
+                py: scrolled ? 0.8 : 1.2,
+                bgcolor: 'primary.main', color: 'black', fontWeight: 900,
+                fontSize: '0.75rem', whiteSpace: 'nowrap', transition: '0.4s',
+                '&:hover': { bgcolor: 'white' },
+              }}
+            >
+              {t('landing.navbar.join_now')}
+            </Button>
+          </>
+        )}
       </Box>
     </Box>
   );
