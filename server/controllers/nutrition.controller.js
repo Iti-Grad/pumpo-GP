@@ -116,7 +116,7 @@ const deleteNutritionLog = asyncHandler(async (req, res) => {
  * @route POST /api/v1/nutrition/plans
  */
 const createNutritionPlan = asyncHandler(async (req, res) => {
-    const { customerId, title, description, targetCalories, targetProtein, targetCarbs, targetFats, targetWater, meals, startDate, endDate } = req.body;
+    const { customerId, title, description, targetCalories, targetProtein, targetCarbs, targetFats, targetWater, meals, startDate, endDate, status } = req.body;
 
     if (req.user.role === "Coach") {
         const customerProfile = await Profile.findOne({ userId: customerId, coachId: req.user._id });
@@ -135,7 +135,8 @@ const createNutritionPlan = asyncHandler(async (req, res) => {
         targetWater,
         meals,
         startDate,
-        endDate
+        endDate,
+        status
     });
 
     const coachProfile = await Profile.findOne({ userId: req.user._id });

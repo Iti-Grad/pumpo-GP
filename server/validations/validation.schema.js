@@ -45,8 +45,9 @@ const schemas = {
             description: Joi.string().optional().allow(""),
             exercises: Joi.array().items(Joi.object({
                 exerciseName: Joi.string().required(),
-                sets: Joi.number().required().min(1),
-                reps: Joi.string().required(),
+                day: Joi.string().optional().allow(""),
+                sets: Joi.number().optional().min(1),
+                reps: Joi.alternatives().try(Joi.string(), Joi.number()).optional(),
                 targetWeight: Joi.number().optional().min(0),
                 notes: Joi.string().optional().allow("")
             })).required(),
@@ -65,6 +66,7 @@ const schemas = {
             targetWater: Joi.number().optional().min(0),
             meals: Joi.array().items(Joi.object({
                 mealName: Joi.string().required(),
+                time: Joi.string().optional().allow(""),
                 foods: Joi.array().items(Joi.string()).required(),
                 calories: Joi.number().optional().min(0),
                 protein: Joi.number().optional().min(0),

@@ -15,6 +15,8 @@ const nutritionLogSchema = new Schema({
         fat: Number
     }],
     totalDailyCalories: Number,
+    metabolicStrategy: String,
+    digestionNotes: String,
     status: {
         type: String,
         enum: ["pending", "reviewed"],

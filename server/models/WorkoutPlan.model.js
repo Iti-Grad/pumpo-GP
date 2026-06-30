@@ -4,8 +4,9 @@ import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
 const planExerciseSchema = new Schema({
     exerciseName: { type: String, required: true },
-    sets: { type: Number, required: true },
-    reps: { type: String, required: true },
+    day: { type: String },
+    sets: { type: Number },
+    reps: { type: String },
     targetWeight: Number,
     notes: String
 });
