@@ -5,8 +5,6 @@ import {
   Typography,
   IconButton,
   Tooltip,
-  InputAdornment,
-  TextField,
   Menu,
   MenuItem,
   Avatar,
@@ -14,7 +12,6 @@ import {
 } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
 import {
-  Search as SearchIcon,
   LightMode as LightModeIcon,
   DarkMode as DarkModeIcon,
   Language as LanguageIcon,
@@ -173,6 +170,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
             }}
           >
             <Avatar
+              src={user?.profile?.avatar || user?.avatar || undefined}
               sx={{
                 width: 26, height: 26,
                 bgcolor: 'primary.main',
@@ -182,7 +180,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
                 fontFamily: '"Barlow Condensed", sans-serif',
               }}
             >
-              {user?.fullName?.charAt(0).toUpperCase() || 'U'}
+              {(user?.profile?.fullName || user?.fullName || user?.username)?.charAt(0).toUpperCase() || 'U'}
             </Avatar>
 
             <Box sx={{ display: { xs: 'none', lg: 'block' } }}>
