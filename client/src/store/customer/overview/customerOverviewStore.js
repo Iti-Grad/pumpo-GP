@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import API from '../../../services/auth.service.js';
+import useAuthStore from '../../auth/authStore.js';
 
 const useCustomerOverviewStore = create((set) => ({
   profile: null,
@@ -17,7 +18,23 @@ const useCustomerOverviewStore = create((set) => ({
     set({ isLoadingProfile: true, error: null });
     try {
       const res = await API.get('/users/profile');
-      set({ profile: res.data.data, isLoadingProfile: false });
+      const userData = res.data.data;
+      
+      const serverPhone = userData?.phone || userData?.profile?.phone || userData?.phoneNumber || userData?.profile?.phoneNumber || '';
+      
+      const serverFitnessGoal = userData?.fitnessGoal || userData?.profile?.fitnessGoal || userData?.fitnessGoals || userData?.profile?.fitnessGoals || '';
+
+      const mergedProfile = {
+        ...userData,
+        ...userData.profile,
+        email: userData.email,
+        role:  userData.role,
+        phoneNumber: serverPhone,
+        phone: serverPhone,
+        fitnessGoal: serverFitnessGoal,  
+        fitnessGoals: serverFitnessGoal, 
+      };
+      set({ profile: mergedProfile, isLoadingProfile: false });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch profile';
       set({ error: message, isLoadingProfile: false });
@@ -26,17 +43,51 @@ const useCustomerOverviewStore = create((set) => ({
 
   updateProfile: async (data) => {
     try {
-      // Backend schema expects: fullName, phone, fitnessGoal
       const payload = {};
-      if (data.fullName    !== undefined) payload.fullName    = data.fullName;
-      if (data.phoneNumber !== undefined) payload.phone       = data.phoneNumber;
-      if (data.phone       !== undefined) payload.phone       = data.phone;
-      if (data.fitnessGoal !== undefined) payload.fitnessGoal = data.fitnessGoal;
+      if (data.fullName !== undefined) payload.fullName = data.fullName;
+      
+      if (data.fitnessGoal !== undefined) {
+        payload.fitnessGoal  = data.fitnessGoal;
+        payload.fitnessGoals = data.fitnessGoal; 
+      }
+      
+      if (data.phoneNumber !== undefined) {
+        payload.phoneNumber = data.phoneNumber;
+        payload.phone       = data.phoneNumber;
+      }
 
       const res = await API.patch('/users/update-profile', payload);
+      const userData = res.data.data;
+      
+      const serverPhone = userData?.phone || userData?.profile?.phone || userData?.phoneNumber || userData?.profile?.phoneNumber || data.phoneNumber;
+      
+      const updatedFitnessGoal = userData?.fitnessGoal || userData?.profile?.fitnessGoal || userData?.fitnessGoals || userData?.profile?.fitnessGoals || data.fitnessGoal;
+
       set((state) => ({
-        profile: { ...state.profile, ...res.data.data },
+        profile: { 
+          ...state.profile, 
+          ...userData, 
+          ...(userData?.profile || {}),
+          phoneNumber: serverPhone,
+          phone: serverPhone,
+          fitnessGoal: updatedFitnessGoal,
+          fitnessGoals: updatedFitnessGoal
+        },
       }));
+
+      const currentAuthUser = useAuthStore.getState().user || {};
+      useAuthStore.getState().updateUser({
+        ...currentAuthUser,
+        ...userData,
+        profile: {
+          ...(currentAuthUser?.profile || {}),
+          ...(userData?.profile || {}),
+          phoneNumber: serverPhone,
+          phone: serverPhone,
+          fitnessGoal: updatedFitnessGoal,
+          fitnessGoals: updatedFitnessGoal
+        }
+      });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to update profile';
       throw new Error(message, { cause: err });
@@ -48,15 +99,32 @@ const useCustomerOverviewStore = create((set) => ({
     try {
       const formData = new FormData();
       formData.append('avatar', file);
-      // Correct endpoint: PATCH /api/v1/users/avatar
+      
       const res = await API.patch('/users/avatar', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
+      
+      const userData = res.data.data;
+      const avatarUrl = userData?.profile?.avatar || userData?.avatar;
+      
       set((state) => ({
-        profile: { ...state.profile, avatar: res.data.data?.avatar },
+        profile: { ...state.profile, avatar: avatarUrl },
         isUploadingAvatar: false,
       }));
-      return res.data.data?.avatar;
+
+      const currentAuthUser = useAuthStore.getState().user || {};
+      useAuthStore.getState().updateUser({
+        ...currentAuthUser,
+        ...userData,
+        avatar: avatarUrl, 
+        profile: {
+          ...(currentAuthUser?.profile || {}),
+          ...(userData?.profile || {}),
+          avatar: avatarUrl 
+        }
+      });
+
+      return avatarUrl;
     } catch (err) {
       set({ isUploadingAvatar: false });
       const message = err?.response?.data?.message || 'Failed to upload avatar';
