@@ -17,25 +17,12 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
+import { getAccentColor, getGlowStripe, getLimeAlpha, FONT } from '../../theme/glowStripe';
+import SectionLabel from '../../components/ui/SectionLabel';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 import useCheckinsStore from '../../store/coach/checkins/checkinsStore';
 import useNutritionStore from '../../store/coach/nutrition/nutritionStore';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
-const SectionLabel = ({ children, sx = {} }) => (
-  <Typography
-    variant="caption"
-    sx={{
-      fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5,
-      fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase',
-      display: 'block', mb: 1.5, ...sx,
-    }}
-  >
-    {children}
-  </Typography>
-);
 
 const StatCard = ({ label, value, sub, color, isDark }) => (
   <Box

@@ -25,7 +25,8 @@ import {
   EventNote as EventNoteIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
   useCustomerWorkoutLogs,
@@ -38,24 +39,7 @@ import {
   useDeleteWorkoutLog,
 } from '../../store/customer/workouts/customerWorkoutsSelectors';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 const EMPTY_EXERCISE = { exerciseName: '', sets: '', reps: '', weight: '', notes: '' };
-
-const SectionLabel = ({ children }) => (
-  <Typography
-    sx={{
-      fontFamily: FONT,
-      fontWeight: 800,
-      fontSize: '0.65rem',
-      letterSpacing: 2.5,
-      textTransform: 'uppercase',
-      color: 'text.disabled',
-      mb: 2,
-    }}
-  >
-    {children}
-  </Typography>
-);
 
 const inputSx = (isDark) => ({
   '& .MuiOutlinedInput-root': {

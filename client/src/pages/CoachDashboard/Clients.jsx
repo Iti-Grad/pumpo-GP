@@ -20,7 +20,8 @@ import DashboardSection from '../../components/coach-dashboard/DashboardSection'
 import ClientTable from '../../components/coach-dashboard/clients/ClientTable';
 import AddClientModal from '../../components/coach-dashboard/clients/AddClientModal';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
+import { getAccentColor, getGlowStripe, getLimeAlpha, FONT } from '../../theme/glowStripe';
+import SectionLabel from '../../components/ui/SectionLabel';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 import {
   useRecentActivity,
@@ -28,20 +29,6 @@ import {
   useFetchRecentActivity,
 } from '../../store/coach/overview/overviewSelectors';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
-const SectionLabel = ({ children, sx = {} }) => (
-  <Typography
-    variant="caption"
-    sx={{
-      fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5,
-      fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase',
-      display: 'block', mb: 1.5, ...sx,
-    }}
-  >
-    {children}
-  </Typography>
-);
 
 const Clients = () => {
   const navigate = useNavigate();

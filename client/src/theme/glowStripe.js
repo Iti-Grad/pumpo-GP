@@ -1,3 +1,5 @@
+export const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+
 export const getAccentColor = (isDark) =>
   isDark ? '#C6F135' : '#0e8049';
 

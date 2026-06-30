@@ -20,27 +20,13 @@ import {
 } from 'recharts';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+import SectionLabel from '../../components/ui/SectionLabel';
 import {
   useCustomerWorkoutLogs,
   useIsLoadingCustomerWorkouts,
   useFetchWorkoutLogs,
 } from '../../store/customer/workouts/customerWorkoutsSelectors';
 
-const SectionLabel = ({ children }) => (
-  <Typography
-    sx={{
-      fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
-      fontWeight: 800,
-      fontSize: '0.65rem',
-      letterSpacing: 2.5,
-      textTransform: 'uppercase',
-      color: 'text.disabled',
-      mb: 2,
-    }}
-  >
-    {children}
-  </Typography>
-);
 
 // Mock weekly volume data — replace when backend aggregation is ready
 const MOCK_WEEKLY_VOLUME = [

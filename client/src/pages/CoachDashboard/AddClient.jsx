@@ -23,28 +23,9 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import SectionLabel from '../../components/ui/SectionLabel';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
-const SectionLabel = ({ children, sx = {} }) => (
-  <Typography
-    variant="caption"
-    sx={{
-      fontWeight: 800,
-      color: 'text.disabled',
-      letterSpacing: 2.5,
-      fontSize: '0.62rem',
-      fontFamily: FONT,
-      textTransform: 'uppercase',
-      display: 'block',
-      mb: 1.5,
-      ...sx,
-    }}
-  >
-    {children}
-  </Typography>
-);
 
 const fieldSx = (isDark) => ({
   '& .MuiOutlinedInput-root': {
