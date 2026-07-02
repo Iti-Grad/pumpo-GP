@@ -1,6 +1,8 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { ApiError } from "../utils/ApiError.js";
 import { PlanAdjustmentService } from "../services/analysis/planAdjustment.service.js";
+import mongoose from "mongoose";
 
 /**
  * @description Triggers the plan adjustment proposal generation pipeline
@@ -9,6 +11,10 @@ import { PlanAdjustmentService } from "../services/analysis/planAdjustment.servi
  */
 const generatePlanAdjustment = asyncHandler(async (req, res) => {
     const { customerId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(customerId)) {
+        throw new ApiError(404, "Customer not found");
+    }
 
     const proposal = await PlanAdjustmentService.generatePlanAdjustment(customerId);
 
@@ -27,6 +33,10 @@ const approvePlanAdjustment = asyncHandler(async (req, res) => {
     const { coachNotes } = req.body || {};
     const coachId = req.user._id;
 
+    if (!mongoose.Types.ObjectId.isValid(adjustmentId)) {
+        throw new ApiError(404, "Plan adjustment proposal not found");
+    }
+
     const updatedPlan = await PlanAdjustmentService.approvePlanAdjustment(adjustmentId, coachId, coachNotes);
 
     return res.status(200).json(
@@ -43,6 +53,10 @@ const rejectPlanAdjustment = asyncHandler(async (req, res) => {
     const { adjustmentId } = req.params;
     const { coachNotes } = req.body || {};
     const coachId = req.user._id;
+
+    if (!mongoose.Types.ObjectId.isValid(adjustmentId)) {
+        throw new ApiError(404, "Plan adjustment proposal not found");
+    }
 
     const proposal = await PlanAdjustmentService.rejectPlanAdjustment(adjustmentId, coachId, coachNotes);
 
