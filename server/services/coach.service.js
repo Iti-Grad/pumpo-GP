@@ -46,7 +46,7 @@ class CoachService {
             page,
             limit,
             select: "-password -refreshToken",
-            populate: { path: "profile", select: "fullName phoneNumber avatar coachId addresses" },
+            populate: { path: "profile", select: "fullName phone avatar coachId addresses" },
             sort: "username"
         });
     }

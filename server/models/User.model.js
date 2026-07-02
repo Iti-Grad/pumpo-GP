@@ -77,8 +77,8 @@ userSchema.virtual("fullName").get(function() {
     return this.profile?.fullName;
 });
 
-userSchema.virtual("phoneNumber").get(function() {
-    return this.profile?.phoneNumber;
+userSchema.virtual("phone").get(function() {
+    return this.profile?.phone;
 });
 
 userSchema.virtual("avatar").get(function() {

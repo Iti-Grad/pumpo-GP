@@ -11,7 +11,7 @@ class UserService {
             {
                 $set: {
                     fullName: updateData.fullName,
-                    phoneNumber: updateData.phoneNumber
+                    phone: updateData.phone
                 }
             },
             { new: true, runValidators: true, upsert: true }
