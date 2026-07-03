@@ -406,75 +406,50 @@ const handlePaymentSuccess = asyncHandler(async (req, res) => {
     `);
 });
 
-// Implementations for manual payment methods
-const createPayment = asyncHandler(async (req, res) => {
-    const { userId, coachId, amount, paymentMethod, status, transactionId } = req.body;
+// Implementations for Customer payment methods
+const getMyPayments = asyncHandler(async (req, res) => {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const { status } = req.query;
 
-    if (!amount) {
-        throw new ApiError(400, "Amount is required");
+    const query = { userId: req.user._id };
+    if (status) {
+        query.status = status;
     }
 
-    const payment = await Payment.create({
-        userId,
-        coachId,
-        amount,
-        paymentMethod: paymentMethod || "manual",
-        status: status || "pending",
-        transactionId
-    });
-
-    if (payment.status === "completed") {
-        // Assign the coach to the customer's profile
-        await Profile.findOneAndUpdate(
-            { userId },
-            { $set: { coachId } },
-            { upsert: true }
-        );
-
-        const user = await User.findById(userId);
-        const displayName = user?.fullName || "A customer";
-        await NotificationService.sendNotification(
-            coachId,
-            userId,
-            'PAYMENT_SUCCESS',
-            'Payment Success',
-            `${displayName} purchased Premium Plan.`,
-            { amount, transactionId, paymentMethod: 'manual' }
-        );
-
-        // Notify Customer about Coach Assignment
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Coach";
-        await NotificationService.sendNotification(
-            userId,
-            coachId,
-            'COACH_ASSIGNED',
-            'Coach Assigned',
-            `You have been assigned to Coach ${coachName}.`,
-            { coachId }
-        );
-    }
-
-    return res.status(201).json(
-        new ApiResponse(201, payment, "Payment recorded successfully")
-    );
-});
-
-const getAllPayments = asyncHandler(async (req, res) => {
-    const payments = await Payment.find()
-        .populate("userId", "fullName email")
+    const totalDocs = await Payment.countDocuments(query);
+    const payments = await Payment.find(query)
         .populate("coachId", "fullName email")
-        .sort({ createdAt: -1 });
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+    const totalPages = Math.ceil(totalDocs / limit);
 
     return res.status(200).json(
-        new ApiResponse(200, payments, "Payments retrieved successfully")
+        new ApiResponse(200, {
+            docs: payments,
+            totalDocs,
+            limit,
+            page,
+            totalPages
+        }, "Payments retrieved successfully")
     );
 });
 
-const getPaymentById = asyncHandler(async (req, res) => {
-    const payment = await Payment.findById(req.params.id)
+const getMyPaymentById = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    const query = { _id: id };
+    if (req.user.role !== "Admin") {
+        query.userId = req.user._id;
+    }
+
+    const payment = await Payment.findOne(query)
         .populate("userId", "fullName email")
-        .populate("coachId", "fullName email");
+        .populate("coachId", "fullName email")
+        .populate("subscriptionId");
 
     if (!payment) {
         throw new ApiError(404, "Payment not found");
@@ -485,12 +460,50 @@ const getPaymentById = asyncHandler(async (req, res) => {
     );
 });
 
+const getAllPaymentsForAdmin = asyncHandler(async (req, res) => {
+    // Only allow Admin users
+    if (req.user.role !== "Admin") {
+        throw new ApiError(403, "Access denied. Only Admins can retrieve all payments.");
+    }
+
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const { status } = req.query;
+
+    const filter = {};
+    if (status) {
+        filter.status = status;
+    }
+
+    const totalDocs = await Payment.countDocuments(filter);
+    const payments = await Payment.find(filter)
+        .populate("userId", "fullName email username")
+        .populate("coachId", "fullName email username")
+        .populate("subscriptionId")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+    const totalPages = Math.ceil(totalDocs / limit);
+
+    return res.status(200).json(
+        new ApiResponse(200, {
+            docs: payments,
+            totalDocs,
+            limit,
+            page,
+            totalPages
+        }, "All payments retrieved successfully for Admin")
+    );
+});
+
 export {
     createCheckoutSession,
     handleStripeWebhook,
     verifySession,
     handlePaymentSuccess,
-    createPayment,
-    getAllPayments,
-    getPaymentById
+    getMyPayments,
+    getMyPaymentById,
+    getAllPaymentsForAdmin
 };

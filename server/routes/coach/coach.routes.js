@@ -5,15 +5,15 @@ import {
     getCustomerLogs,
     submitAdherenceScore,
     getDashboardSummary,
-    linkCustomer,
     getCustomerProgress,
     getRecentActivity,
     updateCustomerProfile,
-    unlinkCustomer,
     createPackage,
     updatePackage,
     getMyPackages,
-    getCoachPackagesPublic
+    getCoachPackagesPublic,
+    getCoachPayments,
+    getCoachPaymentById
 } from "../../controllers/coach.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
@@ -35,19 +35,21 @@ router.use(authorizeRoles("Coach"));
 router.get("/my-customers", validate(schemas.query.pagination, "query"), getMyCustomers);
 router.get("/dashboard-summary", getDashboardSummary);
 router.get("/recent-activity", getRecentActivity);
-router.post("/link-customer", validate(schemas.coach.linkCustomer), linkCustomer);
 
 // Package management (Coach-only)
 router.post("/packages", validate(schemas.coach.createPackage), createPackage);
 router.patch("/packages/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.updatePackage), updatePackage);
 router.get("/packages", validate(schemas.query.pagination, "query"), getMyPackages);
 
+// Payment management (Coach-only)
+router.get("/payments", validate(schemas.query.payments, "query"), getCoachPayments);
+router.get("/payments/:id", validate(schemas.params.objectId, "params"), getCoachPaymentById);
+
 // Resource-specific routes with ownership check
 router.get("/customer-details/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerDetails);
 router.get("/customer-logs/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerLogs);
 router.get("/customer-progress/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerProgress);
 router.patch("/customer-profile/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.updateCustomerProfile), checkOwnership("User"), updateCustomerProfile);
-router.delete("/unlink-customer/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), unlinkCustomer);
 router.post("/adherence-score", validate(schemas.coach.submitAdherenceScore), checkOwnership("User"), submitAdherenceScore);
 
 export default router;

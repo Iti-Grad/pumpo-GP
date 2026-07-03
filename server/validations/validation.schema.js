@@ -44,9 +44,6 @@ const schemas = {
             country: Joi.string().required(),
             isDefault: Joi.boolean().optional(),
             _id: Joi.string().optional() // for updates
-        }),
-        requestCoach: Joi.object({
-            coachId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/)
         })
     },
     fitness: {
@@ -123,9 +120,6 @@ const schemas = {
         }).or("isDeleted", "isRestricted", "restrictionReason")
     },
     coach: {
-        linkCustomer: Joi.object({
-            email: Joi.string().required().email()
-        }),
         updateCustomerProfile: Joi.object({
             age: Joi.number().min(0).max(120).optional(),
             weight: Joi.number().min(0).max(500).optional(),
@@ -162,6 +156,11 @@ const schemas = {
             limit: Joi.number().integer().min(1).max(100).optional(),
             search: Joi.string().optional().allow(""),
             status: Joi.string().valid("active", "restricted").optional()
+        }),
+        payments: Joi.object({
+            page: Joi.number().integer().min(1).optional(),
+            limit: Joi.number().integer().min(1).max(100).optional(),
+            status: Joi.string().optional().allow("")
         })
     },
     params: {

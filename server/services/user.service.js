@@ -40,37 +40,6 @@ class UserService {
     }
 
     /**
-     * @description Allow customer to request/link to a coach
-     */
-    static async requestCoach(userId, coachId) {
-        const user = await User.findById(userId);
-        if (!user) throw new ApiError(404, "User not found");
-        if (user.role !== "Customer") throw new ApiError(400, "Only customers can link to a coach");
-
-        const coach = await User.findOne({ _id: coachId, role: "Coach" });
-        if (!coach) throw new ApiError(404, "Coach not found");
-
-        const customerProfile = await Profile.findOneAndUpdate(
-            { userId },
-            { $set: { coachId } },
-            { upsert: true, new: true }
-        );
-
-        // Notify Coach
-        const displayName = customerProfile?.fullName || user.username || "Client";
-        await NotificationService.sendNotification(
-            coachId,
-            userId,
-            'COACH_LINK_REQUEST',
-            'Coaching Request',
-            `${displayName} requested coaching.`,
-            { customerId: userId }
-        );
-
-        return await User.findById(userId).populate("profile");
-    }
-
-    /**
      * @description Upload new avatar to Supabase, update user profile, and delete old avatar if exists
      * @param {string} userId - User ID
      * @param {object} file - Multer file object

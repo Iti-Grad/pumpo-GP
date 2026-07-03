@@ -23,8 +23,16 @@ const validate = (schema, source = "body") => (req, res, next) => {
         const message = error.details.map((detail) => detail.message).join(", ");
         throw new ApiError(400, message);
     }
-    req[source] = value;
+    if (source === "query" || source === "params") {
+        const target = req[source] || {};
+        for (const key of Object.keys(target)) {
+            delete target[key];
+        }
+        Object.assign(target, value);
+    } else {
+        req[source] = value;
+    }
     next();
 };
 
-export { validate, schemas };
+export { validate, schemas };

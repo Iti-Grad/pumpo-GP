@@ -84,22 +84,6 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
 });
 
 /**
- * @description Link a customer to the logged-in coach via email
- * @route POST /api/v1/coach/link-customer
- * @access Private (Coach)
- */
-const linkCustomer = asyncHandler(async (req, res) => {
-    const { email } = req.body;
-    if (!email) throw new ApiError(400, "Customer email is required");
-
-    const customer = await CoachService.linkCustomer(req.user._id, email);
-
-    return res.status(200).json(
-        new ApiResponse(200, customer, "Customer linked successfully")
-    );
-});
-
-/**
  * @description Specialized analytics route for Appsmith Charts
  * @route GET /api/v1/coach/customer-progress/:id
  */
@@ -137,19 +121,6 @@ const updateCustomerProfile = asyncHandler(async (req, res) => {
 
     return res.status(200).json(
         new ApiResponse(200, customer, "Customer profile updated successfully")
-    );
-});
-
-/**
- * @description Remove a customer from the coach's roster
- * @route DELETE /api/v1/coach/unlink-customer/:id
- * @access Private (Coach)
- */
-const unlinkCustomer = asyncHandler(async (req, res) => {
-    await CoachService.unlinkCustomer(req.params.id, req.user._id);
-
-    return res.status(200).json(
-        new ApiResponse(200, {}, "Customer unlinked successfully")
     );
 });
 
@@ -201,19 +172,50 @@ const getCoachPackagesPublic = asyncHandler(async (req, res) => {
     );
 });
 
+/**
+ * @description Fetch all payments received by the coach (with pagination)
+ * @route GET /api/v1/coach/payments
+ * @access Private (Coach)
+ */
+const getCoachPayments = asyncHandler(async (req, res) => {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const { status } = req.query;
+
+    const result = await CoachService.getCoachPayments(req.user._id, { page, limit, status });
+
+    return res.status(200).json(
+        new ApiResponse(200, result, "Payments retrieved successfully")
+    );
+});
+
+/**
+ * @description Fetch a specific payment by ID if it belongs to this coach
+ * @route GET /api/v1/coach/payments/:id
+ * @access Private (Coach)
+ */
+const getCoachPaymentById = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const payment = await CoachService.getCoachPaymentById(req.user._id, id);
+
+    return res.status(200).json(
+        new ApiResponse(200, payment, "Payment details retrieved successfully")
+    );
+});
+
 export {
     getMyCustomers,
     getCustomerDetails,
     getCustomerLogs,
     submitAdherenceScore,
     getDashboardSummary,
-    linkCustomer,
     getCustomerProgress,
     getRecentActivity,
     updateCustomerProfile,
-    unlinkCustomer,
     createPackage,
     updatePackage,
     getMyPackages,
-    getCoachPackagesPublic
+    getCoachPackagesPublic,
+    getCoachPayments,
+    getCoachPaymentById
 };

@@ -1,14 +1,17 @@
 import express from "express";
 import {
-    createPayment,
-    getAllPayments,
-    getPaymentById,
     createCheckoutSession,
     handleStripeWebhook,
     handlePaymentSuccess,
-    verifySession
+    verifySession,
+    getMyPayments,
+    getMyPaymentById,
+    getAllPaymentsForAdmin
 } from "../../controllers/payment.controller.js";
-import { optionalAuth } from "../../middleware/auth.middleware.js";
+import { optionalAuth, verifyJWT } from "../../middleware/auth.middleware.js";
+import { authorizeRoles } from "../../middleware/role.middleware.js";
+import { validate } from "../../middleware/validation.middleware.js";
+import { schemas } from "../../validations/validation.schema.js";
 
 const router = express.Router();
 
@@ -17,9 +20,9 @@ router.post("/webhook", handleStripeWebhook);
 router.get("/success", handlePaymentSuccess);
 router.get("/verify-session/:id", verifySession);
 
-router.post("/create", createPayment);
-router.get("/all", getAllPayments);
-router.get("/:id", getPaymentById);
+router.get("/all", verifyJWT, authorizeRoles("Admin"), validate(schemas.query.payments, "query"), getAllPaymentsForAdmin);
+router.get("/", verifyJWT, validate(schemas.query.payments, "query"), getMyPayments);
+router.get("/:id", verifyJWT, validate(schemas.params.objectId, "params"), getMyPaymentById);
 
 
 export default router;

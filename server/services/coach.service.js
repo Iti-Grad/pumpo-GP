@@ -9,23 +9,28 @@ import { NotificationService } from "./notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 import { SubscriptionPackage } from "../models/SubscriptionPackage.model.js";
+import { Subscription } from "../models/Subscription.model.js";
 
 class CoachService {
     /**
      * @description Fetch all customers linked to a coach with filters
      */
     static async getMyCustomers(coachId, { search, status, page = 1, limit = 10 }) {
-        // 1. Get all customer profiles for this coach
-        const profiles = await Profile.find({ coachId }).select("userId");
-        const userIds = profiles.map(p => p.userId);
+        // 1. Get active subscriptions for this coach
+        const activeSubs = await Subscription.find({
+            coachId,
+            status: "active",
+            endDate: { $gte: new Date() }
+        }).select("customerId");
+        const userIds = activeSubs.map(s => s.customerId);
 
         // 2. Build the User query
         const query = { _id: { $in: userIds }, role: "Customer" };
 
         if (search) {
-            // Find profiles matching the fullName search
+            // Find profiles of active clients matching the fullName search
             const matchingProfiles = await Profile.find({
-                coachId,
+                userId: { $in: userIds },
                 fullName: { $regex: search, $options: "i" }
             }).select("userId");
             const matchingUserIds = matchingProfiles.map(p => p.userId);
@@ -56,8 +61,8 @@ class CoachService {
      * @description Get detailed profile of a customer
      */
     static async getCustomerDetails(customerId, coachId) {
-        const customerProfile = await Profile.findOne({ userId: customerId, coachId });
-        if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
+        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
+        if (!activeSub) throw new ApiError(404, "Customer not found or not assigned to you");
 
         const customer = await User.findById(customerId).select("-password -refreshToken").populate("profile");
         if (!customer) throw new ApiError(404, "Customer not found");
@@ -68,8 +73,11 @@ class CoachService {
      * @description Update a customer's fitness profile
      */
     static async updateCustomerProfile(customerId, coachId, updateData) {
+        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
+        if (!activeSub) throw new ApiError(404, "Customer not found or not assigned to you");
+
         const customerProfile = await Profile.findOneAndUpdate(
-            { userId: customerId, coachId },
+            { userId: customerId },
             {
                 $set: {
                     age: updateData.age,
@@ -83,7 +91,7 @@ class CoachService {
             { new: true, runValidators: true }
         );
 
-        if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
+        if (!customerProfile) throw new ApiError(404, "Customer not found");
 
         const coach = await User.findById(coachId);
         const coachName = coach?.fullName || coach?.username || "Coach";
@@ -101,39 +109,12 @@ class CoachService {
     }
 
     /**
-     * @description Unlink a customer from a coach
-     */
-    static async unlinkCustomer(customerId, coachId) {
-        const customerProfile = await Profile.findOneAndUpdate(
-            { userId: customerId, coachId },
-            { $unset: { coachId: 1 } },
-            { new: true }
-        );
-
-        if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
-
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Coach";
-
-        await NotificationService.sendNotification(
-            customerId,
-            coachId,
-            'CLIENT_UNLINKED',
-            'Coaching Relationship Ended',
-            `Coach ${coachName} has unlinked you from their roster.`,
-            { coachId }
-        ).catch(err => console.error("Client unlinked notification failed:", err.message));
-
-        return await User.findById(customerId).populate("profile");
-    }
-
-    /**
      * @description Fetch workout and nutrition logs for a specific customer
      */
     static async getCustomerLogs(customerId, coachId, { type, page = 1, limit = 10 }) {
-        // Verify customer belongs to coach
-        const customerProfile = await Profile.findOne({ userId: customerId, coachId });
-        if (!customerProfile) throw new ApiError(403, "Access denied to this customer's logs");
+        // Verify customer belongs to coach via Subscription
+        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
+        if (!activeSub) throw new ApiError(403, "Access denied to this customer's logs");
 
         const logs = {};
 
@@ -154,9 +135,9 @@ class CoachService {
     static async submitAdherenceScore(coachId, data) {
         const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = data;
 
-        // Verify assignment
-        const customerProfile = await Profile.findOne({ userId, coachId });
-        if (!customerProfile) throw new ApiError(403, "Cannot score a customer not assigned to you");
+        // Verify assignment via Subscription
+        const activeSub = await Subscription.findOne({ customerId: userId, coachId, status: "active", endDate: { $gte: new Date() } });
+        if (!activeSub) throw new ApiError(403, "Cannot score a customer not assigned to you");
 
         const adherenceScore = Math.round((workoutAdherence + nutritionAdherence) / 2);
 
@@ -198,9 +179,13 @@ class CoachService {
         const threeDaysAgo = new Date();
         threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
 
-        // Fetch linked customer user IDs from Profiles
-        const profiles = await Profile.find({ coachId }).select("userId");
-        const linkedCustomerIds = profiles.map(p => p.userId);
+        // Fetch linked customer user IDs from active Subscriptions
+        const activeSubs = await Subscription.find({
+            coachId: coachObjectId,
+            status: "active",
+            endDate: { $gte: new Date() }
+        }).select("customerId");
+        const linkedCustomerIds = activeSubs.map(s => s.customerId);
 
         // 1. Total Customers
         const totalCustomers = await User.countDocuments({ _id: { $in: linkedCustomerIds }, role: "Customer" });
@@ -320,41 +305,12 @@ class CoachService {
     }
 
     /**
-     * @description Link a customer to a coach via email
-     */
-    static async linkCustomer(coachId, customerEmail) {
-        const customer = await User.findOne({ email: customerEmail, role: "Customer" });
-        if (!customer) throw new ApiError(404, "Customer not found");
-
-        // Securely update coachId in Profile
-        await Profile.findOneAndUpdate(
-            { userId: customer._id },
-            { $set: { coachId } },
-            { upsert: true }
-        );
-
-        // Notify Customer
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Mohamed";
-        await NotificationService.sendNotification(
-            customer._id,
-            coachId,
-            'COACH_ASSIGNED',
-            'Coach Assigned',
-            `You have been assigned to Coach ${coachName}.`,
-            { coachId }
-        );
-
-        return await User.findById(customer._id).populate("profile");
-    }
-
-    /**
      * @description Specialized analytics route for Appsmith Charts
      */
     static async getCustomerProgress(customerId, coachId, period = "weekly") {
-        // Verify customer belongs to coach via Profile
-        const customerProfile = await Profile.findOne({ userId: customerId, coachId });
-        if (!customerProfile) throw new ApiError(403, "Access denied to this customer's analytics");
+        // Verify customer belongs to coach via Subscription
+        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
+        if (!activeSub) throw new ApiError(403, "Access denied to this customer's analytics");
 
         const customerObjectId = new mongoose.Types.ObjectId(customerId);
 
@@ -417,9 +373,13 @@ class CoachService {
     static async getRecentActivity(coachId) {
         const limit = 15;
 
-        // Find currently assigned customer IDs from Profiles
-        const profiles = await Profile.find({ coachId }).select("userId");
-        const activeCustomerIds = profiles.map(p => p.userId);
+        // Find currently assigned customer IDs from active Subscriptions
+        const activeSubs = await Subscription.find({
+            coachId,
+            status: "active",
+            endDate: { $gte: new Date() }
+        }).select("customerId");
+        const activeCustomerIds = activeSubs.map(s => s.customerId);
 
         const profilePopulate = { path: "userId", select: "username", populate: { path: "profile", select: "fullName" } };
 
@@ -499,6 +459,49 @@ class CoachService {
      */
     static async getCoachPackagesPublic(coachId) {
         return await SubscriptionPackage.find({ coachId, isActive: true }).sort("-createdAt");
+    }
+
+    /**
+     * @description Fetch all payments received by the coach (with pagination)
+     */
+    static async getCoachPayments(coachId, { page = 1, limit = 10, status } = {}) {
+        const skip = (page - 1) * limit;
+        const query = { coachId };
+        if (status) {
+            query.status = status;
+        }
+
+        const totalDocs = await Payment.countDocuments(query);
+        const payments = await Payment.find(query)
+            .populate("userId", "fullName email")
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
+        const totalPages = Math.ceil(totalDocs / limit);
+
+        return {
+            docs: payments,
+            totalDocs,
+            limit,
+            page,
+            totalPages
+        };
+    }
+
+    /**
+     * @description Fetch a specific payment by ID if it belongs to this coach
+     */
+    static async getCoachPaymentById(coachId, paymentId) {
+        const payment = await Payment.findOne({ _id: paymentId, coachId })
+            .populate("userId", "fullName email")
+            .populate("subscriptionId");
+
+        if (!payment) {
+            throw new ApiError(404, "Payment not found");
+        }
+
+        return payment;
     }
 }
 
