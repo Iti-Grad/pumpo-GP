@@ -10,13 +10,17 @@ import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
 import { Post } from "../models/Post.model.js";
 import { Comment } from "../models/Comment.model.js";
+import { Subscription } from "../models/Subscription.model.js";
 
 /**
  * @description Dynamic Ownership Middleware (ABAC)
  * Supports multiple models and role-based cross-checks
  */
 export const checkOwnership = (modelName) => asyncHandler(async (req, res, next) => {
-    const resourceId = req.params.id || req.query.id;
+    let resourceId = req.params.id || req.query.id;
+    if (!resourceId && modelName === "User" && req.body?.userId) {
+        resourceId = req.body.userId;
+    }
     const user = req.user;
 
     if (!resourceId) return next(); // Let the controller handle missing IDs
@@ -65,13 +69,18 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
 
     // 3. COACH
     if (user.role === "Coach") {
-        // User model: coachId lives in Profile, not User — look it up by resource._id
+        // User model: check if there is an active subscription with this coach
         if (modelName === "User") {
-            const targetProfile = await Profile.findOne({ userId: resource._id });
-            if (targetProfile?.coachId?.toString() === user._id.toString()) {
+            const activeSub = await Subscription.findOne({
+                customerId: resource._id,
+                coachId: user._id,
+                status: "active",
+                endDate: { $gte: new Date() }
+            });
+            if (activeSub) {
                 return next();
             }
-            throw new ApiError(403, "This customer is not assigned to you");
+            throw new ApiError(403, "You do not have an active coaching subscription with this customer");
         }
 
         // All resource models (logs, posts, comments): direct ownership takes priority
@@ -79,13 +88,18 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
             return next();
         }
 
-        // Option B: Fallback - check if the owner's profile assigns this coach
-        const ownerProfile = await Profile.findOne({ userId: ownerUserId });
-        if (ownerProfile?.coachId?.toString() === user._id.toString()) {
+        // Check if there is an active subscription with this coach for the owner of the resource
+        const activeSub = await Subscription.findOne({
+            customerId: ownerUserId,
+            coachId: user._id,
+            status: "active",
+            endDate: { $gte: new Date() }
+        });
+        if (activeSub) {
             return next();
         }
 
-        throw new ApiError(403, "This customer is not assigned to you");
+        throw new ApiError(403, "You do not have an active coaching subscription with this customer");
     }
 
     throw new ApiError(403, "Unauthorized access to this resource");

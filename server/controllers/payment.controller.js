@@ -6,16 +6,36 @@ import Payment from "../models/Payment.model.js";
 import { NotificationService } from "../services/notification.service.js";
 import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
+import { Subscription } from "../models/Subscription.model.js";
+import { SubscriptionPackage } from "../models/SubscriptionPackage.model.js";
 
 const createCheckoutSession = asyncHandler(async (req, res) => {
-    const { coachId, amount } = req.body;
+    const { packageId } = req.body;
     const userId = req.user?._id;
 
-    if (!coachId) {
-        throw new ApiError(400, "Coach ID is required");
+    if (!packageId) {
+        throw new ApiError(400, "Package ID is required");
     }
 
-    const session = await StripeService.createCheckoutSession(coachId, userId, amount);
+    // Check if the user already has an active subscription
+    if (userId) {
+        const activeSub = await Subscription.findOne({
+            customerId: userId,
+            status: "active",
+            endDate: { $gte: new Date() }
+        });
+        if (activeSub) {
+            throw new ApiError(400, "You already have an active subscription with a coach");
+        }
+    }
+
+    const pkg = await SubscriptionPackage.findById(packageId);
+    if (!pkg) {
+        throw new ApiError(404, "Subscription package not found");
+    }
+    const coachId = pkg.coachId;
+
+    const session = await StripeService.createCheckoutSession(coachId, userId, packageId);
 
     return res.status(200).json(
         new ApiResponse(200, session, "Checkout session created successfully")
@@ -55,6 +75,28 @@ const verifySession = asyncHandler(async (req, res) => {
         if (existingPayment && existingPayment.status === "completed") {
             payment = existingPayment;
         } else {
+            const packageId = session.metadata.packageId;
+            const pkg = await SubscriptionPackage.findById(packageId);
+            if (!pkg) {
+                throw new ApiError(404, "Subscription package not found during verification");
+            }
+
+            // Deactivate any active subscriptions for this customer to prevent duplicates
+            await Subscription.updateMany(
+                { customerId: userId, status: "active" },
+                { $set: { status: "expired" } }
+            );
+
+            const now = new Date();
+            const subscription = await Subscription.create({
+                customerId: userId,
+                coachId,
+                packageId,
+                startDate: now,
+                endDate: new Date(now.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000),
+                status: "active"
+            });
+
             // Ensure we record the payment if the webhook hasn't already
             payment = await Payment.findOneAndUpdate(
                 { transactionId: session.payment_intent },
@@ -63,15 +105,25 @@ const verifySession = asyncHandler(async (req, res) => {
                     coachId,
                     amount: session.amount_total / 100,
                     status: "completed",
-                    paymentMethod: "card"
+                    paymentMethod: "card",
+                    subscriptionId: subscription._id
                 },
                 { upsert: true, new: true }
             );
 
+            subscription.paymentId = payment._id;
+            await subscription.save();
+
             // Assign the coach to the customer's profile
             await Profile.findOneAndUpdate(
                 { userId },
-                { $set: { coachId } },
+                { 
+                    $set: { 
+                        coachId,
+                        subscriptionStatus: "active",
+                        subscriptionPlan: pkg.title
+                    } 
+                },
                 { upsert: true }
             );
 
@@ -133,22 +185,54 @@ const handlePaymentSuccess = asyncHandler(async (req, res) => {
         // Check if already processed to prevent duplicate notifications
         const existingPayment = await Payment.findOne({ transactionId: session.payment_intent });
         if (!existingPayment || existingPayment.status !== "completed") {
-            await Payment.findOneAndUpdate(
+            const packageId = session.metadata.packageId;
+            const pkg = await SubscriptionPackage.findById(packageId);
+            if (!pkg) {
+                throw new ApiError(404, "Subscription package not found during success handling");
+            }
+
+            // Deactivate any active subscriptions for this customer to prevent duplicates
+            await Subscription.updateMany(
+                { customerId: session.metadata.userId, status: "active" },
+                { $set: { status: "expired" } }
+            );
+
+            const now = new Date();
+            const subscription = await Subscription.create({
+                customerId: session.metadata.userId,
+                coachId: session.metadata.coachId,
+                packageId,
+                startDate: now,
+                endDate: new Date(now.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000),
+                status: "active"
+            });
+
+            const payment = await Payment.findOneAndUpdate(
                 { transactionId: session.payment_intent },
                 {
                     userId: session.metadata.userId,
                     coachId: session.metadata.coachId,
                     amount: session.amount_total / 100,
                     status: "completed",
-                    paymentMethod: "card"
+                    paymentMethod: "card",
+                    subscriptionId: subscription._id
                 },
                 { upsert: true, new: true }
             );
 
+            subscription.paymentId = payment._id;
+            await subscription.save();
+
             // Assign the coach to the customer's profile
             await Profile.findOneAndUpdate(
                 { userId: session.metadata.userId },
-                { $set: { coachId: session.metadata.coachId } },
+                { 
+                    $set: { 
+                        coachId: session.metadata.coachId,
+                        subscriptionStatus: "active",
+                        subscriptionPlan: pkg.title
+                    } 
+                },
                 { upsert: true }
             );
 

@@ -4,6 +4,8 @@ import Payment from '../models/Payment.model.js';
 import { NotificationService } from './notification.service.js';
 import { User } from '../models/User.model.js';
 import { Profile } from '../models/Profile.model.js';
+import { Subscription } from '../models/Subscription.model.js';
+import { SubscriptionPackage } from '../models/SubscriptionPackage.model.js';
 
 class StripeService {
     // Lazy getter for Stripe to avoid initialization errors before dotenv loads
@@ -17,17 +19,21 @@ class StripeService {
     /**
      * @description Create a Stripe Checkout Session for Coach Subscription
      */
-    static async createCheckoutSession(coachId, userId, amount) {
+    static async createCheckoutSession(coachId, userId, packageId) {
         const client = this.stripeClient;
         if (!client) throw new ApiError(500, "Stripe configuration missing");
+
+        const pkg = await SubscriptionPackage.findById(packageId);
+        if (!pkg) throw new ApiError(404, "Subscription package not found");
+        const amount = pkg.price;
 
         // 1. Prepare Line Items for Stripe
         const lineItems = [{
             price_data: {
                 currency: 'usd',
                 product_data: {
-                    name: `Subscription with Coach (ID: ${coachId})`,
-                    description: "Access to personalized training and fitness plans."
+                    name: `Coaching Subscription: ${pkg.title}`,
+                    description: pkg.description || "Access to personalized training and fitness plans."
                 },
                 unit_amount: Math.round(amount * 100), // Amount in cents
             },
@@ -46,6 +52,7 @@ class StripeService {
             metadata: {
                 coachId: coachId.toString(),
                 userId: userId ? userId.toString() : "guest",
+                packageId: packageId.toString(),
             },
         });
 
@@ -92,22 +99,49 @@ class StripeService {
             const session = event.data.object;
             const coachId = session.metadata.coachId;
             const userId = session.metadata.userId;
+            const packageId = session.metadata.packageId;
 
             // Check if already processed to prevent duplicate notifications
             const existingPayment = await Payment.findOne({ transactionId: session.payment_intent });
             if (!existingPayment || existingPayment.status !== "completed") {
+                const pkg = await SubscriptionPackage.findById(packageId);
+                if (!pkg) {
+                    console.error("Fulfillment Error: Subscription package not found:", packageId);
+                    return { received: true };
+                }
+
+                // Deactivate any active subscriptions for this customer to prevent duplicates
+                await Subscription.updateMany(
+                    { customerId: userId, status: "active" },
+                    { $set: { status: "expired" } }
+                );
+
+                const now = new Date();
+                const subscription = await Subscription.create({
+                    customerId: userId,
+                    coachId,
+                    packageId,
+                    startDate: now,
+                    endDate: new Date(now.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000),
+                    status: "active"
+                });
+
                 // Create/Update Payment Record using upsert to avoid duplicates
-                await Payment.findOneAndUpdate(
+                const payment = await Payment.findOneAndUpdate(
                     { transactionId: session.payment_intent },
                     {
                         userId,
                         coachId,
                         amount: session.amount_total / 100,
                         paymentMethod: "card",
-                        status: "completed"
+                        status: "completed",
+                        subscriptionId: subscription._id
                     },
                     { upsert: true, new: true }
                 );
+
+                subscription.paymentId = payment._id;
+                await subscription.save();
 
                 // Assign the coach and set subscription status on the customer's profile
                 await Profile.findOneAndUpdate(
@@ -116,7 +150,7 @@ class StripeService {
                         $set: { 
                             coachId,
                             subscriptionStatus: "active",
-                            subscriptionPlan: "Premium Coaching"
+                            subscriptionPlan: pkg.title
                         } 
                     },
                     { upsert: true }

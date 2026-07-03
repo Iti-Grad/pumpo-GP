@@ -50,7 +50,7 @@ const getCustomerLogs = asyncHandler(async (req, res) => {
  * @access Private (Coach)
  */
 const submitAdherenceScore = asyncHandler(async (req, res) => {
-    const { userId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = req.body;
+    const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = req.body;
 
     if (!userId || !weekStartDate) {
         throw new ApiError(400, "User ID and Week Start Date are required");
@@ -58,6 +58,7 @@ const submitAdherenceScore = asyncHandler(async (req, res) => {
 
     const score = await CoachService.submitAdherenceScore(req.user._id, {
         userId,
+        checkInId,
         weekStartDate,
         workoutAdherence,
         nutritionAdherence,
@@ -152,6 +153,54 @@ const unlinkCustomer = asyncHandler(async (req, res) => {
     );
 });
 
+/**
+ * @description Create a subscription package for a coach
+ * @route POST /api/v1/coach/packages
+ * @access Private (Coach)
+ */
+const createPackage = asyncHandler(async (req, res) => {
+    const pkg = await CoachService.createPackage(req.user._id, req.body);
+    return res.status(201).json(
+        new ApiResponse(201, pkg, "Subscription package created successfully")
+    );
+});
+
+/**
+ * @description Update subscription package
+ * @route PATCH /api/v1/coach/packages/:id
+ * @access Private (Coach)
+ */
+const updatePackage = asyncHandler(async (req, res) => {
+    const pkg = await CoachService.updatePackage(req.params.id, req.user._id, req.body);
+    return res.status(200).json(
+        new ApiResponse(200, pkg, "Subscription package updated successfully")
+    );
+});
+
+/**
+ * @description Get coach's own packages
+ * @route GET /api/v1/coach/packages
+ * @access Private (Coach)
+ */
+const getMyPackages = asyncHandler(async (req, res) => {
+    const packages = await CoachService.getMyPackages(req.user._id);
+    return res.status(200).json(
+        new ApiResponse(200, packages, "Packages retrieved successfully")
+    );
+});
+
+/**
+ * @description Get a coach's active packages publicly (for clients)
+ * @route GET /api/v1/coach/packages/public/:coachId
+ * @access Private (Authenticated)
+ */
+const getCoachPackagesPublic = asyncHandler(async (req, res) => {
+    const packages = await CoachService.getCoachPackagesPublic(req.params.coachId);
+    return res.status(200).json(
+        new ApiResponse(200, packages, "Public packages retrieved successfully")
+    );
+});
+
 export {
     getMyCustomers,
     getCustomerDetails,
@@ -162,5 +211,9 @@ export {
     getCustomerProgress,
     getRecentActivity,
     updateCustomerProfile,
-    unlinkCustomer
+    unlinkCustomer,
+    createPackage,
+    updatePackage,
+    getMyPackages,
+    getCoachPackagesPublic
 };

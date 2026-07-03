@@ -9,7 +9,10 @@ import {
     getCoachById,
     updateCoachStatus,
     getRevenueStats,
-    getUserGrowthStats
+    getUserGrowthStats,
+    manualAssignSubscription,
+    transferSubscription,
+    cancelSubscription
 } from "../../controllers/admin.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
@@ -38,6 +41,11 @@ router.patch("/users/:id/status", validate(schemas.admin.updateStatus), updateUs
 router.get("/coaches", getAllCoaches);
 router.get("/coaches/:id", getCoachById);
 router.patch("/coaches/:id/status", validate(schemas.admin.updateStatus), updateCoachStatus);
+
+// Subscription Overrides
+router.post("/subscriptions/assign", manualAssignSubscription);
+router.post("/subscriptions/transfer", transferSubscription);
+router.post("/subscriptions/cancel", cancelSubscription);
 
 // Payments
 router.get("/payments", getAllPayments);

@@ -44,6 +44,9 @@ const schemas = {
             country: Joi.string().required(),
             isDefault: Joi.boolean().optional(),
             _id: Joi.string().optional() // for updates
+        }),
+        requestCoach: Joi.object({
+            coachId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/)
         })
     },
     fitness: {
@@ -137,7 +140,20 @@ const schemas = {
             weekStartDate: Joi.date().iso().required(),
             workoutAdherence: Joi.number().min(0).max(100).optional().default(0),
             nutritionAdherence: Joi.number().min(0).max(100).optional().default(0),
-            feedback: Joi.string().optional().allow("")
+            aiFeedback: Joi.string().optional().allow("")
+        }),
+        createPackage: Joi.object({
+            title: Joi.string().required().min(3).max(100),
+            description: Joi.string().optional().allow(""),
+            price: Joi.number().required().min(0),
+            durationDays: Joi.number().required().integer().min(1)
+        }),
+        updatePackage: Joi.object({
+            title: Joi.string().optional().min(3).max(100),
+            description: Joi.string().optional().allow(""),
+            price: Joi.number().optional().min(0),
+            durationDays: Joi.number().optional().integer().min(1),
+            isActive: Joi.boolean().optional()
         })
     }
 };
