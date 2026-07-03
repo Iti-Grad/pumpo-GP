@@ -155,6 +155,22 @@ const schemas = {
             durationDays: Joi.number().optional().integer().min(1),
             isActive: Joi.boolean().optional()
         })
+    },
+    query: {
+        pagination: Joi.object({
+            page: Joi.number().integer().min(1).optional(),
+            limit: Joi.number().integer().min(1).max(100).optional(),
+            search: Joi.string().optional().allow(""),
+            status: Joi.string().valid("active", "restricted").optional()
+        })
+    },
+    params: {
+        objectId: Joi.object({
+            id: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid ID format")
+        }),
+        coachObjectId: Joi.object({
+            coachId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Coach ID format")
+        })
     }
 };
 

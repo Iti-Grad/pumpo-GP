@@ -11,11 +11,11 @@ const validateOptions = {
     stripUnknown: true
 };
 
-const validate = (schema) => (req, res, next) => {
+const validate = (schema, source = "body") => (req, res, next) => {
 
     const payload =
-        req.body !== undefined && req.body !== null && typeof req.body === "object" && !Array.isArray(req.body)
-            ? req.body
+        req[source] !== undefined && req[source] !== null && typeof req[source] === "object" && !Array.isArray(req[source])
+            ? req[source]
             : {};
 
     const { error, value } = schema.validate(payload, validateOptions);
@@ -23,7 +23,7 @@ const validate = (schema) => (req, res, next) => {
         const message = error.details.map((detail) => detail.message).join(", ");
         throw new ApiError(400, message);
     }
-    req.body = value;
+    req[source] = value;
     next();
 };
 
