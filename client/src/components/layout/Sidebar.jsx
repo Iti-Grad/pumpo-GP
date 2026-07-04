@@ -258,6 +258,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
         }}
       >
         <Avatar
+          src={user?.profile?.avatar || user?.avatar || undefined}
           sx={{
             width: 34,
             height: 34,
@@ -271,7 +272,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
             fontFamily: '"Barlow Condensed", sans-serif',
           }}
         >
-          {user?.fullName?.charAt(0).toUpperCase() || 'U'}
+          {(user?.profile?.fullName || user?.fullName || user?.username)?.charAt(0).toUpperCase() || 'U'}
         </Avatar>
         <Box>
           <Typography
@@ -285,7 +286,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
               letterSpacing: 0.5,
             }}
           >
-            {user?.fullName || 'User'}
+            {user?.profile?.fullName || user?.fullName || user?.username || 'User'}
           </Typography>
           <Typography
             variant="caption"
