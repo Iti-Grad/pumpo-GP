@@ -197,9 +197,8 @@ const CustomerCheckIn = () => {
         </Box>
       </Box>
 
-      <Grid container spacing={3}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         {/* ─── Check-in Form ─── */}
-        <Grid item xs={12} lg={7} sx={{ display: 'flex' }}>
           <Box sx={cardSx}>
             <SectionLabel>This Week's Report</SectionLabel>
 
@@ -406,10 +405,8 @@ const CustomerCheckIn = () => {
               </Box>
             )}
           </Box>
-        </Grid>
 
         {/* ─── Coach Feedback History ─── */}
-        <Grid item xs={12} lg={5} sx={{ display: 'flex' }}>
           <Box sx={cardSx}>
             <SectionLabel>Coach Feedback History</SectionLabel>
             {isLoading ? (
@@ -466,8 +463,7 @@ const CustomerCheckIn = () => {
               </Box>
             )}
           </Box>
-        </Grid>
-      </Grid>
+      </Box>
     </Box>
   );
 };

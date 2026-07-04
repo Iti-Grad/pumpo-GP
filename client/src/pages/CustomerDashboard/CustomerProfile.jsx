@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import {
   Box,
-  Grid,
   Typography,
   Skeleton,
   Avatar,
@@ -15,6 +14,11 @@ import {
   DialogContent,
   DialogActions,
   IconButton,
+  Select,
+  MenuItem,
+  InputLabel,
+  FormControl,
+  InputAdornment,
 } from '@mui/material';
 import {
   Person as PersonIcon,
@@ -29,6 +33,12 @@ import {
   SportsGymnastics as CoachIcon,
   LinkOff as UnlinkedIcon,
   OpenInNew as OpenInNewIcon,
+  CalendarToday as AgeIcon,
+  Height as HeightIcon,
+  MonitorWeight as WeightIcon,
+  Wc as GenderIcon,
+  LocalHospital as MedicalIcon,
+  Notes as BioIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
@@ -46,7 +56,6 @@ import {
 
 const AVATAR_UPLOAD_ENABLED = true;
 
-
 const inputSx = (isDark) => ({
   '& .MuiOutlinedInput-root': {
     fontFamily: FONT,
@@ -62,6 +71,8 @@ const inputSx = (isDark) => ({
     '&.Mui-focused': { color: getAccentColor(isDark) },
   },
 });
+
+const GENDERS = ['Male', 'Female'];
 
 const CustomerProfile = () => {
   const { mode } = useThemeMode();
@@ -84,10 +95,21 @@ const CustomerProfile = () => {
   const [coachId, setCoachId]                     = useState('');
   const [isRequestingCoach, setIsRequestingCoach] = useState(false);
 
+  const emptyForm = () => ({
+    fullName:          profile?.fullName || '',
+    phoneNumber:       profile?.phoneNumber || '',
+    fitnessGoal:       profile?.fitnessGoal || '',
+    age:               profile?.age != null ? String(profile.age) : '',
+    weight:            profile?.weight != null ? String(profile.weight) : '',
+    height:            profile?.height != null ? String(profile.height) : '',
+    gender:            profile?.gender || '',
+    medicalConditions: profile?.medicalConditions || '',
+    bio:               profile?.bio || '',
+  });
+
   const [form, setForm] = useState({
-    fullName:    '',
-    phoneNumber: '',
-    fitnessGoal: '',
+    fullName: '', phoneNumber: '', fitnessGoal: '',
+    age: '', weight: '', height: '', gender: '', medicalConditions: '', bio: '',
   });
 
   const hasCoach      = !!profile?.coachId;
@@ -100,30 +122,28 @@ const CustomerProfile = () => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleEdit = () => {
-    setForm({
-      fullName: profile?.fullName || '',
-      phoneNumber: profile?.phoneNumber || '',
-      fitnessGoal: profile?.fitnessGoal || profile?.fitnessGoals || '',
-    });
+    setForm(emptyForm());
     setIsEditing(true);
   };
 
   const handleCancel = () => {
     setIsEditing(false);
-    setForm({
-      fullName: profile?.fullName || '',
-      phoneNumber: profile?.phoneNumber || '',
-      fitnessGoal: profile?.fitnessGoal || profile?.fitnessGoals || '',
-    });
+    setForm(emptyForm());
   };
 
   const handleSave = async () => {
     setIsSaving(true);
     try {
       await updateProfile({
-        fullName:    form.fullName,
-        phoneNumber: form.phoneNumber,
-        fitnessGoal: form.fitnessGoal,
+        fullName:          form.fullName,
+        phoneNumber:       form.phoneNumber,
+        fitnessGoal:       form.fitnessGoal,
+        age:               form.age,
+        weight:            form.weight,
+        height:            form.height,
+        gender:            form.gender,
+        medicalConditions: form.medicalConditions,
+        bio:               form.bio,
       });
       toast.success('Profile updated successfully');
       setIsEditing(false);
@@ -203,7 +223,6 @@ const CustomerProfile = () => {
     borderRadius: 3,
     bgcolor: 'background.paper',
     p: 2.5,
-    height: '100%',
     display: 'flex',
     flexDirection: 'column',
     '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
@@ -211,6 +230,23 @@ const CustomerProfile = () => {
   };
 
   const skeletonSx = { bgcolor: getLimeAlpha(isDark, 0.05), borderRadius: 3 };
+
+  const infoRows = [
+    { icon: <PersonIcon sx={{ fontSize: '1rem' }} />,        label: 'Full Name',          value: profile?.fullName },
+    { icon: <EmailIcon sx={{ fontSize: '1rem' }} />,         label: 'Email',              value: profile?.email },
+    { icon: <PhoneIcon sx={{ fontSize: '1rem' }} />,         label: 'Phone',              value: profile?.phoneNumber },
+    { icon: <AgeIcon sx={{ fontSize: '1rem' }} />,           label: 'Age',                value: profile?.age != null ? `${profile.age} yrs` : null },
+    { icon: <HeightIcon sx={{ fontSize: '1rem' }} />,        label: 'Height',             value: profile?.height != null ? `${profile.height} cm` : null },
+    { icon: <WeightIcon sx={{ fontSize: '1rem' }} />,        label: 'Weight',             value: profile?.weight != null ? `${profile.weight} kg` : null },
+    { icon: <GenderIcon sx={{ fontSize: '1rem' }} />,        label: 'Gender',             value: profile?.gender },
+    { icon: <FitnessCenterIcon sx={{ fontSize: '1rem' }} />, label: 'Fitness Goal',       value: profile?.fitnessGoal },
+    { icon: <MedicalIcon sx={{ fontSize: '1rem' }} />,       label: 'Medical Conditions', value: profile?.medicalConditions },
+  ].filter((r) => r.value);
+
+  const field = (key) => ({
+    value: form[key],
+    onChange: (e) => setForm((p) => ({ ...p, [key]: e.target.value })),
+  });
 
   return (
     <Box>
@@ -231,335 +267,176 @@ const CustomerProfile = () => {
         </Box>
       </Box>
 
-      <Grid container spacing={3}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 
         {/* Avatar + Name */}
-        <Grid item xs={12} md={4} sx={{ display: 'flex' }}>
-          {isLoading ? (
-            <Skeleton variant="rounded" height={220} sx={skeletonSx} />
-          ) : (
-            <Box sx={{ ...cardSx, display: 'flex', flexDirection: 'column', alignItems: 'center', py: 4 }}>
-              <Tooltip
-                title={AVATAR_UPLOAD_ENABLED ? 'Change photo' : 'Photo upload coming soon'}
-                placement="top"
+        {isLoading ? (
+          <Skeleton variant="rounded" height={220} sx={skeletonSx} />
+        ) : (
+          <Box sx={{ ...cardSx, alignItems: 'center', py: 4 }}>
+            <Tooltip
+              title={AVATAR_UPLOAD_ENABLED ? 'Change photo' : 'Photo upload coming soon'}
+              placement="top"
+            >
+              <Box
+                onClick={handleAvatarClick}
+                sx={{
+                  position: 'relative',
+                  mb: 2,
+                  cursor: AVATAR_UPLOAD_ENABLED ? 'pointer' : 'default',
+                  '&:hover .avatar-overlay': { opacity: AVATAR_UPLOAD_ENABLED ? 1 : 0 },
+                }}
               >
-                <Box
-                  onClick={handleAvatarClick}
+                <Avatar
+                  src={avatarSrc}
                   sx={{
-                    position: 'relative',
-                    mb: 2,
-                    cursor: AVATAR_UPLOAD_ENABLED ? 'pointer' : 'default',
-                    '&:hover .avatar-overlay': { opacity: AVATAR_UPLOAD_ENABLED ? 1 : 0 },
+                    width: 80, height: 80,
+                    border: '2px solid',
+                    borderColor: accent,
+                    boxShadow: `0 0 20px ${getLimeAlpha(isDark, 0.3)}`,
+                    bgcolor: getLimeAlpha(isDark, 0.12),
+                    color: accent,
+                    fontWeight: 900,
+                    fontSize: '2rem',
+                    fontFamily: FONT,
                   }}
                 >
-                  <Avatar
-                    src={avatarSrc}
-                    sx={{
-                      width: 80, height: 80,
-                      border: '2px solid',
-                      borderColor: accent,
-                      boxShadow: `0 0 20px ${getLimeAlpha(isDark, 0.3)}`,
-                      bgcolor: getLimeAlpha(isDark, 0.12),
-                      color: accent,
-                      fontWeight: 900,
-                      fontSize: '2rem',
-                      fontFamily: FONT,
-                    }}
-                  >
-                    {!avatarSrc && avatarLetter}
-                  </Avatar>
+                  {!avatarSrc && avatarLetter}
+                </Avatar>
 
+                <Box
+                  className="avatar-overlay"
+                  sx={{
+                    position: 'absolute',
+                    inset: 0,
+                    borderRadius: '50%',
+                    bgcolor: 'rgba(0,0,0,0.55)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    opacity: 0,
+                    transition: 'opacity 0.2s ease',
+                  }}
+                >
+                  {isUploading
+                    ? <CircularProgress size={20} sx={{ color: accent }} />
+                    : <CameraAltIcon sx={{ color: accent, fontSize: '1.2rem' }} />
+                  }
+                </Box>
+
+                {!AVATAR_UPLOAD_ENABLED && (
                   <Box
-                    className="avatar-overlay"
                     sx={{
                       position: 'absolute',
-                      inset: 0,
+                      bottom: 0, right: 0,
+                      width: 22, height: 22,
                       borderRadius: '50%',
-                      bgcolor: 'rgba(0,0,0,0.55)',
+                      bgcolor: 'background.paper',
+                      border: '1px solid',
+                      borderColor: 'divider',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      opacity: 0,
-                      transition: 'opacity 0.2s ease',
                     }}
                   >
-                    {isUploading
-                      ? <CircularProgress size={20} sx={{ color: accent }} />
-                      : <CameraAltIcon sx={{ color: accent, fontSize: '1.2rem' }} />
-                    }
+                    <CameraAltIcon sx={{ fontSize: '0.75rem', color: 'text.disabled' }} />
                   </Box>
+                )}
+              </Box>
+            </Tooltip>
 
-                  {!AVATAR_UPLOAD_ENABLED && (
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        bottom: 0, right: 0,
-                        width: 22, height: 22,
-                        borderRadius: '50%',
-                        bgcolor: 'background.paper',
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <CameraAltIcon sx={{ fontSize: '0.75rem', color: 'text.disabled' }} />
-                    </Box>
-                  )}
-                </Box>
-              </Tooltip>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              onChange={handleFileChange}
+            />
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                style={{ display: 'none' }}
-                onChange={handleFileChange}
-              />
-
-              <Typography
-                sx={{
-                  fontFamily: FONT,
-                  fontWeight: 900,
-                  fontSize: '1.3rem',
-                  letterSpacing: 1.5,
-                  textTransform: 'uppercase',
-                  color: 'text.primary',
-                  textAlign: 'center',
-                }}
-              >
-                {profile?.fullName || '—'}
-              </Typography>
-              <Chip
-                label={profile?.role || 'Customer'}
-                size="small"
-                sx={{
-                  mt: 1,
-                  bgcolor: getLimeAlpha(isDark, 0.1),
-                  color: accent,
-                  fontFamily: FONT,
-                  fontWeight: 700,
-                  fontSize: '0.65rem',
-                  letterSpacing: 2,
-                  border: '1px solid',
-                  borderColor: getLimeAlpha(isDark, 0.2),
-                }}
-              />
-            </Box>
-          )}
-        </Grid>
+            <Typography
+              sx={{
+                fontFamily: FONT,
+                fontWeight: 900,
+                fontSize: '1.3rem',
+                letterSpacing: 1.5,
+                textTransform: 'uppercase',
+                color: 'text.primary',
+                textAlign: 'center',
+              }}
+            >
+              {profile?.fullName || '—'}
+            </Typography>
+            <Chip
+              label={profile?.role || 'Customer'}
+              size="small"
+              sx={{
+                mt: 1,
+                bgcolor: getLimeAlpha(isDark, 0.1),
+                color: accent,
+                fontFamily: FONT,
+                fontWeight: 700,
+                fontSize: '0.65rem',
+                letterSpacing: 2,
+                border: '1px solid',
+                borderColor: getLimeAlpha(isDark, 0.2),
+              }}
+            />
+          </Box>
+        )}
 
         {/* Personal Info */}
-        <Grid item xs={12} md={8} sx={{ display: 'flex' }}>
-          {isLoading ? (
-            <Skeleton variant="rounded" height={280} sx={skeletonSx} />
-          ) : (
-            <Box sx={cardSx}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <SectionLabel>Personal Info</SectionLabel>
-                {!isEditing ? (
+        {isLoading ? (
+          <Skeleton variant="rounded" height={360} sx={skeletonSx} />
+        ) : (
+          <Box sx={cardSx}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+              <SectionLabel>Personal Info</SectionLabel>
+              {!isEditing ? (
+                <Button
+                  startIcon={<EditIcon />}
+                  onClick={handleEdit}
+                  size="small"
+                  sx={{
+                    fontFamily: FONT,
+                    fontWeight: 700,
+                    fontSize: '0.7rem',
+                    letterSpacing: 1.5,
+                    color: accent,
+                    border: '1px solid',
+                    borderColor: getLimeAlpha(isDark, 0.2),
+                    borderRadius: 1.5,
+                    px: 1.5,
+                    '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.05) },
+                  }}
+                >
+                  EDIT
+                </Button>
+              ) : (
+                <Box sx={{ display: 'flex', gap: 1 }}>
                   <Button
-                    startIcon={<EditIcon />}
-                    onClick={handleEdit}
+                    startIcon={<CloseIcon />}
+                    onClick={handleCancel}
                     size="small"
+                    disabled={isSaving}
                     sx={{
                       fontFamily: FONT,
                       fontWeight: 700,
                       fontSize: '0.7rem',
                       letterSpacing: 1.5,
-                      color: accent,
+                      color: 'text.disabled',
                       border: '1px solid',
-                      borderColor: getLimeAlpha(isDark, 0.2),
+                      borderColor: 'divider',
                       borderRadius: 1.5,
                       px: 1.5,
-                      '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.05) },
                     }}
                   >
-                    EDIT
+                    CANCEL
                   </Button>
-                ) : (
-                  <Box sx={{ display: 'flex', gap: 1 }}>
-                    <Button
-                      startIcon={<CloseIcon />}
-                      onClick={handleCancel}
-                      size="small"
-                      disabled={isSaving}
-                      sx={{
-                        fontFamily: FONT,
-                        fontWeight: 700,
-                        fontSize: '0.7rem',
-                        letterSpacing: 1.5,
-                        color: 'text.disabled',
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        borderRadius: 1.5,
-                        px: 1.5,
-                      }}
-                    >
-                      CANCEL
-                    </Button>
-                    <Button
-                      startIcon={<SaveIcon />}
-                      onClick={handleSave}
-                      size="small"
-                      disabled={isSaving}
-                      sx={{
-                        fontFamily: FONT,
-                        fontWeight: 700,
-                        fontSize: '0.7rem',
-                        letterSpacing: 1.5,
-                        bgcolor: accent,
-                        color: isDark ? '#0A0A0A' : 'white',
-                        borderRadius: 1.5,
-                        px: 1.5,
-                        '&:hover': { bgcolor: accent, opacity: 0.9 },
-                        '&.Mui-disabled': { opacity: 0.5 },
-                      }}
-                    >
-                      {isSaving ? 'SAVING...' : 'SAVE'}
-                    </Button>
-                  </Box>
-                )}
-              </Box>
-
-              {isEditing ? (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <TextField
-                    label="Full Name"
-                    value={form.fullName}
-                    onChange={(e) => setForm((p) => ({ ...p, fullName: e.target.value }))}
-                    fullWidth size="small" sx={inputSx(isDark)}
-                  />
-                  <TextField
-                    label="Phone Number"
-                    value={form.phoneNumber}
-                    onChange={(e) => setForm((p) => ({ ...p, phoneNumber: e.target.value }))}
-                    fullWidth size="small" sx={inputSx(isDark)}
-                  />
-                  <TextField
-                    label="Fitness Goal"
-                    value={form.fitnessGoal}
-                    onChange={(e) => setForm((p) => ({ ...p, fitnessGoal: e.target.value }))}
-                    fullWidth size="small" multiline rows={2} sx={inputSx(isDark)}
-                  />
-                </Box>
-              ) : (
-                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                  {[
-                    { icon: <PersonIcon sx={{ fontSize: '1rem' }} />,        label: 'Full Name',    value: profile?.fullName },
-                    { icon: <EmailIcon sx={{ fontSize: '1rem' }} />,         label: 'Email',        value: profile?.email },
-                    { icon: <PhoneIcon sx={{ fontSize: '1rem' }} />,         label: 'Phone',        value: profile?.phoneNumber },
-                    { icon: <FitnessCenterIcon sx={{ fontSize: '1rem' }} />, label: 'Fitness Goal', value: profile?.fitnessGoal || profile?.fitnessGoals },
-                  ].map((row) => (
-                    <Box
-                      key={row.label}
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 2,
-                        py: 1.2,
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                        '&:last-child': { borderBottom: 'none' },
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          width: 36, height: 36,
-                          borderRadius: 1.5,
-                          bgcolor: getLimeAlpha(isDark, 0.08),
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: accent,
-                          flexShrink: 0,
-                        }}
-                      >
-                        {row.icon}
-                      </Box>
-                      <Box sx={{ flex: 1 }}>
-                        <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
-                          {row.label}
-                        </Typography>
-                        <Typography sx={{ fontFamily: FONT, fontWeight: 600, fontSize: '0.9rem', color: 'text.primary', mt: 0.2 }}>
-                          {row.value || '—'}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  ))}
-                </Box>
-              )}
-            </Box>
-          )}
-        </Grid>
-
-        {/* My Coach */}
-        <Grid item xs={12} md={6} sx={{ display: 'flex' }}>
-          {isLoading ? (
-            <Skeleton variant="rounded" height={120} sx={skeletonSx} />
-          ) : (
-            <Box sx={cardSx}>
-              <SectionLabel>My Coach</SectionLabel>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-                <Box
-                  sx={{
-                    width: 44, height: 44,
-                    borderRadius: 2,
-                    bgcolor: getLimeAlpha(isDark, 0.08),
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: hasCoach ? accent : 'text.disabled',
-                    flexShrink: 0,
-                  }}
-                >
-                  {hasCoach
-                    ? <CoachIcon sx={{ fontSize: '1.2rem' }} />
-                    : <UnlinkedIcon sx={{ fontSize: '1.2rem' }} />
-                  }
-                </Box>
-
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography
-                    sx={{
-                      fontFamily: FONT,
-                      fontWeight: 900,
-                      fontSize: '1rem',
-                      letterSpacing: 1,
-                      textTransform: 'uppercase',
-                      color: 'text.primary',
-                    }}
-                  >
-                    {hasCoach ? 'Coach Assigned' : 'No Coach Assigned'}
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.75rem', color: 'text.disabled', mt: 0.3, fontFamily: FONT }}>
-                    {hasCoach
-                      ? `Ref: ...${profile.coachId.slice(-6)}`
-                      : 'Request a coach to get a personalized plan'}
-                  </Typography>
-                </Box>
-
-                {hasCoach ? (
-                  <Chip
-                    label="LINKED"
-                    size="small"
-                    sx={{
-                      bgcolor: getLimeAlpha(isDark, 0.1),
-                      color: accent,
-                      fontFamily: FONT,
-                      fontWeight: 700,
-                      fontSize: '0.65rem',
-                      letterSpacing: 2,
-                      border: '1px solid',
-                      borderColor: getLimeAlpha(isDark, 0.2),
-                    }}
-                  />
-                ) : (
                   <Button
-                    startIcon={<CoachIcon />}
-                    onClick={() => setCoachModalOpen(true)}
+                    startIcon={isSaving ? <CircularProgress size={12} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <SaveIcon />}
+                    onClick={handleSave}
                     size="small"
+                    disabled={isSaving}
                     sx={{
                       fontFamily: FONT,
                       fontWeight: 700,
@@ -568,107 +445,297 @@ const CustomerProfile = () => {
                       bgcolor: accent,
                       color: isDark ? '#0A0A0A' : 'white',
                       borderRadius: 1.5,
-                      px: 2,
-                      boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`,
+                      px: 1.5,
                       '&:hover': { bgcolor: accent, opacity: 0.9 },
+                      '&.Mui-disabled': { opacity: 0.5 },
                     }}
                   >
-                    REQUEST COACH
+                    {isSaving ? 'SAVING...' : 'SAVE'}
+                  </Button>
+                </Box>
+              )}
+            </Box>
+
+            {isEditing ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {/* Basic */}
+                <TextField label="Full Name"    {...field('fullName')}    fullWidth size="small" sx={inputSx(isDark)} />
+                <TextField label="Phone Number" {...field('phoneNumber')} fullWidth size="small" sx={inputSx(isDark)} />
+
+                {/* Body stats */}
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                  <TextField
+                    label="Age" type="number" {...field('age')}
+                    fullWidth size="small" sx={inputSx(isDark)}
+                    slotProps={{ input: { endAdornment: <InputAdornment position="end"><Typography sx={{ fontFamily: FONT, fontSize: '0.75rem', color: 'text.disabled' }}>yrs</Typography></InputAdornment> } }}
+                  />
+                  <FormControl fullWidth size="small" sx={inputSx(isDark)}>
+                    <InputLabel>Gender</InputLabel>
+                    <Select value={form.gender} onChange={(e) => setForm((p) => ({ ...p, gender: e.target.value }))} label="Gender">
+                      <MenuItem value=""><em>Not specified</em></MenuItem>
+                      {GENDERS.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+                    </Select>
+                  </FormControl>
+                </Box>
+
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                  <TextField
+                    label="Height" type="number" {...field('height')}
+                    fullWidth size="small" sx={inputSx(isDark)}
+                    slotProps={{ input: { endAdornment: <InputAdornment position="end"><Typography sx={{ fontFamily: FONT, fontSize: '0.75rem', color: 'text.disabled' }}>cm</Typography></InputAdornment> } }}
+                  />
+                  <TextField
+                    label="Weight" type="number" {...field('weight')}
+                    fullWidth size="small" sx={inputSx(isDark)}
+                    slotProps={{ input: { endAdornment: <InputAdornment position="end"><Typography sx={{ fontFamily: FONT, fontSize: '0.75rem', color: 'text.disabled' }}>kg</Typography></InputAdornment> } }}
+                  />
+                </Box>
+
+                {/* Fitness */}
+                <TextField label="Fitness Goal"        {...field('fitnessGoal')}       fullWidth size="small" sx={inputSx(isDark)} />
+                <TextField label="Medical Conditions"  {...field('medicalConditions')} fullWidth size="small" multiline rows={2} sx={inputSx(isDark)} />
+
+                {/* Bio */}
+                <TextField label="Bio / About Me" {...field('bio')} fullWidth size="small" multiline rows={3} sx={inputSx(isDark)} />
+              </Box>
+            ) : (
+              <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                {infoRows.map((row) => (
+                  <Box
+                    key={row.label}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 2,
+                      py: 1.2,
+                      borderBottom: '1px solid',
+                      borderColor: 'divider',
+                      '&:last-child': { borderBottom: 'none' },
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 36, height: 36,
+                        borderRadius: 1.5,
+                        bgcolor: getLimeAlpha(isDark, 0.08),
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: accent,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {row.icon}
+                    </Box>
+                    <Box sx={{ flex: 1 }}>
+                      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
+                        {row.label}
+                      </Typography>
+                      <Typography sx={{ fontFamily: FONT, fontWeight: 600, fontSize: '0.9rem', color: 'text.primary', mt: 0.2 }}>
+                        {row.value || '—'}
+                      </Typography>
+                    </Box>
+                  </Box>
+                ))}
+
+                {/* Bio paragraph */}
+                {profile?.bio && (
+                  <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider', display: 'flex', gap: 2 }}>
+                    <Box sx={{ width: 36, height: 36, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.08), display: 'flex', alignItems: 'center', justifyContent: 'center', color: accent, flexShrink: 0 }}>
+                      <BioIcon sx={{ fontSize: '1rem' }} />
+                    </Box>
+                    <Box>
+                      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mb: 0.5 }}>
+                        Bio
+                      </Typography>
+                      <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', lineHeight: 1.7 }}>
+                        {profile.bio}
+                      </Typography>
+                    </Box>
+                  </Box>
+                )}
+
+                {infoRows.length === 0 && !profile?.bio && (
+                  <Typography sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.disabled', py: 2, textAlign: 'center' }}>
+                    No info yet — click EDIT to fill in your profile
+                  </Typography>
+                )}
+              </Box>
+            )}
+          </Box>
+        )}
+
+        {/* My Coach */}
+        {isLoading ? (
+          <Skeleton variant="rounded" height={120} sx={skeletonSx} />
+        ) : (
+          <Box sx={cardSx}>
+            <SectionLabel>My Coach</SectionLabel>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+              <Box
+                sx={{
+                  width: 44, height: 44,
+                  borderRadius: 2,
+                  bgcolor: getLimeAlpha(isDark, 0.08),
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: hasCoach ? accent : 'text.disabled',
+                  flexShrink: 0,
+                }}
+              >
+                {hasCoach
+                  ? <CoachIcon sx={{ fontSize: '1.2rem' }} />
+                  : <UnlinkedIcon sx={{ fontSize: '1.2rem' }} />
+                }
+              </Box>
+
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                  sx={{
+                    fontFamily: FONT,
+                    fontWeight: 900,
+                    fontSize: '1rem',
+                    letterSpacing: 1,
+                    textTransform: 'uppercase',
+                    color: 'text.primary',
+                  }}
+                >
+                  {hasCoach ? 'Coach Assigned' : 'No Coach Assigned'}
+                </Typography>
+                <Typography sx={{ fontSize: '0.75rem', color: 'text.disabled', mt: 0.3, fontFamily: FONT }}>
+                  {hasCoach
+                    ? `Ref: ...${String(profile.coachId).slice(-6)}`
+                    : 'Request a coach to get a personalized plan'}
+                </Typography>
+              </Box>
+
+              {hasCoach ? (
+                <Chip
+                  label="LINKED"
+                  size="small"
+                  sx={{
+                    bgcolor: getLimeAlpha(isDark, 0.1),
+                    color: accent,
+                    fontFamily: FONT,
+                    fontWeight: 700,
+                    fontSize: '0.65rem',
+                    letterSpacing: 2,
+                    border: '1px solid',
+                    borderColor: getLimeAlpha(isDark, 0.2),
+                  }}
+                />
+              ) : (
+                <Button
+                  startIcon={<CoachIcon />}
+                  onClick={() => setCoachModalOpen(true)}
+                  size="small"
+                  sx={{
+                    fontFamily: FONT,
+                    fontWeight: 700,
+                    fontSize: '0.7rem',
+                    letterSpacing: 1.5,
+                    bgcolor: accent,
+                    color: isDark ? '#0A0A0A' : 'white',
+                    borderRadius: 1.5,
+                    px: 2,
+                    boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`,
+                    '&:hover': { bgcolor: accent, opacity: 0.9 },
+                  }}
+                >
+                  REQUEST COACH
+                </Button>
+              )}
+            </Box>
+          </Box>
+        )}
+
+        {/* Subscription */}
+        {isLoading ? (
+          <Skeleton variant="rounded" height={120} sx={skeletonSx} />
+        ) : (
+          <Box sx={cardSx}>
+            <SectionLabel>Subscription</SectionLabel>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+              <Box
+                sx={{
+                  width: 44, height: 44,
+                  borderRadius: 2,
+                  bgcolor: getLimeAlpha(isDark, 0.08),
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: isActive ? accent : 'text.disabled',
+                  flexShrink: 0,
+                }}
+              >
+                <CardMembershipIcon sx={{ fontSize: '1.2rem' }} />
+              </Box>
+
+              <Box sx={{ flex: 1 }}>
+                <Typography
+                  sx={{
+                    fontFamily: FONT,
+                    fontWeight: 900,
+                    fontSize: '1rem',
+                    letterSpacing: 1,
+                    textTransform: 'uppercase',
+                    color: 'text.primary',
+                  }}
+                >
+                  {profile?.subscriptionPlan || 'No Active Plan'}
+                </Typography>
+                <Typography sx={{ fontSize: '0.75rem', color: 'text.disabled', mt: 0.3, fontFamily: FONT }}>
+                  {isActive
+                    ? 'Your plan is active'
+                    : 'Subscribe to unlock your personalized plan'}
+                </Typography>
+              </Box>
+
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
+                <Chip
+                  label={isActive ? 'ACTIVE' : 'INACTIVE'}
+                  size="small"
+                  sx={{
+                    bgcolor: isActive ? getLimeAlpha(isDark, 0.1) : getLimeAlpha(isDark, 0.03),
+                    color: isActive ? accent : 'text.disabled',
+                    fontFamily: FONT,
+                    fontWeight: 700,
+                    fontSize: '0.65rem',
+                    letterSpacing: 2,
+                    border: '1px solid',
+                    borderColor: isActive ? getLimeAlpha(isDark, 0.2) : 'divider',
+                  }}
+                />
+                {!isActive && (
+                  <Button
+                    startIcon={isSubscribing ? <CircularProgress size={14} /> : <OpenInNewIcon sx={{ fontSize: '0.9rem !important' }} />}
+                    onClick={handleSubscribe}
+                    disabled={isSubscribing}
+                    size="small"
+                    sx={{
+                      fontFamily: FONT,
+                      fontWeight: 700,
+                      fontSize: '0.65rem',
+                      letterSpacing: 1.5,
+                      bgcolor: accent,
+                      color: isDark ? '#0A0A0A' : 'white',
+                      borderRadius: 1.5,
+                      px: 1.5,
+                      boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`,
+                      '&:hover': { bgcolor: accent, opacity: 0.9 },
+                      '&.Mui-disabled': { opacity: 0.5 },
+                    }}
+                  >
+                    {isSubscribing ? 'LOADING...' : 'SUBSCRIBE'}
                   </Button>
                 )}
               </Box>
             </Box>
-          )}
-        </Grid>
+          </Box>
+        )}
 
-        {/* Subscription */}
-        <Grid item xs={12} md={6} sx={{ display: 'flex' }}>
-          {isLoading ? (
-            <Skeleton variant="rounded" height={120} sx={skeletonSx} />
-          ) : (
-            <Box sx={cardSx}>
-              <SectionLabel>Subscription</SectionLabel>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-                <Box
-                  sx={{
-                    width: 44, height: 44,
-                    borderRadius: 2,
-                    bgcolor: getLimeAlpha(isDark, 0.08),
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: isActive ? accent : 'text.disabled',
-                    flexShrink: 0,
-                  }}
-                >
-                  <CardMembershipIcon sx={{ fontSize: '1.2rem' }} />
-                </Box>
-
-                <Box sx={{ flex: 1 }}>
-                  <Typography
-                    sx={{
-                      fontFamily: FONT,
-                      fontWeight: 900,
-                      fontSize: '1rem',
-                      letterSpacing: 1,
-                      textTransform: 'uppercase',
-                      color: 'text.primary',
-                    }}
-                  >
-                    {profile?.subscriptionPlan || 'No Active Plan'}
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.75rem', color: 'text.disabled', mt: 0.3, fontFamily: FONT }}>
-                    {isActive
-                      ? 'Your plan is active'
-                      : 'Subscribe to unlock your personalized plan'}
-                  </Typography>
-                </Box>
-
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
-                  <Chip
-                    label={isActive ? 'ACTIVE' : 'INACTIVE'}
-                    size="small"
-                    sx={{
-                      bgcolor: isActive ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.04)',
-                      color: isActive ? accent : 'text.disabled',
-                      fontFamily: FONT,
-                      fontWeight: 700,
-                      fontSize: '0.65rem',
-                      letterSpacing: 2,
-                      border: '1px solid',
-                      borderColor: isActive ? getLimeAlpha(isDark, 0.2) : 'divider',
-                    }}
-                  />
-                  {!isActive && (
-                    <Button
-                      startIcon={isSubscribing ? <CircularProgress size={14} /> : <OpenInNewIcon sx={{ fontSize: '0.9rem !important' }} />}
-                      onClick={handleSubscribe}
-                      disabled={isSubscribing}
-                      size="small"
-                      sx={{
-                        fontFamily: FONT,
-                        fontWeight: 700,
-                        fontSize: '0.65rem',
-                        letterSpacing: 1.5,
-                        bgcolor: accent,
-                        color: isDark ? '#0A0A0A' : 'white',
-                        borderRadius: 1.5,
-                        px: 1.5,
-                        boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`,
-                        '&:hover': { bgcolor: accent, opacity: 0.9 },
-                        '&.Mui-disabled': { opacity: 0.5 },
-                      }}
-                    >
-                      {isSubscribing ? 'LOADING...' : 'SUBSCRIBE'}
-                    </Button>
-                  )}
-                </Box>
-              </Box>
-            </Box>
-          )}
-        </Grid>
-
-      </Grid>
+      </Box>
 
       {/* Request Coach Modal */}
       <Dialog

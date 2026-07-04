@@ -153,9 +153,8 @@ const CustomerAnalytics = () => {
         </Box>
       </Box>
 
-      <Grid container spacing={3}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         {/* ─── Volume Trends ─── */}
-        <Grid item xs={12}>
           {isLoading ? (
             <Skeleton variant="rounded" height={300} sx={skeletonSx} />
           ) : (
@@ -215,10 +214,8 @@ const CustomerAnalytics = () => {
               </ResponsiveContainer>
             </Box>
           )}
-        </Grid>
 
         {/* ─── Session Consistency ─── */}
-        <Grid item xs={12} md={6} sx={{ display: 'flex' }}>
           {isLoading ? (
             <Skeleton variant="rounded" height={240} sx={skeletonSx} />
           ) : (
@@ -253,10 +250,8 @@ const CustomerAnalytics = () => {
               </ResponsiveContainer>
             </Box>
           )}
-        </Grid>
 
         {/* ─── Total Stats ─── */}
-        <Grid item xs={12} md={6} sx={{ display: 'flex' }}>
           <Box sx={cardSx}>
             <SectionLabel>All Time Stats</SectionLabel>
             <Grid container spacing={2}>
@@ -315,8 +310,7 @@ const CustomerAnalytics = () => {
               ))}
             </Grid>
           </Box>
-        </Grid>
-      </Grid>
+      </Box>
     </Box>
   );
 };

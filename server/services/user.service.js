@@ -7,14 +7,15 @@ import mongoose from "mongoose";
 
 class UserService {
     static async updateProfile(userId, updateData) {
+        const ALLOWED = ['fullName', 'phoneNumber', 'fitnessGoal', 'age', 'weight', 'height', 'gender', 'medicalConditions', 'bio'];
+        const updates = {};
+        for (const key of ALLOWED) {
+            if (updateData[key] !== undefined) updates[key] = updateData[key];
+        }
+
         await Profile.findOneAndUpdate(
             { userId },
-            {
-                $set: {
-                    fullName: updateData.fullName,
-                    phoneNumber: updateData.phoneNumber
-                }
-            },
+            { $set: updates },
             { new: true, runValidators: true, upsert: true }
         );
 

@@ -212,11 +212,10 @@ const CustomerNutrition = () => {
         </Box>
       </Box>
 
-      <Grid container spacing={3}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 
         {/* Nutrition Plan Targets */}
         {!isLoadingPlan && nutritionPlan && (
-          <Grid item xs={12}>
             <Box sx={{ ...cardSx, bgcolor: getLimeAlpha(isDark, 0.03) }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0 }}>
                 <MenuBookIcon sx={{ fontSize: '1rem', color: accent }} />
@@ -231,11 +230,9 @@ const CustomerNutrition = () => {
                 </Typography>
               )}
             </Box>
-          </Grid>
         )}
 
         {/* Calories Ring */}
-        <Grid item xs={12} md={4}>
           {isLoading ? (
             <Skeleton variant="rounded" height={240} sx={skeletonSx} />
           ) : (
@@ -254,10 +251,8 @@ const CustomerNutrition = () => {
               </Box>
             </Box>
           )}
-        </Grid>
 
         {/* Macros */}
-        <Grid item xs={12} md={8}>
           {isLoading ? (
             <Skeleton variant="rounded" height={240} sx={skeletonSx} />
           ) : (
@@ -287,10 +282,8 @@ const CustomerNutrition = () => {
               </Grid>
             </Grid>
           )}
-        </Grid>
 
         {/* Meal Log */}
-        <Grid item xs={12}>
           {isLoading ? (
             <Skeleton variant="rounded" height={200} sx={skeletonSx} />
           ) : (
@@ -336,8 +329,7 @@ const CustomerNutrition = () => {
               )}
             </Box>
           )}
-        </Grid>
-      </Grid>
+      </Box>
 
       {/* Log Meal Modal */}
       <Dialog open={modalOpen} onClose={handleClose} maxWidth="sm" fullWidth PaperProps={{ sx: { ...getGlowStripe(isDark), bgcolor: 'background.paper', border: '1px solid', borderColor: getLimeAlpha(isDark, 0.15), borderRadius: 3 } }}>

@@ -174,10 +174,9 @@ const CustomerProgress = () => {
         </Box>
       </Box>
 
-      <Grid container spacing={3}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 
         {/* Latest Score */}
-        <Grid item xs={12} md={4} sx={{ display: 'flex' }}>
           {isLoadingScores ? (
             <Skeleton variant="rounded" height={220} sx={skeletonSx} />
           ) : (
@@ -205,10 +204,8 @@ const CustomerProgress = () => {
               )}
             </Box>
           )}
-        </Grid>
 
         {/* Score History */}
-        <Grid item xs={12} md={8} sx={{ display: 'flex' }}>
           {isLoadingScores ? (
             <Skeleton variant="rounded" height={220} sx={skeletonSx} />
           ) : (
@@ -250,10 +247,8 @@ const CustomerProgress = () => {
               )}
             </Box>
           )}
-        </Grid>
 
         {/* Upload Progress Photos */}
-        <Grid item xs={12}>
           <Box sx={cardSx}>
             <SectionLabel>Progress Photos</SectionLabel>
 
@@ -338,10 +333,8 @@ const CustomerProgress = () => {
               </Button>
             </Box>
           </Box>
-        </Grid>
 
         {/* Progress Photos History */}
-        <Grid item xs={12}>
           {isLoadingPhotos ? (
             <Skeleton variant="rounded" height={200} sx={skeletonSx} />
           ) : progressPhotos.length > 0 ? (
@@ -388,9 +381,8 @@ const CustomerProgress = () => {
               </Box>
             </Box>
           ) : null}
-        </Grid>
 
-      </Grid>
+      </Box>
     </Box>
   );
 };

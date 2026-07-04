@@ -211,10 +211,9 @@ const CustomerWorkouts = () => {
         </Box>
       </Box>
 
-      <Grid container spacing={3}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 
         {/* Coach Plan */}
-        <Grid item xs={12}>
           {isLoadingPlan ? (
             <Skeleton variant="rounded" height={200} sx={skeletonSx} />
           ) : (
@@ -318,10 +317,8 @@ const CustomerWorkouts = () => {
               )}
             </Box>
           )}
-        </Grid>
 
         {/* Session Logs */}
-        <Grid item xs={12}>
           <Box sx={cardSx}>
             <SectionLabel>My Session Logs</SectionLabel>
             {isLoading ? (
@@ -431,8 +428,7 @@ const CustomerWorkouts = () => {
               </Box>
             )}
           </Box>
-        </Grid>
-      </Grid>
+      </Box>
 
       {/* Log Session Modal */}
       <Dialog

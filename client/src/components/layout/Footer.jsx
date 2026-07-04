@@ -1,8 +1,12 @@
 import { Box, Typography, Link, Container } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
+import { useThemeMode } from '../../context/ThemeContext';
+import { getLimeAlpha } from '../../theme/glowStripe';
 
 export default function Footer() {
   const { t, isRTL } = useLanguage();
+  const { mode } = useThemeMode();
+  const isDark = mode === 'dark';
   const currentYear = new Date().getFullYear();
 
   return (
@@ -24,7 +28,7 @@ export default function Footer() {
           left: 0,
           right: 0,
           height: '2px',
-          background: 'linear-gradient(90deg, transparent 0%, rgba(198,241,53,0.6) 50%, transparent 100%)',
+          background: `linear-gradient(90deg, transparent 0%, ${getLimeAlpha(isDark, 0.6)} 50%, transparent 100%)`,
           pointerEvents: 'none',
         },
       }}
@@ -59,7 +63,7 @@ export default function Footer() {
                 color: 'primary.main',
                 fontWeight: 900,
                 fontStyle: 'italic',
-                textShadow: '0 0 12px rgba(198,241,53,0.35)',
+                textShadow: `0 0 12px ${getLimeAlpha(isDark, 0.35)}`,
               }}
             >
               PUMPO
