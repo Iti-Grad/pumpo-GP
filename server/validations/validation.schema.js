@@ -169,6 +169,15 @@ const schemas = {
         }),
         coachObjectId: Joi.object({
             coachId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Coach ID format")
+        }),
+        customerId: Joi.object({
+            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Customer ID format")
+        }),
+        userId: Joi.object({
+            userId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid User ID format")
+        }),
+        adjustmentId: Joi.object({
+            adjustmentId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Adjustment ID format")
         })
     }
 };
