@@ -2,6 +2,10 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { CoachService } from "../services/coach.service.js";
 import { ApiError } from "../utils/ApiError.js";
+import Payment from "../models/Payment.model.js";
+import { WorkoutLog } from "../models/WorkoutLog.model.js";
+import { NutritionLog } from "../models/NutritionLog.model.js";
+import { Profile } from "../models/Profile.model.js";
 
 /**
  * @description Fetch all customers linked to the logged-in coach
@@ -203,6 +207,121 @@ const getCoachPaymentById = asyncHandler(async (req, res) => {
     );
 });
 
+const updateLogStatus = asyncHandler(async (req, res) => {
+    const { type, id } = req.params;
+    const { status } = req.body;
+
+    if (!['pending', 'reviewed'].includes(status)) {
+        throw new ApiError(400, "Status must be 'pending' or 'reviewed'");
+    }
+
+    const Model = type === 'nutrition' ? NutritionLog : WorkoutLog;
+    const log = await Model.findOne({ _id: id, coachId: req.user._id });
+
+    if (!log) throw new ApiError(404, "Log not found or access denied");
+
+    log.status = status;
+    await log.save();
+
+    return res.status(200).json(new ApiResponse(200, { _id: log._id, status: log.status }, "Log status updated"));
+});
+
+const getCoachLogs = asyncHandler(async (req, res) => {
+    const { type = 'workout', clientId, page = 1, limit = 20, status } = req.query;
+    const coachId = req.user._id;
+
+    const filter = { coachId };
+    if (clientId) filter.userId = clientId;
+    if (status && status !== 'all') filter.status = status;
+
+    const populate = {
+        path: 'userId',
+        select: 'username email',
+        populate: { path: 'profile', select: 'fullName avatar' }
+    };
+    const opts = { page: Number(page), limit: Number(limit), sort: { date: -1 }, populate, lean: true };
+
+    const Model = type === 'nutrition' ? NutritionLog : WorkoutLog;
+    const data = await Model.paginate(filter, opts);
+
+    return res.status(200).json(
+        new ApiResponse(200, {
+            docs:  data.docs,
+            total: data.totalDocs,
+            page:  data.page,
+            pages: data.totalPages,
+        }, 'Logs retrieved')
+    );
+});
+
+const getCoachPayments = asyncHandler(async (req, res) => {
+    const { page = 1, limit = 20, status } = req.query;
+    const filter = { coachId: req.user._id };
+    if (status && status !== 'all') filter.status = status;
+
+    const populate = {
+        path: 'userId',
+        select: 'username email',
+        populate: { path: 'profile', select: 'fullName avatar' }
+    };
+
+    const [docs, total] = await Promise.all([
+        Payment.find(filter)
+            .populate(populate)
+            .sort({ createdAt: -1 })
+            .skip((Number(page) - 1) * Number(limit))
+            .limit(Number(limit))
+            .lean(),
+        Payment.countDocuments(filter)
+    ]);
+
+    const totalRevenue = await Payment.aggregate([
+        { $match: { coachId: req.user._id, status: 'completed' } },
+        { $group: { _id: null, total: { $sum: '$amount' } } }
+    ]);
+
+    return res.status(200).json(
+        new ApiResponse(200, {
+            docs,
+            total,
+            page: Number(page),
+            pages: Math.ceil(total / Number(limit)),
+            totalRevenue: totalRevenue[0]?.total || 0
+        }, 'Coach payments retrieved')
+    );
+});
+
+const getCoachProfile = asyncHandler(async (req, res) => {
+    const profile = await Profile.findOne({ userId: req.user._id }).lean();
+    return res.status(200).json(new ApiResponse(200, profile || {}, "Coach profile fetched"));
+});
+
+const updateCoachProfile = asyncHandler(async (req, res) => {
+    const { fullName, bio, experience, certifications, specializations, socialLinks, gender, age, fitnessGoal, phoneNumber } = req.body;
+    if (fullName !== undefined && !String(fullName).trim()) throw new ApiError(400, "Full name cannot be empty");
+
+    // Build update — skip empty strings so enum/Number fields don't fail validation
+    const update = {};
+    if (fullName    !== undefined)       update.fullName        = fullName;
+    if (bio         !== undefined)       update.bio             = bio;
+    if (fitnessGoal !== undefined)       update.fitnessGoal     = fitnessGoal;
+    if (phoneNumber !== undefined)       update.phoneNumber     = phoneNumber;
+    if (gender      && gender !== '')    update.gender          = gender;
+    if (age         !== '' && age != null)  update.age          = Number(age);
+    if (experience  !== '' && experience != null) update.experience = Number(experience);
+    if (Array.isArray(certifications))   update.certifications  = certifications;
+    if (Array.isArray(specializations))  update.specializations = specializations;
+    if (socialLinks !== undefined)       update.socialLinks     = socialLinks;
+
+    const profile = await Profile.findOneAndUpdate(
+        { userId: req.user._id },
+        { $set: update },
+        { new: true }
+    );
+    if (!profile) throw new ApiError(404, "Profile not found");
+    return res.status(200).json(new ApiResponse(200, profile, "Profile updated successfully"));
+});
+
 export {
     getMyCustomers,
     getCustomerDetails,
@@ -217,5 +336,11 @@ export {
     getMyPackages,
     getCoachPackagesPublic,
     getCoachPayments,
-    getCoachPaymentById
+    getCoachPaymentById,
+    unlinkCustomer,
+    getCoachPayments,
+    getCoachLogs,
+    updateLogStatus,
+    getCoachProfile,
+    updateCoachProfile,
 };

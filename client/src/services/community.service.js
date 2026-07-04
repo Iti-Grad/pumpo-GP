@@ -42,6 +42,9 @@ export const acceptRequestService = (userId) =>
 export const rejectRequestService = (userId) =>
     API.delete(`/connections/${userId}/reject`);
 
+export const cancelRequestService = (userId) =>
+    API.delete(`/connections/${userId}/cancel`);
+
 export const removeConnectionService = (userId) =>
     API.delete(`/connections/${userId}`);
 

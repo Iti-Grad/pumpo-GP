@@ -9,10 +9,10 @@ import SendIcon from '@mui/icons-material/Send';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import { useTheme } from '@mui/material/styles';
-import MainLayout from '../components/layout/MainLayout';
-import { useLanguage } from '../context/LanguageContext';
-import { getGlowStripe } from '../theme/glowStripe';
-import { useConnections, usePendingRequests, useSentRequests, useConnectionsLoading, useConnectionActions } from '../store/connections/connectionSelectors';
+import MainLayout from '../../components/layout/MainLayout';
+import { useLanguage } from '../../context/LanguageContext';
+import { getGlowStripe } from '../../theme/glowStripe';
+import { useConnections, usePendingRequests, useSentRequests, useConnectionsLoading, useConnectionActions } from '../../store/connections/connectionSelectors';
 import toast from 'react-hot-toast';
 
 function UserCard({ user, children }) {

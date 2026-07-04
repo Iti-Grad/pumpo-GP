@@ -12,6 +12,11 @@ import { SubscriptionPackage } from "../models/SubscriptionPackage.model.js";
 import { Subscription } from "../models/Subscription.model.js";
 
 class CoachService {
+    static async getCoachName(coachId) {
+        const coach = await User.findById(coachId).populate("profile");
+        return coach?.profile?.fullName || coach?.username || "Coach";
+    }
+
     /**
      * @description Fetch all customers linked to a coach with filters
      */
@@ -48,12 +53,12 @@ class CoachService {
             query.isRestricted = true;
         }
 
-        return await User.paginate(query, {
-            page,
-            limit,
-            select: "-password -refreshToken",
-            populate: { path: "profile", select: "fullName phone avatar coachId addresses" },
-            sort: "username"
+        return await User.paginate(query, { 
+            page, 
+            limit, 
+            select: "-password -refreshToken", 
+            populate: { path: "profile", select: "fullName phoneNumber avatar coachId addresses" },
+            sort: "username" 
         });
     }
 
@@ -93,8 +98,7 @@ class CoachService {
 
         if (!customerProfile) throw new ApiError(404, "Customer not found");
 
-        const coach = await User.findById(coachId);
-        const coachName = coach?.fullName || coach?.username || "Coach";
+        const coachName = await CoachService.getCoachName(coachId);
 
         await NotificationService.sendNotification(
             customerId,
@@ -106,6 +110,32 @@ class CoachService {
         ).catch(err => console.error("Client profile update notification failed:", err.message));
 
         return await User.findById(customerId).select("-password -refreshToken").populate("profile");
+    }
+
+    /**
+     * @description Unlink a customer from a coach
+     */
+    static async unlinkCustomer(customerId, coachId) {
+        const customerProfile = await Profile.findOneAndUpdate(
+            { userId: customerId, coachId },
+            { $unset: { coachId: 1 } },
+            { new: true }
+        );
+
+        if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
+
+        const coachName = await CoachService.getCoachName(coachId);
+
+        await NotificationService.sendNotification(
+            customerId,
+            coachId,
+            'CLIENT_UNLINKED',
+            'Coaching Relationship Ended',
+            `Coach ${coachName} has unlinked you from their roster.`,
+            { coachId }
+        ).catch(err => console.error("Client unlinked notification failed:", err.message));
+
+        return await User.findById(customerId).populate("profile");
     }
 
     /**
@@ -305,6 +335,34 @@ class CoachService {
     }
 
     /**
+     * @description Link a customer to a coach via email
+     */
+    static async linkCustomer(coachId, customerEmail) {
+        const customer = await User.findOne({ email: customerEmail, role: "Customer" });
+        if (!customer) throw new ApiError(404, "Customer not found");
+        
+        // Securely update coachId in Profile
+        await Profile.findOneAndUpdate(
+            { userId: customer._id },
+            { $set: { coachId } },
+            { upsert: true }
+        );
+
+        // Notify Customer
+        const coachName = await CoachService.getCoachName(coachId);
+        await NotificationService.sendNotification(
+            customer._id,
+            coachId,
+            'COACH_ASSIGNED',
+            'Coach Assigned',
+            `You have been assigned to Coach ${coachName}.`,
+            { coachId }
+        );
+        
+        return await User.findById(customer._id).populate("profile");
+    }
+
+    /**
      * @description Specialized analytics route for Appsmith Charts
      */
     static async getCustomerProgress(customerId, coachId, period = "weekly") {
@@ -392,6 +450,7 @@ class CoachService {
         // Map and merge
         const activities = [
             ...workouts.map(w => ({
+                clientId: w.userId?._id,
                 userName: w.userId?.profile?.fullName || w.userId?.username || "Unknown Client",
                 type: "workout",
                 content: `Completed workout session with ${w.exercises?.length || 0} exercises.`,
@@ -399,6 +458,7 @@ class CoachService {
                 status: w.status
             })),
             ...nutrition.map(n => ({
+                clientId: n.userId?._id,
                 userName: n.userId?.profile?.fullName || n.userId?.username || "Unknown Client",
                 type: "nutrition",
                 content: `Logged daily macros: ${n.totalDailyCalories || 0} kcal.`,
@@ -406,6 +466,7 @@ class CoachService {
                 status: n.status
             })),
             ...payments.map(p => ({
+                clientId: p.userId?._id,
                 userName: p.userId?.profile?.fullName || p.userId?.username || "Unknown Client",
                 type: "payment",
                 content: `Received payment of $${p.amount}.`,

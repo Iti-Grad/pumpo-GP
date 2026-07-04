@@ -17,14 +17,18 @@ import {
   Assessment,
   ChevronRight,
   ChevronLeft,
+  People as PeopleIcon,
+  NotificationsActive as CheckInIcon,
+  TrendingUp as TrendingUpIcon,
 } from '@mui/icons-material';
-import StatCard from '../../components/dashboard/StatCard';
-import ActivityList from '../../components/dashboard/ActivityList';
-import QuickActions from '../../components/dashboard/QuickActions';
-import DashboardSection from '../../components/dashboard/DashboardSection';
+import StatCard from '../../components/coach-dashboard/overview/StatCard';
+import ActivityList from '../../components/coach-dashboard/overview/ActivityList';
+import QuickActions from '../../components/coach-dashboard/overview/QuickActions';
+import DashboardSection from '../../components/coach-dashboard/DashboardSection';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
-import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import SectionLabel from '../../components/ui/SectionLabel';
 import {
   useDashboardSummary,
   useRecentActivity,
@@ -33,27 +37,8 @@ import {
   useFetchDashboardSummary,
   useFetchRecentActivity,
 } from '../../store/coach/overview/overviewSelectors';
+import useClientsStore from '../../store/coach/clients/clientsStore';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
-const SectionLabel = ({ children, sx = {} }) => (
-  <Typography
-    variant="caption"
-    sx={{
-      fontWeight: 800,
-      color: 'text.disabled',
-      letterSpacing: 2.5,
-      fontSize: '0.62rem',
-      fontFamily: FONT,
-      textTransform: 'uppercase',
-      display: 'block',
-      mb: 1.5,
-      ...sx,
-    }}
-  >
-    {children}
-  </Typography>
-);
 
 const Overview = () => {
   const theme = useTheme();
@@ -69,52 +54,72 @@ const Overview = () => {
   const isLoadingSummary = useIsLoadingSummary();
   const isLoadingActivity = useIsLoadingActivity();
 
+  const clients = useClientsStore((state) => state.clients);
+  const fetchClients = useClientsStore((state) => state.fetchClients);
+
   // fetch on mount
   useEffect(() => {
     fetchDashboardSummary();
     fetchRecentActivity();
+    fetchClients({ page: 1, limit: 10 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── stats — from the API fallback to the hardcoded ──
+  // ── stats — mapped from API response fields ──
+  const newThisWeek = summary?.newCustomersLast7Days ?? 0;
   const stats = [
     {
       title: t('coach.overview.active_clients'),
-      value: summary?.activeClients ?? '—',
-      trend: summary?.clientsTrend ?? '+0%',
-      progress: summary?.clientsProgress ?? 0,
+      value: summary?.totalCustomers ?? '—',
+      trend: newThisWeek > 0 ? `+${newThisWeek} new` : '—',
+      icon: <PeopleIcon />,
     },
     {
       title: t('coach.overview.pending_checkins'),
-      value: summary?.pendingCheckIns ?? '—',
+      value: summary?.pendingLogs ?? '—',
       trend: t('buttons.priority'),
       color: theme.palette.error.main,
-      progress: summary?.checkInsProgress ?? 0,
+      icon: <CheckInIcon />,
     },
     {
-      title: t('navbar.tooltips.notifications') || 'Notifications',
-      value: summary?.notifications ?? '—',
+      title: t('navbar.tooltips.notifications') || 'New This Week',
+      value: summary?.newCustomersLast7Days ?? '—',
       trend: t('buttons.recent'),
+      icon: <TrendingUpIcon />,
     },
   ];
 
-  // ── activity — from the API fallback to the hardcoded ──
-  const activities = recentActivity.length > 0 ? recentActivity : [
-    { name: 'Jordan Hayes', action: 'completed Leg Power B session', time: '25 minutes ago', detail: '115% intensity target met', color: 'success.main' },
-    { name: 'Sarah Miller', action: 'missed Morning Macro Check-in', time: '2 hours ago', detail: 'Streak broken (12 days)', color: 'error.main' },
-    { name: 'Marcus Chen', action: 'sent a message about Supplement Protocol', time: '4 hours ago', detail: 'Need clarification on magnesium dose...', color: 'primary.main' },
-  ];
+  // ── activity — map API shape { userName, type, content, timestamp } → ActivityList shape ──
+  const TYPE_COLOR = {
+    workout:   getAccentColor(isDark),
+    nutrition: '#f59e0b',
+    payment:   '#3b82f6',
+  };
+  const activities = (recentActivity || []).map((a) => ({
+    clientId: a.clientId || null,
+    name:     a.userName || '—',
+    action:   a.content  || '',
+    time:     a.timestamp
+      ? new Date(a.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      : '—',
+    color:    TYPE_COLOR[a.type] || 'text.secondary',
+    detail:   a.type ? a.type.charAt(0).toUpperCase() + a.type.slice(1) : '',
+    type:     a.type || '',
+  }));
 
   const actions = [
-    { label: t('coach.overview.onboard_client'), icon: <AddIcon />, variant: 'contained', onClick: () => navigate('/coach/dashboard/clients/add') },
-    { label: t('coach.overview.schedule_workout'), icon: <CalendarToday /> },
-    { label: t('coach.overview.generate_report'), icon: <Assessment /> },
+    { label: t('coach.overview.schedule_workout'), icon: <CalendarToday />, onClick: () => navigate('/coach/dashboard/workouts') },
+    { label: t('coach.overview.schedule_nutrition'), icon: <AddIcon />, onClick: () => navigate('/coach/dashboard/nutrition') },
+    { label: t('coach.overview.generate_report'), icon: <Assessment />, onClick: () => navigate('/coach/dashboard/reports') },
   ];
 
-  const topAthletes = [
-    { initials: 'JH', name: 'Jordan Hayes', metric: '115% intensity', color: getAccentColor(isDark) },
-    { initials: 'SM', name: 'Sarah Miller', metric: '95% adherence', color: '#3b82f6' },
-    { initials: 'MC', name: 'Marcus Chen', metric: '88% completion', color: '#f59e0b' },
-  ];
+  // ── top athletes — real clients ──
+  const ATHLETE_COLORS = [getAccentColor(isDark), '#3b82f6', '#f59e0b'];
+  const topAthletes = clients.slice(0, 3).map((c, i) => ({
+    initials: (c.profile?.fullName || c.username || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase(),
+    name: c.profile?.fullName || c.username || c.email || '—',
+    metric: !c.isRestricted ? 'Active' : 'Inactive',
+    color: ATHLETE_COLORS[i],
+  }));
 
   return (
     <Box>
@@ -188,7 +193,15 @@ const Overview = () => {
                     </Box>
                   </Box>
                 ))
-              : <ActivityList activities={activities} />
+              : activities.length > 0
+                ? <ActivityList activities={activities} />
+                : (
+                  <Box sx={{ p: 3, textAlign: 'center' }}>
+                    <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1 }}>
+                      No recent activity
+                    </Typography>
+                  </Box>
+                )
             }
           </DashboardSection>
 
@@ -205,7 +218,12 @@ const Overview = () => {
               '&:hover': { borderColor: getLimeAlpha(isDark, 0.25) },
             }}
           >
-            <SectionLabel>Top Performers This Week</SectionLabel>
+            <SectionLabel>{t('coach.overview.top_performers')}</SectionLabel>
+            {topAthletes.length === 0 && (
+              <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1 }}>
+                No clients yet
+              </Typography>
+            )}
             {topAthletes.map((a, i) => (
               <Box
                 key={i}
@@ -243,56 +261,7 @@ const Overview = () => {
             <QuickActions actions={actions} />
           </Box>
 
-          <SectionLabel sx={{ textAlign: isRTL ? 'right' : 'left' }}>
-            {t('coach.clients.insight') || 'Insight'}
-          </SectionLabel>
-          <Card
-            sx={{
-              bgcolor: isDark ? getLimeAlpha(isDark, 0.03) : '#0f172a',
-              color: 'white',
-              borderRadius: 3,
-              border: `1px solid ${getLimeAlpha(isDark, 0.15)}`,
-              boxShadow: 'none',
-              transition: 'border-color 0.3s, box-shadow 0.3s',
-              '&:hover': { borderColor: getLimeAlpha(isDark, 0.35), boxShadow: `0 0 24px ${getLimeAlpha(isDark, 0.07)}` },
-            }}
-          >
-            <CardContent sx={{ p: 2.5 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                <Box sx={{ p: 0.7, bgcolor: getAccentColor(isDark), borderRadius: 1.5, display: 'flex' }}>
-                  <BoltIcon sx={{ color: isDark ? '#0A0A0A' : 'white', fontSize: 16 }} />
-                </Box>
-                <Typography
-                  variant="subtitle2"
-                  sx={{ fontWeight: 800, letterSpacing: 1.5, fontSize: '0.65rem', fontFamily: FONT, textTransform: 'uppercase', color: getAccentColor(isDark) }}
-                >
-                  {t('coach.overview.priority_target')}
-                </Typography>
-              </Box>
-
-              <Typography variant="body2" sx={{ opacity: 0.75, lineHeight: 1.7, fontSize: '0.82rem' }}>
-                {t('coach.overview.priority_target_text')}
-              </Typography>
-
-              <Button
-                size="small"
-                endIcon={isRTL ? <ChevronLeft sx={{ fontSize: 14 }} /> : <ChevronRight sx={{ fontSize: 14 }} />}
-                sx={{
-                  mt: 2,
-                  color: isDark ? getAccentColor(isDark) : 'white',
-                  fontWeight: 800,
-                  fontSize: '0.65rem',
-                  letterSpacing: 1.5,
-                  fontFamily: FONT,
-                  textTransform: 'uppercase',
-                  p: 0,
-                  '&:hover': { bgcolor: 'transparent', opacity: 0.8 },
-                }}
-              >
-                View Profile
-              </Button>
-            </CardContent>
-          </Card>
+          
         </Box>
       </Box>
     </Box>

@@ -176,6 +176,70 @@ const useCommunityStore = create((set, get) => ({
             },
         }));
     },
+
+    // ── Real-time socket event handlers ────────────────────────────────────────
+
+    handleFeedPostCreated: (post) => {
+        set((state) => {
+            // Guard against duplicates (e.g. multi-tab same user)
+            if (state.posts.some((p) => p._id === post._id)) return state;
+            return { posts: [post, ...state.posts] };
+        });
+    },
+
+    handleFeedPostDeleted: (postId) => {
+        set((state) => ({
+            posts: state.posts.filter((p) => p._id !== postId),
+        }));
+    },
+
+    // Only update the authoritative like count; isLiked is handled by optimistic update
+    handleFeedLikeUpdated: ({ postId, likesCount }) => {
+        set((state) => ({
+            posts: state.posts.map((p) =>
+                p._id === postId ? { ...p, likesCount } : p
+            ),
+        }));
+    },
+
+    handleFeedCommentAdded: ({ postId, comment }) => {
+        set((state) => {
+            const existing = state.comments[postId];
+            const loaded = existing?.docs != null;
+            const duplicate = loaded && existing.docs.some((c) => c._id === comment._id);
+            return {
+                // Always bump the counter (comment is new to us)
+                posts: state.posts.map((p) =>
+                    p._id === postId ? { ...p, commentsCount: p.commentsCount + 1 } : p
+                ),
+                // Prepend only if the comment list for this post is already loaded
+                comments: loaded && !duplicate ? {
+                    ...state.comments,
+                    [postId]: { ...existing, docs: [comment, ...existing.docs] },
+                } : state.comments,
+            };
+        });
+    },
+
+    handleFeedCommentDeleted: ({ postId, commentId }) => {
+        set((state) => {
+            const existing = state.comments[postId];
+            const loaded = existing?.docs != null;
+            const commentInList = loaded && existing.docs.some((c) => c._id === commentId);
+            // Only decrement if the comment was tracked in local state; avoids double-counting
+            // when the deleter already ran deleteComment() locally.
+            if (!commentInList) return state;
+            return {
+                posts: state.posts.map((p) =>
+                    p._id === postId ? { ...p, commentsCount: Math.max(0, p.commentsCount - 1) } : p
+                ),
+                comments: {
+                    ...state.comments,
+                    [postId]: { ...existing, docs: existing.docs.filter((c) => c._id !== commentId) },
+                },
+            };
+        });
+    },
 }));
 
 export default useCommunityStore;

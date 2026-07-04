@@ -5,7 +5,6 @@ import {
 } from '@mui/material';
 import {
   ArrowBack as BackIcon,
-  Edit as EditIcon,
   FitnessCenter as FitnessIcon,
   Restaurant as NutritionIcon,
   CheckCircle as CheckIcon,
@@ -13,37 +12,27 @@ import {
   CalendarToday as CalendarIcon,
   Email as EmailIcon,
   Phone as PhoneIcon,
+  EmojiEvents as GoalIcon,
+  Assignment as PlanIcon,
+  AccessTime as ClockIcon,
 } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
+import { getAccentColor, getGlowStripe, getLimeAlpha, FONT } from '../../theme/glowStripe';
+import SectionLabel from '../../components/ui/SectionLabel';
 import useClientsStore from '../../store/coach/clients/clientsStore';
-
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
-const SectionLabel = ({ children, sx = {} }) => (
-  <Typography
-    variant="caption"
-    sx={{
-      fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5,
-      fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase',
-      display: 'block', mb: 1.5, ...sx,
-    }}
-  >
-    {children}
-  </Typography>
-);
+import useCheckinsStore from '../../store/coach/checkins/checkinsStore';
+import useNutritionStore from '../../store/coach/nutrition/nutritionStore';
+import useWorkoutsStore from '../../store/coach/workouts/workoutsStore';
 
 const StatCard = ({ label, value, sub, color, isDark }) => (
-  <Box
-    sx={{
-      ...getGlowStripe(isDark),
-      p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-      bgcolor: 'background.paper', transition: 'border-color 0.2s',
-      '&:hover': { borderColor: color ? `${color}40` : getLimeAlpha(isDark, 0.2) },
-    }}
-  >
+  <Box sx={{
+    ...getGlowStripe(isDark),
+    p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
+    bgcolor: 'background.paper', transition: 'border-color 0.2s',
+    '&:hover': { borderColor: color ? `${color}40` : getLimeAlpha(isDark, 0.2) },
+  }}>
     <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
       {label}
     </Typography>
@@ -58,52 +47,150 @@ const StatCard = ({ label, value, sub, color, isDark }) => (
   </Box>
 );
 
+const SectionCard = ({ icon, iconColor, title, action, children, isDark }) => (
+  <Paper sx={{ ...getGlowStripe(isDark), borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', boxShadow: 'none', overflow: 'hidden' }}>
+    <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        {icon && <Box sx={{ color: iconColor || getAccentColor(isDark) }}>{icon}</Box>}
+        <SectionLabel sx={{ mb: 0 }}>{title}</SectionLabel>
+      </Box>
+      {action}
+    </Box>
+    <Box sx={{ p: 2.5 }}>
+      {children}
+    </Box>
+  </Paper>
+);
+
+const EmptyState = ({ label }) => (
+  <Box sx={{ py: 3, textAlign: 'center' }}>
+    <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, fontSize: '0.7rem' }}>
+      {label}
+    </Typography>
+  </Box>
+);
+
 const ClientProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const theme = useTheme();
   const { isRTL } = useLanguage();
   const isDark = theme.palette.mode === 'dark';
+  const accent = getAccentColor(isDark);
 
-  // ── get client from store ──
-  const clients = useClientsStore((state) => state.clients);
-  const isLoadingClients = useClientsStore((state) => state.isLoadingClients);
-  const fetchClients = useClientsStore((state) => state.fetchClients);
+  // ── clients store ──
+  const clients = useClientsStore((s) => s.clients);
+  const isLoadingClients = useClientsStore((s) => s.isLoadingClients);
+  const fetchClients = useClientsStore((s) => s.fetchClients);
+  const clientProgress = useClientsStore((s) => s.clientProgress);
+  const fetchClientProgress = useClientsStore((s) => s.fetchClientProgress);
+
+  // ── checkins / adherence ──
+  const scores = useCheckinsStore((s) => s.scores);
+  const fetchScores = useCheckinsStore((s) => s.fetchScores);
+
+  // ── workouts ──
+  const workoutLogs = useWorkoutsStore((s) => s.workoutLogs);
+  const workoutPlans = useWorkoutsStore((s) => s.workoutPlans);
+  const isLoadingWorkoutLogs = useWorkoutsStore((s) => s.isLoadingLogs);
+  const isLoadingWorkoutPlans = useWorkoutsStore((s) => s.isLoadingPlans);
+  const fetchWorkoutLogs = useWorkoutsStore((s) => s.fetchWorkoutLogs);
+  const fetchWorkoutPlans = useWorkoutsStore((s) => s.fetchWorkoutPlans);
+
+  // ── nutrition ──
+  const nutritionLogs = useNutritionStore((s) => s.nutritionLogs);
+  const nutritionPlans = useNutritionStore((s) => s.nutritionPlans);
+  const isLoadingNutritionLogs = useNutritionStore((s) => s.isLoadingLogs);
+  const isLoadingNutritionPlans = useNutritionStore((s) => s.isLoadingPlans);
+  const fetchNutritionLogs = useNutritionStore((s) => s.fetchNutritionLogs);
+  const fetchNutritionPlans = useNutritionStore((s) => s.fetchNutritionPlans);
 
   useEffect(() => {
-    if (clients.length === 0) {
-      fetchClients({ page: 1, limit: 50 });
-    }
+    if (clients.length === 0) fetchClients({ page: 1, limit: 50 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (!id) return;
+    fetchScores(id);
+    fetchClientProgress(id, 'weekly');
+    fetchWorkoutLogs({ userId: id, page: 1, limit: 10 });
+    fetchWorkoutPlans({ userId: id, page: 1, limit: 10 });
+    fetchNutritionLogs({ userId: id, page: 1, limit: 5 });
+    fetchNutritionPlans({ userId: id, page: 1, limit: 10 });
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const client = clients.find((c) => c._id === id || c.id === id);
+  const latestScore = scores?.[0];
+  const latestProgress = clientProgress?.at(-1);
+  const prevProgress = clientProgress?.at(-2);
 
-  // ── static stats — will come from backend later ──
+  // ── stats ──
   const stats = [
-    { label: 'Sessions Completed', value: '24', sub: 'This month', color: getAccentColor(isDark) },
-    { label: 'Avg RPE', value: '7.8', sub: 'Last 7 sessions' },
-    { label: 'Check-in Rate', value: '91%', sub: '4-week average', color: '#3b82f6' },
-    { label: 'Streak', value: '12d', sub: 'Current streak', color: '#f59e0b' },
+    {
+      label: 'Workout Sessions',
+      value: workoutLogs.length > 0 ? workoutLogs.length : '—',
+      sub: 'Total logged',
+      color: accent,
+    },
+    {
+      label: 'Workout Adherence',
+      value: latestScore?.workoutAdherence != null ? `${latestScore.workoutAdherence}%` : '—',
+      sub: 'Latest score',
+    },
+    {
+      label: 'Nutrition Adherence',
+      value: latestScore?.nutritionAdherence != null ? `${latestScore.nutritionAdherence}%` : '—',
+      sub: 'Latest score',
+      color: '#3b82f6',
+    },
+    {
+      label: 'Avg Weight',
+      value: latestProgress?.avgWeight != null ? `${latestProgress.avgWeight} kg` : '—',
+      sub: 'Latest week',
+      color: '#f59e0b',
+    },
   ];
 
-  const recentWorkouts = [
-    { day: 'Monday', name: 'Primary — Power A', sets: 4, rpe: 8, date: '2 days ago' },
-    { day: 'Wednesday', name: 'Hypertrophy — Push', sets: 5, rpe: 7, date: '4 days ago' },
-    { day: 'Friday', name: 'Mobility + Recovery', sets: 3, rpe: 5, date: '6 days ago' },
+  // ── goals ──
+  const primaryGoal = client?.profile?.fitnessGoal || client?.profile?.goals;
+  const goalTags = Array.isArray(client?.profile?.goals)
+    ? client.profile.goals
+    : primaryGoal ? [primaryGoal] : [];
+
+  const bodyStats = [
+    { label: 'Height', value: client?.profile?.height ? `${client.profile.height} cm` : '—' },
+    { label: 'Weight', value: client?.profile?.weight ? `${client.profile.weight} kg` : '—' },
+    { label: 'Age', value: client?.profile?.age ?? (client?.profile?.dateOfBirth ? `${new Date().getFullYear() - new Date(client.profile.dateOfBirth).getFullYear()} yrs` : '—') },
+    { label: 'Activity Level', value: client?.profile?.activityLevel || '—' },
   ];
 
-  const macros = [
-    { label: 'Calories', value: '2,850', unit: 'kcal', progress: 88, color: getAccentColor(isDark) },
-    { label: 'Protein', value: '220', unit: 'g', progress: 94, color: '#3b82f6' },
-    { label: 'Carbs', value: '310', unit: 'g', progress: 76, color: '#f59e0b' },
-    { label: 'Fats', value: '80', unit: 'g', progress: 82, color: '#a855f7' },
-  ];
+  // ── macros helper ──
+  const getMacros = (log) => ({
+    calories: log?.totalDailyCalories ?? 0,
+    protein: log?.meals?.reduce((s, m) => s + (m.protein || 0), 0) ?? 0,
+    carbs: log?.meals?.reduce((s, m) => s + (m.carbs || 0), 0) ?? 0,
+    fat: log?.meals?.reduce((s, m) => s + (m.fat || 0), 0) ?? 0,
+  });
 
   const iconBtnSx = {
     border: '1px solid rgba(255,255,255,0.07)',
     borderRadius: 1.5, color: 'text.secondary', transition: 'all 0.2s',
-    '&:hover': { borderColor: getAccentColor(isDark), color: getAccentColor(isDark), bgcolor: getLimeAlpha(isDark, 0.06) },
+    '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) },
   };
+
+  const navBtn = (label, to, state) => (
+    <Button
+      size="small"
+      onClick={() => navigate(to, state ? { state } : undefined)}
+      sx={{
+        fontFamily: FONT, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.62rem',
+        color: accent, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, borderRadius: 1.5,
+        '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06), borderColor: getLimeAlpha(isDark, 0.4) },
+      }}
+    >
+      {label}
+    </Button>
+  );
 
   return (
     <Box>
@@ -115,20 +202,14 @@ const ClientProfile = () => {
         sx={{
           mb: 3, fontFamily: FONT, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.68rem',
           color: 'text.disabled', p: 0,
-          '&:hover': { color: getAccentColor(isDark), bgcolor: 'transparent' },
+          '&:hover': { color: accent, bgcolor: 'transparent' },
         }}
       >
         BACK TO CLIENTS
       </Button>
 
       {/* ── Profile Header ── */}
-      <Paper
-        sx={{
-          ...getGlowStripe(isDark),
-          p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider',
-          bgcolor: 'background.paper', mb: 3, boxShadow: 'none',
-        }}
-      >
+      <Paper sx={{ ...getGlowStripe(isDark), p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', mb: 3, boxShadow: 'none' }}>
         {isLoadingClients ? (
           <Box sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
             <Skeleton variant="circular" width={80} height={80} sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
@@ -140,43 +221,32 @@ const ClientProfile = () => {
         ) : (
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-              {/* Avatar */}
-              <Avatar
-                sx={{
-                  width: 80, height: 80,
-                  bgcolor: getLimeAlpha(isDark, 0.12), color: getAccentColor(isDark),
-                  fontSize: '1.8rem', fontWeight: 900, fontFamily: FONT,
-                  border: `2px solid ${getLimeAlpha(isDark, 0.25)}`,
-                  boxShadow: `0 0 24px ${getLimeAlpha(isDark, 0.15)}`,
-                }}
-              >
-                {(client?.fullName || client?.name || 'JD')
-                  .split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
+              <Avatar sx={{
+                width: 80, height: 80,
+                bgcolor: getLimeAlpha(isDark, 0.12), color: accent,
+                fontSize: '1.8rem', fontWeight: 900, fontFamily: FONT,
+                border: `2px solid ${getLimeAlpha(isDark, 0.25)}`,
+                boxShadow: `0 0 24px ${getLimeAlpha(isDark, 0.15)}`,
+              }}>
+                {(client?.profile?.fullName || client?.username || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
               </Avatar>
-
-              {/* Name + info */}
               <Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
                   <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
-                    {client?.fullName || client?.name || 'Client Profile'}
+                    {client?.profile?.fullName || client?.username || 'Client Profile'}
                   </Typography>
                   <Chip
-                    label={client?.status === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE'}
+                    label={!client?.isRestricted ? 'ACTIVE' : 'INACTIVE'}
                     size="small"
                     sx={{
                       fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 1,
                       borderRadius: 1, height: 18,
-                      bgcolor: client?.status === 'ACTIVE' ? getLimeAlpha(isDark, 0.12) : 'rgba(255,255,255,0.05)',
-                      color: client?.status === 'ACTIVE' ? getAccentColor(isDark) : 'text.disabled',
+                      bgcolor: !client?.isRestricted ? getLimeAlpha(isDark, 0.12) : 'rgba(255,255,255,0.05)',
+                      color: !client?.isRestricted ? accent : 'text.disabled',
                     }}
                   />
                 </Box>
-                <Typography variant="caption" sx={{ color: 'primary.main', fontSize: '0.62rem', fontWeight: 700, letterSpacing: 1.5, fontFamily: FONT, textTransform: 'uppercase' }}>
-                  {client?.plan || client?.planType || 'Standard Plan'} • Phase 3
-                </Typography>
-
-                {/* Contact info */}
-                <Box sx={{ display: 'flex', gap: 2.5, mt: 1.5, flexWrap: 'wrap' }}>
+                <Box sx={{ display: 'flex', gap: 2.5, mt: 1, flexWrap: 'wrap' }}>
                   {client?.email && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <EmailIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
@@ -185,43 +255,38 @@ const ClientProfile = () => {
                       </Typography>
                     </Box>
                   )}
-                  {client?.phone && (
+                  {client?.profile?.phoneNumber && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <PhoneIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
                       <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.68rem' }}>
-                        {client.phone}
+                        {client.profile.phoneNumber}
                       </Typography>
                     </Box>
                   )}
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <CalendarIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
-                    <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.68rem' }}>
-                      Last check-in: {client?.lastCheckIn || client?.last || '—'}
-                    </Typography>
-                  </Box>
+                  {client?.createdAt && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <CalendarIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
+                      <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.68rem' }}>
+                        Joined {new Date(client.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </Typography>
+                    </Box>
+                  )}
                 </Box>
               </Box>
             </Box>
-
-            {/* Actions */}
             <Box sx={{ display: 'flex', gap: 1 }}>
-              <Tooltip title="Edit Profile">
-                <IconButton size="small" sx={iconBtnSx}>
-                  <EditIcon sx={{ fontSize: 16 }} />
-                </IconButton>
-              </Tooltip>
               <Button
                 variant="contained"
                 startIcon={<CheckIcon />}
                 onClick={() => navigate('/coach/dashboard/check-ins')}
                 sx={{
-                  bgcolor: getAccentColor(isDark), color: isDark ? '#0A0A0A' : 'white',
+                  bgcolor: accent, color: isDark ? '#0A0A0A' : 'white',
                   fontFamily: FONT, fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem',
                   borderRadius: 1.5, boxShadow: `0 8px 20px ${getLimeAlpha(isDark, 0.25)}`,
-                  '&:hover': { bgcolor: getAccentColor(isDark), boxShadow: `0 8px 28px ${getLimeAlpha(isDark, 0.4)}` },
+                  '&:hover': { bgcolor: accent, boxShadow: `0 8px 28px ${getLimeAlpha(isDark, 0.4)}` },
                 }}
               >
-                VIEW CHECK-INS
+                CHECK-INS
               </Button>
             </Box>
           </Box>
@@ -230,121 +295,155 @@ const ClientProfile = () => {
 
       {/* ── Stats Row ── */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,1fr)', md: 'repeat(4,1fr)' }, gap: 2, mb: 3 }}>
-        {isLoadingClients
-          ? [0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} variant="rounded" height={90} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />
-            ))
-          : stats.map((stat, i) => (
-              <StatCard key={i} {...stat} isDark={isDark} />
-            ))
+        {isLoadingClients || isLoadingWorkoutLogs
+          ? [0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={90} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />)
+          : stats.map((stat, i) => <StatCard key={i} {...stat} isDark={isDark} />)
         }
       </Box>
 
-      {/* ── Main Grid ── */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 320px' }, gap: 3 }}>
-
-        {/* ── Left: Recent Workouts ── */}
-        <Paper sx={{ ...getGlowStripe(isDark), borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', boxShadow: 'none', overflow: 'hidden' }}>
-          <Box sx={{ p: 2.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <FitnessIcon sx={{ fontSize: 18, color: getAccentColor(isDark) }} />
-              <SectionLabel sx={{ mb: 0 }}>Recent Workouts</SectionLabel>
-            </Box>
-            <Button
-              size="small"
-              onClick={() => navigate('/coach/dashboard/workouts')}
-              sx={{
-                fontFamily: FONT, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.62rem',
-                color: getAccentColor(isDark), border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, borderRadius: 1.5,
-                '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06), borderColor: getLimeAlpha(isDark, 0.4) },
-              }}
-            >
-              VIEW ALL
-            </Button>
+      {/* ── Goals & Body Stats ── */}
+      <Paper sx={{ ...getGlowStripe(isDark), p: 2.5, borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', boxShadow: 'none', mb: 3 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+          <GoalIcon sx={{ fontSize: 18, color: accent }} />
+          <SectionLabel sx={{ mb: 0 }}>Goals & Profile</SectionLabel>
+        </Box>
+        {isLoadingClients ? (
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={60} width="25%" sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />)}
           </Box>
-
-          <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {recentWorkouts.map((w, i) => (
-              <Box
-                key={i}
-                sx={{
-                  ...getGlowStripe(isDark),
-                  p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-                  bgcolor: 'background.default', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  transition: 'border-color 0.2s',
-                  '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
-                }}
-              >
-                <Box>
-                  <Typography variant="caption" sx={{ color: getAccentColor(isDark), fontWeight: 800, letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, display: 'block' }}>
-                    {w.day.toUpperCase()}
-                  </Typography>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem', lineHeight: 1.3, mt: 0.3 }}>
-                    {w.name}
-                  </Typography>
+        ) : (
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
+            {/* Primary goal */}
+            <Box>
+              <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1 }}>
+                Fitness Goal
+              </Typography>
+              {goalTags.length > 0 ? (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                  {goalTags.map((g, i) => (
+                    <Chip
+                      key={i}
+                      label={g}
+                      sx={{
+                        fontFamily: FONT, fontWeight: 800, fontSize: '0.72rem', letterSpacing: 0.5,
+                        bgcolor: getLimeAlpha(isDark, 0.08), color: accent,
+                        border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, borderRadius: 1.5,
+                      }}
+                    />
+                  ))}
                 </Box>
-                <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-                  <Box sx={{ textAlign: 'center' }}>
-                    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', display: 'block', fontSize: '0.58rem', letterSpacing: 1, fontFamily: FONT }}>SETS</Typography>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT }}>{w.sets}</Typography>
-                  </Box>
-                  <Box sx={{ textAlign: 'center' }}>
-                    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', display: 'block', fontSize: '0.58rem', letterSpacing: 1, fontFamily: FONT }}>RPE</Typography>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, color: w.rpe >= 8 ? '#ef4444' : w.rpe >= 6 ? '#f59e0b' : getAccentColor(isDark) }}>{w.rpe}</Typography>
-                  </Box>
-                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT, minWidth: 60, textAlign: 'right' }}>
-                    {w.date}
-                  </Typography>
-                </Box>
-              </Box>
-            ))}
-          </Box>
-        </Paper>
-
-        {/* ── Right: Nutrition Summary ── */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <Paper sx={{ ...getGlowStripe(isDark), borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', boxShadow: 'none', overflow: 'hidden' }}>
-            <Box sx={{ p: 2.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <NutritionIcon sx={{ fontSize: 18, color: '#f59e0b' }} />
-              <SectionLabel sx={{ mb: 0 }}>Nutrition Today</SectionLabel>
+              ) : (
+                <Typography variant="body2" sx={{ color: 'text.disabled', fontFamily: FONT, fontStyle: 'italic' }}>
+                  No goal set
+                </Typography>
+              )}
             </Box>
-            <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {macros.map((macro, i) => (
-                <Box key={i}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
-                    <Typography variant="caption" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.68rem', letterSpacing: 0.5 }}>
-                      {macro.label}
-                    </Typography>
-                    <Typography variant="caption" sx={{ fontWeight: 900, fontFamily: FONT, color: macro.color }}>
-                      {macro.value} {macro.unit}
-                    </Typography>
-                  </Box>
-                  <LinearProgress
-                    variant="determinate"
-                    value={macro.progress}
-                    sx={{
-                      height: 3, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.05)',
-                      '& .MuiLinearProgress-bar': { bgcolor: macro.color, borderRadius: 2 },
-                    }}
-                  />
+
+            {/* Body stats */}
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1.5 }}>
+              {bodyStats.map((stat, i) => (
+                <Box key={i} sx={{ p: 1.5, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', display: 'block', mb: 0.5, fontSize: '0.58rem', letterSpacing: 1.5, fontFamily: FONT, textTransform: 'uppercase' }}>
+                    {stat.label}
+                  </Typography>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1, fontSize: '0.8rem' }}>
+                    {stat.value}
+                  </Typography>
                 </Box>
               ))}
-              <Divider sx={{ my: 0.5, borderColor: 'divider' }} />
-              <Button
-                fullWidth size="small"
-                onClick={() => navigate('/coach/dashboard/nutrition')}
-                sx={{
-                  fontFamily: FONT, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.62rem',
-                  color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5,
-                  '&:hover': { borderColor: getLimeAlpha(isDark, 0.3), color: getAccentColor(isDark), bgcolor: getLimeAlpha(isDark, 0.04) },
-                }}
-              >
-                VIEW NUTRITION PLAN
-              </Button>
             </Box>
-          </Paper>
+          </Box>
+        )}
 
-          {/* Progress Summary */}
+        {/* Adherence scores history */}
+        {scores?.length > 1 && (
+          <>
+            <Divider sx={{ my: 2.5, borderColor: 'divider' }} />
+            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
+              Adherence History
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 0.5 }}>
+              {scores.slice(0, 8).map((s, i) => (
+                <Box key={i} sx={{ minWidth: 120, p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)', flexShrink: 0 }}>
+                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.58rem', fontFamily: FONT, display: 'block', mb: 1 }}>
+                    {s.weekStartDate ? new Date(s.weekStartDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : `Week ${i + 1}`}
+                  </Typography>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                    <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>Workout</Typography>
+                    <Typography variant="caption" sx={{ color: accent, fontWeight: 800, fontFamily: FONT, fontSize: '0.65rem' }}>{s.workoutAdherence ?? '—'}%</Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>Nutrition</Typography>
+                    <Typography variant="caption" sx={{ color: '#3b82f6', fontWeight: 800, fontFamily: FONT, fontSize: '0.65rem' }}>{s.nutritionAdherence ?? '—'}%</Typography>
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          </>
+        )}
+      </Paper>
+
+      {/* ── Workout Logs + Progress ── */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 300px' }, gap: 3, mb: 3 }}>
+
+        {/* Workout Logs */}
+        <SectionCard
+          isDark={isDark}
+          icon={<FitnessIcon sx={{ fontSize: 18 }} />}
+          title="Workout Logs"
+          action={navBtn('ALL WORKOUTS', '/coach/dashboard/logs', { clientId: id, tab: 'workout' })}
+        >
+          {isLoadingWorkoutLogs
+            ? [0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={56} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), mb: 1.5 }} />)
+            : workoutLogs.length > 0
+              ? (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                  {workoutLogs.map((log, i) => (
+                    <Box key={log._id || i} sx={{
+                      ...getGlowStripe(isDark),
+                      p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
+                      bgcolor: 'background.default', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                      transition: 'border-color 0.2s',
+                      '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
+                    }}>
+                      <Box>
+                        <Typography variant="caption" sx={{ color: accent, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, display: 'block' }}>
+                          {log.date ? new Date(log.date).toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase() : '—'}
+                        </Typography>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem', lineHeight: 1.3, mt: 0.3 }}>
+                          {log.summary || log.workoutName || 'Workout Session'}
+                        </Typography>
+                        {log.exercises?.length > 0 && (
+                          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT }}>
+                            {log.exercises.length} exercise{log.exercises.length > 1 ? 's' : ''}
+                          </Typography>
+                        )}
+                      </Box>
+                      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
+                        <Chip
+                          label={log.status || 'logged'}
+                          size="small"
+                          sx={{
+                            height: 18, fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT,
+                            letterSpacing: 0.8, borderRadius: 1,
+                            bgcolor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
+                            color: log.status === 'reviewed' ? accent : 'text.disabled',
+                          }}
+                        />
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>
+                          {log.date ? new Date(log.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  ))}
+                </Box>
+              )
+              : <EmptyState label="No workout logs found" />
+          }
+        </SectionCard>
+
+        {/* Progress */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           <Paper sx={{
             ...getGlowStripe(isDark),
             p: 2.5, borderRadius: 3,
@@ -353,31 +452,268 @@ const ClientProfile = () => {
             boxShadow: 'none',
           }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-              <TrendIcon sx={{ fontSize: 18, color: getAccentColor(isDark) }} />
-              <SectionLabel sx={{ mb: 0, color: getAccentColor(isDark) }}>Progress</SectionLabel>
+              <TrendIcon sx={{ fontSize: 18, color: accent }} />
+              <SectionLabel sx={{ mb: 0, color: accent }}>Progress</SectionLabel>
             </Box>
-            {[
-              { label: 'Body Weight', value: '84.2 kg', change: '-1.3 kg', positive: true },
-              { label: 'Body Fat %', value: '14.1%', change: '-0.8%', positive: true },
-              { label: '1RM Squat', value: '140 kg', change: '+5 kg', positive: true },
-            ].map((item, i) => (
-              <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1, borderBottom: i < 2 ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontFamily: FONT, fontSize: '0.7rem', fontWeight: 700 }}>
-                  {item.label}
+            {clientProgress?.length > 0
+              ? [
+                  {
+                    label: 'Avg Weight',
+                    value: latestProgress?.avgWeight != null ? `${latestProgress.avgWeight} kg` : '—',
+                    change: latestProgress?.avgWeight != null && prevProgress?.avgWeight != null
+                      ? `${(latestProgress.avgWeight - prevProgress.avgWeight) >= 0 ? '+' : ''}${(latestProgress.avgWeight - prevProgress.avgWeight).toFixed(1)} kg`
+                      : null,
+                    positive: latestProgress?.avgWeight != null && prevProgress?.avgWeight != null
+                      ? latestProgress.avgWeight <= prevProgress.avgWeight
+                      : true,
+                  },
+                  {
+                    label: 'Avg Calories',
+                    value: latestProgress?.avgCalories != null ? `${Math.round(latestProgress.avgCalories)} kcal` : '—',
+                    change: latestProgress?.avgCalories != null && prevProgress?.avgCalories != null
+                      ? `${(latestProgress.avgCalories - prevProgress.avgCalories) >= 0 ? '+' : ''}${Math.round(latestProgress.avgCalories - prevProgress.avgCalories)} kcal`
+                      : null,
+                    positive: true,
+                  },
+                ].map((item, i) => (
+                  <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1.2, borderBottom: i === 0 ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
+                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontFamily: FONT, fontSize: '0.7rem', fontWeight: 700 }}>
+                      {item.label}
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <Typography variant="caption" sx={{ color: 'white', fontFamily: FONT, fontWeight: 900, fontSize: '0.8rem' }}>
+                        {item.value}
+                      </Typography>
+                      {item.change && (
+                        <Typography variant="caption" sx={{ color: item.positive ? accent : '#ef4444', fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem' }}>
+                          {item.change}
+                        </Typography>
+                      )}
+                    </Box>
+                  </Box>
+                ))
+              : (
+                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontFamily: FONT, letterSpacing: 1 }}>
+                  No progress data yet
                 </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <Typography variant="caption" sx={{ color: 'white', fontFamily: FONT, fontWeight: 900, fontSize: '0.78rem' }}>
-                    {item.value}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: item.positive ? getAccentColor(isDark) : '#ef4444', fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem' }}>
-                    {item.change}
-                  </Typography>
-                </Box>
-              </Box>
-            ))}
+              )
+            }
+
+            {/* weekly weight trend */}
+            {clientProgress?.length > 1 && (
+              <>
+                <Divider sx={{ my: 2, borderColor: 'rgba(255,255,255,0.07)' }} />
+                <Typography variant="caption" sx={{ fontWeight: 800, color: 'rgba(255,255,255,0.4)', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, display: 'block', mb: 1.5 }}>
+                  WEIGHT TREND
+                </Typography>
+                {clientProgress.slice(-6).map((p, i) => (
+                  <Box key={i} sx={{ mb: 1 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontFamily: FONT, fontSize: '0.6rem' }}>
+                        {p.weekLabel || `Wk ${i + 1}`}
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: 'white', fontFamily: FONT, fontWeight: 800, fontSize: '0.62rem' }}>
+                        {p.avgWeight ? `${p.avgWeight} kg` : '—'}
+                      </Typography>
+                    </Box>
+                    <LinearProgress
+                      variant="determinate"
+                      value={p.avgWeight ? Math.min(100, Math.round((p.avgWeight / 120) * 100)) : 0}
+                      sx={{ height: 3, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.06)', '& .MuiLinearProgress-bar': { bgcolor: accent, borderRadius: 2 } }}
+                    />
+                  </Box>
+                ))}
+              </>
+            )}
           </Paper>
         </Box>
       </Box>
+
+      {/* ── Plans ── */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3, mb: 3 }}>
+
+        {/* Workout Plans */}
+        <SectionCard
+          isDark={isDark}
+          icon={<PlanIcon sx={{ fontSize: 18 }} />}
+          title="Workout Plans"
+          action={navBtn('MANAGE', '/coach/dashboard/workouts')}
+        >
+          {isLoadingWorkoutPlans
+            ? [0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={56} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), mb: 1 }} />)
+            : workoutPlans.length > 0
+              ? (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                  {workoutPlans.map((plan, i) => (
+                    <Box key={plan._id || i} sx={{
+                      p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
+                      bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+                      transition: 'border-color 0.2s',
+                      '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
+                    }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <Box>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.82rem', lineHeight: 1.2 }}>
+                            {plan.name || plan.title || 'Unnamed Plan'}
+                          </Typography>
+                          <Box sx={{ display: 'flex', gap: 1.5, mt: 0.5 }}>
+                            {plan.durationWeeks && (
+                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 0.4 }}>
+                                <ClockIcon sx={{ fontSize: 11 }} /> {plan.durationWeeks}w
+                              </Typography>
+                            )}
+                            {plan.days?.length > 0 && (
+                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT }}>
+                                {plan.days.length} day{plan.days.length > 1 ? 's' : ''}
+                              </Typography>
+                            )}
+                            {plan.exercises?.length > 0 && (
+                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT }}>
+                                {plan.exercises.length} exercises
+                              </Typography>
+                            )}
+                          </Box>
+                        </Box>
+                        <Chip
+                          label={plan.isActive ? 'ACTIVE' : 'DRAFT'}
+                          size="small"
+                          sx={{
+                            height: 18, fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT,
+                            letterSpacing: 0.8, borderRadius: 1,
+                            bgcolor: plan.isActive ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
+                            color: plan.isActive ? accent : 'text.disabled',
+                          }}
+                        />
+                      </Box>
+                    </Box>
+                  ))}
+                </Box>
+              )
+              : <EmptyState label="No workout plans assigned" />
+          }
+        </SectionCard>
+
+        {/* Nutrition Plans */}
+        <SectionCard
+          isDark={isDark}
+          icon={<NutritionIcon sx={{ fontSize: 18 }} />}
+          iconColor="#f59e0b"
+          title="Nutrition Plans"
+          action={navBtn('MANAGE', '/coach/dashboard/nutrition')}
+        >
+          {isLoadingNutritionPlans
+            ? [0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={56} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), mb: 1 }} />)
+            : nutritionPlans.length > 0
+              ? (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                  {nutritionPlans.map((plan, i) => (
+                    <Box key={plan._id || i} sx={{
+                      p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
+                      bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+                      transition: 'border-color 0.2s',
+                      '&:hover': { borderColor: 'rgba(245,158,11,0.2)' },
+                    }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <Box sx={{ flex: 1 }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.82rem', lineHeight: 1.2 }}>
+                            {plan.name || plan.title || 'Unnamed Plan'}
+                          </Typography>
+                          {plan.targetCalories && (
+                            <Typography variant="caption" sx={{ color: '#f59e0b', fontWeight: 800, fontFamily: FONT, fontSize: '0.65rem' }}>
+                              {plan.targetCalories.toLocaleString()} kcal target
+                            </Typography>
+                          )}
+                          <Box sx={{ display: 'flex', gap: 1.5, mt: 0.5 }}>
+                            {[
+                              { label: 'P', value: plan.targetProtein, color: '#3b82f6' },
+                              { label: 'C', value: plan.targetCarbs, color: '#f59e0b' },
+                              { label: 'F', value: plan.targetFat, color: '#a855f7' },
+                            ].filter((m) => m.value).map((m, j) => (
+                              <Typography key={j} variant="caption" sx={{ color: m.color, fontSize: '0.6rem', fontFamily: FONT, fontWeight: 700 }}>
+                                {m.label}: {m.value}g
+                              </Typography>
+                            ))}
+                          </Box>
+                        </Box>
+                        <Chip
+                          label={plan.isActive ? 'ACTIVE' : 'DRAFT'}
+                          size="small"
+                          sx={{
+                            height: 18, fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT,
+                            letterSpacing: 0.8, borderRadius: 1,
+                            bgcolor: plan.isActive ? 'rgba(245,158,11,0.1)' : 'rgba(255,255,255,0.05)',
+                            color: plan.isActive ? '#f59e0b' : 'text.disabled',
+                          }}
+                        />
+                      </Box>
+                    </Box>
+                  ))}
+                </Box>
+              )
+              : <EmptyState label="No nutrition plans assigned" />
+          }
+        </SectionCard>
+      </Box>
+
+      {/* ── Nutrition Logs ── */}
+      <SectionCard
+        isDark={isDark}
+        icon={<NutritionIcon sx={{ fontSize: 18 }} />}
+        iconColor="#f59e0b"
+        title="Nutrition Logs"
+        action={navBtn('ALL LOGS', '/coach/dashboard/logs', { clientId: id, tab: 'nutrition' })}
+      >
+        {isLoadingNutritionLogs
+          ? [0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={72} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), mb: 1.5 }} />)
+          : nutritionLogs.length > 0
+            ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                {nutritionLogs.map((log, i) => {
+                  const m = getMacros(log);
+                  return (
+                    <Box key={log._id || i} sx={{
+                      p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
+                      bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+                      transition: 'border-color 0.2s',
+                      '&:hover': { borderColor: 'rgba(245,158,11,0.2)' },
+                    }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+                        <Typography variant="caption" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.68rem', letterSpacing: 0.5 }}>
+                          {log.date ? new Date(log.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'Log Entry'}
+                        </Typography>
+                        <Typography variant="caption" sx={{ fontWeight: 900, fontFamily: FONT, color: '#f59e0b', fontSize: '0.75rem' }}>
+                          {m.calories > 0 ? `${m.calories.toLocaleString()} kcal` : '—'}
+                        </Typography>
+                      </Box>
+                      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1 }}>
+                        {[
+                          { label: 'Protein', value: m.protein, unit: 'g', color: '#3b82f6', max: 220 },
+                          { label: 'Carbs', value: m.carbs, unit: 'g', color: '#f59e0b', max: 310 },
+                          { label: 'Fats', value: m.fat, unit: 'g', color: '#a855f7', max: 80 },
+                        ].map((macro, j) => (
+                          <Box key={j}>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
+                              <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.6rem' }}>{macro.label}</Typography>
+                              <Typography variant="caption" sx={{ fontWeight: 800, fontFamily: FONT, color: macro.color, fontSize: '0.62rem' }}>
+                                {macro.value > 0 ? `${macro.value}${macro.unit}` : '—'}
+                              </Typography>
+                            </Box>
+                            <LinearProgress
+                              variant="determinate"
+                              value={macro.value > 0 ? Math.min(100, Math.round((macro.value / macro.max) * 100)) : 0}
+                              sx={{ height: 3, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.05)', '& .MuiLinearProgress-bar': { bgcolor: macro.color, borderRadius: 2 } }}
+                            />
+                          </Box>
+                        ))}
+                      </Box>
+                    </Box>
+                  );
+                })}
+              </Box>
+            )
+            : <EmptyState label="No nutrition logs found" />
+        }
+      </SectionCard>
     </Box>
   );
 };

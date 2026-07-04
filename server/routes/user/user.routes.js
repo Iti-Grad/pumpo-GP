@@ -39,6 +39,10 @@ const uploadAvatarMiddleware = (req, res, next) => {
 
 const router = Router();
 
+// Public coach browsing routes (no auth required)
+router.get("/coaches", getCoaches);
+router.get("/coaches/:id", getCoachById);
+
 router.use(verifyJWT);
 
 router.get("/profile", getProfile);

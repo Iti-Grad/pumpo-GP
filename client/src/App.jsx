@@ -1,15 +1,16 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Landing from './pages/Landing.jsx';
+import Landing from './pages/Landing/Landing.jsx';
 import Login from './pages/Auth/Login.jsx';
 import Register from './pages/Auth/Register.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
-import Community from './pages/Community';
-import Connections from './pages/Connections';
+import Community from './pages/Shared/Community.jsx';
+import Connections from './pages/Shared/Connections.jsx';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
 import { toastConfig } from './theme/toastConfig.js';
+
 import CoachDashboard from './pages/CoachDashboard/index.jsx';
 import Overview from './pages/CoachDashboard/Overview.jsx';
 import Clients from './pages/CoachDashboard/Clients.jsx';
@@ -18,8 +19,16 @@ import Nutrition from './pages/CoachDashboard/Nutrition.jsx';
 import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import AddClient from './pages/CoachDashboard/AddClient.jsx';
 import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
-import Unauthorized from './pages/Unauthorized.jsx';
-import NotFound from './pages/NotFound.jsx';
+import Reports from './pages/CoachDashboard/Reports.jsx';
+import Payments from './pages/CoachDashboard/Payments.jsx';
+import Logs from './pages/CoachDashboard/Logs.jsx';
+import CoachProfile from './pages/CoachDashboard/CoachProfile.jsx';
+
+import CoachesPage from './pages/Landing/CoachesPage.jsx';
+import CoachDetailsPage from './pages/Landing/CoachDetailsPage.jsx';
+
+import Unauthorized from './pages/Auth/Unauthorized.jsx';
+import NotFound from './pages/Auth/NotFound.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
 import CustomerDashboard from './pages/CustomerDashboard/index.jsx';
 import CustomerOverview from './pages/CustomerDashboard/CustomerOverview.jsx';
@@ -29,14 +38,16 @@ import CustomerProgress from './pages/CustomerDashboard/CustomerProgress.jsx';
 import CustomerAnalytics from './pages/CustomerDashboard/CustomerAnalytics.jsx';
 import CustomerProfile from './pages/CustomerDashboard/CustomerProfile.jsx';
 import CustomerCheckIn from './pages/CustomerDashboard/CustomerCheckIn.jsx';
-
+import Support from './pages/Shared/Support.jsx';
+import Settings from './pages/Shared/Settings.jsx';
 
 function App() {
   return (
     <>
       <Toaster {...toastConfig} />
+
       <Routes>
-        {/* public routes */}
+        {/* Public Routes */}
         <Route path="/" element={<Navigate to="/landing" />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/login" element={<Login />} />
@@ -46,7 +57,11 @@ function App() {
         <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="/community" element={<Community />} />
 
-        {/* coach protected routes */}
+        {/* Coaches Pages */}
+        <Route path="/coaches" element={<CoachesPage />} />
+        <Route path="/coaches/:id" element={<CoachDetailsPage />} />
+
+        {/* Coach Protected Routes */}
         <Route
           path="/coach/dashboard"
           element={
@@ -63,9 +78,16 @@ function App() {
           <Route path="workouts" element={<Workouts />} />
           <Route path="nutrition" element={<Nutrition />} />
           <Route path="check-ins" element={<CheckIns />} />
+          <Route path="check-ins/:clientId" element={<CheckIns />} />
+          <Route path="reports" element={<Reports />} />
+          <Route path="payments" element={<Payments />} />
+          <Route path="logs" element={<Logs />} />
+          <Route path="profile" element={<CoachProfile />} />
+          <Route path="support" element={<Support />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
 
-        {/* customer protected routes */}
+        {/* Customer Protected Routes */}
         <Route
           path="/dashboard"
           element={
@@ -82,6 +104,8 @@ function App() {
           <Route path="analytics" element={<CustomerAnalytics />} />
           <Route path="profile" element={<CustomerProfile />} />
           <Route path="checkin" element={<CustomerCheckIn />} />
+          <Route path="support" element={<Support />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
         <Route
           path="/community"

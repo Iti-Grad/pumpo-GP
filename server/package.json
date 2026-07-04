@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
-    "seed": "node seeders/seed.js"
+    "seed": "node seeders/seed.js",
+    "seed:append": "node seeders/seed.js --append"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

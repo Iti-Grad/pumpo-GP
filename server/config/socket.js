@@ -51,22 +51,24 @@ export const initSocket = (httpServer) => {
 
         // Normalize role to lowercase to support case-insensitive check and the "coustomer" typo
         const normalizedRole = role ? role.toLowerCase() : "";
+        // All authenticated users join the community feed room for real-time feed updates
+        socket.join("community_feed");
 
         // Join appropriate rooms securely based on user role
         if (normalizedRole === "coach") {
             const coachRoom = `coach_${_id}`;
             socket.join(coachRoom);
-            console.log(`👥 Coach ${username} joined room: ${coachRoom}`);
+            console.log(`👥 Coach ${username} joined rooms: ${coachRoom}, community_feed`);
             socket.emit("room_joined", { room: coachRoom, success: true });
         } else if (normalizedRole === "customer" || normalizedRole === "coustomer") {
             const customerRoom = `customer_${_id}`;
             socket.join(customerRoom);
-            console.log(`👥 Customer ${username} joined room: ${customerRoom}`);
+            console.log(`👥 Customer ${username} joined rooms: ${customerRoom}, community_feed`);
             socket.emit("room_joined", { room: customerRoom, success: true });
         } else if (normalizedRole === "admin") {
             const adminRoom = "admin_global";
             socket.join(adminRoom);
-            
+
             // Join individual admin room for private notifications
             const privateAdminRoom = `admin_${_id}`;
             socket.join(privateAdminRoom);
@@ -74,7 +76,7 @@ export const initSocket = (httpServer) => {
             // Also join a personal coach room in case the Admin performs coaching tasks
             const coachRoom = `coach_${_id}`;
             socket.join(coachRoom);
-            console.log(`👥 Admin ${username} joined rooms: ${adminRoom}, ${privateAdminRoom}, ${coachRoom}`);
+            console.log(`👥 Admin ${username} joined rooms: ${adminRoom}, ${privateAdminRoom}, ${coachRoom}, community_feed`);
             socket.emit("room_joined", { room: adminRoom, success: true });
         }
 

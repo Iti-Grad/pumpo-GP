@@ -26,7 +26,9 @@ const notificationSchema = new Schema({
             'PLAN_DELETED',
             'CHECKIN_SUBMITTED',
             'CONNECTION_REQUEST',
-            'CONNECTION_ACCEPTED'
+            'CONNECTION_ACCEPTED',
+            'POST_LIKED',
+            'POST_COMMENTED'
         ],
         required: true
     },

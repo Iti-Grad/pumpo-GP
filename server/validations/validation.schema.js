@@ -7,14 +7,15 @@ const schemas = {
             email: Joi.string().required().email(),
             username: Joi.string().required().min(3).max(30),
             password: Joi.string().required().min(8),
-            phone: Joi.string().optional()
+            phoneNumber: Joi.string().optional(),
+            role: Joi.string().valid("Customer", "Coach", "Admin").optional()
         }),
         login: Joi.object({
             email: Joi.string().email().optional(),
             username: Joi.string().optional(),
-            phone: Joi.string().optional(),
+            phoneNumber: Joi.string().optional(),
             password: Joi.string().required()
-        }).or("email", "username", "phone"),
+        }).or("email", "username", "phoneNumber"),
         verifyEmail: Joi.object({
             token: Joi.string().required()
         }),
@@ -32,7 +33,7 @@ const schemas = {
     user: {
         updateProfile: Joi.object({
             fullName: Joi.string().optional().min(3).max(50),
-            phone: Joi.string().optional(),
+            phoneNumber: Joi.string().optional(),
             fitnessGoal: Joi.string().optional().allow("")
         }),
         address: Joi.object({
@@ -69,8 +70,9 @@ const schemas = {
             description: Joi.string().optional().allow(""),
             exercises: Joi.array().items(Joi.object({
                 exerciseName: Joi.string().required(),
-                sets: Joi.number().required().min(1),
-                reps: Joi.string().required(),
+                day: Joi.string().optional().allow(""),
+                sets: Joi.number().optional().min(1),
+                reps: Joi.alternatives().try(Joi.string(), Joi.number()).optional(),
                 targetWeight: Joi.number().optional().min(0),
                 notes: Joi.string().optional().allow("")
             })).required(),
@@ -89,6 +91,7 @@ const schemas = {
             targetWater: Joi.number().optional().min(0),
             meals: Joi.array().items(Joi.object({
                 mealName: Joi.string().required(),
+                time: Joi.string().optional().allow(""),
                 foods: Joi.array().items(Joi.string()).required(),
                 calories: Joi.number().optional().min(0),
                 protein: Joi.number().optional().min(0),

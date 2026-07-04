@@ -73,26 +73,6 @@ userSchema.virtual("profile", {
     justOne: true
 });
 
-userSchema.virtual("fullName").get(function() {
-    return this.profile?.fullName;
-});
-
-userSchema.virtual("phone").get(function() {
-    return this.profile?.phone;
-});
-
-userSchema.virtual("avatar").get(function() {
-    return this.profile?.avatar;
-});
-
-userSchema.virtual("coachId").get(function() {
-    return this.profile?.coachId;
-});
-
-userSchema.virtual("addresses").get(function() {
-    return this.profile?.addresses || [];
-});
-
 // Configure schemas to serialize virtuals
 userSchema.set("toJSON", { 
     virtuals: true,

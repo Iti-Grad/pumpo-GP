@@ -109,7 +109,7 @@ class AdminService {
                 email: coach.email
             } : null;
             userObj.fullName = userObj.profile?.fullName || userObj.username;
-            userObj.phone = userObj.profile?.phone;
+            userObj.phoneNumber = userObj.profile?.phoneNumber;
             userObj.avatar = userObj.profile?.avatar;
             userObj.addresses = userObj.profile?.addresses || [];
             return userObj;
@@ -130,7 +130,7 @@ class AdminService {
         if (!user) throw new ApiError(404, "User not found");
 
         user.fullName = user.profile?.fullName || user.username;
-        user.phone = user.profile?.phone;
+        user.phoneNumber = user.profile?.phoneNumber;
         user.avatar = user.profile?.avatar;
         user.addresses = user.profile?.addresses || [];
 

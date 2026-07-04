@@ -25,7 +25,10 @@ import {
   HelpOutlineOutlined as HelpOutlineIcon,
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
-  FactCheck as CheckInIcon
+  FactCheck as CheckInIcon,
+  Assessment as ReportsIcon,
+  Payments as PaymentsIcon,
+  ListAlt as LogsIcon,
 } from '@mui/icons-material';
 import { useUser } from '../../store/auth/authSelectors';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
@@ -41,23 +44,27 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
   const navigate = useNavigate();
 
   const athleteItems = [
-    { text: t('sidebar.dashboard'),  icon: <DashboardIcon />,         path: '/dashboard/overview' },
-    { text: t('sidebar.profile'),    icon: <PersonIcon />,             path: '/dashboard/profile' },
-    { text: t('sidebar.workouts'),   icon: <FitnessCenterIcon />,      path: '/dashboard/workouts' },
-    { text: t('sidebar.checkins'),   icon: <CheckInIcon />,            path: '/dashboard/checkin' },
-    { text: t('sidebar.nutrition'),  icon: <RestaurantIcon />,         path: '/dashboard/nutrition' },
-    { text: t('sidebar.progress'),   icon: <ShowChartIcon />,          path: '/dashboard/progress' },
-    { text: t('sidebar.analytics'),  icon: <AnalyticsIcon />,          path: '/dashboard/analytics' },
-    { text: t('sidebar.community'),  icon: <ChatBubbleOutlineIcon />,  path: '/dashboard/community' },
+    { text: t('sidebar.overview'), icon: <DashboardIcon />, path: '/dashboard/overview' },
+    { text: t('sidebar.profile'), icon: <PersonIcon />, path: '/dashboard/profile' },
+    { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/dashboard/workouts' },
+    { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/dashboard/checkin' },
+    { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/dashboard/nutrition' },
+    { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/dashboard/progress' },
+    { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/dashboard/analytics' },
+    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
 
   ];
 
   const coachItems = [
-    { text: t('sidebar.overview'), icon: <DashboardIcon />, path: '/coach/dashboard/overview' },
-    { text: t('sidebar.clients'), icon: <PeopleIcon />, path: '/coach/dashboard/clients' },
+    { text: t('sidebar.overview'),    icon: <DashboardIcon />, path: '/coach/dashboard/overview' },
+    { text: t('sidebar.my_profile'),  icon: <PersonIcon />,    path: '/coach/dashboard/profile' },
+    { text: t('sidebar.clients'),     icon: <PeopleIcon />,    path: '/coach/dashboard/clients' },
     { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/coach/dashboard/workouts' },
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/coach/dashboard/nutrition' },
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/coach/dashboard/check-ins' },
+    { text: t('sidebar.payments'), icon: <PaymentsIcon />, path: '/coach/dashboard/payments' },
+    { text: t('sidebar.logs'),    icon: <LogsIcon />,     path: '/coach/dashboard/logs' },
+    { text: t('sidebar.reports'), icon: <ReportsIcon />, path: '/coach/dashboard/reports' },
     { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
   ];
 
@@ -201,7 +208,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
         <ListItem disablePadding>
           <ListItemButton
             component={NavLink}
-            to="/settings"
+            to={role === 'coach' ? '/coach/dashboard/support' : '/dashboard/support'}
             sx={{
               borderRadius: 1,
               color: 'text.disabled',
@@ -251,6 +258,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
         }}
       >
         <Avatar
+          src={user?.profile?.avatar || user?.avatar || undefined}
           sx={{
             width: 34,
             height: 34,
@@ -264,7 +272,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
             fontFamily: '"Barlow Condensed", sans-serif',
           }}
         >
-          {user?.fullName?.charAt(0).toUpperCase() || 'U'}
+          {(user?.profile?.fullName || user?.fullName || user?.username)?.charAt(0).toUpperCase() || 'U'}
         </Avatar>
         <Box>
           <Typography
@@ -278,7 +286,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
               letterSpacing: 0.5,
             }}
           >
-            {user?.fullName || 'User'}
+            {user?.profile?.fullName || user?.fullName || user?.username || 'User'}
           </Typography>
           <Typography
             variant="caption"

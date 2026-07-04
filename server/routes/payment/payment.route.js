@@ -17,12 +17,12 @@ const router = express.Router();
 
 router.post("/create-checkout-session", optionalAuth, createCheckoutSession);
 router.post("/webhook", handleStripeWebhook);
-router.get("/success", handlePaymentSuccess);
-router.get("/verify-session/:id", verifySession);
+router.get("/success", verifyJWT, handlePaymentSuccess);
+router.get("/verify-session/:id", verifyJWT, verifySession);
 
-router.get("/all", verifyJWT, authorizeRoles("Admin"), validate(schemas.query.payments, "query"), getAllPaymentsForAdmin);
-router.get("/", verifyJWT, validate(schemas.query.payments, "query"), getMyPayments);
-router.get("/:id", verifyJWT, validate(schemas.params.objectId, "params"), getMyPaymentById);
+router.post("/create", verifyJWT, createPayment);
+router.get("/all", verifyJWT, authorizeRoles("Admin"), getAllPayments);
+router.get("/:id", verifyJWT, authorizeRoles("Admin", "Coach", "Customer"), getPaymentById);
 
 
 export default router;

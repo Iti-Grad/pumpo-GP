@@ -1,566 +1,445 @@
-import React, { useEffect, useState } from 'react';
-import {
-  Box,
-  Typography,
-  Button,
-  Paper,
-  Chip,
-  LinearProgress,
-  IconButton,
-  Avatar,
-  useTheme,
-  Skeleton,
-  TextField,
-  Tooltip,
-} from '@mui/material';
-import {
-  CheckCircle as PublishIcon,
-  Add as AddIcon,
-  MoreVert as MoreIcon,
-  WaterDrop as WaterIcon,
-  Edit as EditIcon,
-  FormatBold,
-  FormatItalic,
-  FormatListBulleted,
-  Link as LinkIcon,
-  Check as CheckIcon,
-  Close as CloseIcon,
-} from '@mui/icons-material';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { Box, Typography, Button, Avatar, Menu, MenuItem, useTheme } from '@mui/material';
+import { Save as SaveIcon, Print as PrintIcon, ArrowDropDown, CheckCircle as CheckIcon } from '@mui/icons-material';
+import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 import useNutritionStore from '../../store/coach/nutrition/nutritionStore';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 
+import MacroPanel from '../../components/coach-dashboard/nutrition/MacroPanel';
+import MealBuilder from '../../components/coach-dashboard/nutrition/MealBuilder';
+import NutritionalNotes from '../../components/coach-dashboard/nutrition/NutritionalNotes';
+
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
-const SectionLabel = ({ children, sx = {} }) => (
-  <Typography
-    variant="caption"
-    sx={{
-      fontWeight: 800,
-      color: 'text.disabled',
-      letterSpacing: 2.5,
-      fontSize: '0.62rem',
-      fontFamily: FONT,
-      textTransform: 'uppercase',
-      display: 'block',
-      mb: 1.5,
-      ...sx,
-    }}
-  >
-    {children}
-  </Typography>
-);
+// Converts a nutrition plan's meals array into editable display shape
+const buildMealsFromPlan = (planMeals) =>
+  planMeals.map((meal, i) => ({
+    num: i + 1,
+    name: meal.mealName || `Meal ${i + 1}`,
+    time: meal.time || '—',
+    tag: meal.calories ? `${meal.calories} kcal` : 'Planned',
+    sources: [
+      ...(meal.foods || []).map((f) => ({ label: 'FOOD', val: f })),
+      meal.protein != null && { label: 'PROTEIN', val: `${meal.protein}g` },
+      meal.carbs != null && { label: 'CARBS', val: `${meal.carbs}g` },
+      meal.fat != null && { label: 'FAT', val: `${meal.fat}g` },
+    ].filter(Boolean),
+  }));
 
-// ── Inline editable field ──
-const InlineEditField = ({ value, unit, onSave, isDark, typographyProps = {}, inputWidth = 80 }) => {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(value);
+const FALLBACK_MEALS = () => [
+  {
+    num: 1, name: 'Early Morning Wake-up', time: '07:00 AM', tag: 'High Protein',
+    sources: [
+      { label: 'PROTEIN SOURCE', val: 'Whey Isolate (40g)' },
+      { label: 'CARB SOURCE', val: 'Oatmeal (60g)' },
+      { label: 'ADD-ONS', val: 'Blueberries (50g)' },
+    ],
+  },
+  {
+    num: 2, name: 'Performance Window', time: '10:30 AM', tag: 'High GI Carbs',
+    sources: [{ label: 'FUEL SOURCE', val: 'Cyclic Dextrin + EAAs Complex', full: true }],
+  },
+  {
+    num: 3, name: 'Post-Workout Re-feed', time: '12:30 PM', tag: 'Moderate Fats',
+    sources: [
+      { label: 'PROTEIN SOURCE', val: 'Chicken Breast (200g)' },
+      { label: 'CARB SOURCE', val: 'Jasmine Rice (250g)' },
+      { label: 'VEGETABLES', val: 'Asparagus (100g)' },
+    ],
+  },
+];
 
-  const handleSave = () => {
-    onSave(draft);
-    setEditing(false);
-  };
-
-  const handleCancel = () => {
-    setDraft(value);
-    setEditing(false);
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') handleSave();
-    if (e.key === 'Escape') handleCancel();
-  };
-
-  if (editing) {
-    return (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-        <TextField
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={handleKeyDown}
-          autoFocus
-          size="small"
-          variant="outlined"
-          sx={{
-            width: inputWidth,
-            '& .MuiOutlinedInput-root': {
-              fontFamily: FONT,
-              fontWeight: 900,
-              fontSize: typographyProps.fontSize || '1.2rem',
-              height: 36,
-              '& fieldset': { borderColor: getAccentColor(isDark) },
-              '&:hover fieldset': { borderColor: getAccentColor(isDark) },
-              '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
-            },
-            '& input': { p: '6px 8px', color: 'text.primary' },
-          }}
-        />
-        {unit && (
-          <Typography variant="caption" sx={{ opacity: 0.5, fontFamily: FONT, fontWeight: 700 }}>
-            {unit}
-          </Typography>
-        )}
-        <Tooltip title="Save">
-          <IconButton size="small" onClick={handleSave} sx={{ color: getAccentColor(isDark), p: 0.4 }}>
-            <CheckIcon sx={{ fontSize: 14 }} />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title="Cancel">
-          <IconButton size="small" onClick={handleCancel} sx={{ color: 'text.disabled', p: 0.4 }}>
-            <CloseIcon sx={{ fontSize: 14 }} />
-          </IconButton>
-        </Tooltip>
-      </Box>
-    );
-  }
-
-  return (
-    <Tooltip title="Click to edit">
-      <Box
-        onClick={() => setEditing(true)}
-        sx={{
-          display: 'inline-flex', alignItems: 'baseline', gap: 0.5,
-          cursor: 'pointer', borderRadius: 1,
-          px: 0.5, mx: -0.5,
-          transition: 'background 0.15s',
-          '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06) },
-          '&:hover .edit-hint': { opacity: 1 },
-        }}
-      >
-        <Typography {...typographyProps}>
-          {value}
-        </Typography>
-        {unit && (
-          <Typography variant="caption" sx={{ opacity: 0.5, fontFamily: FONT, fontWeight: 700, fontSize: typographyProps.fontSize ? `calc(${typographyProps.fontSize} * 0.55)` : '0.7rem' }}>
-            {unit}
-          </Typography>
-        )}
-        <EditIcon className="edit-hint" sx={{ fontSize: 11, color: getAccentColor(isDark), opacity: 0, transition: 'opacity 0.15s', ml: 0.5, mb: 0.2 }} />
-      </Box>
-    </Tooltip>
-  );
-};
+// Converts editable meals back to the plan API shape
+const mealsToApiShape = (meals) =>
+  meals.map((m) => ({
+    mealName: m.name,
+    time: m.time,
+    foods: m.sources.filter((s) => s.label === 'FOOD' || s.label === 'FUEL SOURCE' || s.label.includes('SOURCE') || s.label === 'VEGETABLES' || s.label === 'ADD-ONS').map((s) => s.val),
+    calories: parseInt(m.tag) || 0,
+    protein: 0, carbs: 0, fat: 0,
+  }));
 
 const Nutrition = () => {
   const { t, isRTL } = useLanguage();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const accent = getAccentColor(isDark);
 
   // ── store ──
+  const nutritionPlans = useNutritionStore((state) => state.nutritionPlans);
   const nutritionLogs = useNutritionStore((state) => state.nutritionLogs);
+  const isLoadingPlans = useNutritionStore((state) => state.isLoadingPlans);
   const isLoadingLogs = useNutritionStore((state) => state.isLoadingLogs);
+  const fetchNutritionPlans = useNutritionStore((state) => state.fetchNutritionPlans);
   const fetchNutritionLogs = useNutritionStore((state) => state.fetchNutritionLogs);
+  const createNutritionPlan = useNutritionStore((state) => state.createNutritionPlan);
+  const updateNutritionPlan = useNutritionStore((state) => state.updateNutritionPlan);
 
   const selectedClient = useClientsStore((state) => state.selectedClient);
   const clients = useClientsStore((state) => state.clients);
-  const activeClient = selectedClient || clients?.[0];
+  const fetchClients = useClientsStore((state) => state.fetchClients);
 
-  // fetch on mount
+  const [pickedClientId, setPickedClientId] = useState(null);
+  const [clientAnchor, setClientAnchor] = useState(null);
+  const activeClient = clients.find((c) => c._id === pickedClientId) || selectedClient || clients?.[0];
+
+  // fetch clients on mount; initialize picker once list is available
   useEffect(() => {
-    fetchNutritionLogs({ userId: activeClient?._id || '' });
+    if (clients.length === 0) fetchClients({ status: 'active', limit: 100 });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (pickedClientId == null && clients.length > 0) {
+      setPickedClientId(selectedClient?._id || clients[0]?._id);
+    }
+  }, [clients.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // fetch on client change
+  useEffect(() => {
+    const uid = activeClient?._id || '';
+    fetchNutritionPlans({ userId: uid });
+    fetchNutritionLogs({ userId: uid });
   }, [activeClient?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const activePlan = nutritionPlans?.[0];
   const latestLog = nutritionLogs?.[0];
+  const isLoading = isLoadingPlans || isLoadingLogs;
 
-  // ── editable daily target state ──
-  // ── base targets — API data takes priority over fallback ──
-  const apiTargets = latestLog
-    ? {
-      calories: latestLog.totalCalories || 2850,
-      protein: latestLog.protein || 220,
-      carbs: latestLog.carbs || 310,
-      fats: latestLog.fats || 80,
-      water: latestLog.water || 4.5,
-      sodium: latestLog.sodium || 2.3,
+  // ── editable meals state — re-initialized when plan changes ──
+  const [editableMeals, setEditableMeals] = useState([]);
+  const [notes, setNotes] = useState({ metabolicStrategy: '', digestionNotes: '' });
+  const lastPlanId = useRef(null);
+
+  useEffect(() => {
+    if (activePlan?._id !== lastPlanId.current) {
+      lastPlanId.current = activePlan?._id || null;
+      setEditableMeals(activePlan?.meals?.length > 0 ? buildMealsFromPlan(activePlan.meals) : FALLBACK_MEALS());
     }
-  : null;
+    if (!activePlan && !isLoadingPlans) {
+      setEditableMeals(FALLBACK_MEALS());
+    }
+  }, [activePlan, isLoadingPlans]);
 
+  useEffect(() => {
+    setNotes({
+      metabolicStrategy: latestLog?.metabolicStrategy || '',
+      digestionNotes: latestLog?.digestionNotes || '',
+    });
+  }, [latestLog]);
+
+  // ── sync meals to backend ──
+  const syncMeals = useCallback((updated) => {
+    if (!activePlan?._id) return;
+    updateNutritionPlan(activePlan._id, { meals: mealsToApiShape(updated) }).catch((err) => {
+      console.error('Failed to sync meals:', err.message);
+    });
+  }, [activePlan, updateNutritionPlan]);
+
+  // ── meal CRUD handlers ──
+  const handleAddMeal = useCallback(() => {
+    const next = [
+      ...editableMeals,
+      { num: editableMeals.length + 1, name: 'New Meal', time: '—', tag: 'Balanced', sources: [] },
+    ];
+    setEditableMeals(next);
+    syncMeals(next);
+  }, [editableMeals, syncMeals]);
+
+  const handleDeleteMeal = useCallback((index) => {
+    const next = editableMeals.filter((_, i) => i !== index).map((m, i) => ({ ...m, num: i + 1 }));
+    setEditableMeals(next);
+    syncMeals(next);
+  }, [editableMeals, syncMeals]);
+
+  const handleUpdateMeal = useCallback((index, field, value) => {
+    const next = editableMeals.map((m, i) => (i === index ? { ...m, [field]: value } : m));
+    setEditableMeals(next);
+    syncMeals(next);
+  }, [editableMeals, syncMeals]);
+
+  // ── source CRUD handlers ──
+  const handleAddSource = useCallback((mealIndex) => {
+    const next = editableMeals.map((m, i) =>
+      i === mealIndex ? { ...m, sources: [...m.sources, { label: 'FOOD', val: '' }] } : m
+    );
+    setEditableMeals(next);
+  }, [editableMeals]);
+
+  const handleDeleteSource = useCallback((mealIndex, srcIndex) => {
+    const next = editableMeals.map((m, i) =>
+      i === mealIndex ? { ...m, sources: m.sources.filter((_, j) => j !== srcIndex) } : m
+    );
+    setEditableMeals(next);
+    syncMeals(next);
+  }, [editableMeals, syncMeals]);
+
+  const handleUpdateSource = useCallback((mealIndex, srcIndex, field, value) => {
+    const next = editableMeals.map((m, i) =>
+      i === mealIndex
+        ? { ...m, sources: m.sources.map((s, j) => (j === srcIndex ? { ...s, [field]: value } : s)) }
+        : m
+    );
+    setEditableMeals(next);
+    syncMeals(next);
+  }, [editableMeals, syncMeals]);
+
+  // ── notes handler ──
+  const handleUpdateNotes = useCallback((field, value) => {
+    setNotes((prev) => ({ ...prev, [field]: value }));
+  }, []);
+
+  // ── macro targets ──
   const [overrides, setOverrides] = useState({});
 
   const targets = {
-    calories: overrides.calories ?? apiTargets?.calories ?? 2850,
-    protein: overrides.protein ?? apiTargets?.protein ?? 220,
-    carbs: overrides.carbs ?? apiTargets?.carbs ?? 310,
-    fats: overrides.fats ?? apiTargets?.fats ?? 80,
-    water: overrides.water ?? apiTargets?.water ?? 4.5,
-    sodium: overrides.sodium ?? apiTargets?.sodium ?? 2.3,
+    calories: overrides.calories ?? activePlan?.targetCalories ?? 2850,
+    protein: overrides.protein ?? activePlan?.targetProtein ?? 220,
+    carbs: overrides.carbs ?? activePlan?.targetCarbs ?? 310,
+    fats: overrides.fats ?? activePlan?.targetFats ?? 80,
+    water: overrides.water ?? activePlan?.targetWater ?? 3,
+    sodium: overrides.sodium ?? 2.3,
   };
 
-  // ── update a single target field ──
-  const updateTarget = (field, rawValue) => {
+  const handleUpdateTarget = (field, rawValue) => {
     const parsed = parseFloat(rawValue);
     if (isNaN(parsed)) return;
     setOverrides((prev) => ({ ...prev, [field]: parsed }));
-    // TODO: call backend endpoint when ready
+    if (activePlan?._id) {
+      const key = { calories: 'targetCalories', protein: 'targetProtein', carbs: 'targetCarbs', fats: 'targetFats', water: 'targetWater' }[field];
+      if (key) updateNutritionPlan(activePlan._id, { [key]: parsed }).catch((err) => console.error(err.message));
+    }
   };
 
-  // ── compute macro ratios dynamically ──
   const totalCalFromMacros = targets.protein * 4 + targets.carbs * 4 + targets.fats * 9;
   const proteinRatio = totalCalFromMacros > 0 ? Math.round((targets.protein * 4 / totalCalFromMacros) * 100) : 31;
   const carbsRatio = totalCalFromMacros > 0 ? Math.round((targets.carbs * 4 / totalCalFromMacros) * 100) : 44;
   const fatsRatio = totalCalFromMacros > 0 ? Math.round((targets.fats * 9 / totalCalFromMacros) * 100) : 25;
 
   const macros = [
-    {
-      key: 'protein',
-      label: t('coach.nutrition.protein'),
-      sub: t('coach.nutrition.growth_repair'),
-      value: targets.protein,
-      unit: 'g',
-      ratio: `${proteinRatio}%`,
-      color: getAccentColor(isDark),
-    },
-    {
-      key: 'carbs',
-      label: t('coach.nutrition.carbohydrates'),
-      sub: t('coach.nutrition.performance_fuel'),
-      value: targets.carbs,
-      unit: 'g',
-      ratio: `${carbsRatio}%`,
-      color: '#3b82f6',
-    },
-    {
-      key: 'fats',
-      label: t('coach.nutrition.fats'),
-      sub: t('coach.nutrition.hormonal_support'),
-      value: targets.fats,
-      unit: 'g',
-      ratio: `${fatsRatio}%`,
-      color: '#f59e0b',
-    },
+    { key: 'protein', label: t('coach.nutrition.protein'), sub: t('coach.nutrition.growth_repair'), value: targets.protein, unit: 'g', ratio: `${proteinRatio}%`, color: accent },
+    { key: 'carbs', label: t('coach.nutrition.carbohydrates'), sub: t('coach.nutrition.performance_fuel'), value: targets.carbs, unit: 'g', ratio: `${carbsRatio}%`, color: '#3b82f6' },
+    { key: 'fats', label: t('coach.nutrition.fats'), sub: t('coach.nutrition.hormonal_support'), value: targets.fats, unit: 'g', ratio: `${fatsRatio}%`, color: '#f59e0b' },
   ];
 
-  // ── meals — API fallback ──
-  const meals = latestLog?.meals?.length > 0
-    ? latestLog.meals.map((meal, i) => ({
-        num: i + 1,
-        name: meal.name || `Meal ${i + 1}`,
-        time: meal.time || '—',
-        tag: meal.tag || 'Balanced',
-        special: meal.special || null,
-        sources: meal.foods?.map((f) => ({
-          label: f.type || 'SOURCE',
-          val: `${f.name} (${f.amount}${f.unit || 'g'})`,
-        })) || [],
-      }))
-    : [
-        {
-          num: 1, name: 'Early Morning Wake-up', time: '07:00 AM', tag: 'High Protein',
-          sources: [
-            { label: t('coach.nutrition.protein_source'), val: 'Whey Isolate (40g)' },
-            { label: t('coach.nutrition.carb_source'), val: 'Oatmeal (60g)' },
-            { label: t('coach.nutrition.addons'), val: 'Blueberries (50g)' },
-          ],
-        },
-        {
-          num: 2, name: 'Performance Window', time: '10:30 AM', tag: 'High GI Carbs', special: 'Intra-Workout Protocol',
-          sources: [{ label: t('coach.nutrition.fuel_source'), val: 'Cyclic Dextrin + EAAs Complex', full: true }],
-        },
-        {
-          num: 3, name: 'Post-Workout Re-feed', time: '12:30 PM', tag: 'Moderate Fats',
-          sources: [
-            { label: t('coach.nutrition.protein_source'), val: 'Chicken Breast (200g)' },
-            { label: t('coach.nutrition.carb_source'), val: 'Jasmine Rice (250g)' },
-            { label: 'VEGETABLES', val: 'Asparagus (100g)' },
-          ],
-        },
-      ];
+  // ── print nutrition plan as PDF ──
+  const printNutritionPlanAsPdf = useCallback(() => {
+    const clientName = activeClient?.profile?.fullName || activeClient?.username || 'Client';
+    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-  const iconBtnSx = {
-    border: '1px solid',
-    borderColor: 'rgba(255,255,255,0.07)',
-    borderRadius: 1.5,
-    color: 'text.secondary',
-    transition: 'all 0.2s',
-    '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) },
+    const mealsHtml = editableMeals.map((meal) => {
+      const foodItems = meal.sources
+        .filter((s) => s.label !== 'PROTEIN' && s.label !== 'CARBS' && s.label !== 'FAT')
+        .map((s) => `<li>${s.val}</li>`).join('');
+      const macros = meal.sources
+        .filter((s) => ['PROTEIN', 'CARBS', 'FAT'].includes(s.label))
+        .map((s) => `<span class="macro">${s.label}: ${s.val}</span>`).join('');
+
+      return `
+        <div class="meal">
+          <div class="meal-header">
+            <span class="meal-name">${meal.name}</span>
+            <span class="meal-time">${meal.time || ''}</span>
+            <span class="meal-tag">${meal.tag || ''}</span>
+          </div>
+          ${foodItems ? `<ul class="foods">${foodItems}</ul>` : ''}
+          ${macros ? `<div class="macros">${macros}</div>` : ''}
+        </div>`;
+    }).join('');
+
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Nutrition Plan — ${clientName}</title>
+    <style>
+      body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 40px; color: #111; background: #fff; }
+      .header { border-bottom: 3px solid #c6f135; padding-bottom: 20px; margin-bottom: 32px; }
+      .title { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; margin: 0 0 4px; }
+      .meta { font-size: 13px; color: #666; }
+      .targets { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+      .target { background: #f5f5f5; border-radius: 8px; padding: 10px 18px; font-size: 13px; }
+      .target strong { display: block; font-size: 18px; font-weight: 900; }
+      .meal { border: 1px solid #e5e5e5; border-radius: 10px; padding: 18px 22px; margin-bottom: 16px; }
+      .meal-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+      .meal-name { font-weight: 800; font-size: 15px; }
+      .meal-time { color: #888; font-size: 12px; }
+      .meal-tag { margin-left: auto; font-size: 11px; font-weight: 700; background: #f0ffd0; color: #4a7c00; border-radius: 4px; padding: 2px 8px; }
+      .foods { margin: 0 0 10px; padding-left: 20px; font-size: 13px; color: #333; }
+      .foods li { margin-bottom: 3px; }
+      .macros { display: flex; gap: 12px; flex-wrap: wrap; }
+      .macro { font-size: 12px; font-weight: 700; background: #f5f5f5; border-radius: 4px; padding: 3px 10px; }
+      @media print { body { padding: 24px; } }
+    </style></head><body>
+    <div class="header">
+      <p class="title">Nutrition Plan — ${clientName}</p>
+      <p class="meta">${activePlan?.title || 'Custom Plan'} · Generated ${date}</p>
+    </div>
+    <div class="targets">
+      <div class="target"><strong>${targets.calories}</strong> Calories</div>
+      <div class="target"><strong>${targets.protein}g</strong> Protein</div>
+      <div class="target"><strong>${targets.carbs}g</strong> Carbs</div>
+      <div class="target"><strong>${targets.fats}g</strong> Fats</div>
+      ${targets.water ? `<div class="target"><strong>${targets.water}L</strong> Water</div>` : ''}
+    </div>
+    ${mealsHtml}
+    </body></html>`;
+
+    const win = window.open('', '_blank', 'width=860,height=700');
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 400);
+  }, [activeClient, editableMeals, activePlan, targets]);
+
+  // ── deploy plan — create if none exists, update otherwise ──
+  const handleDeployPlan = async () => {
+    const payload = {
+      meals: mealsToApiShape(editableMeals),
+      targetCalories: targets.calories,
+      targetProtein: targets.protein,
+      targetCarbs: targets.carbs,
+      targetFats: targets.fats,
+      targetWater: targets.water,
+      status: 'active',
+    };
+
+    try {
+      if (activePlan?._id) {
+        await updateNutritionPlan(activePlan._id, payload);
+      } else {
+        if (!activeClient?._id) { toast.error('No client selected'); return; }
+        const clientName = activeClient.profile?.fullName || activeClient.username || 'Client';
+        const now = new Date();
+        await createNutritionPlan({
+          customerId: activeClient._id,
+          title: `${clientName} — Nutrition Plan`,
+          description: '',
+          ...payload,
+          startDate: now.toISOString(),
+          endDate: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        });
+      }
+      toast.success('Nutrition plan deployed successfully');
+    } catch (err) {
+      toast.error(err.message || 'Failed to deploy plan');
+    }
   };
 
   return (
     <Box>
       {/* ── Header ── */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Box>
-          <SectionLabel>Coach Dashboard</SectionLabel>
+          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
+            Coach Dashboard
+          </Typography>
           <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
             {t('coach.nutrition.meal_plan_structure')}
           </Typography>
           <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5, fontFamily: FONT, letterSpacing: 0.5 }}>
-            {t('coach.nutrition.defining_physiological_demand')}
+            {activePlan ? activePlan.title : t('coach.nutrition.defining_physiological_demand')}
           </Typography>
         </Box>
+
+        {/* ── Client Picker ── */}
+        <Box>
+          <Button
+            onClick={(e) => setClientAnchor(e.currentTarget)}
+            startIcon={
+              <Avatar
+                src={activeClient?.profile?.avatar}
+                sx={{ width: 28, height: 28, fontSize: '0.68rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: accent }}
+              >
+                {(activeClient?.profile?.fullName || activeClient?.username || '?').split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()}
+              </Avatar>
+            }
+            endIcon={<ArrowDropDown sx={{ fontSize: '1rem' }} />}
+            sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.8rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.primary', bgcolor: getLimeAlpha(isDark, 0.04), '&:hover': { borderColor: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.08) }, px: 1.5, gap: 1, textTransform: 'none' }}
+          >
+            {activeClient?.profile?.fullName || activeClient?.username || 'Select Client'}
+          </Button>
+          <Menu
+            anchorEl={clientAnchor}
+            open={Boolean(clientAnchor)}
+            onClose={() => setClientAnchor(null)}
+            PaperProps={{ sx: { ...getGlowStripe(isDark), mt: 1, minWidth: 240, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 2, backgroundImage: 'none', boxShadow: `0 8px 32px ${getLimeAlpha(isDark, 0.12)}` } }}
+            transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+          >
+            {clients.length === 0 ? (
+              <MenuItem disabled sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.disabled' }}>No active clients</MenuItem>
+            ) : (
+              clients.map((client) => {
+                const name = client.profile?.fullName || client.username || 'Unknown';
+                const initials = name.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase();
+                const isSelected = client._id === activeClient?._id;
+                return (
+                  <MenuItem
+                    key={client._id}
+                    onClick={() => { setPickedClientId(client._id); setClientAnchor(null); }}
+                    selected={isSelected}
+                    sx={{ gap: 1.5, py: 1.2, px: 2, '&.Mui-selected': { bgcolor: getLimeAlpha(isDark, 0.1) }, '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06) } }}
+                  >
+                    <Avatar src={client.profile?.avatar} sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: isSelected ? accent : 'text.secondary' }}>
+                      {initials}
+                    </Avatar>
+                    <Box>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.83rem', fontFamily: FONT, color: isSelected ? accent : 'text.primary' }}>{name}</Typography>
+                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>{client.email}</Typography>
+                    </Box>
+                    {isSelected && <CheckIcon sx={{ ml: 'auto', fontSize: '1rem', color: accent }} />}
+                  </MenuItem>
+                );
+              })
+            )}
+          </Menu>
+        </Box>
+
         <Box sx={{ display: 'flex', gap: 1.5 }}>
           <Button
             variant="outlined"
-            sx={{
-              fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem',
-              borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary',
-              '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) },
-            }}
+            startIcon={<PrintIcon />}
+            disabled={editableMeals.length === 0}
+            onClick={printNutritionPlanAsPdf}
+            sx={{ fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
           >
-            {t('coach.nutrition.save_draft')}
+            PRINT PDF
           </Button>
           <Button
             variant="contained"
-            startIcon={<PublishIcon />}
-            sx={{
-              bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white',
-              fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem',
-              borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)',
-              '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' },
-            }}
+            startIcon={<SaveIcon />}
+            onClick={handleDeployPlan}
+            disabled={!activeClient}
+            sx={{ bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)', '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' }, '&.Mui-disabled': { opacity: 0.6 } }}
           >
-            {t('coach.nutrition.deploy_plan')}
+            SAVE PLAN
           </Button>
         </Box>
       </Box>
 
       {/* ── Main Grid ── */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '320px 1fr' }, gap: 0, border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden', mb: 3 }}>
+        <MacroPanel targets={targets} macros={macros} isLoading={isLoading} isDark={isDark} t={t} isRTL={isRTL} onUpdateTarget={handleUpdateTarget} />
 
-        {/* ── Left: Macros ── */}
-        <Box sx={{ ...getGlowStripe(isDark), borderRight: '1px solid', borderColor: 'divider', p: 3, bgcolor: 'background.paper' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <SectionLabel sx={{ mb: 0 }}>{t('coach.nutrition.daily_target')}</SectionLabel>
-            <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.58rem', letterSpacing: 1 }}>
-              CLICK ANY VALUE TO EDIT
-            </Typography>
-          </Box>
-
-          {/* Calories */}
-          <Box sx={{ mb: 4 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 1.5 }}>
-              <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontFamily: FONT, fontSize: '0.62rem' }}>
-                {t('coach.nutrition.calories')}
-              </Typography>
-              {isLoadingLogs ? (
-                <Skeleton variant="text" width={80} sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
-              ) : (
-                <InlineEditField
-                  value={String(targets.calories)}
-                  unit="kcal"
-                  isDark={isDark}
-                  inputWidth={90}
-                  onSave={(v) => updateTarget('calories', v)}
-                  typographyProps={{
-                    variant: 'h4',
-                    sx: { fontWeight: 900, fontFamily: FONT, letterSpacing: -1, lineHeight: 1 },
-                  }}
-                />
-              )}
-            </Box>
-            <LinearProgress
-              variant="determinate"
-              value={100}
-              sx={{
-                height: 4, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.05)',
-                '& .MuiLinearProgress-bar': { bgcolor: getAccentColor(isDark), borderRadius: 2, boxShadow: `0 0 8px ${getLimeAlpha(isDark, 0.6)}` },
-              }}
-            />
-          </Box>
-
-          {/* Macros */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 4 }}>
-            {isLoadingLogs
-              ? [0, 1, 2].map((i) => (
-                  <Skeleton key={i} variant="rounded" height={56} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />
-                ))
-              : macros.map((macro) => (
-                  <Box
-                    key={macro.key}
-                    sx={{
-                      ...getGlowStripe(isDark),
-                      p: 1.5, borderRadius: 2,
-                      bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
-                      border: '1px solid', borderColor: 'divider',
-                      display: 'flex', alignItems: 'center', gap: 1.5,
-                      transition: 'border-color 0.2s',
-                      '&:hover': { borderColor: `${macro.color}40` },
-                    }}
-                  >
-                    <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: macro.color, boxShadow: `0 0 6px ${macro.color}80`, flexShrink: 0 }} />
-                    <Box sx={{ flex: 1 }}>
-                      <Typography variant="caption" sx={{ fontWeight: 900, fontSize: '0.72rem', fontFamily: FONT, letterSpacing: 0.5, display: 'block', lineHeight: 1.2 }}>
-                        {macro.label.toUpperCase()}
-                      </Typography>
-                      <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>
-                        {macro.sub}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ textAlign: 'right' }}>
-                      <InlineEditField
-                        value={String(macro.value)}
-                        unit={macro.unit}
-                        isDark={isDark}
-                        inputWidth={60}
-                        onSave={(v) => updateTarget(macro.key, v)}
-                        typographyProps={{
-                          variant: 'subtitle2',
-                          sx: { fontWeight: 900, fontFamily: FONT, lineHeight: 1.2 },
-                        }}
-                      />
-                      <Typography variant="caption" sx={{ color: macro.color, fontSize: '0.6rem', fontWeight: 700, fontFamily: FONT }}>
-                        {macro.ratio}
-                      </Typography>
-                    </Box>
-                  </Box>
-                ))
-            }
-          </Box>
-
-          {/* Micronutrients */}
-          <Box sx={{
-            ...getGlowStripe(isDark),
-            p: 2.5, borderRadius: 2,
-            bgcolor: isDark ? getLimeAlpha(isDark, 0.03) : '#0f172a',
-            border: `1px solid ${getLimeAlpha(isDark, 0.15)}`,
-            color: 'white',
-            transition: 'border-color 0.3s',
-            '&:hover': { borderColor: getLimeAlpha(isDark, 0.3) },
-          }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-              <Typography variant="caption" sx={{ fontWeight: 800, color: getAccentColor(isDark), letterSpacing: 1.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase' }}>
-                {t('coach.nutrition.micronutrients')}
-              </Typography>
-              <WaterIcon sx={{ color: getAccentColor(isDark), fontSize: 16 }} />
-            </Box>
-            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
-              {[
-                { key: 'water', label: t('coach.nutrition.water'), unit: 'L' },
-                { key: 'sodium', label: t('coach.nutrition.sodium'), unit: 'g' },
-              ].map((item) => (
-                <Box key={item.key}>
-                  <Typography variant="caption" sx={{ opacity: 0.5, fontWeight: 800, display: 'block', mb: 0.5, fontFamily: FONT, letterSpacing: 1, fontSize: '0.62rem' }}>
-                    {item.label}
-                  </Typography>
-                  <InlineEditField
-                    value={String(targets[item.key])}
-                    unit={item.unit}
-                    isDark={isDark}
-                    inputWidth={60}
-                    onSave={(v) => updateTarget(item.key, v)}
-                    typographyProps={{
-                      variant: 'h5',
-                      sx: { fontWeight: 900, fontFamily: FONT, lineHeight: 1, color: 'white' },
-                    }}
-                  />
-                </Box>
-              ))}
-            </Box>
-          </Box>
-        </Box>
-
-        {/* ── Right: Meal Builder ── */}
         <Box sx={{ p: 3, bgcolor: 'background.default' }}>
-          <Paper sx={{ ...getGlowStripe(isDark), p: 0, borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflow: 'hidden', mb: 3 }}>
-            <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.5 }}>
-                {t('coach.nutrition.builder')}
-              </Typography>
-              <Button
-                size="small"
-                startIcon={<AddIcon />}
-                sx={{
-                  color: getAccentColor(isDark), fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.65rem',
-                  border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, borderRadius: 1.5,
-                  '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06), borderColor: getLimeAlpha(isDark, 0.4) },
-                }}
-              >
-                {t('coach.nutrition.add_meal')}
-              </Button>
-            </Box>
-
-            <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {isLoadingLogs
-                ? [0, 1, 2].map((i) => (
-                    <Box key={i} sx={{ display: 'flex', gap: 2 }}>
-                      <Skeleton variant="circular" width={40} height={40} sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
-                      <Box sx={{ flex: 1 }}>
-                        <Skeleton variant="text" width="40%" sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
-                        <Skeleton variant="rounded" height={60} sx={{ bgcolor: getLimeAlpha(isDark, 0.05), borderRadius: 2, mt: 1 }} />
-                      </Box>
-                    </Box>
-                  ))
-                : meals.map((meal, i) => (
-                    <Box key={meal._id || i} sx={{ display: 'flex', gap: 2 }}>
-                      <Avatar
-                        sx={{
-                          bgcolor: i === 1 ? getAccentColor(isDark) : 'rgba(255,255,255,0.04)',
-                          color: i === 1 ? '#0A0A0A' : 'text.secondary',
-                          border: '1px solid', borderColor: i === 1 ? getAccentColor(isDark) : 'divider',
-                          fontWeight: 900, fontFamily: FONT, width: 40, height: 40, fontSize: '1rem', flexShrink: 0,
-                        }}
-                      >
-                        {meal.num}
-                      </Avatar>
-                      <Box sx={{ flex: 1 }}>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
-                          <Box>
-                            <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.3, lineHeight: 1 }}>{meal.name}</Typography>
-                            <Box sx={{ display: 'flex', gap: 1, mt: 0.5, alignItems: 'center' }}>
-                              <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 700, fontFamily: FONT, fontSize: '0.62rem' }}>{meal.time}</Typography>
-                              <Chip label={meal.tag} size="small" sx={{ height: 16, fontSize: '0.55rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 0.5, borderRadius: 1, bgcolor: 'rgba(59,130,246,0.1)', color: '#3b82f6' }} />
-                            </Box>
-                          </Box>
-                          <IconButton size="small" sx={iconBtnSx}><MoreIcon sx={{ fontSize: 16 }} /></IconButton>
-                        </Box>
-                        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3,1fr)' }, gap: 1.5 }}>
-                          {meal.sources.map((s, j) => (
-                            <Box
-                              key={j}
-                              sx={{
-                                p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-                                bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
-                                gridColumn: s.full ? 'span 3' : 'auto',
-                                transition: 'border-color 0.2s',
-                                '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
-                              }}
-                            >
-                              <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, color: 'text.disabled', display: 'block', mb: 0.5, letterSpacing: 1, fontFamily: FONT }}>
-                                {s.label}
-                              </Typography>
-                              <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.82rem', fontFamily: FONT }}>{s.val}</Typography>
-                            </Box>
-                          ))}
-                        </Box>
-                        {meal.special && (
-                          <Typography variant="caption" sx={{ display: 'block', textAlign: isRTL ? 'left' : 'right', mt: 1, color: getAccentColor(isDark), fontWeight: 800, letterSpacing: 1, fontFamily: FONT, fontSize: '0.62rem' }}>
-                            {meal.special.toUpperCase()}
-                          </Typography>
-                        )}
-                      </Box>
-                    </Box>
-                  ))
-              }
-            </Box>
-          </Paper>
-
-          {/* Nutritional Notes */}
-          <Paper sx={{ ...getGlowStripe(isDark), borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflow: 'hidden' }}>
-            <Box sx={{ p: 1.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <EditIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, flex: 1, fontFamily: FONT, letterSpacing: 0.5, fontSize: '0.82rem' }}>
-                {t('coach.nutrition.coach_nutritional_notes')}
-              </Typography>
-              <Box sx={{ display: 'flex', gap: 0.5 }}>
-                {[<FormatBold />, <FormatItalic />, <FormatListBulleted />, <LinkIcon />].map((icon, i) => (
-                  <IconButton key={i} size="small" sx={iconBtnSx}>
-                    {React.cloneElement(icon, { sx: { fontSize: 14 } })}
-                  </IconButton>
-                ))}
-              </Box>
-            </Box>
-            <Box sx={{ p: 3, bgcolor: 'background.default' }}>
-              <Box sx={{ p: 2.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', lineHeight: 1.8 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600, mb: 1.5, fontSize: '0.85rem' }}>
-                  <strong>Metabolic Strategy:</strong> {latestLog?.metabolicStrategy || 'This phase focuses on glycogen supercompensation during the peri-workout window.'}
-                </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                  <strong>Digestion Management:</strong> {latestLog?.digestionNotes || 'Monitor morning fasted weight for 3 days before requesting adjustments to the total calorie ceiling.'}
-                </Typography>
-              </Box>
-            </Box>
-          </Paper>
+          <MealBuilder
+            meals={editableMeals}
+            isLoading={isLoading}
+            isDark={isDark}
+            t={t}
+            isRTL={isRTL}
+            onAddMeal={handleAddMeal}
+            onDeleteMeal={handleDeleteMeal}
+            onUpdateMeal={handleUpdateMeal}
+            onAddSource={handleAddSource}
+            onDeleteSource={handleDeleteSource}
+            onUpdateSource={handleUpdateSource}
+          />
+          <NutritionalNotes
+            notes={notes}
+            onUpdateNotes={handleUpdateNotes}
+            isDark={isDark}
+            t={t}
+            isRTL={isRTL}
+          />
         </Box>
       </Box>
     </Box>

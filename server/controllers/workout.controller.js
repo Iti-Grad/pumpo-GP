@@ -118,7 +118,7 @@ const deleteWorkoutLog = asyncHandler(async (req, res) => {
  * @route POST /api/v1/workout/plans
  */
 const createWorkoutPlan = asyncHandler(async (req, res) => {
-    const { customerId, title, description, exercises, startDate, endDate } = req.body;
+    const { customerId, title, description, exercises, startDate, endDate, status } = req.body;
 
     if (req.user.role === "Coach") {
         const customerProfile = await Profile.findOne({ userId: customerId, coachId: req.user._id });
@@ -132,7 +132,8 @@ const createWorkoutPlan = asyncHandler(async (req, res) => {
         description,
         exercises,
         startDate,
-        endDate
+        endDate,
+        status
     });
 
     const coachProfile = await Profile.findOne({ userId: req.user._id });

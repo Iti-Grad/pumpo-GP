@@ -17,11 +17,14 @@ const useClientsStore = create((set) => ({
   error: null,
 
   // GET /api/v1/coach/my-customers
+  // Server expects status: '' | 'active' | 'restricted'
   fetchClients: async ({ search = '', status = '', page = 1, limit = 5 } = {}) => {
     set({ isLoadingClients: true, error: null });
+    const STATUS_SERVER = { ACTIVE: 'active', INACTIVE: 'restricted', active: 'active', restricted: 'restricted' };
+    const serverStatus = STATUS_SERVER[status] ?? status;
     try {
       const res = await API.get('/coach/my-customers', {
-        params: { search, status, page, limit },
+        params: { search, status: serverStatus, page, limit },
       });
       set({
         clients: res.data.data.docs || res.data.data,

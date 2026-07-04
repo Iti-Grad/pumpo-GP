@@ -1,6 +1,7 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { AdminService } from "../services/admin.service.js";
+import { CommunityService } from "../services/community.service.js";
 
 /**
  * @description Dashboard summary stats + recent activity
@@ -141,6 +142,33 @@ const cancelSubscription = asyncHandler(async (req, res) => {
     }
     const sub = await AdminService.cancelSubscription(customerId);
     return res.status(200).json(new ApiResponse(200, sub, "Subscription cancelled successfully"));
+// ── Community (posts / comments) ─────────────────────────────────────────────
+
+const adminGetAllPosts = asyncHandler(async (req, res) => {
+    const { page, limit, userSearch, visibility, search } = req.query;
+    const data = await CommunityService.adminGetAllPosts({ page, limit, userSearch, visibility, search });
+    return res.status(200).json(new ApiResponse(200, data, "Posts retrieved successfully"));
+});
+
+const adminGetPostById = asyncHandler(async (req, res) => {
+    const post = await CommunityService.adminGetPostById(req.params.id);
+    return res.status(200).json(new ApiResponse(200, post, "Post retrieved successfully"));
+});
+
+const adminDeletePost = asyncHandler(async (req, res) => {
+    await CommunityService.deletePost(req.params.id);
+    return res.status(200).json(new ApiResponse(200, {}, "Post deleted successfully"));
+});
+
+const adminGetPostComments = asyncHandler(async (req, res) => {
+    const { page, limit } = req.query;
+    const data = await CommunityService.getComments(req.params.id, { page, limit });
+    return res.status(200).json(new ApiResponse(200, data, "Comments retrieved successfully"));
+});
+
+const adminDeleteComment = asyncHandler(async (req, res) => {
+    await CommunityService.deleteComment(req.params.id);
+    return res.status(200).json(new ApiResponse(200, {}, "Comment deleted successfully"));
 });
 
 export {
@@ -156,5 +184,10 @@ export {
     getUserGrowthStats,
     manualAssignSubscription,
     transferSubscription,
-    cancelSubscription
+    cancelSubscription,
+    adminGetAllPosts,
+    adminGetPostById,
+    adminDeletePost,
+    adminGetPostComments,
+    adminDeleteComment
 };

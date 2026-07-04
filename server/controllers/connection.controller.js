@@ -17,6 +17,11 @@ const rejectRequest = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, {}, "Connection request rejected"));
 });
 
+const cancelRequest = asyncHandler(async (req, res) => {
+    await ConnectionService.cancelRequest(req.user._id, req.params.userId);
+    return res.status(200).json(new ApiResponse(200, {}, "Connection request cancelled"));
+});
+
 const removeConnection = asyncHandler(async (req, res) => {
     await ConnectionService.removeConnection(req.user._id, req.params.userId);
     return res.status(200).json(new ApiResponse(200, {}, "Connection removed"));
@@ -42,6 +47,7 @@ export {
     sendRequest,
     acceptRequest,
     rejectRequest,
+    cancelRequest,
     removeConnection,
     getMyConnections,
     getPendingRequests,

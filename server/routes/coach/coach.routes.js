@@ -13,7 +13,13 @@ import {
     getMyPackages,
     getCoachPackagesPublic,
     getCoachPayments,
-    getCoachPaymentById
+    getCoachPaymentById,
+    unlinkCustomer,
+    getCoachPayments,
+    getCoachLogs,
+    updateLogStatus,
+    getCoachProfile,
+    updateCoachProfile,
 } from "../../controllers/coach.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
@@ -44,6 +50,15 @@ router.get("/packages", validate(schemas.query.pagination, "query"), getMyPackag
 // Payment management (Coach-only)
 router.get("/payments", validate(schemas.query.payments, "query"), getCoachPayments);
 router.get("/payments/:id", validate(schemas.params.objectId, "params"), getCoachPaymentById);
+router.get("/profile", getCoachProfile);
+router.patch("/profile", updateCoachProfile);
+router.get("/my-customers", getMyCustomers);
+router.get("/dashboard-summary", getDashboardSummary);
+router.get("/recent-activity", getRecentActivity);
+router.get("/payments", getCoachPayments);
+router.get("/logs", getCoachLogs);
+router.patch("/logs/:type/:id/status", updateLogStatus);
+router.post("/link-customer", validate(schemas.coach.linkCustomer), linkCustomer);
 
 // Resource-specific routes with ownership check
 router.get("/customer-details/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerDetails);

@@ -30,3 +30,44 @@ body {
 html, body {
   overflow-x: hidden;
 }
+
+/* ── RTL: flip MUI Button icon margins ───────────────────────────────────────
+   MUI uses physical margin-right/left on .MuiButton-startIcon/.MuiButton-endIcon.
+   These don't auto-flip with dir="rtl", so we override them here globally.    */
+[dir="rtl"] .MuiButton-startIcon {
+  margin-right: -4px;
+  margin-left: 8px;
+}
+[dir="rtl"] .MuiButton-endIcon {
+  margin-left: -4px;
+  margin-right: 8px;
+}
+[dir="rtl"] .MuiButton-startIcon.MuiButton-iconSizeSmall {
+  margin-right: -2px;
+  margin-left: 4px;
+}
+[dir="rtl"] .MuiButton-endIcon.MuiButton-iconSizeSmall {
+  margin-left: -2px;
+  margin-right: 4px;
+}
+
+/* ── RTL: flip MUI Chip icon margins ─────────────────────────────────────────
+   MUI Chip uses physical margin-left on .MuiChip-icon which doesn't auto-flip. */
+[dir="rtl"] .MuiChip-icon {
+  margin-left: 5px;
+  margin-right: -6px;
+}
+[dir="rtl"] .MuiChip-deleteIcon {
+  margin-left: -6px;
+  margin-right: 5px;
+}
+
+/* ── RTL: flip TablePagination navigation arrows ─────────────────────────────
+   MUI renders KeyboardArrowLeft/Right with physical direction — reverse button
+   order and mirror each icon so prev/next point the correct way in RTL.       */
+[dir="rtl"] .MuiTablePagination-actions {
+  flex-direction: row-reverse;
+}
+[dir="rtl"] .MuiTablePagination-actions svg {
+  transform: scaleX(-1);
+}
