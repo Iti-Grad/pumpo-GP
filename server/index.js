@@ -26,6 +26,7 @@ import userRouter from './routes/user/user.routes.js';
 import paymentRouter from './routes/payment/payment.route.js';
 import { handleStripeWebhook } from './controllers/payment.controller.js';
 import workoutRouter from './routes/fitness/workout.routes.js';
+import planRouter from './routes/fitness/plan.routes.js';
 import nutritionRouter from './routes/fitness/nutrition.routes.js';
 import coachRouter from './routes/coach/coach.routes.js';
 import knowledgeRouter from './routes/fitness/knowledge.routes.js';
@@ -36,6 +37,10 @@ import connectionRouter from './routes/connections/connection.routes.js';
 import notificationRouter from './routes/notification.routes.js';
 import progressRouter from './routes/fitness/progress.routes.js';
 import checkinRouter from './routes/fitness/checkin.routes.js';
+import analyticsRouter from './routes/analysis/analytics.routes.js';
+import analysisRouter from './routes/analysis.routes.js';
+import recommendationRouter from './routes/recommendation.routes.js';
+import { generationRouter as planAdjustmentGenerationRouter, approvalRouter as planAdjustmentApprovalRouter } from './routes/planAdjustment.routes.js';
 
 dotenv.config();
 
@@ -112,6 +117,7 @@ const startServer = async () => {
     //     `);
   });
   app.use('/api/v1/payments', paymentRouter);
+  app.use('/api/v1/plans', planRouter);
   app.use('/api/v1/workout', workoutRouter);
   app.use('/api/v1/nutrition', nutritionRouter);
   app.use('/api/v1/coach', coachRouter);
@@ -123,6 +129,11 @@ const startServer = async () => {
   app.use('/api/v1/checkin', checkinRouter);
   app.use('/api/v1/community', communityRouter);
   app.use('/api/v1/connections', connectionRouter);
+  app.use('/api/v1/analytics', analyticsRouter);
+  app.use('/api/v1/analysis', analysisRouter);
+  app.use('/api/v1/analysis', recommendationRouter);
+  app.use('/api/v1/analysis', planAdjustmentGenerationRouter);
+  app.use('/api/v1/plan-adjustments', planAdjustmentApprovalRouter);
 
   // Health Check
   app.get('/health', (req, res) => {

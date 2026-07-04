@@ -6,16 +6,36 @@ import Payment from "../models/Payment.model.js";
 import { NotificationService } from "../services/notification.service.js";
 import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
+import { Subscription } from "../models/Subscription.model.js";
+import { SubscriptionPackage } from "../models/SubscriptionPackage.model.js";
 
 const createCheckoutSession = asyncHandler(async (req, res) => {
-    const { coachId, amount } = req.body;
+    const { packageId } = req.body;
     const userId = req.user?._id;
 
-    if (!coachId) {
-        throw new ApiError(400, "Coach ID is required");
+    if (!packageId) {
+        throw new ApiError(400, "Package ID is required");
     }
 
-    const session = await StripeService.createCheckoutSession(coachId, userId, amount);
+    // Check if the user already has an active subscription
+    if (userId) {
+        const activeSub = await Subscription.findOne({
+            customerId: userId,
+            status: "active",
+            endDate: { $gte: new Date() }
+        });
+        if (activeSub) {
+            throw new ApiError(400, "You already have an active subscription with a coach");
+        }
+    }
+
+    const pkg = await SubscriptionPackage.findById(packageId);
+    if (!pkg) {
+        throw new ApiError(404, "Subscription package not found");
+    }
+    const coachId = pkg.coachId;
+
+    const session = await StripeService.createCheckoutSession(coachId, userId, packageId);
 
     return res.status(200).json(
         new ApiResponse(200, session, "Checkout session created successfully")
@@ -61,6 +81,28 @@ const verifySession = asyncHandler(async (req, res) => {
         if (existingPayment && existingPayment.status === "completed") {
             payment = existingPayment;
         } else {
+            const packageId = session.metadata.packageId;
+            const pkg = await SubscriptionPackage.findById(packageId);
+            if (!pkg) {
+                throw new ApiError(404, "Subscription package not found during verification");
+            }
+
+            // Deactivate any active subscriptions for this customer to prevent duplicates
+            await Subscription.updateMany(
+                { customerId: userId, status: "active" },
+                { $set: { status: "expired" } }
+            );
+
+            const now = new Date();
+            const subscription = await Subscription.create({
+                customerId: userId,
+                coachId,
+                packageId,
+                startDate: now,
+                endDate: new Date(now.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000),
+                status: "active"
+            });
+
             // Ensure we record the payment if the webhook hasn't already
             payment = await Payment.findOneAndUpdate(
                 { transactionId: session.payment_intent },
@@ -69,15 +111,25 @@ const verifySession = asyncHandler(async (req, res) => {
                     coachId,
                     amount: session.amount_total / 100,
                     status: "completed",
-                    paymentMethod: "card"
+                    paymentMethod: "card",
+                    subscriptionId: subscription._id
                 },
                 { upsert: true, new: true }
             );
 
+            subscription.paymentId = payment._id;
+            await subscription.save();
+
             // Assign the coach to the customer's profile
             await Profile.findOneAndUpdate(
                 { userId },
-                { $set: { coachId } },
+                { 
+                    $set: { 
+                        coachId,
+                        subscriptionStatus: "active",
+                        subscriptionPlan: pkg.title
+                    } 
+                },
                 { upsert: true }
             );
 
@@ -147,22 +199,54 @@ const handlePaymentSuccess = asyncHandler(async (req, res) => {
         // Check if already processed to prevent duplicate notifications
         const existingPayment = await Payment.findOne({ transactionId: session.payment_intent });
         if (!existingPayment || existingPayment.status !== "completed") {
-            await Payment.findOneAndUpdate(
+            const packageId = session.metadata.packageId;
+            const pkg = await SubscriptionPackage.findById(packageId);
+            if (!pkg) {
+                throw new ApiError(404, "Subscription package not found during success handling");
+            }
+
+            // Deactivate any active subscriptions for this customer to prevent duplicates
+            await Subscription.updateMany(
+                { customerId: session.metadata.userId, status: "active" },
+                { $set: { status: "expired" } }
+            );
+
+            const now = new Date();
+            const subscription = await Subscription.create({
+                customerId: session.metadata.userId,
+                coachId: session.metadata.coachId,
+                packageId,
+                startDate: now,
+                endDate: new Date(now.getTime() + pkg.durationDays * 24 * 60 * 60 * 1000),
+                status: "active"
+            });
+
+            const payment = await Payment.findOneAndUpdate(
                 { transactionId: session.payment_intent },
                 {
                     userId: session.metadata.userId,
                     coachId: session.metadata.coachId,
                     amount: session.amount_total / 100,
                     status: "completed",
-                    paymentMethod: "card"
+                    paymentMethod: "card",
+                    subscriptionId: subscription._id
                 },
                 { upsert: true, new: true }
             );
 
+            subscription.paymentId = payment._id;
+            await subscription.save();
+
             // Assign the coach to the customer's profile
             await Profile.findOneAndUpdate(
                 { userId: session.metadata.userId },
-                { $set: { coachId: session.metadata.coachId } },
+                { 
+                    $set: { 
+                        coachId: session.metadata.coachId,
+                        subscriptionStatus: "active",
+                        subscriptionPlan: pkg.title
+                    } 
+                },
                 { upsert: true }
             );
 
@@ -338,12 +422,16 @@ const handlePaymentSuccess = asyncHandler(async (req, res) => {
     `);
 });
 
-// Implementations for manual payment methods
-const createPayment = asyncHandler(async (req, res) => {
-    const { userId, coachId, amount, paymentMethod, status, transactionId } = req.body;
+// Implementations for Customer payment methods
+const getMyPayments = asyncHandler(async (req, res) => {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const { status } = req.query;
 
-    if (!amount) {
-        throw new ApiError(400, "Amount is required");
+    const query = { userId: req.user._id };
+    if (status) {
+        query.status = status;
     }
 
     const payment = await Payment.create({
@@ -394,21 +482,19 @@ const createPayment = asyncHandler(async (req, res) => {
     );
 });
 
-const getAllPayments = asyncHandler(async (req, res) => {
-    const payments = await Payment.find()
-        .populate({ path: "userId", select: "username email", populate: { path: "profile", select: "fullName" } })
-        .populate({ path: "coachId", select: "username email", populate: { path: "profile", select: "fullName" } })
-        .sort({ createdAt: -1 });
 
-    return res.status(200).json(
-        new ApiResponse(200, payments, "Payments retrieved successfully")
-    );
-});
+const getMyPaymentById = asyncHandler(async (req, res) => {
+    const { id } = req.params;
 
-const getPaymentById = asyncHandler(async (req, res) => {
-    const payment = await Payment.findById(req.params.id)
-        .populate({ path: "userId", select: "username email", populate: { path: "profile", select: "fullName" } })
-        .populate({ path: "coachId", select: "username email", populate: { path: "profile", select: "fullName" } });
+    const query = { _id: id };
+    if (req.user.role !== "Admin") {
+        query.userId = req.user._id;
+    }
+
+    const payment = await Payment.findOne(query)
+        .populate("userId", "fullName email")
+        .populate("coachId", "fullName email")
+        .populate("subscriptionId");
 
     if (!payment) {
         throw new ApiError(404, "Payment not found");
@@ -419,12 +505,50 @@ const getPaymentById = asyncHandler(async (req, res) => {
     );
 });
 
+const getAllPaymentsForAdmin = asyncHandler(async (req, res) => {
+    // Only allow Admin users
+    if (req.user.role !== "Admin") {
+        throw new ApiError(403, "Access denied. Only Admins can retrieve all payments.");
+    }
+
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const { status } = req.query;
+
+    const filter = {};
+    if (status) {
+        filter.status = status;
+    }
+
+    const totalDocs = await Payment.countDocuments(filter);
+    const payments = await Payment.find(filter)
+        .populate("userId", "fullName email username")
+        .populate("coachId", "fullName email username")
+        .populate("subscriptionId")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+    const totalPages = Math.ceil(totalDocs / limit);
+
+    return res.status(200).json(
+        new ApiResponse(200, {
+            docs: payments,
+            totalDocs,
+            limit,
+            page,
+            totalPages
+        }, "All payments retrieved successfully for Admin")
+    );
+});
+
 export {
     createCheckoutSession,
     handleStripeWebhook,
     verifySession,
     handlePaymentSuccess,
-    createPayment,
-    getAllPayments,
-    getPaymentById
+    getMyPayments,
+    getMyPaymentById,
+    getAllPaymentsForAdmin,
 };

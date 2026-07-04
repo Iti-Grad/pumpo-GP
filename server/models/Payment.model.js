@@ -7,7 +7,8 @@ const paymentSchema = new Schema({
     amount: { type: Number, required: true },
     paymentMethod: { type: String },
     status: { type: String, default: "pending" },
-    transactionId: { type: String }
+    transactionId: { type: String },
+    subscriptionId: { type: Schema.Types.ObjectId, ref: "Subscription", index: true }
 }, { timestamps: true });
 
 applyGlobalTransform(paymentSchema);

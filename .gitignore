@@ -6,3 +6,5 @@ build/
 client/node_modules/
 server/node_modules/
 shared/node_modules/
+
+testsprite_tests\tmp\config.json

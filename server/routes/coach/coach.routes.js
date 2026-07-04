@@ -5,12 +5,16 @@ import {
     getCustomerLogs,
     submitAdherenceScore,
     getDashboardSummary,
-    linkCustomer,
     getCustomerProgress,
     getRecentActivity,
     updateCustomerProfile,
-    unlinkCustomer,
+    createPackage,
+    updatePackage,
+    getMyPackages,
+    getCoachPackagesPublic,
     getCoachPayments,
+    getCoachPaymentById,
+    unlinkCustomer,
     getCoachLogs,
     updateLogStatus,
     getCoachProfile,
@@ -24,10 +28,27 @@ import { schemas } from "../../validations/validation.schema.js";
 
 const router = express.Router();
 
-// All coach routes require authentication and Coach role
+// All coach routes require authentication
 router.use(verifyJWT);
+
+// Public / client routes (accessible to Customers)
+router.get("/packages/public/:coachId", validate(schemas.params.coachObjectId, "params"), getCoachPackagesPublic);
+
+// Coach-only routes
 router.use(authorizeRoles("Coach"));
 
+router.get("/my-customers", validate(schemas.query.pagination, "query"), getMyCustomers);
+router.get("/dashboard-summary", getDashboardSummary);
+router.get("/recent-activity", getRecentActivity);
+
+// Package management (Coach-only)
+router.post("/packages", validate(schemas.coach.createPackage), createPackage);
+router.patch("/packages/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.updatePackage), updatePackage);
+router.get("/packages", validate(schemas.query.pagination, "query"), getMyPackages);
+
+// Payment management (Coach-only)
+router.get("/payments", validate(schemas.query.payments, "query"), getCoachPayments);
+router.get("/payments/:id", validate(schemas.params.objectId, "params"), getCoachPaymentById);
 router.get("/profile", getCoachProfile);
 router.patch("/profile", updateCoachProfile);
 router.get("/my-customers", getMyCustomers);
@@ -36,14 +57,13 @@ router.get("/recent-activity", getRecentActivity);
 router.get("/payments", getCoachPayments);
 router.get("/logs", getCoachLogs);
 router.patch("/logs/:type/:id/status", updateLogStatus);
-router.post("/link-customer", validate(schemas.coach.linkCustomer), linkCustomer);
+// router.post("/link-customer", validate(schemas.coach.linkCustomer), linkCustomer);
 
 // Resource-specific routes with ownership check
-router.get("/customer-details/:id", checkOwnership("User"), getCustomerDetails);
-router.get("/customer-logs/:id", checkOwnership("User"), getCustomerLogs);
-router.get("/customer-progress/:id", checkOwnership("User"), getCustomerProgress);
-router.patch("/customer-profile/:id", validate(schemas.coach.updateCustomerProfile), checkOwnership("User"), updateCustomerProfile);
-router.delete("/unlink-customer/:id", checkOwnership("User"), unlinkCustomer);
+router.get("/customer-details/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerDetails);
+router.get("/customer-logs/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerLogs);
+router.get("/customer-progress/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerProgress);
+router.patch("/customer-profile/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.updateCustomerProfile), checkOwnership("User"), updateCustomerProfile);
 router.post("/adherence-score", validate(schemas.coach.submitAdherenceScore), checkOwnership("User"), submitAdherenceScore);
 
 export default router;

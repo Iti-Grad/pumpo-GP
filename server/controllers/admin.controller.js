@@ -105,6 +105,44 @@ const getUserGrowthStats = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, data, "User growth stats retrieved successfully"));
 });
 
+/**
+ * @description Manually assign/grant subscription to customer
+ * @route POST /api/v1/admin/subscriptions/assign
+ */
+const manualAssignSubscription = asyncHandler(async (req, res) => {
+    const { customerId, coachId, packageId, durationDays } = req.body;
+    if (!customerId || !coachId) {
+        throw new ApiError(400, "Customer ID and Coach ID are required");
+    }
+    const sub = await AdminService.manualAssignSubscription({ customerId, coachId, packageId, durationDays });
+    return res.status(201).json(new ApiResponse(201, sub, "Subscription manually assigned successfully"));
+});
+
+/**
+ * @description Transfer customer subscription to another coach
+ * @route POST /api/v1/admin/subscriptions/transfer
+ */
+const transferSubscription = asyncHandler(async (req, res) => {
+    const { customerId, newCoachId } = req.body;
+    if (!customerId || !newCoachId) {
+        throw new ApiError(400, "Customer ID and new Coach ID are required");
+    }
+    const sub = await AdminService.transferSubscription(customerId, newCoachId);
+    return res.status(200).json(new ApiResponse(200, sub, "Subscription transferred successfully"));
+});
+
+/**
+ * @description Cancel active subscription for a customer immediately
+ * @route POST /api/v1/admin/subscriptions/cancel
+ */
+const cancelSubscription = asyncHandler(async (req, res) => {
+    const { customerId } = req.body;
+    if (!customerId) {
+        throw new ApiError(400, "Customer ID is required");
+    }
+    const sub = await AdminService.cancelSubscription(customerId);
+    return res.status(200).json(new ApiResponse(200, sub, "Subscription cancelled successfully"));
+});
 // ── Community (posts / comments) ─────────────────────────────────────────────
 
 const adminGetAllPosts = asyncHandler(async (req, res) => {
@@ -145,6 +183,9 @@ export {
     updateCoachStatus,
     getRevenueStats,
     getUserGrowthStats,
+    manualAssignSubscription,
+    transferSubscription,
+    cancelSubscription,
     adminGetAllPosts,
     adminGetPostById,
     adminDeletePost,

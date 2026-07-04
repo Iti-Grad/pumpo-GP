@@ -1,0 +1,52 @@
+[
+  {
+    "id": "TC001",
+    "title": "post api v1 auth register with valid data",
+    "description": "Test user registration endpoint with valid fullName, email, username, and password to ensure it returns 201 status and the created user account inside the data envelope."
+  },
+  {
+    "id": "TC002",
+    "title": "post api v1 auth login with valid credentials",
+    "description": "Test user login endpoint with valid email and password to verify it returns 200 status with access token and user details inside the data envelope."
+  },
+  {
+    "id": "TC003",
+    "title": "post api v1 auth refresh token with valid token",
+    "description": "Test token refresh endpoint with a valid refreshToken to confirm it returns 200 status with new access token and refresh token inside the data envelope."
+  },
+  {
+    "id": "TC004",
+    "title": "post api v1 analysis customerid plan adjustment with authentication",
+    "description": "Test plan adjustment proposal creation for a customer with valid reason and authenticated user to ensure it returns 200 status with the plan adjustment proposal inside the data envelope."
+  },
+  {
+    "id": "TC005",
+    "title": "post api v1 plan adjustments adjustmentid approve with valid authentication",
+    "description": "Test approving a proposed plan adjustment with valid authentication to verify it returns 200 status confirming the plan adjustment was approved."
+  },
+  {
+    "id": "TC006",
+    "title": "post api v1 plan adjustments adjustmentid reject with valid authentication",
+    "description": "Test rejecting a proposed plan adjustment with valid authentication to verify it returns 200 status confirming the plan adjustment was rejected."
+  },
+  {
+    "id": "TC007",
+    "title": "post api v1 payments create checkout session with valid data",
+    "description": "Test creating a Stripe checkout session with valid coachId and amount to ensure it returns 200 status with checkout session details inside the data envelope."
+  },
+  {
+    "id": "TC008",
+    "title": "get api v1 payments verify session id with valid session id",
+    "description": "Test verifying a Stripe checkout session status with a valid session ID to confirm it returns 200 status with session verification details inside the data envelope."
+  },
+  {
+    "id": "TC009",
+    "title": "post api v1 payments create with valid payment data",
+    "description": "Test recording a manual payment with valid userId, coachId, amount, and paymentMethod to ensure it returns 201 status with the recorded payment inside the data envelope."
+  },
+  {
+    "id": "TC010",
+    "title": "get api v1 payments all to retrieve all payments",
+    "description": "Test retrieving all recorded payments to verify it returns 200 status with all payments inside the data envelope."
+  }
+]

@@ -8,6 +8,8 @@ import { AdherenceScore } from "../models/Score.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { NotificationService } from "./notification.service.js";
 import { disconnectUser } from "../config/socket.js";
+import { Subscription } from "../models/Subscription.model.js";
+import { SubscriptionPackage } from "../models/SubscriptionPackage.model.js";
 
 class AdminService {
     /**
@@ -439,6 +441,180 @@ class AdminService {
             coaches: p.Coach,
             total: p.Customer + p.Coach + p.Admin
         }));
+    }
+
+    /**
+     * @description Manually link a Customer to a Coach with a Subscription
+     */
+    static async manualAssignSubscription({ customerId, coachId, packageId, durationDays = 30 }) {
+        const customer = await User.findById(customerId);
+        if (!customer) throw new ApiError(404, "Customer not found");
+
+        const coach = await User.findOne({ _id: coachId, role: "Coach" });
+        if (!coach) throw new ApiError(404, "Coach not found");
+
+        // Check if there is an active subscription package
+        let pkg = null;
+        if (packageId) {
+            pkg = await SubscriptionPackage.findById(packageId);
+            if (!pkg) throw new ApiError(404, "Subscription package not found");
+        }
+
+        // Deactivate old active subscriptions
+        await Subscription.updateMany(
+            { customerId, status: "active" },
+            { $set: { status: "expired" } }
+        );
+
+        const now = new Date();
+        const days = pkg ? pkg.durationDays : durationDays;
+        const sub = await Subscription.create({
+            customerId,
+            coachId,
+            packageId: packageId || new mongoose.Types.ObjectId(), // Fallback if no package
+            startDate: now,
+            endDate: new Date(now.getTime() + days * 24 * 60 * 60 * 1000),
+            status: "active"
+        });
+
+        // Link in Profile
+        await Profile.findOneAndUpdate(
+            { userId: customerId },
+            { 
+                $set: { 
+                    coachId,
+                    subscriptionStatus: "active",
+                    subscriptionPlan: pkg ? pkg.title : "Manual / Free Coaching"
+                } 
+            },
+            { upsert: true }
+        );
+
+        // Notify both parties
+        await NotificationService.sendNotification(
+            customerId,
+            coachId,
+            'COACH_ASSIGNED',
+            'Coach Assigned (Override)',
+            `Admin has manually assigned you to Coach ${coach.fullName || coach.username}.`,
+            { coachId }
+        ).catch(err => console.error("Manual assign notification to client failed:", err.message));
+
+        await NotificationService.sendNotification(
+            coachId,
+            customerId,
+            'CLIENT_ASSIGNED',
+            'Client Assigned (Override)',
+            `Admin has manually assigned client ${customer.fullName || customer.username} to you.`,
+            { customerId }
+        ).catch(err => console.error("Manual assign notification to coach failed:", err.message));
+
+        return sub;
+    }
+
+    /**
+     * @description Transfer an active Customer subscription to a different Coach
+     */
+    static async transferSubscription(customerId, newCoachId) {
+        const customer = await User.findById(customerId);
+        if (!customer) throw new ApiError(404, "Customer not found");
+
+        const newCoach = await User.findOne({ _id: newCoachId, role: "Coach" });
+        if (!newCoach) throw new ApiError(404, "Target Coach not found");
+
+        // Find active subscription
+        const activeSub = await Subscription.findOne({ customerId, status: "active" });
+        if (!activeSub) throw new ApiError(404, "No active subscription found for this customer");
+
+        const oldCoachId = activeSub.coachId;
+        activeSub.coachId = newCoachId;
+        await activeSub.save();
+
+        // Update profile
+        await Profile.findOneAndUpdate(
+            { userId: customerId },
+            { $set: { coachId: newCoachId } }
+        );
+
+        // Notify old coach
+        await NotificationService.sendNotification(
+            oldCoachId,
+            newCoachId,
+            'CLIENT_UNLINKED',
+            'Client Transferred',
+            `Client ${customer.fullName || customer.username} has been transferred to another coach by an Admin.`,
+            { customerId }
+        ).catch(err => console.error("Transfer notify to old coach failed:", err.message));
+
+        // Notify new coach
+        await NotificationService.sendNotification(
+            newCoachId,
+            customerId,
+            'CLIENT_ASSIGNED',
+            'Client Assigned (Transfer)',
+            `Client ${customer.fullName || customer.username} has been transferred to you by an Admin.`,
+            { customerId }
+        ).catch(err => console.error("Transfer notify to new coach failed:", err.message));
+
+        // Notify customer
+        await NotificationService.sendNotification(
+            customerId,
+            newCoachId,
+            'COACH_ASSIGNED',
+            'Coach Transferred',
+            `You have been transferred to Coach ${newCoach.fullName || newCoach.username} by an Admin.`,
+            { coachId: newCoachId }
+        ).catch(err => console.error("Transfer notify to client failed:", err.message));
+
+        return activeSub;
+    }
+
+    /**
+     * @description Cancel and deactivate a Customer's subscription
+     */
+    static async cancelSubscription(customerId) {
+        const customer = await User.findById(customerId);
+        if (!customer) throw new ApiError(404, "Customer not found");
+
+        // Find active subscription
+        const activeSub = await Subscription.findOne({ customerId, status: "active" });
+        if (!activeSub) throw new ApiError(404, "No active subscription found for this customer");
+
+        const coachId = activeSub.coachId;
+        activeSub.status = "cancelled";
+        activeSub.endDate = new Date();
+        await activeSub.save();
+
+        // Unlink coach in Profile
+        await Profile.findOneAndUpdate(
+            { userId: customerId },
+            { 
+                $set: { subscriptionStatus: "cancelled" },
+                $unset: { coachId: 1 } 
+            }
+        );
+
+        // Notify coach
+        await NotificationService.sendNotification(
+            coachId,
+            customerId,
+            'CLIENT_UNLINKED',
+            'Subscription Terminated',
+            `Client ${customer.fullName || customer.username}'s subscription was terminated by an Admin.`,
+            { customerId }
+        ).catch(err => console.error("Cancel notify to coach failed:", err.message));
+
+        // Notify customer
+        await NotificationService.sendNotification(
+            customerId,
+            coachId,
+            'COACH_UNLINKED',
+            'Subscription Terminated',
+            `Your coaching subscription was terminated by an Admin.`,
+            { coachId }
+        ).catch(err => console.error("Cancel notify to client failed:", err.message));
+
+        return activeSub;
     }
 }
 

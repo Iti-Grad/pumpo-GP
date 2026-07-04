@@ -1,0 +1,131 @@
+version: "2"
+type: backend
+tech_stack:
+  - Node.js
+  - Express
+  - MongoDB
+  - Socket.IO
+features:
+  - name: Authentication API
+    description: User registration, login, token refresh, and logout
+    files:
+      - server/routes/user/auth.routes.js
+    endpoints:
+      - method: POST
+        path: /api/v1/auth/register
+        description: Register a new user account
+        auth_required: false
+        request_schema:
+          body:
+            fullName: string
+            email: string
+            username: string
+            password: string
+        response_schema:
+          "201": User account created successfully
+          "400": Validation error
+      - method: POST
+        path: /api/v1/auth/login
+        description: Login user with email and password
+        auth_required: false
+        request_schema:
+          body:
+            email: string
+            password: string
+        response_schema:
+          "200": Access token and user details
+          "401": Invalid credentials
+      - method: POST
+        path: /api/v1/auth/refresh-token
+        description: Refresh access token using refresh token
+        auth_required: false
+        request_schema:
+          body:
+            refreshToken: string
+        response_schema:
+          "200": New access token and refresh token
+          "401": Invalid refresh token
+  - name: Plan Adjustment API
+    description: AI-driven or manual fitness plan adjustment generation and approval workflow
+    files:
+      - server/routes/planAdjustment.routes.js
+    endpoints:
+      - method: POST
+        path: /api/v1/analysis/{customerId}/plan-adjustment
+        description: Generate a plan adjustment proposal for a customer
+        auth_required: true
+        request_schema:
+          body:
+            reason: string
+        response_schema:
+          "200": Plan adjustment generated successfully
+          "401": Unauthorized
+      - method: POST
+        path: /api/v1/plan-adjustments/{adjustmentId}/approve
+        description: Approve a proposed plan adjustment
+        auth_required: true
+        response_schema:
+          "200": Plan adjustment approved
+          "404": Adjustment not found
+      - method: POST
+        path: /api/v1/plan-adjustments/{adjustmentId}/reject
+        description: Reject a proposed plan adjustment
+        auth_required: true
+        response_schema:
+          "200": Plan adjustment rejected
+          "404": Adjustment not found
+  - name: Payment & Stripe API
+    description: Stripe checkout session creation, session verification, and payment management
+    files:
+      - server/routes/payment/payment.route.js
+      - server/controllers/payment.controller.js
+      - server/services/stripe.service.js
+    endpoints:
+      - method: POST
+        path: /api/v1/payments/create-checkout-session
+        description: Create a Stripe Checkout Session for subscription
+        auth_required: false
+        request_schema:
+          body:
+            coachId: string
+            amount: number
+        response_schema:
+          "200": Checkout session created successfully
+          "400": Coach ID is required
+      - method: GET
+        path: /api/v1/payments/verify-session/{id}
+        description: Verify a Stripe Checkout Session status by session ID
+        auth_required: false
+        response_schema:
+          "200": Session verification retrieved
+          "400": Session ID is required or Stripe session error
+      - method: POST
+        path: /api/v1/payments/create
+        description: Record a manual payment
+        auth_required: false
+        request_schema:
+          body:
+            userId: string
+            coachId: string
+            amount: number
+            paymentMethod: string
+        response_schema:
+          "201": Payment recorded successfully
+          "400": Amount is required
+      - method: GET
+        path: /api/v1/payments/all
+        description: Retrieve all recorded payments
+        auth_required: false
+        response_schema:
+          "200": Payments retrieved successfully
+      - method: GET
+        path: /api/v1/payments/{id}
+        description: Retrieve payment details by ID
+        auth_required: false
+        response_schema:
+          "200": Payment details retrieved successfully
+          "404": Payment not found
+    depends_on:
+      - Authentication API
+known_limitations:
+  - "All API responses wrap the payload inside a standard 'data' envelope object field: { statusCode: number, data: { ... }, message: string, success: boolean }. When testing login, registration, refresh token, or plan adjustments, assertions and token extraction MUST read from inside 'data' (e.g. response.json()['data']['accessToken'] or response.json().get('data', {}).get('accessToken'))."
