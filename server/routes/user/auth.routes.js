@@ -6,6 +6,8 @@ import {
     logoutUser,
     refreshAccessToken,
     googleAuthSuccess,
+    forgotPassword,
+    resetPassword,
     getCurrentUser
 } from "../../controllers/auth.controller.js";
 import passport from "passport";
@@ -15,9 +17,13 @@ import { authRateLimiter } from "../../middleware/security.middleware.js";
 
 const router = Router();
 
-router.route("/register").post(validate(schemas.auth.register), registerUser);
-router.route("/verify-email/:token").get(verifyEmail);
-router.route("/login").post(validate(schemas.auth.login), loginUser);
+router.route("/register").post(authRateLimiter, validate(schemas.auth.register), registerUser);
+router.route("/verify-email").post(validate(schemas.auth.verifyEmail), verifyEmail);
+router.route("/login").post(authRateLimiter, validate(schemas.auth.login), loginUser);
+
+// Password recovery routes
+router.route("/forgot-password").post(validate(schemas.auth.forgotPassword), forgotPassword);
+router.route("/reset-password").post(validate(schemas.auth.resetPassword), resetPassword);
 
 // Secured routes
 router.route("/logout").post(verifyJWT, logoutUser);

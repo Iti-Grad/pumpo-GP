@@ -2,7 +2,7 @@ import { CheckIn } from "../models/CheckIn.model.js";
 import { Profile } from "../models/Profile.model.js";
 import { AIAnalysis } from "../models/AIAnalysis.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
-import { AIAnalysisService } from "./aiAnalysis.service.js";
+import { AnalysisService } from "./analysis/analysis.service.js";
 import { ApiError } from "../utils/ApiError.js";
 
 class CheckInService {
@@ -49,7 +49,7 @@ class CheckInService {
 
         // 3. Trigger asynchronous AI Analysis generation
         // Run in background so request does not block the customer
-        AIAnalysisService.generateAnalysis(checkin._id)
+        AnalysisService.generateCheckinAnalysis(checkin._id)
             .then(analysis => console.log(`🚀 Automated weekly AI analysis created for CheckIn: ${checkin._id}`))
             .catch(err => console.error(`⚠️ Weekly AI analysis generation failed for CheckIn: ${checkin._id}. Error:`, err.message));
 

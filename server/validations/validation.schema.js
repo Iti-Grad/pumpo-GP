@@ -15,7 +15,20 @@ const schemas = {
             username: Joi.string().optional(),
             phoneNumber: Joi.string().optional(),
             password: Joi.string().required()
-        }).or("email", "username", "phoneNumber")
+        }).or("email", "username", "phoneNumber"),
+        verifyEmail: Joi.object({
+            token: Joi.string().required()
+        }),
+        refreshToken: Joi.object({
+            refreshToken: Joi.string().required()
+        }),
+        forgotPassword: Joi.object({
+            email: Joi.string().required().email()
+        }),
+        resetPassword: Joi.object({
+            token: Joi.string().required(),
+            password: Joi.string().required().min(8)
+        })
     },
     user: {
         updateProfile: Joi.object({
@@ -45,6 +58,18 @@ const schemas = {
         knowledge: Joi.object({
             title: Joi.string().required().min(5).max(100),
             category: Joi.string().required().valid("Nutrition", "Training", "General")
+        }),
+        plan: Joi.object({
+            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
+            workoutPlanId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
+            nutritionPlanId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
+            title: Joi.string().required().min(3).max(100),
+            goal: Joi.string().required().min(3).max(200),
+            plannedSessions: Joi.number().required().min(1),
+            startDate: Joi.date().iso().required(),
+            endDate: Joi.date().iso().required(),
+            status: Joi.string().valid("active", "completed", "cancelled").optional().default("active"),
+            isActive: Joi.boolean().optional().default(true)
         }),
         workoutPlan: Joi.object({
             customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
@@ -105,9 +130,6 @@ const schemas = {
         }).or("isDeleted", "isRestricted", "restrictionReason")
     },
     coach: {
-        linkCustomer: Joi.object({
-            email: Joi.string().required().email()
-        }),
         updateCustomerProfile: Joi.object({
             age: Joi.number().min(0).max(120).optional(),
             weight: Joi.number().min(0).max(500).optional(),
@@ -122,7 +144,50 @@ const schemas = {
             weekStartDate: Joi.date().iso().required(),
             workoutAdherence: Joi.number().min(0).max(100).optional().default(0),
             nutritionAdherence: Joi.number().min(0).max(100).optional().default(0),
-            feedback: Joi.string().optional().allow("")
+            aiFeedback: Joi.string().optional().allow("")
+        }),
+        createPackage: Joi.object({
+            title: Joi.string().required().min(3).max(100),
+            description: Joi.string().optional().allow(""),
+            price: Joi.number().required().min(0),
+            durationDays: Joi.number().required().integer().min(1)
+        }),
+        updatePackage: Joi.object({
+            title: Joi.string().optional().min(3).max(100),
+            description: Joi.string().optional().allow(""),
+            price: Joi.number().optional().min(0),
+            durationDays: Joi.number().optional().integer().min(1),
+            isActive: Joi.boolean().optional()
+        })
+    },
+    query: {
+        pagination: Joi.object({
+            page: Joi.number().integer().min(1).optional(),
+            limit: Joi.number().integer().min(1).max(100).optional(),
+            search: Joi.string().optional().allow(""),
+            status: Joi.string().valid("active", "restricted").optional()
+        }),
+        payments: Joi.object({
+            page: Joi.number().integer().min(1).optional(),
+            limit: Joi.number().integer().min(1).max(100).optional(),
+            status: Joi.string().optional().allow("")
+        })
+    },
+    params: {
+        objectId: Joi.object({
+            id: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid ID format")
+        }),
+        coachObjectId: Joi.object({
+            coachId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Coach ID format")
+        }),
+        customerId: Joi.object({
+            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Customer ID format")
+        }),
+        userId: Joi.object({
+            userId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid User ID format")
+        }),
+        adjustmentId: Joi.object({
+            adjustmentId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Adjustment ID format")
         })
     }
 };

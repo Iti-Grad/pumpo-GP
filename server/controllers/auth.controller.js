@@ -3,6 +3,44 @@ import { ApiError } from "../utils/ApiError.js";
 import { AuthService } from "../services/auth.service.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
+const getCookieOptions = () => {
+    const isProduction = process.env.NODE_ENV === "production";
+    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    const serverUrl = process.env.APP_URL || "http://localhost:8000";
+
+    let sameSite = "lax";
+    let secure = isProduction;
+
+    if (isProduction) {
+        const getRegistrableDomain = (urlStr) => {
+            try {
+                const url = new URL(urlStr);
+                const parts = url.hostname.split('.');
+                if (parts.length >= 2) {
+                    return parts.slice(-2).join('.');
+                }
+                return url.hostname;
+            } catch (e) {
+                return null;
+            }
+        };
+
+        const clientDomain = getRegistrableDomain(clientUrl);
+        const serverDomain = getRegistrableDomain(serverUrl);
+
+        if (clientDomain && serverDomain && clientDomain !== serverDomain) {
+            sameSite = "none";
+            secure = true;
+        }
+    }
+
+    return {
+        httpOnly: true,
+        secure,
+        sameSite
+    };
+};
+
 const registerUser = asyncHandler(async (req, res) => {
     const user = await AuthService.registerUser(req.body);
     return res.status(201).json(
@@ -11,7 +49,7 @@ const registerUser = asyncHandler(async (req, res) => {
 });
 
 const verifyEmail = asyncHandler(async (req, res) => {
-    const { token } = req.params;
+    const { token } = req.body;
     await AuthService.verifyEmail(token);
     return res.status(200).json(
         new ApiResponse(200, {}, "Email verified successfully")
@@ -21,10 +59,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
 const loginUser = asyncHandler(async (req, res) => {
     const { user, accessToken, refreshToken } = await AuthService.loginUser(req.body);
 
-    const options = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production"
-    };
+    const options = getCookieOptions();
 
     return res
         .status(200)
@@ -38,10 +73,7 @@ const loginUser = asyncHandler(async (req, res) => {
 const logoutUser = asyncHandler(async (req, res) => {
     await AuthService.logoutUser(req.user._id);
 
-    const options = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production"
-    };
+    const options = getCookieOptions();
 
     return res
         .status(200)
@@ -59,10 +91,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 
     const { accessToken, refreshToken } = await AuthService.refreshAccessToken(incomingRefreshToken);
 
-    const options = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production"
-    };
+    const options = getCookieOptions();
 
     return res
         .status(200)
@@ -76,15 +105,28 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 const googleAuthSuccess = asyncHandler(async (req, res) => {
     const { accessToken, refreshToken } = await AuthService.generateAccessAndRefreshTokens(req.user._id);
 
-    const options = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production"
-    };
+    const options = getCookieOptions();
 
     return res
         .cookie("accessToken", accessToken, options)
         .cookie("refreshToken", refreshToken, options)
         .redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/auth-success`);
+});
+
+const forgotPassword = asyncHandler(async (req, res) => {
+    const { email } = req.body;
+    await AuthService.forgotPassword(email);
+    return res.status(200).json(
+        new ApiResponse(200, {}, "Password reset link sent to email")
+    );
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+    const { token, password } = req.body;
+    await AuthService.resetPassword(token, password);
+    return res.status(200).json(
+        new ApiResponse(200, {}, "Password has been reset successfully")
+    );
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
@@ -101,5 +143,7 @@ export {
     logoutUser,
     refreshAccessToken,
     googleAuthSuccess,
+    forgotPassword,
+    resetPassword,
     getCurrentUser
 };

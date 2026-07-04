@@ -82,6 +82,22 @@ export const createNutritionPlanFactory = (customerId, coachId) => {
     };
 };
 
+export const createPlanFactory = (customerId, coachId, workoutPlanId, nutritionPlanId) => {
+    return {
+        customerId,
+        coachId,
+        workoutPlanId,
+        nutritionPlanId,
+        title: faker.helpers.arrayElement(["Summer Shred 2026", "Off-Season Bulk", "Recomp Protocol"]),
+        goal: faker.helpers.arrayElement(["Lose 5kg", "Gain 3kg muscle", "Improve conditioning"]),
+        plannedSessions: getRandomNumber(12, 20),
+        startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+        endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        status: "active",
+        isActive: true
+    };
+};
+
 export const createProgressPhotoFactory = (userId, coachId, date = new Date()) => {
     // Use Lorem Picsum with a stable seed so each photo set has distinct but real images
     const seed = faker.string.alphanumeric(10);
@@ -121,7 +137,22 @@ export const createAIAnalysisFactory = (checkInId, userId) => {
         summary: faker.lorem.paragraph(),
         strengths: ["Great compliance with training schedule", "Logged daily macros consistently"],
         weaknesses: ["Water intake is slightly below the daily target"],
-        recommendations: ["Increase water intake during training sessions", "Keep the same caloric targets for next week"],
+        recommendations: [
+            {
+                category: "hydration",
+                title: "Increase Water Intake",
+                reason: "Water intake is slightly below the daily target.",
+                action: "Increase water intake during training sessions.",
+                priority: "medium"
+            },
+            {
+                category: "nutrition",
+                title: "Maintain Caloric Targets",
+                reason: "Consistent adherence score.",
+                action: "Keep the same caloric targets for next week.",
+                priority: "low"
+            }
+        ],
         workoutAdjustment: "Keep current training volume",
         nutritionAdjustment: "Keep current calorie targets",
         riskLevel: faker.helpers.arrayElement(["low", "medium"]),

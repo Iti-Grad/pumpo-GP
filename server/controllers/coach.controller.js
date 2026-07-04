@@ -54,7 +54,7 @@ const getCustomerLogs = asyncHandler(async (req, res) => {
  * @access Private (Coach)
  */
 const submitAdherenceScore = asyncHandler(async (req, res) => {
-    const { userId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = req.body;
+    const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = req.body;
 
     if (!userId || !weekStartDate) {
         throw new ApiError(400, "User ID and Week Start Date are required");
@@ -62,6 +62,7 @@ const submitAdherenceScore = asyncHandler(async (req, res) => {
 
     const score = await CoachService.submitAdherenceScore(req.user._id, {
         userId,
+        checkInId,
         weekStartDate,
         workoutAdherence,
         nutritionAdherence,
@@ -83,22 +84,6 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
 
     return res.status(200).json(
         new ApiResponse(200, summary, "Dashboard summary fetched successfully")
-    );
-});
-
-/**
- * @description Link a customer to the logged-in coach via email
- * @route POST /api/v1/coach/link-customer
- * @access Private (Coach)
- */
-const linkCustomer = asyncHandler(async (req, res) => {
-    const { email } = req.body;
-    if (!email) throw new ApiError(400, "Customer email is required");
-
-    const customer = await CoachService.linkCustomer(req.user._id, email);
-
-    return res.status(200).json(
-        new ApiResponse(200, customer, "Customer linked successfully")
     );
 });
 
@@ -144,15 +129,64 @@ const updateCustomerProfile = asyncHandler(async (req, res) => {
 });
 
 /**
- * @description Remove a customer from the coach's roster
- * @route DELETE /api/v1/coach/unlink-customer/:id
+ * @description Create a subscription package for a coach
+ * @route POST /api/v1/coach/packages
  * @access Private (Coach)
  */
-const unlinkCustomer = asyncHandler(async (req, res) => {
-    await CoachService.unlinkCustomer(req.params.id, req.user._id);
+const createPackage = asyncHandler(async (req, res) => {
+    const pkg = await CoachService.createPackage(req.user._id, req.body);
+    return res.status(201).json(
+        new ApiResponse(201, pkg, "Subscription package created successfully")
+    );
+});
+
+/**
+ * @description Update subscription package
+ * @route PATCH /api/v1/coach/packages/:id
+ * @access Private (Coach)
+ */
+const updatePackage = asyncHandler(async (req, res) => {
+    const pkg = await CoachService.updatePackage(req.params.id, req.user._id, req.body);
+    return res.status(200).json(
+        new ApiResponse(200, pkg, "Subscription package updated successfully")
+    );
+});
+
+/**
+ * @description Get coach's own packages
+ * @route GET /api/v1/coach/packages
+ * @access Private (Coach)
+ */
+const getMyPackages = asyncHandler(async (req, res) => {
+    const packages = await CoachService.getMyPackages(req.user._id);
+    return res.status(200).json(
+        new ApiResponse(200, packages, "Packages retrieved successfully")
+    );
+});
+
+/**
+ * @description Get a coach's active packages publicly (for clients)
+ * @route GET /api/v1/coach/packages/public/:coachId
+ * @access Private (Authenticated)
+ */
+const getCoachPackagesPublic = asyncHandler(async (req, res) => {
+    const packages = await CoachService.getCoachPackagesPublic(req.params.coachId);
+    return res.status(200).json(
+        new ApiResponse(200, packages, "Public packages retrieved successfully")
+    );
+});
+
+/**
+ * @description Fetch a specific payment by ID if it belongs to this coach
+ * @route GET /api/v1/coach/payments/:id
+ * @access Private (Coach)
+ */
+const getCoachPaymentById = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const payment = await CoachService.getCoachPaymentById(req.user._id, id);
 
     return res.status(200).json(
-        new ApiResponse(200, {}, "Customer unlinked successfully")
+        new ApiResponse(200, payment, "Payment details retrieved successfully")
     );
 });
 
@@ -270,6 +304,13 @@ const updateCoachProfile = asyncHandler(async (req, res) => {
     if (!profile) throw new ApiError(404, "Profile not found");
     return res.status(200).json(new ApiResponse(200, profile, "Profile updated successfully"));
 });
+const unlinkCustomer = asyncHandler(async (req, res) => {
+    const { customerId } = req.body;
+    if (!customerId) throw new ApiError(400, "Customer ID is required");
+
+    const result = await CoachService.unlinkCustomer(req.user._id, customerId);
+    return res.status(200).json(new ApiResponse(200, result, "Customer unlinked successfully"));
+});
 
 export {
     getMyCustomers,
@@ -277,12 +318,16 @@ export {
     getCustomerLogs,
     submitAdherenceScore,
     getDashboardSummary,
-    linkCustomer,
     getCustomerProgress,
     getRecentActivity,
     updateCustomerProfile,
-    unlinkCustomer,
+    createPackage,
+    updatePackage,
+    getMyPackages,
+    getCoachPackagesPublic,
     getCoachPayments,
+    getCoachPaymentById,
+    unlinkCustomer,
     getCoachLogs,
     updateLogStatus,
     getCoachProfile,

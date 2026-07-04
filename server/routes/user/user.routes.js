@@ -3,7 +3,6 @@ import {
     getProfile,
     updateProfile,
     updateAddress,
-    requestCoach,
     uploadAvatar,
     getCoaches,
     getCoachById,
@@ -51,7 +50,6 @@ router.use(verifyJWT);
 router.get("/profile", getProfile);
 router.patch("/update-profile", validate(schemas.user.updateProfile), updateProfile);
 router.post("/address", validate(schemas.user.address), updateAddress);
-router.post("/request-coach", requestCoach);
 router.patch("/avatar", uploadAvatarMiddleware, uploadAvatar);
 
 export default router;

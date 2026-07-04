@@ -33,14 +33,6 @@ const updateAddress = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, addresses, "Address updated successfully"));
 });
 
-const requestCoach = asyncHandler(async (req, res) => {
-    const { coachId } = req.body;
-    if (!coachId) throw new ApiError(400, "Coach ID is required");
-
-    const user = await UserService.requestCoach(req.user._id, coachId);
-    return res.status(200).json(new ApiResponse(200, user, "Successfully linked to coach"));
-});
-
 const uploadAvatar = asyncHandler(async (req, res) => {
     if (!req.file) {
         throw new ApiError(400, "No file uploaded");
@@ -54,7 +46,7 @@ export {
     getProfile,
     updateProfile,
     updateAddress,
-    requestCoach,
+    
     uploadAvatar,
     getCoaches,
     getCoachById,
