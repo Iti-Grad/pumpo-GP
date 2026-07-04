@@ -1,10 +1,13 @@
+import { Box } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 import MainLayout from '../../components/layout/MainLayout';
 
 const CustomerDashboard = () => {
   return (
     <MainLayout role="customer">
-      <Outlet />
+      <Box className="customer-dashboard-shell">
+        <Outlet />
+      </Box>
     </MainLayout>
   );
 };
