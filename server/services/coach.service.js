@@ -113,32 +113,6 @@ class CoachService {
     }
 
     /**
-     * @description Unlink a customer from a coach
-     */
-    static async unlinkCustomer(customerId, coachId) {
-        const customerProfile = await Profile.findOneAndUpdate(
-            { userId: customerId, coachId },
-            { $unset: { coachId: 1 } },
-            { new: true }
-        );
-
-        if (!customerProfile) throw new ApiError(404, "Customer not found or not assigned to you");
-
-        const coachName = await CoachService.getCoachName(coachId);
-
-        await NotificationService.sendNotification(
-            customerId,
-            coachId,
-            'CLIENT_UNLINKED',
-            'Coaching Relationship Ended',
-            `Coach ${coachName} has unlinked you from their roster.`,
-            { coachId }
-        ).catch(err => console.error("Client unlinked notification failed:", err.message));
-
-        return await User.findById(customerId).populate("profile");
-    }
-
-    /**
      * @description Fetch workout and nutrition logs for a specific customer
      */
     static async getCustomerLogs(customerId, coachId, { type, page = 1, limit = 10 }) {
@@ -332,34 +306,6 @@ class CoachService {
             averageAdherence,
             unreadNotificationsCount
         };
-    }
-
-    /**
-     * @description Link a customer to a coach via email
-     */
-    static async linkCustomer(coachId, customerEmail) {
-        const customer = await User.findOne({ email: customerEmail, role: "Customer" });
-        if (!customer) throw new ApiError(404, "Customer not found");
-        
-        // Securely update coachId in Profile
-        await Profile.findOneAndUpdate(
-            { userId: customer._id },
-            { $set: { coachId } },
-            { upsert: true }
-        );
-
-        // Notify Customer
-        const coachName = await CoachService.getCoachName(coachId);
-        await NotificationService.sendNotification(
-            customer._id,
-            coachId,
-            'COACH_ASSIGNED',
-            'Coach Assigned',
-            `You have been assigned to Coach ${coachName}.`,
-            { coachId }
-        );
-        
-        return await User.findById(customer._id).populate("profile");
     }
 
     /**

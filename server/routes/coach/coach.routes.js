@@ -14,7 +14,6 @@ import {
     getCoachPackagesPublic,
     getCoachPayments,
     getCoachPaymentById,
-    unlinkCustomer,
     getCoachLogs,
     updateLogStatus,
     getCoachProfile,
@@ -57,7 +56,6 @@ router.get("/recent-activity", getRecentActivity);
 router.get("/payments", getCoachPayments);
 router.get("/logs", getCoachLogs);
 router.patch("/logs/:type/:id/status", updateLogStatus);
-// router.post("/link-customer", validate(schemas.coach.linkCustomer), linkCustomer);
 
 // Resource-specific routes with ownership check
 router.get("/customer-details/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerDetails);
