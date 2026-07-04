@@ -1,12 +1,17 @@
 import { faker } from "@faker-js/faker";
 
+const safePhoneNumber = () => {
+    const digits = faker.string.numeric(10);
+    return `+1${digits}`;
+};
+
 export const createUserFactory = (overrides = {}) => {
     return {
         fullName: faker.person.fullName(),
         email: faker.internet.email().toLowerCase(),
         username: faker.internet.username().toLowerCase(),
         password: "password123", // Will be hashed by pre-save hook
-        phoneNumber: faker.phoneNumber.number(),
+        phoneNumber: safePhoneNumber(),
         role: "Customer",
         isEmailVerified: true,
         // Fitness Fields
