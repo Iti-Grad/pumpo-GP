@@ -3,7 +3,9 @@ import {
     getProfile,
     updateProfile,
     updateAddress,
-    uploadAvatar
+    uploadAvatar,
+    getCoaches,
+    getCoachById,
 } from "../../controllers/user.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { validate } from "../../middleware/validation.middleware.js";

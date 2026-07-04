@@ -166,22 +166,6 @@ class AuthService {
         if (!orClauses.length) throw new ApiError(400, "Provide email, username, or phone number");
         const user = await User.findOne({ $or: orClauses }).select("+isDeleted");
 
-        if (email) queryConditions.push({ email });
-        if (username) queryConditions.push({ username });
-
-        if (phoneNumber) {
-            const profile = await Profile.findOne({ phoneNumber });
-            if (profile) {
-                queryConditions.push({ _id: profile.userId });
-            }
-        }
-
-        if (queryConditions.length > 0) {
-            user = await User.findOne({
-                $or: queryConditions
-            }).select("+isDeleted");
-        }
-
         const isPasswordValid = user ? await user.isPasswordCorrect(password) : false;
 
         if (!user || !isPasswordValid) {

@@ -482,22 +482,6 @@ const getMyPayments = asyncHandler(async (req, res) => {
     );
 });
 
-const getAllPayments = asyncHandler(async (req, res) => {
-    const payments = await Payment.find()
-        .populate({ path: "userId", select: "username email", populate: { path: "profile", select: "fullName" } })
-        .populate({ path: "coachId", select: "username email", populate: { path: "profile", select: "fullName" } })
-        .sort({ createdAt: -1 });
-
-    return res.status(200).json(
-        new ApiResponse(200, {
-            docs: payments,
-            totalDocs,
-            limit,
-            page,
-            totalPages
-        }, "Payments retrieved successfully")
-    );
-});
 
 const getMyPaymentById = asyncHandler(async (req, res) => {
     const { id } = req.params;
@@ -566,5 +550,5 @@ export {
     handlePaymentSuccess,
     getMyPayments,
     getMyPaymentById,
-    getAllPaymentsForAdmin
+    getAllPaymentsForAdmin,
 };

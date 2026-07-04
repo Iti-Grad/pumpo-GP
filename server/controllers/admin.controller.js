@@ -142,6 +142,7 @@ const cancelSubscription = asyncHandler(async (req, res) => {
     }
     const sub = await AdminService.cancelSubscription(customerId);
     return res.status(200).json(new ApiResponse(200, sub, "Subscription cancelled successfully"));
+});
 // ── Community (posts / comments) ─────────────────────────────────────────────
 
 const adminGetAllPosts = asyncHandler(async (req, res) => {

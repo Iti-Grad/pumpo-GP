@@ -177,23 +177,6 @@ const getCoachPackagesPublic = asyncHandler(async (req, res) => {
 });
 
 /**
- * @description Fetch all payments received by the coach (with pagination)
- * @route GET /api/v1/coach/payments
- * @access Private (Coach)
- */
-const getCoachPayments = asyncHandler(async (req, res) => {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
-    const { status } = req.query;
-
-    const result = await CoachService.getCoachPayments(req.user._id, { page, limit, status });
-
-    return res.status(200).json(
-        new ApiResponse(200, result, "Payments retrieved successfully")
-    );
-});
-
-/**
  * @description Fetch a specific payment by ID if it belongs to this coach
  * @route GET /api/v1/coach/payments/:id
  * @access Private (Coach)
@@ -321,6 +304,13 @@ const updateCoachProfile = asyncHandler(async (req, res) => {
     if (!profile) throw new ApiError(404, "Profile not found");
     return res.status(200).json(new ApiResponse(200, profile, "Profile updated successfully"));
 });
+const unlinkCustomer = asyncHandler(async (req, res) => {
+    const { customerId } = req.body;
+    if (!customerId) throw new ApiError(400, "Customer ID is required");
+
+    const result = await CoachService.unlinkCustomer(req.user._id, customerId);
+    return res.status(200).json(new ApiResponse(200, result, "Customer unlinked successfully"));
+});
 
 export {
     getMyCustomers,
@@ -338,7 +328,6 @@ export {
     getCoachPayments,
     getCoachPaymentById,
     unlinkCustomer,
-    getCoachPayments,
     getCoachLogs,
     updateLogStatus,
     getCoachProfile,

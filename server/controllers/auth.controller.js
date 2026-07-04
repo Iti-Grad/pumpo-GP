@@ -126,6 +126,9 @@ const resetPassword = asyncHandler(async (req, res) => {
     await AuthService.resetPassword(token, password);
     return res.status(200).json(
         new ApiResponse(200, {}, "Password has been reset successfully")
+    );
+});
+
 const getCurrentUser = asyncHandler(async (req, res) => {
     const accessToken = req.cookies.accessToken;
     return res.status(200).json(

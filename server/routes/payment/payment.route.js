@@ -6,7 +6,7 @@ import {
     verifySession,
     getMyPayments,
     getMyPaymentById,
-    getAllPaymentsForAdmin
+    getAllPaymentsForAdmin,
 } from "../../controllers/payment.controller.js";
 import { optionalAuth, verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
@@ -20,9 +20,12 @@ router.post("/webhook", handleStripeWebhook);
 router.get("/success", verifyJWT, handlePaymentSuccess);
 router.get("/verify-session/:id", verifyJWT, verifySession);
 
-router.post("/create", verifyJWT, createPayment);
-router.get("/all", verifyJWT, authorizeRoles("Admin"), getAllPayments);
-router.get("/:id", verifyJWT, authorizeRoles("Admin", "Coach", "Customer"), getPaymentById);
+// router.post("/create", verifyJWT, createPayment);
+router.get("/all", verifyJWT, authorizeRoles("Admin"), getAllPaymentsForAdmin);
+// router.get("/:id", verifyJWT, authorizeRoles("Admin", "Coach", "Customer"), getPaymentById);
+
+router.get("/my-payments", verifyJWT, getMyPayments);
+router.get("/my-payments/:id", verifyJWT, getMyPaymentById);
 
 
 export default router;

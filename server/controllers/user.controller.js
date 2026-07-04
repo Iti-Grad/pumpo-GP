@@ -46,7 +46,7 @@ export {
     getProfile,
     updateProfile,
     updateAddress,
-    requestCoach,
+    
     uploadAvatar,
     getCoaches,
     getCoachById,
