@@ -203,6 +203,9 @@ const CustomerProfile = () => {
     borderRadius: 3,
     bgcolor: 'background.paper',
     p: 2.5,
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
     '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
     transition: 'border-color 0.3s',
   };
@@ -212,28 +215,26 @@ const CustomerProfile = () => {
   return (
     <Box>
       {/* Header */}
-      <Box sx={{ mb: 3 }}>
-        <Typography
-          sx={{
-            fontFamily: FONT,
-            fontWeight: 900,
-            fontSize: { xs: '1.6rem', md: '2rem' },
-            letterSpacing: 2,
-            textTransform: 'uppercase',
-            color: 'text.primary',
-          }}
-        >
-          PROFILE
-        </Typography>
-        <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
-          Your personal info and subscription
-        </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
+        <Box>
+          <SectionLabel>My Dashboard</SectionLabel>
+          <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
+            PROFILE
+          </Typography>
+          <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
+            Your personal info and subscription
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
+          <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>Live</Typography>
+        </Box>
       </Box>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={3}>
 
         {/* Avatar + Name */}
-        <Grid item xs={12} md={4}>
+        <Grid item xs={12} md={4} sx={{ display: 'flex' }}>
           {isLoading ? (
             <Skeleton variant="rounded" height={220} sx={skeletonSx} />
           ) : (
@@ -350,7 +351,7 @@ const CustomerProfile = () => {
         </Grid>
 
         {/* Personal Info */}
-        <Grid item xs={12} md={8}>
+        <Grid item xs={12} md={8} sx={{ display: 'flex' }}>
           {isLoading ? (
             <Skeleton variant="rounded" height={280} sx={skeletonSx} />
           ) : (
@@ -494,7 +495,7 @@ const CustomerProfile = () => {
         </Grid>
 
         {/* My Coach */}
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={6} sx={{ display: 'flex' }}>
           {isLoading ? (
             <Skeleton variant="rounded" height={120} sx={skeletonSx} />
           ) : (
@@ -581,7 +582,7 @@ const CustomerProfile = () => {
         </Grid>
 
         {/* Subscription */}
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={6} sx={{ display: 'flex' }}>
           {isLoading ? (
             <Skeleton variant="rounded" height={120} sx={skeletonSx} />
           ) : (

@@ -137,10 +137,11 @@ const CustomerNutrition = () => {
 
   // Sum today's consumed values from all logs today
   const todayLogs = nutritionLogs.filter((log) => new Date(log.createdAt).toDateString() === today);
-  const caloriesConsumed = todayLogs.reduce((sum, l) => sum + (l.totalCalories ?? 0), 0);
-  const proteinConsumed  = todayLogs.reduce((sum, l) => sum + (l.protein ?? 0), 0);
-  const carbsConsumed    = todayLogs.reduce((sum, l) => sum + (l.carbs ?? 0), 0);
-  const fatsConsumed     = todayLogs.reduce((sum, l) => sum + (l.fats ?? 0), 0);
+  const sumMeal = (logs, field) => logs.reduce((sum, l) => sum + (l.meals?.reduce((a, m) => a + (m[field] || 0), 0) ?? 0), 0);
+  const caloriesConsumed = todayLogs.reduce((sum, l) => sum + (l.totalDailyCalories ?? 0), 0);
+  const proteinConsumed  = sumMeal(todayLogs, 'protein');
+  const carbsConsumed    = sumMeal(todayLogs, 'carbs');
+  const fatsConsumed     = sumMeal(todayLogs, 'fat');
   const waterConsumed    = todayLog?.water ?? 0;
 
   const handleOpen  = () => { setForm(EMPTY_FORM); setModalOpen(true); };
@@ -151,12 +152,16 @@ const CustomerNutrition = () => {
     if (!form.mealName.trim()) { toast.error('Meal name is required'); return; }
     setIsSaving(true);
     try {
+      const cal = form.totalCalories ? Number(form.totalCalories) : 0;
       await createNutritionLog({
-        mealName:      form.mealName.trim(),
-        totalCalories: form.totalCalories ? Number(form.totalCalories) : undefined,
-        protein:       form.protein       ? Number(form.protein)       : undefined,
-        carbs:         form.carbs         ? Number(form.carbs)         : undefined,
-        fats:          form.fats          ? Number(form.fats)          : undefined,
+        meals: [{
+          mealName: form.mealName.trim(),
+          calories: cal,
+          protein:  form.protein ? Number(form.protein) : 0,
+          carbs:    form.carbs   ? Number(form.carbs)   : 0,
+          fat:      form.fats    ? Number(form.fats)    : 0,
+        }],
+        totalDailyCalories: cal,
       });
       await fetchNutritionLogs();
       toast.success('Meal logged successfully');
@@ -180,27 +185,34 @@ const CustomerNutrition = () => {
     }
   };
 
-  const cardSx    = { ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 2.5, '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) }, transition: 'border-color 0.3s' };
+  const cardSx    = { ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 2.5, height: '100%', display: 'flex', flexDirection: 'column', '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) }, transition: 'border-color 0.3s' };
   const skeletonSx = { bgcolor: getLimeAlpha(isDark, 0.05), borderRadius: 3 };
 
   return (
     <Box>
       {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
-          <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: { xs: '1.6rem', md: '2rem' }, letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary' }}>
+          <SectionLabel>My Dashboard</SectionLabel>
+          <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
             NUTRITION HUB
           </Typography>
           <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
             Fuel your engine
           </Typography>
         </Box>
-        <Button startIcon={<AddIcon />} onClick={handleOpen} sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}>
-          LOG MEAL
-        </Button>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
+            <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>Live</Typography>
+          </Box>
+          <Button startIcon={<AddIcon />} onClick={handleOpen} sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}>
+            LOG MEAL
+          </Button>
+        </Box>
       </Box>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={3}>
 
         {/* Nutrition Plan Targets */}
         {!isLoadingPlan && nutritionPlan && (
@@ -296,14 +308,14 @@ const CustomerNutrition = () => {
                       </Box>
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 0.5, color: 'text.primary', textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {log.mealName || 'Meal'}
+                          {log.meals?.[0]?.mealName || 'Meal'}
                         </Typography>
                         <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>
                           {log.createdAt ? new Date(log.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                         </Typography>
                       </Box>
                       <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.9rem', color: accent, flexShrink: 0 }}>
-                        {log.totalCalories ?? 0} kcal
+                        {log.totalDailyCalories ?? 0} kcal
                       </Typography>
                       <IconButton onClick={() => handleDelete(log._id)} disabled={deletingId === log._id} size="small" sx={{ color: 'text.disabled', flexShrink: 0, '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}>
                         <DeleteIcon sx={{ fontSize: '1rem' }} />

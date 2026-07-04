@@ -19,7 +19,7 @@ import {
   Close as CloseIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -33,14 +33,14 @@ import {
 
 const inputSx = (isDark) => ({
   '& .MuiOutlinedInput-root': {
-    fontFamily: '"Barlow Condensed", "Cairo", sans-serif',
+    fontFamily: FONT,
     fontSize: '0.9rem',
     '& fieldset': { borderColor: 'divider' },
     '&:hover fieldset': { borderColor: getLimeAlpha(isDark, 0.3) },
     '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
   },
   '& .MuiInputLabel-root': {
-    fontFamily: '"Barlow Condensed", sans-serif',
+    fontFamily: FONT,
     fontSize: '0.8rem',
     letterSpacing: 1,
     '&.Mui-focused': { color: getAccentColor(isDark) },
@@ -60,7 +60,7 @@ const sliderSx = (isDark) => ({
   '& .MuiSlider-rail': { bgcolor: getLimeAlpha(isDark, 0.15) },
   '& .MuiSlider-mark': { bgcolor: getLimeAlpha(isDark, 0.3) },
   '& .MuiSlider-markLabel': {
-    fontFamily: '"Barlow Condensed", sans-serif',
+    fontFamily: FONT,
     fontSize: '0.65rem',
     fontWeight: 700,
     color: 'text.disabled',
@@ -160,6 +160,8 @@ const CustomerCheckIn = () => {
     }
   };
 
+  const accent = getAccentColor(isDark);
+
   const cardSx = {
     ...getGlowStripe(isDark),
     border: '1px solid',
@@ -167,6 +169,9 @@ const CustomerCheckIn = () => {
     borderRadius: 3,
     bgcolor: 'background.paper',
     p: 2.5,
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
     '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
     transition: 'border-color 0.3s',
   };
@@ -176,34 +181,25 @@ const CustomerCheckIn = () => {
   return (
     <Box>
       {/* ─── Header ─── */}
-      <Box sx={{ mb: 3 }}>
-        <Typography
-          sx={{
-            fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
-            fontWeight: 900,
-            fontSize: { xs: '1.6rem', md: '2rem' },
-            letterSpacing: 2,
-            textTransform: 'uppercase',
-            color: 'text.primary',
-          }}
-        >
-          WEEKLY CHECK-IN
-        </Typography>
-        <Typography
-          sx={{
-            fontFamily: '"Barlow Condensed", "Cairo", sans-serif',
-            fontSize: '0.85rem',
-            color: 'text.secondary',
-            mt: 0.5,
-          }}
-        >
-          Report your progress to your coach every week
-        </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
+        <Box>
+          <SectionLabel>My Dashboard</SectionLabel>
+          <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
+            WEEKLY CHECK-IN
+          </Typography>
+          <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
+            Report your progress to your coach every week
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
+          <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>Live</Typography>
+        </Box>
       </Box>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={3}>
         {/* ─── Check-in Form ─── */}
-        <Grid item xs={12} lg={7}>
+        <Grid item xs={12} lg={7} sx={{ display: 'flex' }}>
           <Box sx={cardSx}>
             <SectionLabel>This Week's Report</SectionLabel>
 
@@ -219,7 +215,7 @@ const CustomerCheckIn = () => {
                 />
                 <Typography
                   sx={{
-                    fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
+                    fontFamily: FONT,
                     fontWeight: 900,
                     fontSize: '1.3rem',
                     letterSpacing: 2,
@@ -236,7 +232,7 @@ const CustomerCheckIn = () => {
                 <Button
                   onClick={() => setSubmitted(false)}
                   sx={{
-                    fontFamily: '"Barlow Condensed", sans-serif',
+                    fontFamily: FONT,
                     fontWeight: 700,
                     fontSize: '0.75rem',
                     letterSpacing: 1.5,
@@ -257,7 +253,7 @@ const CustomerCheckIn = () => {
                 <Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                     <WeightIcon sx={{ fontSize: '1rem', color: getAccentColor(isDark) }} />
-                    <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
+                    <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
                       Current Weight (kg) *
                     </Typography>
                   </Box>
@@ -276,14 +272,14 @@ const CustomerCheckIn = () => {
                   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <EnergyIcon sx={{ fontSize: '1rem', color: getAccentColor(isDark) }} />
-                      <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
+                      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
                         Energy Level
                       </Typography>
                     </Box>
                     <Chip
                       label={`${form.energyLevel}/10 — ${energyLabels[form.energyLevel] || ''}`}
                       size="small"
-                      sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: getAccentColor(isDark), fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1 }}
+                      sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: getAccentColor(isDark), fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1 }}
                     />
                   </Box>
                   <Slider
@@ -297,7 +293,7 @@ const CustomerCheckIn = () => {
 
                 {/* Progress Photos */}
                 <Box>
-                  <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary', mb: 1.5 }}>
+                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary', mb: 1.5 }}>
                     Progress Photos (optional)
                   </Typography>
                   <Grid container spacing={1.5}>
@@ -358,7 +354,7 @@ const CustomerCheckIn = () => {
                           ) : (
                             <>
                               <AddPhotoIcon sx={{ fontSize: '1.5rem', color: 'text.disabled', mb: 0.5 }} />
-                              <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.disabled' }}>
+                              <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.disabled' }}>
                                 {slot}
                               </Typography>
                             </>
@@ -371,7 +367,7 @@ const CustomerCheckIn = () => {
 
                 {/* Notes */}
                 <Box>
-                  <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary', mb: 1.5 }}>
+                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary', mb: 1.5 }}>
                     Notes to Coach
                   </Typography>
                   <TextField
@@ -392,7 +388,7 @@ const CustomerCheckIn = () => {
                   disabled={isSubmitting}
                   fullWidth
                   sx={{
-                    fontFamily: '"Barlow Condensed", sans-serif',
+                    fontFamily: FONT,
                     fontWeight: 900,
                     fontSize: '0.85rem',
                     letterSpacing: 2,
@@ -413,7 +409,7 @@ const CustomerCheckIn = () => {
         </Grid>
 
         {/* ─── Coach Feedback History ─── */}
-        <Grid item xs={12} lg={5}>
+        <Grid item xs={12} lg={5} sx={{ display: 'flex' }}>
           <Box sx={cardSx}>
             <SectionLabel>Coach Feedback History</SectionLabel>
             {isLoading ? (
@@ -437,7 +433,7 @@ const CustomerCheckIn = () => {
                       transition: 'border-color 0.2s',
                     }}
                   >
-                    <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mb: 1 }}>
+                    <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mb: 1 }}>
                       {checkin.weekStartDate
                         ? `Week of ${new Date(checkin.weekStartDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
                         : checkin.createdAt
@@ -447,7 +443,7 @@ const CustomerCheckIn = () => {
 
                     {checkin.aiFeedback && (
                       <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.04), border: '1px solid', borderColor: getLimeAlpha(isDark, 0.1) }}>
-                        <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: getAccentColor(isDark), mb: 0.5 }}>
+                        <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: getAccentColor(isDark), mb: 0.5 }}>
                           Coach Feedback
                         </Typography>
                         <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', fontStyle: 'italic', lineHeight: 1.6 }}>
@@ -461,7 +457,7 @@ const CustomerCheckIn = () => {
             ) : (
               <Box sx={{ textAlign: 'center', py: 6 }}>
                 <CheckCircleIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-                <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
                   No feedback yet
                 </Typography>
                 <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.5 }}>

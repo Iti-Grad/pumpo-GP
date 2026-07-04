@@ -19,7 +19,7 @@ import {
   Line,
 } from 'recharts';
 import { useThemeMode } from '../../context/ThemeContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
 import SectionLabel from '../../components/ui/SectionLabel';
 import {
   useCustomerWorkoutLogs,
@@ -65,10 +65,10 @@ const CustomTooltip = ({ active, payload, label, isDark }) => {
         py: 1,
       }}
     >
-      <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.7rem', color: 'text.disabled', letterSpacing: 1 }}>
+      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', color: 'text.disabled', letterSpacing: 1 }}>
         {label}
       </Typography>
-      <Typography sx={{ fontFamily: '"Barlow Condensed", "Oswald", sans-serif', fontWeight: 900, fontSize: '1rem', color: getAccentColor(isDark) }}>
+      <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', color: getAccentColor(isDark) }}>
         {payload[0].value.toLocaleString()} kg
       </Typography>
     </Box>
@@ -108,6 +108,8 @@ const CustomerAnalytics = () => {
     });
   })();
 
+  const accent = getAccentColor(isDark);
+
   const cardSx = {
     ...getGlowStripe(isDark),
     border: '1px solid',
@@ -115,6 +117,9 @@ const CustomerAnalytics = () => {
     borderRadius: 3,
     bgcolor: 'background.paper',
     p: 2.5,
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
     '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
     transition: 'border-color 0.3s',
   };
@@ -122,7 +127,7 @@ const CustomerAnalytics = () => {
   const skeletonSx = { bgcolor: getLimeAlpha(isDark, 0.05), borderRadius: 3 };
 
   const axisStyle = {
-    fontFamily: '"Barlow Condensed", sans-serif',
+    fontFamily: FONT,
     fontSize: 11,
     fill: isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.4)',
     fontWeight: 700,
@@ -132,32 +137,23 @@ const CustomerAnalytics = () => {
   return (
     <Box>
       {/* ─── Header ─── */}
-      <Box sx={{ mb: 3 }}>
-        <Typography
-          sx={{
-            fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
-            fontWeight: 900,
-            fontSize: { xs: '1.6rem', md: '2rem' },
-            letterSpacing: 2,
-            textTransform: 'uppercase',
-            color: 'text.primary',
-          }}
-        >
-          ANALYTICS
-        </Typography>
-        <Typography
-          sx={{
-            fontFamily: '"Barlow Condensed", "Cairo", sans-serif',
-            fontSize: '0.85rem',
-            color: 'text.secondary',
-            mt: 0.5,
-          }}
-        >
-          Volume trends and session consistency
-        </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
+        <Box>
+          <SectionLabel>My Dashboard</SectionLabel>
+          <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
+            ANALYTICS
+          </Typography>
+          <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
+            Volume trends and session consistency
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
+          <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>Live</Typography>
+        </Box>
       </Box>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={3}>
         {/* ─── Volume Trends ─── */}
         <Grid item xs={12}>
           {isLoading ? (
@@ -177,7 +173,7 @@ const CustomerAnalytics = () => {
                       key={r}
                       value={r}
                       sx={{
-                        fontFamily: '"Barlow Condensed", sans-serif',
+                        fontFamily: FONT,
                         fontWeight: 700,
                         fontSize: '0.65rem',
                         letterSpacing: 1,
@@ -222,7 +218,7 @@ const CustomerAnalytics = () => {
         </Grid>
 
         {/* ─── Session Consistency ─── */}
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={6} sx={{ display: 'flex' }}>
           {isLoading ? (
             <Skeleton variant="rounded" height={240} sx={skeletonSx} />
           ) : (
@@ -242,7 +238,7 @@ const CustomerAnalytics = () => {
                       bgcolor: 'background.paper',
                       border: `1px solid ${getLimeAlpha(isDark, 0.2)}`,
                       borderRadius: 8,
-                      fontFamily: '"Barlow Condensed", sans-serif',
+                      fontFamily: FONT,
                     }}
                   />
                   <Line
@@ -260,16 +256,26 @@ const CustomerAnalytics = () => {
         </Grid>
 
         {/* ─── Total Stats ─── */}
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={6} sx={{ display: 'flex' }}>
           <Box sx={cardSx}>
             <SectionLabel>All Time Stats</SectionLabel>
             <Grid container spacing={2}>
-              {[
-                { label: 'Total Sessions', value: workoutLogs.length },
-                { label: 'Total Sets', value: workoutLogs.reduce((acc, l) => acc + (l.sets ?? 0), 0) },
-                { label: 'Total Reps', value: workoutLogs.reduce((acc, l) => acc + (l.reps ?? 0), 0) },
-                { label: 'Max Weight', value: `${Math.max(0, ...workoutLogs.map((l) => l.weight ?? 0))} kg` },
-              ].map((stat) => (
+              {(() => {
+                let totalSets = 0, totalReps = 0, maxWeight = 0;
+                workoutLogs.forEach(log => {
+                  log.exercises?.forEach(ex => {
+                    totalSets += Number(ex.sets) || 0;
+                    totalReps += Number(ex.reps) || 0;
+                    if ((Number(ex.weight) || 0) > maxWeight) maxWeight = Number(ex.weight);
+                  });
+                });
+                return [
+                  { label: 'Total Sessions', value: workoutLogs.length },
+                  { label: 'Total Sets', value: totalSets },
+                  { label: 'Total Reps', value: totalReps },
+                  { label: 'Max Weight', value: `${maxWeight} kg` },
+                ];
+              })().map((stat) => (
                 <Grid item xs={6} key={stat.label}>
                   <Box
                     sx={{
@@ -282,7 +288,7 @@ const CustomerAnalytics = () => {
                   >
                     <Typography
                       sx={{
-                        fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
+                        fontFamily: FONT,
                         fontWeight: 900,
                         fontSize: '1.6rem',
                         color: getAccentColor(isDark),
@@ -293,7 +299,7 @@ const CustomerAnalytics = () => {
                     </Typography>
                     <Typography
                       sx={{
-                        fontFamily: '"Barlow Condensed", sans-serif',
+                        fontFamily: FONT,
                         fontWeight: 700,
                         fontSize: '0.6rem',
                         letterSpacing: 1.5,
