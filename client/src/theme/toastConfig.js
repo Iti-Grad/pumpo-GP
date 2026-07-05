@@ -1,32 +1,34 @@
-export const toastConfig = {
+export const getToastConfig = (isDark) => ({
   position: 'top-left',
   toastOptions: {
     success: {
       duration: 3000,
       style: {
-        background: '#1A1A1A',
-        color: '#fff',
-        border: '1px solid #C6F135',
+        background: isDark ? '#1A1A1A' : '#FFFFFF',
+        color: isDark ? '#fff' : '#111111',
+        border: `1px solid ${isDark ? '#C6F135' : '#0e8049'}`,
         borderRadius: '8px',
         fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
         fontWeight: 600,
         letterSpacing: '0.5px',
+        boxShadow: isDark ? 'none' : '0 4px 20px rgba(0,0,0,0.1)',
       },
       iconTheme: {
-        primary: '#C6F135',
-        secondary: '#000',
+        primary: isDark ? '#C6F135' : '#0e8049',
+        secondary: isDark ? '#000' : '#fff',
       },
     },
     error: {
       duration: 4000,
       style: {
-        background: '#1A1A1A',
-        color: '#fff',
+        background: isDark ? '#1A1A1A' : '#FFFFFF',
+        color: isDark ? '#fff' : '#111111',
         border: '1px solid #ef4444',
         borderRadius: '8px',
         fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
         fontWeight: 600,
         letterSpacing: '0.5px',
+        boxShadow: isDark ? 'none' : '0 4px 20px rgba(0,0,0,0.1)',
       },
       iconTheme: {
         primary: '#ef4444',
@@ -35,18 +37,19 @@ export const toastConfig = {
     },
     loading: {
       style: {
-        background: '#1A1A1A',
-        color: '#fff',
-        border: '1px solid #888888',
+        background: isDark ? '#1A1A1A' : '#FFFFFF',
+        color: isDark ? '#fff' : '#111111',
+        border: `1px solid ${isDark ? '#888888' : '#CCCCCC'}`,
         borderRadius: '8px',
         fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
         fontWeight: 600,
         letterSpacing: '0.5px',
+        boxShadow: isDark ? 'none' : '0 4px 20px rgba(0,0,0,0.1)',
       },
       iconTheme: {
-        primary: '#C6F135',
-        secondary: '#888',
+        primary: isDark ? '#C6F135' : '#0e8049',
+        secondary: isDark ? '#888' : '#ccc',
       },
     },
   },
-};
+});

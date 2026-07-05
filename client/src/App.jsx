@@ -9,7 +9,8 @@ import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
-import { toastConfig } from './theme/toastConfig.js';
+import { getToastConfig } from './theme/toastConfig.js';
+import { useThemeMode } from './context/ThemeContext.jsx';
 
 import CoachDashboard from './pages/CoachDashboard/index.jsx';
 import Overview from './pages/CoachDashboard/Overview.jsx';
@@ -45,9 +46,11 @@ import Support from './pages/Shared/Support.jsx';
 import Settings from './pages/Shared/Settings.jsx';
 
 function App() {
+  const { mode } = useThemeMode();
+
   return (
     <>
-      <Toaster {...toastConfig} />
+      <Toaster {...getToastConfig(mode === 'dark')} />
 
       <Routes>
         {/* Public Routes */}
