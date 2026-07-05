@@ -26,7 +26,23 @@
     "activeCoaches":  "المدربون النشطون",
     "activeAthletes": "الرياضيون النشطون",
     "recentPayments": "المدفوعات الأخيرة",
-    "recentUsers":    "المستخدمون الأخيرون"
+    "recentUsers":    "المستخدمون الأخيرون",
+    "noChartData":    "لا توجد بيانات لهذه الفترة",
+    "period": {
+      "daily":   "يومي",
+      "weekly":  "أسبوعي",
+      "monthly": "شهري"
+    },
+    "revenueChart": {
+      "title":        "الإيرادات",
+      "transactions": "معاملات"
+    },
+    "growthChart": {
+      "title":     "نمو المستخدمين",
+      "customers": "العملاء",
+      "coaches":   "المدربون",
+      "total":     "الإجمالي"
+    }
   },
   "users": {
     "title":             "إدارة المستخدمين",
@@ -104,6 +120,7 @@
     "refunded":  "مسترد"
   },
   "actions": {
+    "view":       "عرض الملف الشخصي",
     "restrict":   "تقييد",
     "unrestrict": "رفع التقييد",
     "delete":     "حذف مؤقت"

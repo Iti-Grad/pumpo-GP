@@ -45,6 +45,7 @@
 .actions {
   display: flex; gap: 4px; justify-content: flex-end;
   button { opacity: 0.6; transition: opacity 0.2s; &:hover { opacity: 1; } }
+  .view-btn   ::ng-deep mat-icon { color: var(--accent); }
   .warn-btn   ::ng-deep mat-icon { color: var(--warning); }
   .ok-btn     ::ng-deep mat-icon { color: var(--success); }
   .delete-btn ::ng-deep mat-icon { color: var(--error); }

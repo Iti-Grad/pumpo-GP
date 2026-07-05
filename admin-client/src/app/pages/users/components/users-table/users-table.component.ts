@@ -37,6 +37,7 @@ export class UsersTableComponent {
   pageChange   = output<PageEvent>();
   restrictUser = output<User>();
   deleteUser   = output<User>();
+  viewUser     = output<User>();
 
   readonly cols = ['avatar', 'name', 'role', 'status', 'coach', 'joined', 'actions'];
   readonly pageSizeOptions = [10, 25, 50];

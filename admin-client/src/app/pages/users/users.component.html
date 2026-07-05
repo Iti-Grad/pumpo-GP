@@ -21,6 +21,7 @@
   [pageIndex]="filterParams().page - 1"
   [pageSize]="filterParams().limit"
   (pageChange)="onPage($event)"
+  (viewUser)="onViewUser($event)"
   (restrictUser)="onRestrict($event)"
   (deleteUser)="onDelete($event)">
 </app-users-table>

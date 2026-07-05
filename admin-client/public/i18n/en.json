@@ -26,7 +26,23 @@
     "activeCoaches": "ACTIVE COACHES",
     "activeAthletes":"ACTIVE ATHLETES",
     "recentPayments":"RECENT PAYMENTS",
-    "recentUsers":   "RECENT USERS"
+    "recentUsers":   "RECENT USERS",
+    "noChartData":   "No data for this period",
+    "period": {
+      "daily":   "Daily",
+      "weekly":  "Weekly",
+      "monthly": "Monthly"
+    },
+    "revenueChart": {
+      "title":        "REVENUE",
+      "transactions": "transactions"
+    },
+    "growthChart": {
+      "title":     "USER GROWTH",
+      "customers": "Customers",
+      "coaches":   "Coaches",
+      "total":     "total"
+    }
   },
   "users": {
     "title":             "USER MANAGEMENT",
@@ -104,6 +120,7 @@
     "refunded":  "Refunded"
   },
   "actions": {
+    "view":       "View profile",
     "restrict":   "Restrict",
     "unrestrict": "Unrestrict",
     "delete":     "Soft delete"

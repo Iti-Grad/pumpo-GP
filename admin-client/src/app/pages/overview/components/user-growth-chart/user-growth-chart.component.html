@@ -1,0 +1,61 @@
+<div class="chart-card">
+  <div class="card-header">
+    <h2 class="card-title">{{ 'overview.growthChart.title' | transloco }}</h2>
+  </div>
+
+  @if (!loading() && visibleData().length) {
+    <div class="legend">
+      <span class="legend-item"><span class="swatch series-1"></span>{{ 'overview.growthChart.customers' | transloco }}</span>
+      <span class="legend-item"><span class="swatch series-2"></span>{{ 'overview.growthChart.coaches' | transloco }}</span>
+    </div>
+  }
+
+  <div class="chart-body">
+    @if (loading()) {
+      <div class="chart-loading"><mat-spinner diameter="32"></mat-spinner></div>
+    } @else if (!visibleData().length) {
+      <p class="chart-empty">{{ 'overview.noChartData' | transloco }}</p>
+    } @else {
+      <div class="chart-plot">
+        <div class="y-axis">
+          @for (t of ticks(); track t) {
+            <span class="tick-label">{{ t | number:'1.0-0' }}</span>
+          }
+        </div>
+        <div class="plot-area">
+          <div class="gridlines">
+            @for (t of ticks(); track t) { <div class="gridline"></div> }
+          </div>
+          <div class="bars-row">
+            @for (d of visibleData(); track d.period; let i = $index) {
+              <div class="bar-col"
+                   tabindex="0"
+                   (mouseenter)="hoverIndex.set(i)"
+                   (mouseleave)="hoverIndex.set(null)"
+                   (focus)="hoverIndex.set(i)"
+                   (blur)="hoverIndex.set(null)">
+                @if (hoverIndex() === i) {
+                  <div class="chart-tooltip">
+                    <div class="tooltip-value">{{ d.total | number:'1.0-0' }} {{ 'overview.growthChart.total' | transloco }}</div>
+                    <div class="tooltip-row"><span class="swatch series-1"></span>{{ d.customers | number:'1.0-0' }} {{ 'overview.growthChart.customers' | transloco }}</div>
+                    <div class="tooltip-row"><span class="swatch series-2"></span>{{ d.coaches | number:'1.0-0' }} {{ 'overview.growthChart.coaches' | transloco }}</div>
+                    <div class="tooltip-period">{{ label(d.period) }}</div>
+                  </div>
+                }
+                <div class="stack" [class.hovered]="hoverIndex() === i" [style.height.%]="pct(d.total)">
+                  <div class="segment series-2" [style.flex-basis.%]="d.total > 0 ? (d.coaches / d.total) * 100 : 0"></div>
+                  <div class="segment series-1" [style.flex-basis.%]="d.total > 0 ? (d.customers / d.total) * 100 : 0"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="x-axis">
+        @for (d of visibleData(); track d.period) {
+          <span class="x-label">{{ label(d.period) }}</span>
+        }
+      </div>
+    }
+  </div>
+</div>
