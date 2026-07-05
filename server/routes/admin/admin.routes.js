@@ -50,9 +50,9 @@ router.get("/coaches/:id", getCoachById);
 router.patch("/coaches/:id/status", validate(schemas.admin.updateStatus), updateCoachStatus);
 
 // Subscription Overrides
-router.post("/subscriptions/assign", manualAssignSubscription);
-router.post("/subscriptions/transfer", transferSubscription);
-router.post("/subscriptions/cancel", cancelSubscription);
+router.post("/subscriptions/assign", validate(schemas.admin.assignSubscription), manualAssignSubscription);
+router.post("/subscriptions/transfer", validate(schemas.admin.transferSubscription), transferSubscription);
+router.post("/subscriptions/cancel", validate(schemas.admin.cancelSubscription), cancelSubscription);
 
 // Payments
 router.get("/payments", getAllPayments);

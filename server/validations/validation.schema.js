@@ -123,6 +123,19 @@ const schemas = {
         }).or("isDeleted", "isRestricted", "restrictionReason"),
         hardDelete: Joi.object({
             confirm: Joi.string().required()
+        }),
+        assignSubscription: Joi.object({
+            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Customer ID format"),
+            coachId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Coach ID format"),
+            packageId: Joi.string().optional().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Package ID format"),
+            durationDays: Joi.number().integer().min(1).optional()
+        }),
+        transferSubscription: Joi.object({
+            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Customer ID format"),
+            newCoachId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Coach ID format")
+        }),
+        cancelSubscription: Joi.object({
+            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Customer ID format")
         })
     },
     coach: {

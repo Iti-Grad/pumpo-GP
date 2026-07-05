@@ -138,3 +138,34 @@ export interface PostComment {
     avatar: string | null;
   };
 }
+
+export type SubscriptionStatus = 'active' | 'expired' | 'cancelled' | 'refunded';
+
+export interface SubscriptionPackage {
+  _id: string;
+  coachId: string;
+  title: string;
+  description?: string;
+  price: number;
+  durationDays: number;
+  isActive: boolean;
+}
+
+export interface Subscription {
+  _id: string;
+  customerId: string;
+  coachId: string;
+  packageId: string;
+  paymentId?: string;
+  startDate: string;
+  endDate: string;
+  status: SubscriptionStatus;
+  autoRenew: boolean;
+}
+
+export interface AssignSubscriptionPayload {
+  customerId: string;
+  coachId: string;
+  packageId?: string;
+  durationDays?: number;
+}
