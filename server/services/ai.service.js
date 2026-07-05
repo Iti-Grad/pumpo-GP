@@ -115,7 +115,7 @@ Write a concise weekly check-in message (3-5 sentences) summarizing their consis
         }
 
         let feedback = `Great consistency this week! You logged ${workoutCount} workout sessions and kept track of your nutrition for ${nutritionCount} days. `;
-        
+
         if (workoutCount > 3) {
             feedback += "Your training frequency was excellent. ";
         } else {

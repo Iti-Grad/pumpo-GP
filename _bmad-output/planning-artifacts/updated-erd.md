@@ -59,6 +59,28 @@ erDiagram
         boolean isDefault
     }
 
+    Plan {
+        ObjectId _id PK
+        ObjectId coachId FK
+        ObjectId customerId FK
+        ObjectId workoutPlanId FK
+        ObjectId nutritionPlanId FK
+        string title
+        string goal
+        number plannedSessions
+        Date startDate
+        Date endDate
+        string status
+        Date createdAt
+        Date updatedAt
+    }
+
+    User ||--o{ Plan : "coachId (One-to-Many)"
+    User ||--o{ Plan : "customerId (One-to-Many)"
+    WorkoutPlan ||--o| Plan : "workoutPlanId (One-to-One Active Assignment)"
+    NutritionPlan ||--o| Plan : "nutritionPlanId (One-to-One Active Assignment)"
+
+
     WorkoutPlan {
         ObjectId _id PK
         ObjectId coachId FK
@@ -270,7 +292,28 @@ erDiagram
 
 ## 2. Updated & New Collection Schemas
 
-### 2.1 Workout Plans Collection (`workoutplans`) [NEW]
+### 2.1 Plan Collection (`plans`) [NEW]
+Acts as the central assigned program for a customer, linking workout and nutrition plans together into a unified coaching phase.
+
+| Field | Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `_id` | ObjectId | Primary Key | Unique plan identifier. |
+| `coachId` | ObjectId | Required, Reference (`User`), Indexed | FK referencing the Coach who created the plan. |
+| `customerId` | ObjectId | Required, Reference (`User`), Indexed | FK referencing the Customer assigned to the plan. |
+| `workoutPlanId` | ObjectId | Reference (`WorkoutPlan`), Indexed | FK referencing the active workout routine. |
+| `nutritionPlanId` | ObjectId | Reference (`NutritionPlan`), Indexed | FK referencing the active nutrition diet. |
+| `title` | String | Required, Trimmed | Title of the coaching phase (e.g., "Summer Shred"). |
+| `goal` | String | Required | Primary goal of this plan phase. |
+| `plannedSessions` | Number | Required, Positive | Total expected workout sessions in this plan. |
+| `startDate` | Date | Required, Indexed | Commencement date. |
+| `endDate` | Date | Required, Indexed | Expiry date. |
+| `status` | String | Required, Enum, Indexed | Options: `"active"`, `"completed"`, `"cancelled"`. Defaults to `"active"`. |
+| `createdAt` | Date | Auto-generated | Plan creation timestamp. |
+| `updatedAt` | Date | Auto-generated | Plan update timestamp. |
+
+---
+
+### 2.2 Workout Plans Collection (`workoutplans`) [NEW]
 Stores weekly workout structures prescribed by a Coach and assigned to a Customer.
 
 | Field | Type | Constraints | Description |
@@ -296,7 +339,7 @@ Stores weekly workout structures prescribed by a Coach and assigned to a Custome
 
 ---
 
-### 2.2 Nutrition Plans Collection (`nutritionplans`) [NEW]
+### 2.3 Nutrition Plans Collection (`nutritionplans`) [NEW]
 Defines custom meal allocations and daily macro targets prescribed by a Coach.
 
 | Field | Type | Constraints | Description |
@@ -328,7 +371,7 @@ Defines custom meal allocations and daily macro targets prescribed by a Coach.
 
 ---
 
-### 2.3 Progress Photos Collection (`progressphotos`) [NEW]
+### 2.4 Progress Photos Collection (`progressphotos`) [NEW]
 Allows Customers to upload weekly physical shape update images to Supabase storage.
 
 | Field | Type | Constraints | Description |
@@ -345,7 +388,7 @@ Allows Customers to upload weekly physical shape update images to Supabase stora
 
 ---
 
-### 2.4 Dedicated Weekly Check-Ins Collection (`checkins`) [NEW]
+### 2.5 Dedicated Weekly Check-Ins Collection (`checkins`) [NEW]
 Stores weekly client check-in questionnaires and progress measurements directly. Compliance metrics and scores are computed by AI and verified by coaches.
 
 | Field | Type | Constraints | Description |
@@ -364,7 +407,7 @@ Stores weekly client check-in questionnaires and progress measurements directly.
 
 ---
 
-### 2.5 Automated AI Analyses Collection (`aianalyses`) [NEW]
+### 2.6 Automated AI Analyses Collection (`aianalyses`) [NEW]
 Stores structured AI compliance analysis and calculated compliance scores linked 1:1 with check-ins.
 
 | Field | Type | Constraints | Description |
@@ -386,7 +429,7 @@ Stores structured AI compliance analysis and calculated compliance scores linked
 
 ---
 
-### 2.6 Updated Notifications Collection (`notifications`) [UPDATED]
+### 2.7 Updated Notifications Collection (`notifications`) [UPDATED]
 Reflects the correct naming contracts and notification metadata support implemented on the backend.
 
 | Field | Type | Constraints | Description |
@@ -404,7 +447,7 @@ Reflects the correct naming contracts and notification metadata support implemen
 
 ---
 
-### 2.7 Updated User Profiles Collection (`profiles`) [UPDATED]
+### 2.8 Updated User Profiles Collection (`profiles`) [UPDATED]
 Aligned with current schema validations, support for Supabase avatar uploads, and frontend dashboard expectations.
 
 | Field | Type | Constraints | Description |
@@ -428,7 +471,7 @@ Aligned with current schema validations, support for Supabase avatar uploads, an
 
 ---
 
-### 2.8 Updated Adherence Scores Collection (`adherencescores`) [UPDATED]
+### 2.9 Updated Adherence Scores Collection (`adherencescores`) [UPDATED]
 Includes calculations mapping backend compliance scoring fields directly to React page parameters, now linked directly to the corresponding user Check-In.
 
 | Field | Type | Constraints | Description |
@@ -444,3 +487,50 @@ Includes calculations mapping backend compliance scoring fields directly to Reac
 | `feedback` | String | Optional | Compliance summary comment (Coach review notes). |
 | `createdAt` | Date | Auto-generated | Creation timestamp. |
 | `updatedAt` | Date | Auto-generated | Last modification timestamp. |
+
+## 3. AI Analytics Architecture
+
+### 3.1 Plan as the Primary Source of Truth
+With the introduction of the `Plan` collection, it becomes the central source of truth for:
+*   `plannedSessions`: The total expected workouts for the phase.
+*   Assigned `workoutPlanId`: The active exercise routine.
+*   Assigned `nutritionPlanId`: The active meal targets.
+*   Active coaching `goal`: The objective evaluated by the AI.
+
+### 3.2 AI Context Builder
+The AI Context Builder compiles data from multiple sources to provide a unified prompt to the AI. It now retrieves:
+
+```json
+{
+  "userProfile": { ... },
+  "activePlan": {
+    "title": "...",
+    "goal": "...",
+    "plannedSessions": 0,
+    "workoutPlanId": "...",
+    "nutritionPlanId": "..."
+  },
+  "workoutMetrics": { ... },
+  "nutritionMetrics": { ... },
+  "checkInMetrics": { ... }
+}
+```
+
+### 3.3 Analytics Calculation
+The system calculates strict compliance metrics before passing data to the AI:
+
+*   **Workout Adherence:**
+    `workoutAdherence = (completedSessions / plannedSessions) * 100`
+
+*   **Nutrition Adherence:**
+    `nutritionAdherence = (actualCalories / targetCalories) * 100`
+
+*   **Overall Adherence:**
+    `overallAdherence = (workoutAdherence + nutritionAdherence) / 2`
+
+### 3.4 AIAnalysis Documentation Update
+The `AIAnalysis` results generated by the AI engine must incorporate the computed metrics. The generated fields include:
+*   `workoutAdherence`: Derived from the formula above.
+*   `nutritionAdherence`: Derived from the formula above.
+*   `overallAdherence`: The combined average score.
+*   `riskLevel`: Evaluated based on the overall adherence trend (e.g., "low", "medium", "high").

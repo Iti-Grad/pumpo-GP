@@ -10,13 +10,18 @@ import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
 import { Post } from "../models/Post.model.js";
 import { Comment } from "../models/Comment.model.js";
+import { Subscription } from "../models/Subscription.model.js";
+import { PlanAdjustment } from "../models/PlanAdjustment.model.js";
 
 /**
  * @description Dynamic Ownership Middleware (ABAC)
  * Supports multiple models and role-based cross-checks
  */
 export const checkOwnership = (modelName) => asyncHandler(async (req, res, next) => {
-    const resourceId = req.params.id || req.query.id;
+    let resourceId = req.params.id || req.query.id;
+    if (!resourceId && modelName === "User" && req.body?.userId) {
+        resourceId = req.body.userId;
+    }
     const user = req.user;
 
     if (!resourceId) return next(); // Let the controller handle missing IDs
@@ -65,13 +70,18 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
 
     // 3. COACH
     if (user.role === "Coach") {
-        // User model: coachId lives in Profile, not User — look it up by resource._id
+        // User model: check if there is an active subscription with this coach
         if (modelName === "User") {
-            const targetProfile = await Profile.findOne({ userId: resource._id });
-            if (targetProfile?.coachId?.toString() === user._id.toString()) {
+            const activeSub = await Subscription.findOne({
+                customerId: resource._id,
+                coachId: user._id,
+                status: "active",
+                endDate: { $gte: new Date() }
+            });
+            if (activeSub) {
                 return next();
             }
-            throw new ApiError(403, "This customer is not assigned to you");
+            throw new ApiError(403, "You do not have an active coaching subscription with this customer");
         }
 
         // All resource models (logs, posts, comments): direct ownership takes priority
@@ -79,14 +89,150 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
             return next();
         }
 
-        // Option B: Fallback - check if the owner's profile assigns this coach
-        const ownerProfile = await Profile.findOne({ userId: ownerUserId });
-        if (ownerProfile?.coachId?.toString() === user._id.toString()) {
+        // Check if there is an active subscription with this coach for the owner of the resource
+        const activeSub = await Subscription.findOne({
+            customerId: ownerUserId,
+            coachId: user._id,
+            status: "active",
+            endDate: { $gte: new Date() }
+        });
+        if (activeSub) {
             return next();
         }
 
-        throw new ApiError(403, "This customer is not assigned to you");
+        throw new ApiError(403, "You do not have an active coaching subscription with this customer");
     }
 
     throw new ApiError(403, "Unauthorized access to this resource");
 });
+
+/**
+ * @description Reusable async authorization helper for analytics endpoints.
+ * - Admin: unrestricted.
+ * - Customer: only their own data.
+ * - Coach: only customers with an active subscription (NOT the coach's own account).
+ * @param {Object} req - Express request object (must have req.user).
+ * @param {string|ObjectId} targetUserId - The user ID being requested.
+ * @throws {ApiError} 403 if access is denied.
+ */
+export const verifyCoachOrClientAccess = async (req, targetUserId) => {
+    const user = req.user;
+    if (!user) throw new ApiError(401, "Authentication required");
+
+    const targetId = targetUserId.toString();
+
+    // Admin: unrestricted
+    if (user.role === "Admin") return;
+
+    // Customer: only their own analytics
+    if (user.role === "Customer") {
+        if (targetId !== user._id.toString()) {
+            throw new ApiError(403, "You do not have access to another customer's data");
+        }
+        return;
+    }
+
+    // Coach: must have active subscription with the target customer.
+    // Coaches cannot query their own user account via this helper.
+    if (user.role === "Coach") {
+        const activeSub = await Subscription.findOne({
+            customerId: targetId,
+            coachId: user._id,
+            status: "active",
+            endDate: { $gte: new Date() }
+        });
+        if (!activeSub) {
+            throw new ApiError(403, "You do not have an active coaching subscription with this customer");
+        }
+        return;
+    }
+
+    throw new ApiError(403, "Unauthorized access");
+};
+
+/**
+ * @description Middleware for AI generation endpoints (Analysis, Recommendations, Plan Adjustment).
+ * - Blocks Customers from triggering generation pipelines.
+ * - Admin: unrestricted.
+ * - Coach: must have an active Subscription with the target Customer.
+ * @param {string} paramName - The request param name that holds the customer's ObjectId (e.g. "customerId").
+ */
+export const checkCoachCustomerAccess = (paramName = "customerId") =>
+    asyncHandler(async (req, res, next) => {
+        const user = req.user;
+        const targetCustomerId = req.params[paramName];
+
+        if (!targetCustomerId) throw new ApiError(400, `Missing path parameter: ${paramName}`);
+
+        // Admin: unrestricted
+        if (user.role === "Admin") return next();
+
+        // Customers: explicitly denied from generation endpoints
+        if (user.role === "Customer") {
+            throw new ApiError(403, "Customers are not permitted to trigger AI analysis or plan generation");
+        }
+
+        // Coach: verify active subscription with the target customer
+        if (user.role === "Coach") {
+            const activeSub = await Subscription.findOne({
+                customerId: targetCustomerId,
+                coachId: user._id,
+                status: "active",
+                endDate: { $gte: new Date() }
+            });
+            if (!activeSub) {
+                throw new ApiError(403, "You do not have an active coaching subscription with this customer");
+            }
+            return next();
+        }
+
+        throw new ApiError(403, "Unauthorized access");
+    });
+
+/**
+ * @description Middleware for Plan Adjustment approval/rejection.
+ * Resolves ownership chain: PlanAdjustment → Customer → Active Subscription → Authenticated Coach.
+ * - Admin: unrestricted.
+ * - Coach: must own the customer's active plan (verified via Subscription).
+ * - Customers: explicitly denied.
+ * @param {string} paramName - The request param name that holds the PlanAdjustment ObjectId.
+ */
+export const checkCoachAdjustmentAccess = (paramName = "adjustmentId") =>
+    asyncHandler(async (req, res, next) => {
+        const user = req.user;
+        const adjustmentId = req.params[paramName];
+
+        if (!adjustmentId) throw new ApiError(400, `Missing path parameter: ${paramName}`);
+
+        // Admin: unrestricted
+        if (user.role === "Admin") return next();
+
+        // Customers: explicitly denied
+        if (user.role === "Customer") {
+            throw new ApiError(403, "Customers are not permitted to approve or reject plan adjustments");
+        }
+
+        // Coach: resolve ownership chain
+        if (user.role === "Coach") {
+            // Step 1: Load the PlanAdjustment
+            const proposal = await PlanAdjustment.findById(adjustmentId);
+            if (!proposal) throw new ApiError(404, "Plan adjustment proposal not found");
+
+            // Step 2: The PlanAdjustment.userId holds the customer's ID
+            const customerId = proposal.userId;
+
+            // Step 3: Verify the coach has an active subscription with that customer
+            const activeSub = await Subscription.findOne({
+                customerId,
+                coachId: user._id,
+                status: "active",
+                endDate: { $gte: new Date() }
+            });
+            if (!activeSub) {
+                throw new ApiError(403, "You do not have an active coaching subscription with this customer");
+            }
+            return next();
+        }
+
+        throw new ApiError(403, "Unauthorized access");
+    });

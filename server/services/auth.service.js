@@ -31,7 +31,7 @@ class AuthService {
     /**
      * @description Register a new user
      */
-    static async registerUser({ fullName, email, username, password, phoneNumber, role }) {
+    static async registerUser({ fullName, email, username, password, phoneNumber }) {
         const existedUser = await User.findOne({
             $or: [{ username }, { email }]
         });
@@ -48,7 +48,7 @@ class AuthService {
             email,
             username,
             password,
-            role: role || "Customer",
+            role: "Customer",
             emailVerificationToken: hashedToken,
             emailVerificationExpiry: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
         });
@@ -78,9 +78,9 @@ class AuthService {
         );
 
         // Send verification email
-        try {
-            const verificationUrl = `${process.env.APP_URL || 'http://localhost:8000'}/api/v1/auth/verify-email/${verificationToken}`;
+        const verificationUrl = `${process.env.CLIENT_URL || 'http://localhost:5173'}/verify-email?token=${verificationToken}`;
 
+        try {
             const htmlContent = `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
                     <h2 style="color: #333; text-align: center;">Welcome to Our Platform!</h2>
@@ -166,8 +166,10 @@ class AuthService {
         if (!orClauses.length) throw new ApiError(400, "Provide email, username, or phone number");
         const user = await User.findOne({ $or: orClauses }).select("+isDeleted");
 
-        if (!user) {
-            throw new ApiError(404, "User does not exist");
+        const isPasswordValid = user ? await user.isPasswordCorrect(password) : false;
+
+        if (!user || !isPasswordValid) {
+            throw new ApiError(401, "Invalid user credentials");
         }
 
         // Check if user is deleted or restricted
@@ -177,12 +179,6 @@ class AuthService {
 
         if (user.isRestricted) {
             throw new ApiError(403, `This account is restricted. Reason: ${user.restrictionReason || "Violation of Terms"}`);
-        }
-
-        const isPasswordValid = await user.isPasswordCorrect(password);
-
-        if (!isPasswordValid) {
-            throw new ApiError(401, "Invalid user credentials");
         }
 
         const { accessToken, refreshToken } = await this.generateAccessAndRefreshTokens(user._id);
@@ -243,6 +239,75 @@ class AuthService {
         } catch (error) {
             throw new ApiError(401, error?.message || "Invalid refresh token");
         }
+    }
+
+    /**
+     * @description Generate reset token and email password reset link
+     */
+    static async forgotPassword(email) {
+        const user = await User.findOne({ email });
+        if (!user) {
+            // Return true to avoid user enumeration
+            return true;
+        }
+
+        const resetToken = crypto.randomBytes(32).toString("hex");
+        const hashedToken = crypto.createHash("sha256").update(resetToken).digest("hex");
+
+        user.passwordResetToken = hashedToken;
+        user.passwordResetExpiry = Date.now() + 1 * 60 * 60 * 1000; // 1 hour
+
+        await user.save({ validateBeforeSave: false });
+
+        const resetUrl = `${process.env.CLIENT_URL || 'http://localhost:5173'}/reset-password?token=${resetToken}`;
+
+        const htmlContent = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
+                <h2 style="color: #333; text-align: center;">Reset Your Password</h2>
+                <p style="font-size: 16px; color: #555;">Hi,</p>
+                <p style="font-size: 16px; color: #555;">You requested a password reset. Please click the button below to reset your password:</p>
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="${resetUrl}" style="background-color: #f44336; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;">Reset Password</a>
+                </div>
+                <p style="font-size: 14px; color: #888;">This link will expire in 1 hour.</p>
+            </div>
+        `;
+
+        await sendEmail({
+            email: user.email,
+            subject: "Password Reset Request",
+            message: `Hi, reset your password by clicking: ${resetUrl}`,
+            html: htmlContent
+        });
+        
+        return true;
+    }
+
+    /**
+     * @description Reset password using secure reset token
+     */
+    static async resetPassword(token, newPassword) {
+        if (!token) {
+            throw new ApiError(400, "Reset token is required");
+        }
+
+        const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+
+        const user = await User.findOne({
+            passwordResetToken: hashedToken,
+            passwordResetExpiry: { $gt: new Date() }
+        });
+
+        if (!user) {
+            throw new ApiError(400, "Invalid or expired reset token");
+        }
+
+        user.password = newPassword;
+        user.passwordResetToken = undefined;
+        user.passwordResetExpiry = undefined;
+
+        await user.save();
+        return true;
     }
 }
 
