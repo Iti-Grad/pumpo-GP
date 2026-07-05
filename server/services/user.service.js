@@ -1,7 +1,6 @@
 import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
-import { NotificationService } from "./notification.service.js";
 import { StorageService } from "./storage.service.js";
 import mongoose from "mongoose";
 
@@ -39,37 +38,6 @@ class UserService {
 
         await profile.save();
         return profile.addresses;
-    }
-
-    /**
-     * @description Allow customer to request/link to a coach
-     */
-    static async requestCoach(userId, coachId) {
-        const user = await User.findById(userId);
-        if (!user) throw new ApiError(404, "User not found");
-        if (user.role !== "Customer") throw new ApiError(400, "Only customers can link to a coach");
-
-        const coach = await User.findOne({ _id: coachId, role: "Coach" });
-        if (!coach) throw new ApiError(404, "Coach not found");
-
-        const customerProfile = await Profile.findOneAndUpdate(
-            { userId },
-            { $set: { coachId } },
-            { upsert: true, new: true }
-        );
-
-        // Notify Coach
-        const displayName = customerProfile?.fullName || user.username || "Client";
-        await NotificationService.sendNotification(
-            coachId,
-            userId,
-            'COACH_LINK_REQUEST',
-            'Coaching Request',
-            `${displayName} requested coaching.`,
-            { customerId: userId }
-        );
-
-        return await User.findById(userId).populate("profile");
     }
 
     /**

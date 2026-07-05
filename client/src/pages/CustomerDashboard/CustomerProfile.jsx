@@ -10,11 +10,6 @@ import {
   Button,
   Tooltip,
   CircularProgress,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  IconButton,
   Select,
   MenuItem,
   InputLabel,
@@ -93,9 +88,6 @@ const CustomerProfile = () => {
   const [avatarPreview, setAvatarPreview]         = useState(null);
   const [isEditing, setIsEditing]                 = useState(false);
   const [isSaving, setIsSaving]                   = useState(false);
-  const [coachModalOpen, setCoachModalOpen]       = useState(false);
-  const [coachId, setCoachId]                     = useState('');
-  const [isRequestingCoach, setIsRequestingCoach] = useState(false);
   const [coachDetails, setCoachDetails]           = useState(null);
   const [isLoadingCoach, setIsLoadingCoach]       = useState(false);
 
@@ -166,22 +158,6 @@ const CustomerProfile = () => {
     } catch (err) {
       toast.error(err.message || 'Failed to upload photo');
       setAvatarPreview(null);
-    }
-  };
-
-  const handleRequestCoach = async () => {
-    if (!coachId.trim()) { toast.error('Please enter a Coach ID'); return; }
-    setIsRequestingCoach(true);
-    try {
-      await API.post('/users/request-coach', { coachId: coachId.trim() });
-      toast.success('Coach request sent successfully!');
-      setCoachModalOpen(false);
-      setCoachId('');
-      fetchProfile();
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to send coach request');
-    } finally {
-      setIsRequestingCoach(false);
     }
   };
 
@@ -513,15 +489,15 @@ const CustomerProfile = () => {
                     No Coach Assigned
                   </Typography>
                   <Typography sx={{ fontFamily: FONT, fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
-                    Request a coach to get a personalized training plan
+                    Browse our coaches and subscribe to get a personalized training plan
                   </Typography>
                 </Box>
                 <Button
                   startIcon={<CoachIcon />}
-                  onClick={() => setCoachModalOpen(true)}
+                  onClick={() => navigate('/coaches')}
                   sx={accentBtnSx({ fontSize: '0.72rem', px: 2.5, py: 0.9, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}` })}
                 >
-                  REQUEST COACH
+                  VIEW COACHES
                 </Button>
               </Box>
             ) : isLoadingCoach ? (
@@ -593,55 +569,6 @@ const CustomerProfile = () => {
 
         </Box>
       </Box>
-
-      {/* ── Request Coach Modal ── */}
-      <Dialog
-        open={coachModalOpen}
-        onClose={() => setCoachModalOpen(false)}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{
-          sx: { ...getGlowStripe(isDark), bgcolor: 'background.paper', border: '1px solid', borderColor: getLimeAlpha(isDark, 0.15), borderRadius: 3 },
-        }}
-      >
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
-          <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary' }}>
-            Request a Coach
-          </Typography>
-          <IconButton onClick={() => setCoachModalOpen(false)} size="small" sx={{ color: 'text.disabled' }}>
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-
-        <DialogContent sx={{ pt: 2 }}>
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.82rem', color: 'text.secondary', mb: 2.5, lineHeight: 1.6 }}>
-            Enter the Coach ID provided by your coach to link your account and start receiving personalized plans.
-          </Typography>
-          <TextField
-            label="Coach ID"
-            value={coachId}
-            onChange={(e) => setCoachId(e.target.value)}
-            fullWidth size="small"
-            placeholder="e.g. 69fcb4d9eda433df451df3fe"
-            sx={inputSx(isDark)}
-          />
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
-          <Button
-            onClick={() => setCoachModalOpen(false)} disabled={isRequestingCoach}
-            sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, px: 2 }}
-          >
-            CANCEL
-          </Button>
-          <Button
-            onClick={handleRequestCoach} disabled={isRequestingCoach}
-            sx={accentBtnSx({ fontSize: '0.75rem', px: 2, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&.Mui-disabled': { opacity: 0.5 } })}
-          >
-            {isRequestingCoach ? 'SENDING...' : 'SEND REQUEST'}
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Box>
   );
 };
