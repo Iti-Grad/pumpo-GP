@@ -40,6 +40,12 @@ export class AdminApiService {
       .pipe(map(r => r.data));
   }
 
+  /** Permanently deletes a user and their owned data. Irreversible — `confirm` must equal their username. */
+  hardDeleteUser(id: string, confirm: string): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${this.base}/users/${id}`, { body: { confirm } })
+      .pipe(map(() => undefined));
+  }
+
   getCoaches(params: { page?: number; limit?: number; search?: string } = {}): Observable<PaginatedResult<Coach>> {
     const p = this.buildParams(params);
     return this.http.get<ApiResponse<PaginatedResult<Coach>>>(`${this.base}/coaches`, { params: p })

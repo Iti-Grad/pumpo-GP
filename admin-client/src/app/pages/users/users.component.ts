@@ -7,6 +7,7 @@ import { MatDialog, MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angu
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PageEvent } from '@angular/material/paginator';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -195,6 +196,53 @@ export class RestrictDialogComponent {
   reason = '';
 }
 
+// ── Hard delete dialog ─────────────────────────────────────────────────────────
+@Component({
+  selector: 'app-hard-delete-dialog',
+  standalone: true,
+  imports: [CommonModule, FormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatIconModule],
+  template: `
+    <div class="dialog-inner">
+      <div class="warning-icon"><mat-icon>delete_forever</mat-icon></div>
+      <h2 class="dialog-title">PERMANENTLY DELETE USER</h2>
+      <p class="dialog-sub">
+        This will <strong>permanently erase</strong> <strong>{{ data.userName }}</strong>'s account,
+        profile, posts, comments, payments, and activity history. This action cannot be undone.
+      </p>
+      <p class="dialog-sub">
+        Type <strong>{{ data.username }}</strong> to confirm.
+      </p>
+      <mat-form-field appearance="outline" class="full-width">
+        <input matInput [(ngModel)]="typed" autocomplete="off" placeholder="{{ data.username }}" />
+      </mat-form-field>
+      <div class="dialog-actions">
+        <button mat-stroked-button class="cancel-btn" (click)="ref.close()">Cancel</button>
+        <button mat-flat-button class="confirm-btn"
+          (click)="ref.close(typed)" [disabled]="typed !== data.username">Delete permanently</button>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .dialog-inner   { padding: 28px; display: flex; flex-direction: column; gap: 16px; min-width: 400px; }
+    .warning-icon   {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: rgba(244, 67, 54, 0.1); border: 1px solid rgba(244, 67, 54, 0.25);
+      display: flex; align-items: center; justify-content: center;
+      mat-icon { color: var(--error); font-size: 1.4rem; width: 1.4rem; height: 1.4rem; }
+    }
+    .dialog-title   { margin: 0; font-size: 1rem; font-weight: 900; letter-spacing: 1.5px; color: var(--text-primary); }
+    .dialog-sub     { margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+    .full-width     { width: 100%; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+    ${DIALOG_BUTTON_STYLES}
+  `]
+})
+export class HardDeleteDialogComponent {
+  ref  = inject(MatDialogRef<HardDeleteDialogComponent>);
+  data = inject<{ userName: string; username: string }>(MAT_DIALOG_DATA);
+  typed = '';
+}
+
 // ── Users page (smart / orchestrator) ─────────────────────────────────────────
 interface UsersVm {
   data:    PaginatedResult<User> | null;
@@ -320,6 +368,23 @@ export class UsersComponent {
       if (!confirmed) return;
       this.api.updateUserStatus(user._id, { isDeleted: true }).subscribe({
         next: () => { this.snack.open(`${user.fullName} deleted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+      });
+    });
+  }
+
+  onHardDelete(user: User) {
+    document.body.classList.add('dialog-open');
+    this.dialog.open(HardDeleteDialogComponent, {
+      data: { userName: user.fullName, username: user.username },
+      panelClass:    'pumpo-dialog',
+      backdropClass: 'pumpo-backdrop',
+      disableClose:  true,
+    }).afterClosed().subscribe((typed: string) => {
+      document.body.classList.remove('dialog-open');
+      if (typed !== user.username) return;
+      this.api.hardDeleteUser(user._id, typed).subscribe({
+        next: () => { this.snack.open(`${user.fullName} permanently deleted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); },
+        error: (err) => { this.snack.open(err.error?.message ?? 'Failed to delete user', 'OK', { duration: 4000 }); }
       });
     });
   }

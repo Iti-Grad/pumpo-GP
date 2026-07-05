@@ -43,6 +43,16 @@ const updateUserStatus = asyncHandler(async (req, res) => {
 });
 
 /**
+ * @description Permanently delete a user and their owned data (irreversible)
+ * @route DELETE /api/v1/admin/users/:id
+ * @body confirm — must exactly equal the user's username
+ */
+const hardDeleteUser = asyncHandler(async (req, res) => {
+    await AdminService.hardDeleteUser(req.params.id, req.body.confirm, req.user._id);
+    return res.status(200).json(new ApiResponse(200, {}, "User permanently deleted"));
+});
+
+/**
  * @description Get all payments with pagination and optional status filter
  * @route GET /api/v1/admin/payments
  * @query page, limit, status
@@ -139,6 +149,7 @@ export {
     getAllUsers,
     getUserById,
     updateUserStatus,
+    hardDeleteUser,
     getAllPayments,
     getAllCoaches,
     getCoachById,

@@ -49,6 +49,8 @@
   .warn-btn   ::ng-deep mat-icon { color: var(--warning); }
   .ok-btn     ::ng-deep mat-icon { color: var(--success); }
   .delete-btn ::ng-deep mat-icon { color: var(--error); }
+  .hard-delete-btn ::ng-deep mat-icon { color: var(--error); }
+  .hard-delete-btn:hover { opacity: 1; background: rgba(244, 67, 54, 0.12); }
 }
 
 .no-data {

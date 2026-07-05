@@ -123,7 +123,8 @@
     "view":       "View profile",
     "restrict":   "Restrict",
     "unrestrict": "Unrestrict",
-    "delete":     "Soft delete"
+    "delete":     "Soft delete",
+    "hardDelete": "Delete permanently"
   },
   "noData": {
     "payments": "No recent payments",

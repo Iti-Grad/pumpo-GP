@@ -3,8 +3,18 @@ import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
 import Payment from "../models/Payment.model.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
+import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
+import { NutritionPlan } from "../models/NutritionPlan.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
+import { Post } from "../models/Post.model.js";
+import { Comment } from "../models/Comment.model.js";
+import { Connection } from "../models/Connection.model.js";
+import { Notification } from "../models/Notification.model.js";
+import { CheckIn } from "../models/CheckIn.model.js";
+import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
+import { AIAnalysis } from "../models/AIAnalysis.model.js";
+import { KnowledgeBase } from "../models/RAG.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { NotificationService } from "./notification.service.js";
 import { disconnectUser } from "../config/socket.js";
@@ -191,6 +201,54 @@ class AdminService {
         }
 
         return user;
+    }
+
+    /**
+     * @description Permanently erase a user and their owned data (irreversible).
+     * Requires the caller to echo back the user's exact username as a confirmation
+     * gate, in addition to whatever confirmation the frontend already collected.
+     * Only cleans up data this user *owns* (their own posts/logs/payments/profile) —
+     * references where this user is merely someone else's coach (e.g. a customer's
+     * WorkoutPlan.coachId) are left as an orphaned reference rather than deleting
+     * another user's data.
+     */
+    static async hardDeleteUser(userId, confirm, adminId) {
+        const user = await User.findById(userId);
+        if (!user) throw new ApiError(404, "User not found");
+
+        if (confirm !== user.username) {
+            throw new ApiError(400, "Confirmation text does not match this user's username");
+        }
+        if (user.role === "Admin") {
+            throw new ApiError(403, "Admin accounts cannot be hard-deleted");
+        }
+        if (adminId && userId.toString() === adminId.toString()) {
+            throw new ApiError(403, "You cannot hard-delete your own account");
+        }
+
+        const uid = new mongoose.Types.ObjectId(userId);
+
+        await Promise.all([
+            Profile.deleteOne({ userId: uid }),
+            Payment.deleteMany({ userId: uid }),
+            Post.deleteMany({ userId: uid }),
+            Comment.deleteMany({ userId: uid }),
+            Post.updateMany({ likes: uid }, { $pull: { likes: uid } }),
+            Connection.deleteMany({ $or: [{ requesterId: uid }, { receiverId: uid }] }),
+            Notification.deleteMany({ $or: [{ recipientId: uid }, { senderId: uid }] }),
+            CheckIn.deleteMany({ userId: uid }),
+            NutritionLog.deleteMany({ userId: uid }),
+            NutritionPlan.deleteMany({ customerId: uid }),
+            ProgressPhoto.deleteMany({ userId: uid }),
+            WorkoutLog.deleteMany({ userId: uid }),
+            WorkoutPlan.deleteMany({ customerId: uid }),
+            AdherenceScore.deleteMany({ userId: uid }),
+            AIAnalysis.deleteMany({ userId: uid }),
+            KnowledgeBase.deleteMany({ coachId: uid }),
+        ]);
+
+        await User.deleteOne({ _id: uid });
+        disconnectUser(userId);
     }
 
     /**

@@ -95,7 +95,10 @@ const schemas = {
             isDeleted: Joi.boolean().optional(),
             isRestricted: Joi.boolean().optional(),
             restrictionReason: Joi.string().optional().allow("").max(300)
-        }).or("isDeleted", "isRestricted", "restrictionReason")
+        }).or("isDeleted", "isRestricted", "restrictionReason"),
+        hardDelete: Joi.object({
+            confirm: Joi.string().required()
+        })
     },
     coach: {
         linkCustomer: Joi.object({

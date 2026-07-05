@@ -123,7 +123,8 @@
     "view":       "عرض الملف الشخصي",
     "restrict":   "تقييد",
     "unrestrict": "رفع التقييد",
-    "delete":     "حذف مؤقت"
+    "delete":     "حذف مؤقت",
+    "hardDelete": "حذف نهائي"
   },
   "noData": {
     "payments": "لا توجد مدفوعات أخيرة",

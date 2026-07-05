@@ -4,6 +4,7 @@ import {
     getAllUsers,
     getUserById,
     updateUserStatus,
+    hardDeleteUser,
     getAllPayments,
     getAllCoaches,
     getCoachById,
@@ -38,6 +39,7 @@ router.get("/user-growth", getUserGrowthStats);
 router.get("/users", getAllUsers);
 router.get("/users/:id", getUserById);
 router.patch("/users/:id/status", validate(schemas.admin.updateStatus), updateUserStatus);
+router.delete("/users/:id", validate(schemas.admin.hardDelete), hardDeleteUser);
 
 // Coaches
 router.get("/coaches", getAllCoaches);

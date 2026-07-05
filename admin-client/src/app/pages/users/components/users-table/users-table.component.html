@@ -78,6 +78,13 @@
                 <mat-icon>delete_outline</mat-icon>
               </button>
             }
+            @if (u.role !== 'Admin') {
+              <button mat-icon-button class="hard-delete-btn"
+                [matTooltip]="'actions.hardDelete' | transloco"
+                (click)="hardDeleteUser.emit(u)">
+                <mat-icon>delete_forever</mat-icon>
+              </button>
+            }
           </div>
         </td>
       </ng-container>
