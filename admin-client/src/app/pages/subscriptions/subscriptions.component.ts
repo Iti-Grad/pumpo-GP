@@ -9,6 +9,8 @@ import { User, SubscriptionPackage } from '../../core/models/admin.models';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { UserPickerComponent } from '../../shared/components/user-picker/user-picker.component';
 
+type SubscriptionTab = 'assign' | 'transfer' | 'cancel';
+
 @Component({
   selector: 'app-subscriptions',
   standalone: true,
@@ -21,6 +23,13 @@ export class SubscriptionsComponent {
   private api      = inject(AdminApiService);
   private toast    = inject(ToastService);
   private confirm  = inject(ConfirmDialogService);
+
+  readonly tabs: Array<{ key: SubscriptionTab; labelKey: string }> = [
+    { key: 'assign',   labelKey: 'subscriptions.assign.title'   },
+    { key: 'transfer', labelKey: 'subscriptions.transfer.title' },
+    { key: 'cancel',   labelKey: 'subscriptions.cancel.title'   },
+  ];
+  readonly activeTab = signal<SubscriptionTab>('assign');
 
   readonly searchCustomers = (q: string): Observable<User[]> =>
     this.api.getUsers({ role: 'Customer', search: q, limit: 8 }).pipe(map(r => r.docs));
