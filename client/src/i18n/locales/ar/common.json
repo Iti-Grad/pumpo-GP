@@ -224,6 +224,27 @@
       "col_date": "التاريخ",
       "empty": "لا توجد مدفوعات"
     },
+    "packages": {
+      "title": "الباقات",
+      "subtitle": "إدارة الخطط التي يمكن للعملاء الاشتراك بها",
+      "new_package": "باقة جديدة",
+      "edit_title": "تعديل الباقة",
+      "field_title": "العنوان",
+      "field_description": "الوصف",
+      "field_price": "السعر",
+      "field_duration": "المدة",
+      "days": "أيام",
+      "status_active": "نشطة",
+      "status_inactive": "غير نشطة",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "saving": "جاري الحفظ...",
+      "cancel": "إلغاء",
+      "created": "تم إنشاء الباقة",
+      "updated": "تم تحديث الباقة",
+      "save_failed": "فشل حفظ الباقة",
+      "empty": "لم تقم بإنشاء أي باقات بعد"
+    },
     "logs": {
       "tab_workouts": "التمارين",
       "tab_nutrition": "التغذية",
@@ -308,6 +329,7 @@
     "clients": "العملاء",
     "checkins": "المراجعات",
     "payments": "المدفوعات",
+    "packages": "الباقات",
     "logs": "السجلات",
     "reports": "التقارير",
     "workouts": "التمارين",
@@ -464,6 +486,23 @@
       "update_failed": "فشل تحديث الملف الشخصي",
       "photo_coming_soon": "رفع الصورة قريباً",
       "change_photo": "تغيير الصورة"
+    },
+    "payments": {
+      "total_spent": "إجمالي الإنفاق",
+      "total_payments": "إجمالي المدفوعات",
+      "status_completed": "مكتملة",
+      "status_pending": "قيد الانتظار",
+      "status_failed": "فاشلة",
+      "filter_all": "الكل",
+      "method_card": "بطاقة",
+      "method_manual": "يدوي",
+      "method_stripe": "Stripe",
+      "col_coach": "المدرب",
+      "col_amount": "المبلغ",
+      "col_method": "طريقة الدفع",
+      "col_status": "الحالة",
+      "col_date": "التاريخ",
+      "empty": "لا توجد مدفوعات"
     },
     "checkin": {
       "title": "المراجعة الأسبوعية",
@@ -865,6 +904,10 @@
     "request_coach": "طلب مدرب",
     "about": "حول",
     "specializations": "التخصصات",
-    "error_loading_coaches": "فشل تحميل المدربين."
+    "error_loading_coaches": "فشل تحميل المدربين.",
+    "no_packages": "لم ينشر هذا المدرب أي خطط بعد.",
+    "pricing_title": "اختر خطتك",
+    "select_plan": "اختر خطة للبدء",
+    "days": "أيام"
   }
 }

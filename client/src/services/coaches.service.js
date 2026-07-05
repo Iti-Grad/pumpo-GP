@@ -9,5 +9,8 @@ export const fetchCoachByIdService = (id) =>
 export const requestCoachService = (coachId) =>
     API.post('/users/request-coach', { coachId });
 
-export const createCheckoutSessionService = (coachId, amount) =>
-    API.post('/payments/create-checkout-session', { coachId, amount });
+export const fetchCoachPackagesPublicService = (coachId) =>
+    API.get(`/coach/packages/public/${coachId}`);
+
+export const createCheckoutSessionService = (packageId) =>
+    API.post('/payments/create-checkout-session', { packageId });

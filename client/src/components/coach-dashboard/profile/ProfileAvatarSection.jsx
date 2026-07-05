@@ -36,14 +36,14 @@ export default function ProfileAvatarSection({ profile, accent, isDark, isSaving
           sx={{
             position: 'absolute', bottom: 0, right: 0,
             width: 28, height: 28,
-            bgcolor: accent, color: '#000',
+            bgcolor: accent, color: isDark ? '#0A0A0A' : 'white',
             border: '2px solid', borderColor: 'background.paper',
-            '&:hover': { bgcolor: 'white' },
+            '&:hover': { bgcolor: accent, opacity: 0.9 },
             '&:disabled': { bgcolor: 'action.disabled' },
           }}
         >
           {isSaving
-            ? <CircularProgress size={12} sx={{ color: '#000' }} />
+            ? <CircularProgress size={12} sx={{ color: isDark ? '#0A0A0A' : 'white' }} />
             : <CameraIcon sx={{ fontSize: 14 }} />
           }
         </IconButton>

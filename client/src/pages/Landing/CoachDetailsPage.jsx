@@ -5,7 +5,7 @@ import LandingNavbar from '../../components/landing/LandingNavbar';
 import LandingFooter from '../../components/landing/LandingFooter';
 import {
   Box, Typography, Container, Avatar, Chip, Button,
-  CircularProgress, useTheme, Dialog, DialogContent, IconButton,
+  CircularProgress, Skeleton, useTheme, Dialog, DialogContent, IconButton,
 } from '@mui/material';
 import PeopleIcon from '@mui/icons-material/People';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
@@ -17,7 +17,7 @@ import Twitter from '@mui/icons-material/Twitter';
 import YouTube from '@mui/icons-material/YouTube';
 import Language from '@mui/icons-material/Language';
 import toast from 'react-hot-toast';
-import { fetchCoachByIdService, createCheckoutSessionService } from '../../services/coaches.service';
+import { fetchCoachByIdService, fetchCoachPackagesPublicService, createCheckoutSessionService } from '../../services/coaches.service';
 import useAuthStore from '../../store/auth/authStore';
 
 function getPlaceholderAvatar(coachId) {
@@ -32,15 +32,18 @@ export default function CoachDetailsPage() {
   const navigate = useNavigate();
   const { t, isRTL } = useLanguage();
   const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const { isAuthenticated, user } = useAuthStore();
   const isClient = user?.role === 'Customer';
 
   const [coach, setCoach] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [subscribing, setSubscribing] = useState(false);
+  const [subscribingId, setSubscribingId] = useState(null);
   const [authModal, setAuthModal] = useState(false);
   const [roleModal, setRoleModal] = useState(false);
+  const [packages, setPackages] = useState([]);
+  const [packagesLoading, setPackagesLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,19 +62,37 @@ export default function CoachDetailsPage() {
     return () => { cancelled = true; };
   }, [id]);
 
-  const handleSubscribe = async () => {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setPackagesLoading(true);
+      try {
+        const res = await fetchCoachPackagesPublicService(id);
+        const pkgs = res.data?.data ?? [];
+        if (!cancelled) setPackages(pkgs);
+      } catch {
+        if (!cancelled) setPackages([]);
+      } finally {
+        if (!cancelled) setPackagesLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [id]);
+
+  const handleSubscribe = async (packageId) => {
     if (!isAuthenticated) { setAuthModal(true); return; }
     if (!isClient) { setRoleModal(true); return; }
-    setSubscribing(true);
+    if (!packageId) return;
+    setSubscribingId(packageId);
     try {
-      const res = await createCheckoutSessionService(id, 99);
+      const res = await createCheckoutSessionService(packageId);
       const url = res.data?.data?.url;
       if (url) window.location.href = url;
       else toast.error('Could not create checkout session.');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to initiate subscription.');
     } finally {
-      setSubscribing(false);
+      setSubscribingId(null);
     }
   };
 
@@ -329,41 +350,92 @@ export default function CoachDetailsPage() {
                       )}
                     </Box>
                   </Box>
-
-                  {/* Subscribe CTA */}
-                  <Box
-                    sx={{
-                      bgcolor: 'rgba(14,128,73,0.1)',
-                      border: '1px solid rgba(14,128,73,0.25)',
-                      borderRadius: '14px',
-                      p: 2.5,
-                      textAlign: 'center',
-                    }}
-                  >
-                    <Typography sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '13px', mb: 2 }}>
-                      Ready to start your journey?
-                    </Typography>
-                    <Button
-                      fullWidth
-                      variant="contained"
-                      disabled={subscribing}
-                      onClick={handleSubscribe}
-                      sx={{
-                        bgcolor: theme.palette.primary.main,
-                        color: '#000',
-                        fontWeight: 800,
-                        borderRadius: '10px',
-                        textTransform: 'none',
-                        '&:hover': { bgcolor: 'white' },
-                      }}
-                    >
-                      {subscribing
-                        ? <CircularProgress size={18} sx={{ color: '#000' }} />
-                        : t('coaches.subscribe')}
-                    </Button>
-                  </Box>
                 </Box>
               </Box>
+            </Box>
+
+            {/* Pricing — full width */}
+            <Box sx={{ pb: 12 }}>
+              <Box sx={{ textAlign: 'center', mb: 5 }}>
+                <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: { xs: '22px', md: '28px' }, mb: 1 }}>
+                  {t('coaches.pricing_title')}
+                </Typography>
+                <Typography sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '14px' }}>
+                  {t('coaches.select_plan')}
+                </Typography>
+              </Box>
+
+              {packagesLoading ? (
+                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 360px))', gap: 3, justifyContent: 'center' }}>
+                  {[0, 1, 2].map((i) => (
+                    <Skeleton key={i} variant="rounded" height={320} sx={{ borderRadius: '20px', bgcolor: 'rgba(255,255,255,0.05)' }} />
+                  ))}
+                </Box>
+              ) : packages.length === 0 ? (
+                <Box sx={{ textAlign: 'center', py: 4 }}>
+                  <Typography sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '14px' }}>
+                    {t('coaches.no_packages')}
+                  </Typography>
+                </Box>
+              ) : (
+                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 360px))', gap: 3, justifyContent: 'center' }}>
+                  {packages.map((pkg) => (
+                    <Box
+                      key={pkg._id}
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        height: '100%',
+                        bgcolor: 'rgba(255,255,255,0.03)',
+                        border: '1px solid rgba(255,255,255,0.1)',
+                        borderRadius: '20px',
+                        p: 4,
+                        transition: 'all 0.3s ease',
+                        '&:hover': {
+                          transform: 'translateY(-6px)',
+                          borderColor: `${theme.palette.primary.main}60`,
+                          boxShadow: '0 20px 50px rgba(14,128,73,0.2)',
+                        },
+                      }}
+                    >
+                      <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '20px', mb: 1 }}>
+                        {pkg.title}
+                      </Typography>
+                      {pkg.description && (
+                        <Typography sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '13.5px', lineHeight: 1.6, mb: 3 }}>
+                          {pkg.description}
+                        </Typography>
+                      )}
+                      <Typography sx={{ color: theme.palette.primary.main, fontWeight: 900, fontSize: '44px', lineHeight: 1, mb: 0.5 }}>
+                        ${Number(pkg.price).toFixed(0)}
+                      </Typography>
+                      <Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px', mb: 4 }}>
+                        {pkg.durationDays} {t('coaches.days')}
+                      </Typography>
+                      <Button
+                        fullWidth
+                        variant="contained"
+                        disabled={!!subscribingId}
+                        onClick={() => handleSubscribe(pkg._id)}
+                        sx={{
+                          mt: 'auto',
+                          bgcolor: theme.palette.primary.main,
+                          color: isDark ? '#0A0A0A' : '#fff',
+                          fontWeight: 800,
+                          borderRadius: '12px',
+                          textTransform: 'none',
+                          py: 1.5,
+                          '&:hover': { bgcolor: theme.palette.primary.main, opacity: 0.9 },
+                        }}
+                      >
+                        {subscribingId === pkg._id
+                          ? <CircularProgress size={18} sx={{ color: isDark ? '#0A0A0A' : '#fff' }} />
+                          : t('coaches.subscribe')}
+                      </Button>
+                    </Box>
+                  ))}
+                </Box>
+              )}
             </Box>
           </Container>
         </>
@@ -456,14 +528,14 @@ export default function CoachDetailsPage() {
             onClick={() => navigate('/register')}
             sx={{
               bgcolor: theme.palette.primary.main,
-              color: '#000',
+              color: isDark ? '#0A0A0A' : '#fff',
               fontWeight: 800,
               fontSize: '15px',
               borderRadius: '12px',
               py: 1.5,
               textTransform: 'none',
               mb: 1.5,
-              '&:hover': { bgcolor: '#fff' },
+              '&:hover': { bgcolor: theme.palette.primary.main, opacity: 0.9 },
             }}
           >
             Join Now — It's Free

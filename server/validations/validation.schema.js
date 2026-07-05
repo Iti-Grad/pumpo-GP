@@ -165,7 +165,7 @@ const schemas = {
             page: Joi.number().integer().min(1).optional(),
             limit: Joi.number().integer().min(1).max(100).optional(),
             search: Joi.string().optional().allow(""),
-            status: Joi.string().valid("active", "restricted").optional()
+            status: Joi.string().valid("active", "restricted").optional().allow("")
         }),
         payments: Joi.object({
             page: Joi.number().integer().min(1).optional(),

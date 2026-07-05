@@ -21,11 +21,13 @@ import AddClient from './pages/CoachDashboard/AddClient.jsx';
 import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
 import Reports from './pages/CoachDashboard/Reports.jsx';
 import Payments from './pages/CoachDashboard/Payments.jsx';
+import Packages from './pages/CoachDashboard/Packages.jsx';
 import Logs from './pages/CoachDashboard/Logs.jsx';
 import CoachProfile from './pages/CoachDashboard/CoachProfile.jsx';
 
 import CoachesPage from './pages/Landing/CoachesPage.jsx';
 import CoachDetailsPage from './pages/Landing/CoachDetailsPage.jsx';
+import ForceDarkTheme from './components/landing/ForceDarkTheme.jsx';
 
 import Unauthorized from './pages/Auth/Unauthorized.jsx';
 import NotFound from './pages/Auth/NotFound.jsx';
@@ -37,6 +39,7 @@ import CustomerNutrition from './pages/CustomerDashboard/CustomerNutrition.jsx';
 import CustomerProgress from './pages/CustomerDashboard/CustomerProgress.jsx';
 import CustomerAnalytics from './pages/CustomerDashboard/CustomerAnalytics.jsx';
 import CustomerProfile from './pages/CustomerDashboard/CustomerProfile.jsx';
+import CustomerPayments from './pages/CustomerDashboard/CustomerPayments.jsx';
 import CustomerCheckIn from './pages/CustomerDashboard/CustomerCheckIn.jsx';
 import Support from './pages/Shared/Support.jsx';
 import Settings from './pages/Shared/Settings.jsx';
@@ -49,7 +52,7 @@ function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Navigate to="/landing" />} />
-        <Route path="/landing" element={<Landing />} />
+        <Route path="/landing" element={<ForceDarkTheme><Landing /></ForceDarkTheme>} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email/:token" element={<VerifyEmail />} />
@@ -58,8 +61,8 @@ function App() {
         <Route path="/community" element={<Community />} />
 
         {/* Coaches Pages */}
-        <Route path="/coaches" element={<CoachesPage />} />
-        <Route path="/coaches/:id" element={<CoachDetailsPage />} />
+        <Route path="/coaches" element={<ForceDarkTheme><CoachesPage /></ForceDarkTheme>} />
+        <Route path="/coaches/:id" element={<ForceDarkTheme><CoachDetailsPage /></ForceDarkTheme>} />
 
         {/* Coach Protected Routes */}
         <Route
@@ -81,6 +84,7 @@ function App() {
           <Route path="check-ins/:clientId" element={<CheckIns />} />
           <Route path="reports" element={<Reports />} />
           <Route path="payments" element={<Payments />} />
+          <Route path="packages" element={<Packages />} />
           <Route path="logs" element={<Logs />} />
           <Route path="profile" element={<CoachProfile />} />
           <Route path="support" element={<Support />} />
@@ -103,6 +107,7 @@ function App() {
           <Route path="progress" element={<CustomerProgress />} />
           <Route path="analytics" element={<CustomerAnalytics />} />
           <Route path="profile" element={<CustomerProfile />} />
+          <Route path="payments" element={<CustomerPayments />} />
           <Route path="checkin" element={<CustomerCheckIn />} />
           <Route path="support" element={<Support />} />
           <Route path="settings" element={<Settings />} />

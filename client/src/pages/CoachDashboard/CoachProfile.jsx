@@ -90,9 +90,9 @@ export default function CoachProfile() {
           sx={{
             fontFamily: FONT, fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5,
             textTransform: 'uppercase', borderRadius: 2, px: 3, py: 1.2,
-            bgcolor: accent, color: '#000',
+            bgcolor: accent, color: isDark ? '#0A0A0A' : 'white',
             boxShadow: `0 0 16px ${accent}40`,
-            '&:hover': { bgcolor: 'white' },
+            '&:hover': { bgcolor: accent, opacity: 0.9 },
             '&:disabled': { bgcolor: 'action.disabled' },
           }}
         >

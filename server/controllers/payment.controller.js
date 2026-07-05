@@ -424,61 +424,41 @@ const handlePaymentSuccess = asyncHandler(async (req, res) => {
 
 // Implementations for Customer payment methods
 const getMyPayments = asyncHandler(async (req, res) => {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
-    const skip = (page - 1) * limit;
-    const { status } = req.query;
-
-    const query = { userId: req.user._id };
-    if (status) {
-        query.status = status;
+    const { page = 1, limit = 20, status } = req.query;
+    const filter = { userId: req.user._id };
+    if (status && status !== "all") {
+        filter.status = status;
     }
 
-    const payment = await Payment.create({
-        userId,
-        coachId,
-        amount,
-        paymentMethod: paymentMethod || "manual",
-        status: status || "pending",
-        transactionId
-    });
+    const populate = {
+        path: "coachId",
+        select: "username email",
+        populate: { path: "profile", select: "fullName avatar" }
+    };
 
-    if (payment.status === "completed") {
-        // Assign the coach to the customer's profile
-        await Profile.findOneAndUpdate(
-            { userId },
-            { $set: { coachId } },
-            { upsert: true }
-        );
+    const [docs, total] = await Promise.all([
+        Payment.find(filter)
+            .populate(populate)
+            .sort({ createdAt: -1 })
+            .skip((Number(page) - 1) * Number(limit))
+            .limit(Number(limit))
+            .lean(),
+        Payment.countDocuments(filter)
+    ]);
 
-        const [user, coach] = await Promise.all([
-            User.findById(userId).populate("profile"),
-            User.findById(coachId).populate("profile")
-        ]);
-        const displayName = user?.profile?.fullName || user?.username || "A customer";
-        await NotificationService.sendNotification(
-            coachId,
-            userId,
-            'PAYMENT_SUCCESS',
-            'Payment Success',
-            `${displayName} purchased Premium Plan.`,
-            { amount, transactionId, paymentMethod: 'manual' }
-        );
+    const totalSpentAgg = await Payment.aggregate([
+        { $match: { userId: req.user._id, status: "completed" } },
+        { $group: { _id: null, total: { $sum: "$amount" } } }
+    ]);
 
-        // Notify Customer about Coach Assignment
-        const coachName = coach?.profile?.fullName || coach?.username || "Coach";
-        await NotificationService.sendNotification(
-            userId,
-            coachId,
-            'COACH_ASSIGNED',
-            'Coach Assigned',
-            `You have been assigned to Coach ${coachName}.`,
-            { coachId }
-        );
-    }
-
-    return res.status(201).json(
-        new ApiResponse(201, payment, "Payment recorded successfully")
+    return res.status(200).json(
+        new ApiResponse(200, {
+            docs,
+            total,
+            page: Number(page),
+            pages: Math.ceil(total / Number(limit)),
+            totalSpent: totalSpentAgg[0]?.total || 0
+        }, "Payments retrieved successfully")
     );
 });
 

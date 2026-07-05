@@ -40,8 +40,11 @@ import {
   LocalHospital as MedicalIcon,
   Notes as BioIcon,
   PersonRemove as UnlinkIcon,
+  WorkspacePremium as PlanIcon,
+  CardMembership as NoPlanIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
@@ -77,6 +80,7 @@ const inputSx = (isDark) => ({
 
 const CustomerProfile = () => {
   const { mode } = useThemeMode();
+  const { t } = useLanguage();
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
   const navigate = useNavigate();
@@ -264,9 +268,10 @@ const CustomerProfile = () => {
         </Box>
       </Box>
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '280px 1fr' }, gap: 3, alignItems: 'start' }}>
 
-        {/* ── Avatar + Name ── */}
+        {/* ── Left column: Avatar + Name ── */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         {isLoading ? (
           <Skeleton variant="rounded" height={220} sx={skeletonSx} />
         ) : (
@@ -320,6 +325,10 @@ const CustomerProfile = () => {
             />
           </Box>
         )}
+        </Box>
+
+        {/* ── Right column: form sections ── */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 
         {/* ── Personal Info ── */}
         {isLoading ? (
@@ -427,6 +436,65 @@ const CustomerProfile = () => {
                     No info yet — click EDIT to fill in your profile
                   </Typography>
                 )}
+              </Box>
+            )}
+          </Box>
+        )}
+
+        {/* ── Subscription ── */}
+        {isLoading ? (
+          <Skeleton variant="rounded" height={120} sx={skeletonSx} />
+        ) : (
+          <Box sx={cardSx}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+              <SectionLabel>{t('customer.profile.subscription')}</SectionLabel>
+              {profile?.subscriptionStatus === 'active' ? (
+                <Chip
+                  label={t('customer.profile.active')}
+                  size="small"
+                  sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
+                />
+              ) : profile?.subscriptionPlan && (
+                <Chip
+                  label={t('customer.profile.inactive')}
+                  size="small"
+                  sx={{ bgcolor: 'action.disabledBackground', color: 'text.disabled', fontFamily: FONT, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: 'divider' }}
+                />
+              )}
+            </Box>
+
+            {profile?.subscriptionStatus === 'active' ? (
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Box sx={{ width: 52, height: 52, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.08), display: 'flex', alignItems: 'center', justifyContent: 'center', color: accent, flexShrink: 0 }}>
+                    <PlanIcon sx={{ fontSize: '1.4rem' }} />
+                  </Box>
+                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
+                    {profile.subscriptionPlan}
+                  </Typography>
+                </Box>
+                <Button
+                  startIcon={<OpenInNewIcon sx={{ fontSize: '0.85rem !important' }} />}
+                  onClick={() => navigate('/dashboard/payments')}
+                  size="small"
+                  sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 1.5, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+                >
+                  {t('sidebar.payments')}
+                </Button>
+              </Box>
+            ) : (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+                <Box sx={{ width: 52, height: 52, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.06), display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'text.disabled', flexShrink: 0 }}>
+                  <NoPlanIcon sx={{ fontSize: '1.4rem' }} />
+                </Box>
+                <Box sx={{ flex: 1 }}>
+                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
+                    {profile?.subscriptionPlan || t('customer.profile.no_plan')}
+                  </Typography>
+                  <Typography sx={{ fontFamily: FONT, fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
+                    {t('customer.profile.contact_coach')}
+                  </Typography>
+                </Box>
               </Box>
             )}
           </Box>
@@ -548,6 +616,7 @@ const CustomerProfile = () => {
           </Box>
         )}
 
+        </Box>
       </Box>
 
       {/* ── Request Coach Modal ── */}
