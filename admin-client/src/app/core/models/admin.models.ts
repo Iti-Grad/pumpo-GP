@@ -169,3 +169,45 @@ export interface AssignSubscriptionPayload {
   packageId?: string;
   durationDays?: number;
 }
+
+export type RiskLevel = 'low' | 'medium' | 'high';
+export type RecommendationCategory = 'workout' | 'nutrition' | 'recovery' | 'hydration' | 'lifestyle' | 'progress';
+export type RecommendationPriority = 'high' | 'medium' | 'low';
+
+export interface AnalysisRecommendation {
+  category: RecommendationCategory;
+  title: string;
+  reason: string;
+  action: string;
+  priority: RecommendationPriority;
+}
+
+export interface AnalysisCustomer {
+  _id: string;
+  fullName: string;
+  email: string;
+}
+
+export interface AiAnalysis {
+  _id: string;
+  checkInId: string;
+  userId: string;
+  customer: AnalysisCustomer | null;
+  workoutAdherence: number;
+  nutritionAdherence: number;
+  adherenceScore: number;
+  summary: string;
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: AnalysisRecommendation[];
+  workoutAdjustment?: string;
+  nutritionAdjustment?: string;
+  riskLevel: RiskLevel;
+  generatedAt: string;
+}
+
+export interface AnalysisStats {
+  totalAnalyses: number;
+  averageAdherence: number;
+  riskBreakdown: { low: number; medium: number; high: number };
+}

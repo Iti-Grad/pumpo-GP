@@ -674,6 +674,104 @@ class AdminService {
 
         return activeSub;
     }
+
+    /**
+     * @description Paginated list of AI-generated check-in analyses, with an optional
+     * risk-level filter and customer name/email/username search
+     */
+    static async getAllAnalyses({ page = 1, limit = 10, riskLevel, search }) {
+        const filter = {};
+        if (riskLevel) filter.riskLevel = riskLevel;
+
+        if (search) {
+            const matchingProfiles = await Profile.find({
+                fullName: { $regex: search, $options: "i" }
+            }).select("userId");
+            const matchingUsers = await User.find({
+                $or: [
+                    { email: { $regex: search, $options: "i" } },
+                    { username: { $regex: search, $options: "i" } }
+                ]
+            }).select("_id");
+
+            const ids = [
+                ...matchingProfiles.map(p => p.userId.toString()),
+                ...matchingUsers.map(u => u._id.toString())
+            ];
+            filter.userId = { $in: [...new Set(ids)] };
+        }
+
+        const result = await AIAnalysis.paginate(filter, {
+            page,
+            limit,
+            sort: "-generatedAt",
+            lean: true
+        });
+
+        const userIds = result.docs.map(a => a.userId);
+        const users = await User.find({ _id: { $in: userIds } }).populate("profile").lean();
+        const userMap = Object.fromEntries(users.map(u => [u._id.toString(), u]));
+
+        result.docs = result.docs.map(analysis => {
+            const user = userMap[analysis.userId.toString()];
+            return {
+                ...analysis,
+                customer: user ? {
+                    _id: user._id,
+                    fullName: user.profile?.fullName || user.username,
+                    email: user.email
+                } : null
+            };
+        });
+
+        return result;
+    }
+
+    /**
+     * @description Full detail of a single AI-generated analysis
+     */
+    static async getAnalysisById(analysisId) {
+        const analysis = await AIAnalysis.findById(analysisId).lean();
+        if (!analysis) throw new ApiError(404, "Analysis not found");
+
+        const user = await User.findById(analysis.userId).populate("profile").lean();
+        analysis.customer = user ? {
+            _id: user._id,
+            fullName: user.profile?.fullName || user.username,
+            email: user.email
+        } : null;
+
+        return analysis;
+    }
+
+    /**
+     * @description Aggregate stats for the admin analytics dashboard —
+     * total analyses generated, average adherence, and risk-level breakdown
+     */
+    static async getAnalysisStats() {
+        const [totalAnalyses, avgResult, riskCounts] = await Promise.all([
+            AIAnalysis.countDocuments(),
+            AIAnalysis.aggregate([
+                { $group: { _id: null, avgAdherence: { $avg: "$adherenceScore" } } }
+            ]),
+            AIAnalysis.aggregate([
+                { $group: { _id: "$riskLevel", count: { $sum: 1 } } }
+            ])
+        ]);
+
+        const riskBreakdown = { low: 0, medium: 0, high: 0 };
+        riskCounts.forEach(r => {
+            if (r._id in riskBreakdown) riskBreakdown[r._id] = r.count;
+        });
+
+        return {
+            totalAnalyses,
+            averageAdherence: avgResult[0]?.avgAdherence
+                ? parseFloat(avgResult[0].avgAdherence.toFixed(1))
+                : 0,
+            riskBreakdown
+        };
+    }
 }
 
 export { AdminService };

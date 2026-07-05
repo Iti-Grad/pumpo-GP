@@ -14,6 +14,9 @@ import {
     manualAssignSubscription,
     transferSubscription,
     cancelSubscription,
+    getAnalysisStats,
+    getAllAnalyses,
+    getAnalysisById,
     adminGetAllPosts,
     adminGetPostById,
     adminDeletePost,
@@ -53,6 +56,11 @@ router.patch("/coaches/:id/status", validate(schemas.admin.updateStatus), update
 router.post("/subscriptions/assign", validate(schemas.admin.assignSubscription), manualAssignSubscription);
 router.post("/subscriptions/transfer", validate(schemas.admin.transferSubscription), transferSubscription);
 router.post("/subscriptions/cancel", validate(schemas.admin.cancelSubscription), cancelSubscription);
+
+// AI Analysis
+router.get("/analyses/stats", getAnalysisStats);
+router.get("/analyses", getAllAnalyses);
+router.get("/analyses/:id", getAnalysisById);
 
 // Payments
 router.get("/payments", getAllPayments);
