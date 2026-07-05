@@ -3,13 +3,13 @@ import { CommonModule, CurrencyPipe, DatePipe, DecimalPipe } from '@angular/comm
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { PageEvent } from '@angular/material/paginator';
 import { TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { ToastService } from '../../core/services/toast.service';
 import { Coach, PaginatedResult } from '../../core/models/admin.models';
 import { RestrictDialogComponent, DIALOG_BUTTON_STYLES } from '../users/users.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -128,14 +128,14 @@ interface CoachesVm {
   imports: [
     PageHeaderComponent, ErrorAlertComponent,
     CoachFiltersComponent, CoachesTableComponent,
-    MatSnackBarModule, MatDialogModule,
+    MatDialogModule,
   ],
   templateUrl: './coaches.component.html',
   styleUrl:    './coaches.component.scss'
 })
 export class CoachesComponent {
   private api       = inject(AdminApiService);
-  private snack     = inject(MatSnackBar);
+  private toast     = inject(ToastService);
   private dialog    = inject(MatDialog);
   private confirm   = inject(ConfirmDialogService);
   private transloco = inject(TranslocoService);
@@ -187,7 +187,7 @@ export class CoachesComponent {
       }).subscribe(confirmed => {
         if (!confirmed) return;
         this.api.updateCoachStatus(coach._id, { isRestricted: false, restrictionReason: '' }).subscribe({
-          next: () => { this.snack.open(`${coach.fullName} unrestricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+          next: () => { this.toast.success(`${coach.fullName} unrestricted`); this.refresh.update(v => v + 1); }
         });
       });
       return;
@@ -203,7 +203,7 @@ export class CoachesComponent {
       document.body.classList.remove('dialog-open');
       if (!reason) return;
       this.api.updateCoachStatus(coach._id, { isRestricted: true, restrictionReason: reason }).subscribe({
-        next: () => { this.snack.open(`${coach.fullName} restricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+        next: () => { this.toast.success(`${coach.fullName} restricted`); this.refresh.update(v => v + 1); }
       });
     });
   }
@@ -229,7 +229,7 @@ export class CoachesComponent {
     }).subscribe(confirmed => {
       if (!confirmed) return;
       this.api.updateCoachStatus(coach._id, { isDeleted: true }).subscribe({
-        next: () => { this.snack.open(`${coach.fullName} deleted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+        next: () => { this.toast.success(`${coach.fullName} deleted`); this.refresh.update(v => v + 1); }
       });
     });
   }

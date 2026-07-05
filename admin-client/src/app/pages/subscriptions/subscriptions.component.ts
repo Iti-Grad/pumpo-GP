@@ -1,10 +1,10 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { map, Observable } from 'rxjs';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { ToastService } from '../../core/services/toast.service';
 import { User, SubscriptionPackage } from '../../core/models/admin.models';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { UserPickerComponent } from '../../shared/components/user-picker/user-picker.component';
@@ -13,13 +13,13 @@ import { UserPickerComponent } from '../../shared/components/user-picker/user-pi
   selector: 'app-subscriptions',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, CurrencyPipe, MatSnackBarModule, TranslocoPipe, PageHeaderComponent, UserPickerComponent],
+  imports: [CommonModule, CurrencyPipe, TranslocoPipe, PageHeaderComponent, UserPickerComponent],
   templateUrl: './subscriptions.component.html',
   styleUrl: './subscriptions.component.scss',
 })
 export class SubscriptionsComponent {
   private api      = inject(AdminApiService);
-  private snack    = inject(MatSnackBar);
+  private toast    = inject(ToastService);
   private confirm  = inject(ConfirmDialogService);
 
   readonly searchCustomers = (q: string): Observable<User[]> =>
@@ -63,7 +63,7 @@ export class SubscriptionsComponent {
       durationDays: this.assignPackageId() ? undefined : (this.assignDurationDays() ?? undefined),
     }).subscribe({
       next: () => {
-        this.snack.open(`${customer.fullName} assigned to ${coach.fullName}`, 'OK', { duration: 3000 });
+        this.toast.success(`${customer.fullName} assigned to ${coach.fullName}`);
         this.assignSubmitting.set(false);
         this.assignCustomer.set(null);
         this.assignCoach.set(null);
@@ -71,7 +71,7 @@ export class SubscriptionsComponent {
         this.assignPackages.set([]);
       },
       error: (err) => {
-        this.snack.open(err.error?.message ?? 'Failed to assign subscription', 'OK', { duration: 4000 });
+        this.toast.error(err.error?.message ?? 'Failed to assign subscription');
         this.assignSubmitting.set(false);
       },
     });
@@ -92,13 +92,13 @@ export class SubscriptionsComponent {
     this.transferSubmitting.set(true);
     this.api.transferSubscription(customer._id, coach._id).subscribe({
       next: () => {
-        this.snack.open(`${customer.fullName} transferred to ${coach.fullName}`, 'OK', { duration: 3000 });
+        this.toast.success(`${customer.fullName} transferred to ${coach.fullName}`);
         this.transferSubmitting.set(false);
         this.transferCustomer.set(null);
         this.transferCoach.set(null);
       },
       error: (err) => {
-        this.snack.open(err.error?.message ?? 'Failed to transfer subscription', 'OK', { duration: 4000 });
+        this.toast.error(err.error?.message ?? 'Failed to transfer subscription');
         this.transferSubmitting.set(false);
       },
     });
@@ -125,12 +125,12 @@ export class SubscriptionsComponent {
       this.cancelSubmitting.set(true);
       this.api.cancelSubscription(customer._id).subscribe({
         next: () => {
-          this.snack.open(`${customer.fullName}'s subscription cancelled`, 'OK', { duration: 3000 });
+          this.toast.success(`${customer.fullName}'s subscription cancelled`);
           this.cancelSubmitting.set(false);
           this.cancelCustomer.set(null);
         },
         error: (err) => {
-          this.snack.open(err.error?.message ?? 'Failed to cancel subscription', 'OK', { duration: 4000 });
+          this.toast.error(err.error?.message ?? 'Failed to cancel subscription');
           this.cancelSubmitting.set(false);
         },
       });

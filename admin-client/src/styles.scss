@@ -163,6 +163,24 @@ body {
   border-radius: var(--radius-md) !important;
 }
 
+/* ── Toast (app-toast component) — strip MDC's own surface/padding so only
+   our custom card (bigger, square, animated icon) is visible, not a card-in-a-card. */
+.pumpo-toast.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: transparent;
+  border: none !important;
+
+  .mdc-snackbar__surface {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+
+  .mdc-snackbar__label {
+    padding: 0 !important;
+  }
+}
+
 /* ── Select / Option ── */
 .mat-mdc-option {
   font-family: var(--font-primary) !important;

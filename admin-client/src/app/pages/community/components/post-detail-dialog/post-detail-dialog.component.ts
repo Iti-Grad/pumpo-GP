@@ -7,9 +7,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AdminApiService } from '../../../../core/services/admin-api.service';
 import { ConfirmDialogService } from '../../../../core/services/confirm-dialog.service';
+import { ToastService } from '../../../../core/services/toast.service';
 import { Post, PostComment, PaginatedResult } from '../../../../core/models/admin.models';
 import { UserAvatarComponent } from '../../../../shared/components/user-avatar/user-avatar.component';
 
@@ -21,7 +21,7 @@ import { UserAvatarComponent } from '../../../../shared/components/user-avatar/u
     CommonModule, DatePipe, TranslocoPipe,
     MatDialogModule, MatButtonModule, MatIconModule,
     MatTooltipModule, MatProgressSpinnerModule,
-    MatPaginatorModule, MatSnackBarModule,
+    MatPaginatorModule,
     UserAvatarComponent,
   ],
   templateUrl: './post-detail-dialog.component.html',
@@ -31,7 +31,7 @@ export class PostDetailDialogComponent implements OnInit {
   readonly post = inject<Post>(MAT_DIALOG_DATA);
   private api     = inject(AdminApiService);
   private confirm = inject(ConfirmDialogService);
-  private snack   = inject(MatSnackBar);
+  private toast   = inject(ToastService);
   private transloco = inject(TranslocoService);
   readonly dialogRef = inject(MatDialogRef<PostDetailDialogComponent>);
 
@@ -72,7 +72,7 @@ export class PostDetailDialogComponent implements OnInit {
       if (!confirmed) return;
       this.api.deleteComment(comment._id).subscribe({
         next: () => {
-          this.snack.open(this.transloco.translate('community.toast.comment_deleted'), 'OK', { duration: 3000 });
+          this.toast.success(this.transloco.translate('community.toast.comment_deleted'));
           this.loadComments();
         },
       });

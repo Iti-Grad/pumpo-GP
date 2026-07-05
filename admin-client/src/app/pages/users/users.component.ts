@@ -2,7 +2,6 @@ import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } 
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -15,6 +14,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { ToastService } from '../../core/services/toast.service';
 import { PaginatedResult, User } from '../../core/models/admin.models';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { ErrorAlertComponent } from '../../shared/components/error-alert/error-alert.component';
@@ -257,14 +257,14 @@ interface UsersVm {
   imports: [
     PageHeaderComponent, ErrorAlertComponent,
     UserFiltersComponent, UsersTableComponent,
-    MatSnackBarModule, MatDialogModule,
+    MatDialogModule,
   ],
   templateUrl: './users.component.html',
   styleUrl:    './users.component.scss'
 })
 export class UsersComponent {
   private api      = inject(AdminApiService);
-  private snack    = inject(MatSnackBar);
+  private toast    = inject(ToastService);
   private dialog   = inject(MatDialog);
   private confirm  = inject(ConfirmDialogService);
   private transloco = inject(TranslocoService);
@@ -336,7 +336,7 @@ export class UsersComponent {
       }).subscribe(confirmed => {
         if (!confirmed) return;
         this.api.updateUserStatus(user._id, { isRestricted: false, restrictionReason: '' }).subscribe({
-          next: () => { this.snack.open(`${user.fullName} unrestricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+          next: () => { this.toast.success(`${user.fullName} unrestricted`); this.refresh.update(v => v + 1); }
         });
       });
       return;
@@ -352,7 +352,7 @@ export class UsersComponent {
       document.body.classList.remove('dialog-open');
       if (!reason) return;
       this.api.updateUserStatus(user._id, { isRestricted: true, restrictionReason: reason }).subscribe({
-        next: () => { this.snack.open(`${user.fullName} restricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+        next: () => { this.toast.success(`${user.fullName} restricted`); this.refresh.update(v => v + 1); }
       });
     });
   }
@@ -367,7 +367,7 @@ export class UsersComponent {
     }).subscribe(confirmed => {
       if (!confirmed) return;
       this.api.updateUserStatus(user._id, { isDeleted: true }).subscribe({
-        next: () => { this.snack.open(`${user.fullName} deleted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+        next: () => { this.toast.success(`${user.fullName} deleted`); this.refresh.update(v => v + 1); }
       });
     });
   }
@@ -383,8 +383,8 @@ export class UsersComponent {
       document.body.classList.remove('dialog-open');
       if (typed !== user.username) return;
       this.api.hardDeleteUser(user._id, typed).subscribe({
-        next: () => { this.snack.open(`${user.fullName} permanently deleted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); },
-        error: (err) => { this.snack.open(err.error?.message ?? 'Failed to delete user', 'OK', { duration: 4000 }); }
+        next: () => { this.toast.success(`${user.fullName} permanently deleted`); this.refresh.update(v => v + 1); },
+        error: (err) => { this.toast.error(err.error?.message ?? 'Failed to delete user'); }
       });
     });
   }
