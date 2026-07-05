@@ -61,7 +61,7 @@ class CheckInService {
      */
     static async getCheckins(filter = {}, options = {}) {
         const { page = 1, limit = 10 } = options;
-        return await CheckIn.paginate(filter, {
+        const checkinsPaginated = await CheckIn.paginate(filter, {
             page: Number(page),
             limit: Number(limit),
             sort: { weekStartDate: -1 },
@@ -71,6 +71,25 @@ class CheckInService {
             ],
             lean: true
         });
+
+        if (checkinsPaginated.docs && checkinsPaginated.docs.length > 0) {
+            const checkInIds = checkinsPaginated.docs.map(c => c._id);
+            const scores = await AdherenceScore.find({ checkInId: { $in: checkInIds } }).lean();
+            const scoresMap = new Map(scores.map(s => [s.checkInId.toString(), s]));
+
+            checkinsPaginated.docs = checkinsPaginated.docs.map(c => {
+                const score = scoresMap.get(c._id.toString());
+                return {
+                    ...c,
+                    aiFeedback: score?.feedback || null,
+                    adherenceScore: score?.adherenceScore || null,
+                    workoutAdherence: score?.workoutAdherence || null,
+                    nutritionAdherence: score?.nutritionAdherence || null
+                };
+            });
+        }
+
+        return checkinsPaginated;
     }
 
     /**
@@ -83,6 +102,15 @@ class CheckInService {
             .lean();
             
         if (!checkin) throw new ApiError(404, "Check-in not found");
+
+        const score = await AdherenceScore.findOne({ checkInId: id }).lean();
+        if (score) {
+            checkin.aiFeedback = score.feedback || null;
+            checkin.adherenceScore = score.adherenceScore || null;
+            checkin.workoutAdherence = score.workoutAdherence || null;
+            checkin.nutritionAdherence = score.nutritionAdherence || null;
+        }
+
         return checkin;
     }
 

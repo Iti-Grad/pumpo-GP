@@ -2,12 +2,14 @@ import express from "express";
 import {
     generatePlanAdjustment,
     approvePlanAdjustment,
-    rejectPlanAdjustment
+    rejectPlanAdjustment,
+    getPlanAdjustments
 } from "../controllers/planAdjustment.controller.js";
 import { verifyJWT } from "../middleware/auth.middleware.js";
 import {
     checkCoachCustomerAccess,
-    checkCoachAdjustmentAccess
+    checkCoachAdjustmentAccess,
+    checkAdjustmentsListAccess
 } from "../middleware/permission.middleware.js";
 import { validate } from "../middleware/validation.middleware.js";
 import { schemas } from "../validations/validation.schema.js";
@@ -33,6 +35,17 @@ const approvalRouter = express.Router();
 approvalRouter.use(verifyJWT);
 
 /**
+ * @route   GET /api/v1/plan-adjustments
+ * @desc    Get plan adjustments list
+ * @access  Private (Coach/Admin/Customer)
+ */
+approvalRouter.get(
+    "/",
+    checkAdjustmentsListAccess,
+    getPlanAdjustments
+);
+
+/**
  * @route   POST /api/v1/plan-adjustments/:adjustmentId/approve
  * @desc    Approve a plan adjustment proposal
  * @access  Coach (owner of the customer's active subscription), Admin
@@ -40,6 +53,7 @@ approvalRouter.use(verifyJWT);
 approvalRouter.post(
     "/:adjustmentId/approve",
     validate(schemas.params.adjustmentId, "params"),
+    validate(schemas.coach.approveRejectAdjustment, "body"),
     checkCoachAdjustmentAccess("adjustmentId"),
     approvePlanAdjustment
 );
@@ -52,6 +66,7 @@ approvalRouter.post(
 approvalRouter.post(
     "/:adjustmentId/reject",
     validate(schemas.params.adjustmentId, "params"),
+    validate(schemas.coach.approveRejectAdjustment, "body"),
     checkCoachAdjustmentAccess("adjustmentId"),
     rejectPlanAdjustment
 );

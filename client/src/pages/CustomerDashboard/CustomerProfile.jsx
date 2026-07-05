@@ -83,6 +83,9 @@ const CustomerProfile = () => {
   const [coachModalOpen, setCoachModalOpen]       = useState(false);
   const [coachId, setCoachId]                     = useState('');
   const [isRequestingCoach, setIsRequestingCoach] = useState(false);
+  const [packages, setPackages]                   = useState([]);
+  const [selectedPackageId, setSelectedPackageId] = useState('');
+  const [isLoadingPackages, setIsLoadingPackages] = useState(false);
 
   const [form, setForm] = useState({
     fullName:    '',
@@ -97,7 +100,31 @@ const CustomerProfile = () => {
 
   useEffect(() => {
     fetchProfile();
+    const queryParams = new URLSearchParams(window.location.search);
+    if (queryParams.get('checkout') === 'cancelled') {
+      toast.error('Subscription checkout was cancelled.');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (profile?.coachId) {
+      const fetchPackages = async () => {
+        setIsLoadingPackages(true);
+        try {
+          const res = await API.get(`/coach/packages/public/${profile.coachId}`);
+          setPackages(res.data?.data || []);
+        } catch (err) {
+          console.error('Failed to load coach packages:', err);
+        } finally {
+          setIsLoadingPackages(false);
+        }
+      };
+      fetchPackages();
+    } else {
+      setPackages([]);
+    }
+  }, [profile?.coachId]);
 
   const handleEdit = () => {
     setForm({
@@ -177,11 +204,14 @@ const CustomerProfile = () => {
       toast.error('Please request a coach first before subscribing');
       return;
     }
+    if (!selectedPackageId) {
+      toast.error('Please select a subscription plan first');
+      return;
+    }
     setIsSubscribing(true);
     try {
       const res = await API.post('/payments/create-checkout-session', {
-        coachId: profile.coachId,
-        amount:  50.00,
+        packageId: selectedPackageId,
       });
       const checkoutUrl = res.data.data?.url || res.data.url;
       if (checkoutUrl) {
@@ -587,43 +617,43 @@ const CustomerProfile = () => {
           ) : (
             <Box sx={cardSx}>
               <SectionLabel>Subscription</SectionLabel>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-                <Box
-                  sx={{
-                    width: 44, height: 44,
-                    borderRadius: 2,
-                    bgcolor: getLimeAlpha(isDark, 0.08),
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: isActive ? accent : 'text.disabled',
-                    flexShrink: 0,
-                  }}
-                >
-                  <CardMembershipIcon sx={{ fontSize: '1.2rem' }} />
-                </Box>
-
-                <Box sx={{ flex: 1 }}>
-                  <Typography
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+                  <Box
                     sx={{
-                      fontFamily: FONT,
-                      fontWeight: 900,
-                      fontSize: '1rem',
-                      letterSpacing: 1,
-                      textTransform: 'uppercase',
-                      color: 'text.primary',
+                      width: 44, height: 44,
+                      borderRadius: 2,
+                      bgcolor: getLimeAlpha(isDark, 0.08),
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: isActive ? accent : 'text.disabled',
+                      flexShrink: 0,
                     }}
                   >
-                    {profile?.subscriptionPlan || 'No Active Plan'}
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.75rem', color: 'text.disabled', mt: 0.3, fontFamily: FONT }}>
-                    {isActive
-                      ? 'Your plan is active'
-                      : 'Subscribe to unlock your personalized plan'}
-                  </Typography>
-                </Box>
+                    <CardMembershipIcon sx={{ fontSize: '1.2rem' }} />
+                  </Box>
 
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography
+                      sx={{
+                        fontFamily: FONT,
+                        fontWeight: 900,
+                        fontSize: '1rem',
+                        letterSpacing: 1,
+                        textTransform: 'uppercase',
+                        color: 'text.primary',
+                      }}
+                    >
+                      {profile?.subscriptionPlan || 'No Active Plan'}
+                    </Typography>
+                    <Typography sx={{ fontSize: '0.75rem', color: 'text.disabled', mt: 0.3, fontFamily: FONT }}>
+                      {isActive
+                        ? 'Your plan is active'
+                        : 'Subscribe to unlock your personalized plan'}
+                    </Typography>
+                  </Box>
+
                   <Chip
                     label={isActive ? 'ACTIVE' : 'INACTIVE'}
                     size="small"
@@ -638,30 +668,62 @@ const CustomerProfile = () => {
                       borderColor: isActive ? getLimeAlpha(isDark, 0.2) : 'divider',
                     }}
                   />
-                  {!isActive && (
+                </Box>
+
+                {!isActive && hasCoach && (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
+                    <TextField
+                      select
+                      label="Choose Subscription Plan"
+                      value={selectedPackageId}
+                      onChange={(e) => setSelectedPackageId(e.target.value)}
+                      fullWidth
+                      size="small"
+                      disabled={isLoadingPackages || isSubscribing}
+                      SelectProps={{ native: true }}
+                      sx={inputSx(isDark)}
+                    >
+                      <option value="" style={{ background: isDark ? '#1a1a1a' : '#fff' }}>
+                        -- Select a Package --
+                      </option>
+                      {packages.map((pkg) => (
+                        <option key={pkg._id} value={pkg._id} style={{ background: isDark ? '#1a1a1a' : '#fff' }}>
+                          {pkg.title} - ${pkg.price} ({pkg.durationDays} Days)
+                        </option>
+                      ))}
+                    </TextField>
+
+                    {packages.length === 0 && !isLoadingPackages && (
+                      <Typography sx={{ fontSize: '0.72rem', color: 'error.main', fontFamily: FONT }}>
+                        Your coach has not published any packages yet.
+                      </Typography>
+                    )}
+
                     <Button
-                      startIcon={isSubscribing ? <CircularProgress size={14} /> : <OpenInNewIcon sx={{ fontSize: '0.9rem !important' }} />}
+                      fullWidth
+                      variant="contained"
+                      startIcon={isSubscribing ? <CircularProgress size={14} sx={{ color: 'inherit' }} /> : <OpenInNewIcon sx={{ fontSize: '0.9rem !important' }} />}
                       onClick={handleSubscribe}
-                      disabled={isSubscribing}
+                      disabled={isSubscribing || !selectedPackageId}
                       size="small"
                       sx={{
                         fontFamily: FONT,
                         fontWeight: 700,
-                        fontSize: '0.65rem',
+                        fontSize: '0.75rem',
                         letterSpacing: 1.5,
                         bgcolor: accent,
                         color: isDark ? '#0A0A0A' : 'white',
                         borderRadius: 1.5,
-                        px: 1.5,
+                        py: 1,
                         boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`,
                         '&:hover': { bgcolor: accent, opacity: 0.9 },
                         '&.Mui-disabled': { opacity: 0.5 },
                       }}
                     >
-                      {isSubscribing ? 'LOADING...' : 'SUBSCRIBE'}
+                      {isSubscribing ? 'LOADING...' : 'SUBSCRIBE NOW'}
                     </Button>
-                  )}
-                </Box>
+                  </Box>
+                )}
               </Box>
             </Box>
           )}

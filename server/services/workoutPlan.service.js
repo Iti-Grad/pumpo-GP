@@ -23,9 +23,29 @@ class WorkoutPlanService {
     }
 
     static async updatePlan(id, data) {
+        // SEC-02: Allowlist permitted fields to prevent mass assignment.
+        // customerId and coachId must never be overwritten via a client PATCH request.
+        const { title, description, exercises, startDate, endDate, status } = data;
+        const allowedData = {};
+        if (title !== undefined) allowedData.title = title;
+        if (description !== undefined) allowedData.description = description;
+        if (startDate !== undefined) allowedData.startDate = startDate;
+        if (endDate !== undefined) allowedData.endDate = endDate;
+        if (status !== undefined) allowedData.status = status;
+        if (Array.isArray(exercises)) {
+            allowedData.exercises = exercises.map((ex) => ({
+                exerciseName: ex.exerciseName,
+                day: ex.day,
+                sets: ex.sets,
+                reps: ex.reps,
+                targetWeight: ex.targetWeight,
+                notes: ex.notes,
+            }));
+        }
+
         const plan = await WorkoutPlan.findByIdAndUpdate(
             id,
-            { $set: data },
+            { $set: allowedData },
             { new: true, runValidators: true }
         );
         if (!plan) throw new ApiError(404, "Workout plan not found");

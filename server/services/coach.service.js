@@ -66,7 +66,7 @@ class CoachService {
      * @description Get detailed profile of a customer
      */
     static async getCustomerDetails(customerId, coachId) {
-        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
+        const activeSub = await Subscription.findOne({ customerId, coachId });
         if (!activeSub) throw new ApiError(404, "Customer not found or not assigned to you");
 
         const customer = await User.findById(customerId).select("-password -refreshToken").populate("profile");
@@ -142,8 +142,8 @@ class CoachService {
      * @description Fetch workout and nutrition logs for a specific customer
      */
     static async getCustomerLogs(customerId, coachId, { type, page = 1, limit = 10 }) {
-        // Verify customer belongs to coach via Subscription
-        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
+        // Verify customer belongs to coach via Subscription history
+        const activeSub = await Subscription.findOne({ customerId, coachId });
         if (!activeSub) throw new ApiError(403, "Access denied to this customer's logs");
 
         const logs = {};
@@ -366,8 +366,8 @@ class CoachService {
      * @description Specialized analytics route for Appsmith Charts
      */
     static async getCustomerProgress(customerId, coachId, period = "weekly") {
-        // Verify customer belongs to coach via Subscription
-        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
+        // Verify customer belongs to coach via Subscription history
+        const activeSub = await Subscription.findOne({ customerId, coachId });
         if (!activeSub) throw new ApiError(403, "Access denied to this customer's analytics");
 
         const customerObjectId = new mongoose.Types.ObjectId(customerId);
@@ -534,7 +534,11 @@ class CoachService {
 
         const totalDocs = await Payment.countDocuments(query);
         const payments = await Payment.find(query)
-            .populate("userId", "fullName email")
+            .populate({
+                path: "userId",
+                select: "username email",
+                populate: { path: "profile", select: "fullName avatar" }
+            })
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit);

@@ -239,24 +239,12 @@ const getCoachLogs = asyncHandler(async (req, res) => {
 
 const getCoachPayments = asyncHandler(async (req, res) => {
     const { page = 1, limit = 20, status } = req.query;
-    const filter = { coachId: req.user._id };
-    if (status && status !== 'all') filter.status = status;
 
-    const populate = {
-        path: 'userId',
-        select: 'username email',
-        populate: { path: 'profile', select: 'fullName avatar' }
-    };
-
-    const [docs, total] = await Promise.all([
-        Payment.find(filter)
-            .populate(populate)
-            .sort({ createdAt: -1 })
-            .skip((Number(page) - 1) * Number(limit))
-            .limit(Number(limit))
-            .lean(),
-        Payment.countDocuments(filter)
-    ]);
+    const result = await CoachService.getCoachPayments(req.user._id, {
+        page: Number(page),
+        limit: Number(limit),
+        status: status && status !== 'all' ? status : undefined
+    });
 
     const totalRevenue = await Payment.aggregate([
         { $match: { coachId: req.user._id, status: 'completed' } },
@@ -265,10 +253,10 @@ const getCoachPayments = asyncHandler(async (req, res) => {
 
     return res.status(200).json(
         new ApiResponse(200, {
-            docs,
-            total,
-            page: Number(page),
-            pages: Math.ceil(total / Number(limit)),
+            docs: result.docs,
+            total: result.totalDocs,
+            page: result.page,
+            pages: result.totalPages,
             totalRevenue: totalRevenue[0]?.total || 0
         }, 'Coach payments retrieved')
     );

@@ -19,9 +19,26 @@ class WorkoutService {
     }
 
     static async updateWorkoutLog(id, data) {
+        // SEC-02: Allowlist permitted fields to prevent mass assignment.
+        // Fields like userId and coachId must never be overwritten via a client request.
+        const { date, exercises, overallNotes, status } = data;
+        const allowedData = {};
+        if (date !== undefined) allowedData.date = date;
+        if (overallNotes !== undefined) allowedData.overallNotes = overallNotes;
+        if (status !== undefined) allowedData.status = status;
+        if (Array.isArray(exercises)) {
+            allowedData.exercises = exercises.map((ex) => ({
+                exerciseName: ex.exerciseName,
+                sets: ex.sets,
+                reps: ex.reps,
+                weight: ex.weight,
+                notes: ex.notes,
+            }));
+        }
+
         const log = await WorkoutLog.findByIdAndUpdate(
             id,
-            { $set: data },
+            { $set: allowedData },
             { new: true, runValidators: true }
         );
         if (!log) throw new ApiError(404, "Workout log not found");

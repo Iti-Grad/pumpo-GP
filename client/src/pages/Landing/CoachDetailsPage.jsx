@@ -19,6 +19,7 @@ import Language from '@mui/icons-material/Language';
 import toast from 'react-hot-toast';
 import { fetchCoachByIdService, createCheckoutSessionService } from '../../services/coaches.service';
 import useAuthStore from '../../store/auth/authStore';
+import API from '../../services/api';
 
 function getPlaceholderAvatar(coachId) {
   const hex = (coachId || '').slice(-2);
@@ -41,6 +42,8 @@ export default function CoachDetailsPage() {
   const [subscribing, setSubscribing] = useState(false);
   const [authModal, setAuthModal] = useState(false);
   const [roleModal, setRoleModal] = useState(false);
+  const [packages, setPackages] = useState([]);
+  const [packageModalOpen, setPackageModalOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,8 +51,17 @@ export default function CoachDetailsPage() {
       setLoading(true);
       setError('');
       try {
-        const res = await fetchCoachByIdService(id);
-        if (!cancelled) setCoach(res.data?.data ?? null);
+        const [coachRes, packagesRes] = await Promise.all([
+          fetchCoachByIdService(id),
+          API.get(`/coach/packages/public/${id}`).catch(err => {
+            console.error('Failed to load coach packages:', err);
+            return { data: { data: [] } };
+          })
+        ]);
+        if (!cancelled) {
+          setCoach(coachRes.data?.data ?? null);
+          setPackages(packagesRes.data?.data || []);
+        }
       } catch {
         if (!cancelled) setError('Coach not found.');
       } finally {
@@ -59,13 +71,28 @@ export default function CoachDetailsPage() {
     return () => { cancelled = true; };
   }, [id]);
 
-  const handleSubscribe = async () => {
+  const handleSubscribe = async (packageId) => {
     if (!isAuthenticated) { setAuthModal(true); return; }
     if (!isClient) { setRoleModal(true); return; }
+
+    let pkgId = packageId;
+    if (!pkgId) {
+      if (packages.length === 0) {
+        toast.error('This coach has no active subscription packages.');
+        return;
+      }
+      if (packages.length === 1) {
+        pkgId = packages[0]._id;
+      } else {
+        setPackageModalOpen(true);
+        return;
+      }
+    }
+
     setSubscribing(true);
     try {
-      const res = await createCheckoutSessionService(id, 99);
-      const url = res.data?.data?.url;
+      const res = await createCheckoutSessionService(pkgId);
+      const url = res.data?.data?.url || res.data?.url;
       if (url) window.location.href = url;
       else toast.error('Could not create checkout session.');
     } catch (err) {
@@ -542,6 +569,103 @@ export default function CoachDetailsPage() {
           >
             Got it
           </Button>
+        </DialogContent>
+      </Dialog>
+
+      {/* Package Selection Dialog */}
+      <Dialog
+        open={packageModalOpen}
+        onClose={() => setPackageModalOpen(false)}
+        PaperProps={{
+          sx: {
+            bgcolor: '#111213',
+            border: '1px solid rgba(255,255,255,0.08)',
+            borderRadius: '20px',
+            px: { xs: 2, sm: 1 },
+            py: 1,
+            maxWidth: 500,
+            width: '100%',
+            m: 2,
+          },
+        }}
+        slotProps={{ backdrop: { sx: { backdropFilter: 'blur(6px)', bgcolor: 'rgba(0,0,0,0.7)' } } }}
+      >
+        <DialogContent sx={{ pt: 4, pb: 3, px: 3 }}>
+          <IconButton
+            onClick={() => setPackageModalOpen(false)}
+            size="small"
+            sx={{ position: 'absolute', top: 14, right: 14, color: 'rgba(255,255,255,0.35)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.07)' } }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+
+          <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '22px', mb: 2, textAlign: 'center', letterSpacing: '-0.01em' }}>
+            Choose a Coaching Plan
+          </Typography>
+          <Typography sx={{ color: 'rgba(255,255,255,0.45)', fontSize: '14px', lineHeight: 1.7, mb: 3, textAlign: 'center' }}>
+            Select one of the coaching packages offered by {coach?.fullName || 'this coach'}.
+          </Typography>
+
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 2 }}>
+            {packages.map((pkg) => (
+              <Box
+                key={pkg._id}
+                sx={{
+                  p: 2,
+                  bgcolor: 'rgba(255,255,255,0.02)',
+                  border: '1px solid rgba(255,255,255,0.06)',
+                  borderRadius: '12px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 2,
+                  '&:hover': {
+                    border: `1px solid ${theme.palette.primary.main}40`,
+                    bgcolor: 'rgba(255,255,255,0.03)'
+                  }
+                }}
+              >
+                <Box sx={{ flex: 1 }}>
+                  <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '15px' }}>
+                    {pkg.title}
+                  </Typography>
+                  {pkg.description && (
+                    <Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px', mt: 0.5 }}>
+                      {pkg.description}
+                    </Typography>
+                  )}
+                  <Typography sx={{ color: theme.palette.primary.main, fontWeight: 600, fontSize: '13px', mt: 0.5 }}>
+                    {pkg.durationDays} Days Duration
+                  </Typography>
+                </Box>
+                <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                  <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '18px', mb: 1 }}>
+                    ${pkg.price}
+                  </Typography>
+                  <Button
+                    variant="contained"
+                    size="small"
+                    disabled={subscribing}
+                    onClick={() => {
+                      setPackageModalOpen(false);
+                      handleSubscribe(pkg._id);
+                    }}
+                    sx={{
+                      bgcolor: theme.palette.primary.main,
+                      color: '#000',
+                      fontWeight: 700,
+                      borderRadius: '8px',
+                      textTransform: 'none',
+                      fontSize: '12px',
+                      '&:hover': { bgcolor: 'white' },
+                    }}
+                  >
+                    Select
+                  </Button>
+                </Box>
+              </Box>
+            ))}
+          </Box>
         </DialogContent>
       </Dialog>
 

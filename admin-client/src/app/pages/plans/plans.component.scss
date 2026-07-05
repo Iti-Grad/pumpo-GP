@@ -1,0 +1,148 @@
+.plans-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.table-card {
+  position: relative;
+  background: var(--bg-card, #111a1e);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.table-wrapper {
+  position: relative;
+  min-height: 200px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  background: transparent;
+  border-collapse: collapse;
+
+  th.mat-mdc-header-cell {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.4);
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 16px;
+    text-transform: uppercase;
+  }
+
+  td.mat-mdc-cell {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.8);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 16px;
+    vertical-align: middle;
+  }
+
+  tr.mat-mdc-row:hover {
+    background: rgba(255, 255, 255, 0.01);
+  }
+}
+
+.font-bold {
+  font-weight: 800;
+  color: #fff !important;
+}
+
+.user-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .name {
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .email {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.4);
+  }
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  &.active {
+    background: rgba(144, 255, 0, 0.08);
+    color: #a3e635;
+    border-color: rgba(163, 230, 53, 0.2);
+  }
+}
+
+.dates-cell {
+  font-size: 0.78rem !important;
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(17, 26, 30, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 20px;
+  color: rgba(255, 255, 255, 0.4);
+
+  mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+}
+
+mat-paginator {
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.6);
+
+  ::ng-deep .mat-mdc-paginator-container {
+    font-size: 0.78rem;
+  }
+}
+
+.text-muted {
+  color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.italic {
+  font-style: italic;
+}

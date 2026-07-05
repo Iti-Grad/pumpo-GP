@@ -445,6 +445,25 @@ const CustomerCheckIn = () => {
                         : '—'}
                     </Typography>
 
+                    {(checkin.workoutAdherence != null || checkin.nutritionAdherence != null) && (
+                      <Box sx={{ display: 'flex', gap: 1.5, mb: 1.5, mt: 1, flexWrap: 'wrap' }}>
+                        {checkin.workoutAdherence != null && (
+                          <Chip
+                            label={`WORKOUT: ${checkin.workoutAdherence}%`}
+                            size="small"
+                            sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: getAccentColor(isDark), fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.6rem', height: 18, borderRadius: 1 }}
+                          />
+                        )}
+                        {checkin.nutritionAdherence != null && (
+                          <Chip
+                            label={`NUTRITION: ${checkin.nutritionAdherence}%`}
+                            size="small"
+                            sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: '#f59e0b', fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.6rem', height: 18, borderRadius: 1 }}
+                          />
+                        )}
+                      </Box>
+                    )}
+
                     {checkin.aiFeedback && (
                       <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.04), border: '1px solid', borderColor: getLimeAlpha(isDark, 0.1) }}>
                         <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: getAccentColor(isDark), mb: 0.5 }}>

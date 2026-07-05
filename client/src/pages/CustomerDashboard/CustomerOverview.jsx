@@ -28,6 +28,13 @@ import {
   useFetchTodayNutrition,
   useFetchScores,
 } from '../../store/customer/overview/customerOverviewSelectors';
+import {
+  useCustomerActivePlan,
+  useIsLoadingCustomerPlans,
+  useCustomerPlansError,
+  useFetchCustomerPlans,
+} from '../../store/customer/plans/customerPlansSelectors';
+import Alert from '@mui/material/Alert';
 
 // Mock coach message — replace when backend endpoint is ready
 const MOCK_COACH_MESSAGE = {
@@ -161,7 +168,6 @@ const CustomerOverview = () => {
   const { mode } = useThemeMode();
   const isDark = mode === 'dark';
 
-
   const profile = useProfile();
   const workoutLogs = useWorkoutLogs();
   const nutritionLogs = useNutritionLogs();
@@ -177,11 +183,17 @@ const CustomerOverview = () => {
   const fetchTodayNutrition = useFetchTodayNutrition();
   const fetchScores = useFetchScores();
 
+  const activeMacroPlan = useCustomerActivePlan();
+  const isLoadingMacroPlan = useIsLoadingCustomerPlans();
+  const macroPlanError = useCustomerPlansError();
+  const fetchCustomerPlans = useFetchCustomerPlans();
+
   useEffect(() => {
     fetchProfile();
     fetchTodayWorkout();
     fetchTodayNutrition();
     fetchScores();
+    fetchCustomerPlans();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Derive today's data
@@ -269,6 +281,63 @@ const CustomerOverview = () => {
       </Box>
 
       <Grid container spacing={2.5}>
+        {macroPlanError && (
+          <Grid item xs={12}>
+            <Alert severity="error" sx={{ fontFamily: '"Barlow Condensed", sans-serif' }}>
+              {macroPlanError}
+            </Alert>
+          </Grid>
+        )}
+
+        {/* ─── Active Macro Plan ─── */}
+        {!isLoadingMacroPlan && activeMacroPlan && (
+          <Grid item xs={12}>
+            <Box sx={{ ...cardSx, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <BoltIcon sx={{ color: getAccentColor(isDark), fontSize: 18 }} />
+                  <SectionLabel>Active Macro Program</SectionLabel>
+                </Box>
+                <Chip
+                  label={activeMacroPlan.status?.toUpperCase() || 'ACTIVE'}
+                  size="small"
+                  sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: getAccentColor(isDark), fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 800, fontSize: '0.6rem', letterSpacing: 1 }}
+                />
+              </Box>
+              <Box>
+                <Typography sx={{ fontFamily: '"Barlow Condensed", "Oswald", sans-serif', fontWeight: 900, fontSize: '1.25rem', color: 'text.primary', textTransform: 'uppercase' }}>
+                  {activeMacroPlan.title}
+                </Typography>
+                {activeMacroPlan.goal && (
+                  <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
+                    Goal: {activeMacroPlan.goal}
+                  </Typography>
+                )}
+                <Box sx={{ display: 'flex', gap: 3, mt: 1.5, flexWrap: 'wrap' }}>
+                  {activeMacroPlan.plannedSessions && (
+                    <Box>
+                      <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled', letterSpacing: 1, textTransform: 'uppercase' }}>Planned Sessions</Typography>
+                      <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 800, fontSize: '0.9rem', color: 'text.primary' }}>{activeMacroPlan.plannedSessions}</Typography>
+                    </Box>
+                  )}
+                  {activeMacroPlan.startDate && (
+                    <Box>
+                      <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled', letterSpacing: 1, textTransform: 'uppercase' }}>Start Date</Typography>
+                      <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 800, fontSize: '0.9rem', color: 'text.primary' }}>{new Date(activeMacroPlan.startDate).toLocaleDateString()}</Typography>
+                    </Box>
+                  )}
+                  {activeMacroPlan.endDate && (
+                    <Box>
+                      <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled', letterSpacing: 1, textTransform: 'uppercase' }}>End Date</Typography>
+                      <Typography sx={{ fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 800, fontSize: '0.9rem', color: 'text.primary' }}>{new Date(activeMacroPlan.endDate).toLocaleDateString()}</Typography>
+                    </Box>
+                  )}
+                </Box>
+              </Box>
+            </Box>
+          </Grid>
+        )}
+
         {/* ─── Today's Workout ─── */}
         <Grid item xs={12} md={6}>
           {isLoadingWorkouts ? (

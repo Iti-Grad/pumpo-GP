@@ -80,6 +80,21 @@ const schemas = {
             endDate: Joi.date().iso().required(),
             status: Joi.string().valid("active", "completed", "cancelled").optional().default("active")
         }),
+        workoutLog: Joi.object({
+            date: Joi.date().iso().optional(),
+            exercises: Joi.array().items(Joi.object({
+                exerciseName: Joi.string().required(),
+                sets: Joi.number().integer().optional().min(1),
+                reps: Joi.alternatives().try(Joi.string(), Joi.number()).optional(),
+                weight: Joi.number().optional().min(0),
+                notes: Joi.string().optional().allow("")
+            })).min(1).required().messages({
+                "array.min": "At least one exercise is required",
+                "any.required": "exercises is required"
+            }),
+            overallNotes: Joi.string().optional().allow(""),
+            userId: Joi.string().optional().regex(/^[0-9a-fA-F]{24}$/).message("Invalid userId format")
+        }),
         nutritionPlan: Joi.object({
             customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
             title: Joi.string().required().min(3).max(100),
@@ -151,6 +166,14 @@ const schemas = {
             price: Joi.number().optional().min(0),
             durationDays: Joi.number().optional().integer().min(1),
             isActive: Joi.boolean().optional()
+        }),
+        approveRejectAdjustment: Joi.object({
+            coachNotes: Joi.string().optional().allow("").max(500)
+        })
+    },
+    payments: {
+        createCheckoutSession: Joi.object({
+            packageId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Package ID format")
         })
     },
     query: {

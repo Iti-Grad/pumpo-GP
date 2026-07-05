@@ -41,14 +41,15 @@ class StripeService {
         }];
 
         // 2. Create the Session
-        const baseUrl = process.env.CLIENT_URL || process.env.APP_URL || "http://localhost:8000";
+        const serverUrl = process.env.APP_URL || "http://localhost:8000";
+        const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 
         const session = await client.checkout.sessions.create({
             payment_method_types: ['card'],
             mode: 'payment',
             line_items: lineItems,
-            success_url: `${baseUrl}/api/v1/payments/success?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${baseUrl}/api/v1/payments/cancel`,
+            success_url: `${serverUrl}/api/v1/payments/success?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${clientUrl}/dashboard/profile?checkout=cancelled`,
             metadata: {
                 coachId: coachId.toString(),
                 userId: userId ? userId.toString() : "guest",

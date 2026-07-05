@@ -33,11 +33,19 @@ import {
   useCustomerWorkoutPlan,
   useIsLoadingCustomerWorkouts,
   useIsLoadingCustomerPlan,
+  useCustomerWorkoutsError,
   useFetchWorkoutLogs,
   useFetchWorkoutPlan,
   useCreateWorkoutLog,
   useDeleteWorkoutLog,
 } from '../../store/customer/workouts/customerWorkoutsSelectors';
+import {
+  useCustomerActivePlan,
+  useIsLoadingCustomerPlans,
+  useCustomerPlansError,
+  useFetchCustomerPlans,
+} from '../../store/customer/plans/customerPlansSelectors';
+import Alert from '@mui/material/Alert';
 
 const EMPTY_EXERCISE = { exerciseName: '', sets: '', reps: '', weight: '', notes: '' };
 
@@ -70,6 +78,12 @@ const CustomerWorkouts = () => {
   const fetchWorkoutPlan = useFetchWorkoutPlan();
   const createWorkoutLog = useCreateWorkoutLog();
   const deleteWorkoutLog = useDeleteWorkoutLog();
+  const workoutsError    = useCustomerWorkoutsError();
+
+  const activeMacroPlan  = useCustomerActivePlan();
+  const isLoadingMacroPlan = useIsLoadingCustomerPlans();
+  const macroPlanError   = useCustomerPlansError();
+  const fetchCustomerPlans = useFetchCustomerPlans();
 
   const [modalOpen, setModalOpen]     = useState(false);
   const [exercises, setExercises]     = useState([{ ...EMPTY_EXERCISE }]);
@@ -81,7 +95,12 @@ const CustomerWorkouts = () => {
   useEffect(() => {
     fetchWorkoutLogs();
     fetchWorkoutPlan();
+    fetchCustomerPlans();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const activeWorkoutPlan = activeMacroPlan?.workoutPlanId || workoutPlan;
+  const isPlanLoading = isLoadingPlan || isLoadingMacroPlan;
+  const displayError = workoutsError || macroPlanError;
 
   const handleOpen = () => {
     setExercises([{ ...EMPTY_EXERCISE }]);
@@ -186,83 +205,112 @@ const CustomerWorkouts = () => {
 
       <Grid container spacing={2.5}>
 
+
         {/* Coach Plan */}
         <Grid item xs={12}>
-          {isLoadingPlan ? (
+          {displayError && (
+            <Alert severity="error" sx={{ mb: 2, fontFamily: FONT }}>
+              {displayError}
+            </Alert>
+          )}
+          {isPlanLoading ? (
             <Skeleton variant="rounded" height={200} sx={skeletonSx} />
           ) : (
             <Box sx={cardSx}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                 <LockIcon sx={{ fontSize: '0.9rem', color: accent }} />
                 <SectionLabel>Weekly Plan — By Your Coach</SectionLabel>
-                {workoutPlan && (
+                {activeWorkoutPlan && (
                   <Chip
-                    label={workoutPlan.status?.toUpperCase() || 'ACTIVE'}
+                    label={activeWorkoutPlan.status?.toUpperCase() || 'ACTIVE'}
                     size="small"
                     sx={{ ml: 'auto', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
                   />
                 )}
               </Box>
 
-              {workoutPlan ? (
+              {activeWorkoutPlan ? (
                 <Box>
                   {/* Plan header */}
                   <Box sx={{ mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
                     <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
-                      {workoutPlan.title}
+                      {activeWorkoutPlan.title}
                     </Typography>
-                    {workoutPlan.description && (
+                    {activeWorkoutPlan.description && (
                       <Typography sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
-                        {workoutPlan.description}
+                        {activeWorkoutPlan.description}
                       </Typography>
                     )}
                     <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
-                      {workoutPlan.startDate && (
+                      {activeWorkoutPlan.startDate && (
                         <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
-                          Start: {new Date(workoutPlan.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          Start: {new Date(activeWorkoutPlan.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </Typography>
                       )}
-                      {workoutPlan.endDate && (
+                      {activeWorkoutPlan.endDate && (
                         <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
-                          End: {new Date(workoutPlan.endDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          End: {new Date(activeWorkoutPlan.endDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </Typography>
                       )}
                     </Box>
                   </Box>
 
-                  {/* Exercises */}
-                  <Grid container spacing={1.5}>
-                    {workoutPlan.exercises?.map((ex, i) => (
-                      <Grid item xs={12} sm={6} md={4} key={i}>
-                        <Box
-                          sx={{
-                            p: 1.5,
-                            borderRadius: 2,
-                            border: '1px solid',
-                            borderColor: 'divider',
-                            bgcolor: getLimeAlpha(isDark, 0.02),
-                          }}
-                        >
-                          <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.82rem', color: 'text.primary', mb: 0.8, textTransform: 'uppercase' }}>
-                            {ex.exerciseName}
+                  {/* Grouped Exercises by Day */}
+                  <Grid container spacing={2}>
+                    {Object.entries(
+                      (activeWorkoutPlan.exercises || []).reduce((acc, ex) => {
+                        const day = ex.day || 'General';
+                        if (!acc[day]) acc[day] = [];
+                        acc[day].push(ex);
+                        return acc;
+                      }, {})
+                    ).sort(([dayA], [dayB]) => {
+                      const order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                      const idxA = order.indexOf(dayA) === -1 ? 99 : order.indexOf(dayA);
+                      const idxB = order.indexOf(dayB) === -1 ? 99 : order.indexOf(dayB);
+                      return idxA - idxB;
+                    }).map(([day, dayExercises]) => (
+                      <Grid item xs={12} key={day}>
+                        <Box sx={{ mb: 1, mt: 1 }}>
+                          <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.9rem', color: accent, letterSpacing: 1, textTransform: 'uppercase' }}>
+                            {day}
                           </Typography>
-                          <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
-                            {ex.sets && (
-                              <Chip label={`${ex.sets} sets`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem' }} />
-                            )}
-                            {ex.reps && (
-                              <Chip label={`${ex.reps} reps`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem' }} />
-                            )}
-                            {ex.targetWeight && (
-                              <Chip label={`${ex.targetWeight}kg`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem' }} />
-                            )}
-                          </Box>
-                          {ex.notes && (
-                            <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', mt: 0.8, fontStyle: 'italic' }}>
-                              {ex.notes}
-                            </Typography>
-                          )}
                         </Box>
+                        <Grid container spacing={1.5}>
+                          {dayExercises.map((ex, i) => (
+                            <Grid item xs={12} sm={6} md={4} key={i}>
+                              <Box
+                                sx={{
+                                  p: 1.5,
+                                  borderRadius: 2,
+                                  border: '1px solid',
+                                  borderColor: 'divider',
+                                  bgcolor: getLimeAlpha(isDark, 0.02),
+                                }}
+                              >
+                                <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.82rem', color: 'text.primary', mb: 0.8, textTransform: 'uppercase' }}>
+                                  {ex.exerciseName}
+                                </Typography>
+                                <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
+                                  {ex.sets && (
+                                    <Chip label={`${ex.sets} sets`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem' }} />
+                                  )}
+                                  {ex.reps && (
+                                    <Chip label={`${ex.reps} reps`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem' }} />
+                                  )}
+                                  {ex.targetWeight && (
+                                    <Chip label={`${ex.targetWeight}kg`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem' }} />
+                                  )}
+                                </Box>
+                                {ex.notes && (
+                                  <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', mt: 0.8, fontStyle: 'italic' }}>
+                                    {ex.notes}
+                                  </Typography>
+                                )}
+                              </Box>
+                            </Grid>
+                          ))}
+                        </Grid>
                       </Grid>
                     ))}
                   </Grid>

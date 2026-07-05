@@ -114,6 +114,12 @@ const CustomerNutrition = () => {
   const fetchNutritionPlan = useFetchNutritionPlan();
   const createNutritionLog = useCreateNutritionLog();
   const deleteNutritionLog = useDeleteNutritionLog();
+  const nutritionError  = useCustomerNutritionError();
+
+  const activeMacroPlan  = useCustomerActivePlan();
+  const isLoadingMacroPlan = useIsLoadingCustomerPlans();
+  const macroPlanError   = useCustomerPlansError();
+  const fetchCustomerPlans = useFetchCustomerPlans();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm]           = useState(EMPTY_FORM);
@@ -123,17 +129,22 @@ const CustomerNutrition = () => {
   useEffect(() => {
     fetchNutritionLogs();
     fetchNutritionPlan();
+    fetchCustomerPlans();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const activeNutritionPlan = activeMacroPlan?.nutritionPlanId || nutritionPlan;
+  const isPlanLoading = isLoadingPlan || isLoadingMacroPlan;
+  const displayError = nutritionError || macroPlanError;
 
   const today    = new Date().toDateString();
   const todayLog = nutritionLogs.find((log) => new Date(log.createdAt).toDateString() === today) || nutritionLogs[0] || null;
 
   // Use plan targets if available, fall back to todayLog targets, then defaults
-  const caloriesGoal  = nutritionPlan?.targetCalories  ?? todayLog?.targetCalories  ?? 2500;
-  const proteinGoal   = nutritionPlan?.targetProtein   ?? todayLog?.targetProtein   ?? 180;
-  const carbsGoal     = nutritionPlan?.targetCarbs     ?? todayLog?.targetCarbs     ?? 300;
-  const fatsGoal      = nutritionPlan?.targetFats      ?? todayLog?.targetFats      ?? 80;
-  const waterGoal     = nutritionPlan?.targetWater     ?? todayLog?.targetWater     ?? 3;
+  const caloriesGoal  = activeNutritionPlan?.targetCalories  ?? todayLog?.targetCalories  ?? 2500;
+  const proteinGoal   = activeNutritionPlan?.targetProtein   ?? todayLog?.targetProtein   ?? 180;
+  const carbsGoal     = activeNutritionPlan?.targetCarbs     ?? todayLog?.targetCarbs     ?? 300;
+  const fatsGoal      = activeNutritionPlan?.targetFats      ?? todayLog?.targetFats      ?? 80;
+  const waterGoal     = activeNutritionPlan?.targetWater     ?? todayLog?.targetWater     ?? 3;
 
   // Sum today's consumed values from all logs today
   const todayLogs = nutritionLogs.filter((log) => new Date(log.createdAt).toDateString() === today);
@@ -201,23 +212,92 @@ const CustomerNutrition = () => {
       </Box>
 
       <Grid container spacing={2.5}>
+        {displayError && (
+          <Grid item xs={12}>
+            <Alert severity="error" sx={{ fontFamily: FONT }}>
+              {displayError}
+            </Alert>
+          </Grid>
+        )}
 
         {/* Nutrition Plan Targets */}
-        {!isLoadingPlan && nutritionPlan && (
+        {!isPlanLoading && activeNutritionPlan && (
           <Grid item xs={12}>
             <Box sx={{ ...cardSx, bgcolor: getLimeAlpha(isDark, 0.03) }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0 }}>
                 <MenuBookIcon sx={{ fontSize: '1rem', color: accent }} />
                 <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.75rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary', flex: 1 }}>
-                  {nutritionPlan.title}
+                  {activeNutritionPlan.title}
                 </Typography>
-                <Chip label={nutritionPlan.status?.toUpperCase() || 'ACTIVE'} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }} />
+                <Chip label={activeNutritionPlan.status?.toUpperCase() || 'ACTIVE'} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }} />
               </Box>
-              {nutritionPlan.description && (
+              {activeNutritionPlan.description && (
                 <Typography sx={{ fontFamily: FONT, fontSize: '0.78rem', color: 'text.secondary', mt: 1 }}>
-                  {nutritionPlan.description}
+                  {activeNutritionPlan.description}
                 </Typography>
               )}
+            </Box>
+          </Grid>
+        )}
+
+        {/* Prescribed Meals */}
+        {!isPlanLoading && activeNutritionPlan && activeNutritionPlan.meals && activeNutritionPlan.meals.length > 0 && (
+          <Grid item xs={12}>
+            <Box sx={cardSx}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                <MenuBookIcon sx={{ fontSize: '1rem', color: accent }} />
+                <SectionLabel>Prescribed Meal Plan</SectionLabel>
+              </Box>
+              <Grid container spacing={2}>
+                {activeNutritionPlan.meals.map((meal, index) => (
+                  <Grid item xs={12} sm={6} md={4} key={index}>
+                    <Box
+                      sx={{
+                        p: 2,
+                        borderRadius: 2,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        bgcolor: getLimeAlpha(isDark, 0.02),
+                        height: '100%',
+                        display: 'flex',
+                        flexDirection: 'column',
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                        <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.85rem', color: 'text.primary', textTransform: 'uppercase' }}>
+                          {meal.mealName}
+                        </Typography>
+                        {meal.time && (
+                          <Typography sx={{ fontFamily: FONT, fontSize: '0.7rem', color: 'text.disabled' }}>
+                            {meal.time}
+                          </Typography>
+                        )}
+                      </Box>
+                      {meal.foods && meal.foods.length > 0 && (
+                        <Box component="ul" sx={{ m: 0, pl: 2, mb: 1.5, color: 'text.secondary', fontSize: '0.78rem' }}>
+                          {meal.foods.map((food, fIdx) => (
+                            <li key={fIdx}>{food}</li>
+                          ))}
+                        </Box>
+                      )}
+                      <Box sx={{ mt: 'auto', display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                        {meal.calories > 0 && (
+                          <Chip label={`${meal.calories} kcal`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem' }} />
+                        )}
+                        {meal.protein > 0 && (
+                          <Chip label={`${meal.protein}g P`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem' }} />
+                        )}
+                        {meal.carbs > 0 && (
+                          <Chip label={`${meal.carbs}g C`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem' }} />
+                        )}
+                        {meal.fat > 0 && (
+                          <Chip label={`${meal.fat}g F`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.06), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem' }} />
+                        )}
+                      </Box>
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
             </Box>
           </Grid>
         )}

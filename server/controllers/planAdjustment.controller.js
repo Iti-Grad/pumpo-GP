@@ -37,7 +37,7 @@ const approvePlanAdjustment = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Plan adjustment proposal not found");
     }
 
-    const updatedPlan = await PlanAdjustmentService.approvePlanAdjustment(adjustmentId, coachId, coachNotes);
+    const updatedPlan = await PlanAdjustmentService.approvePlanAdjustment(adjustmentId, coachId, coachNotes, req.user.role === "Admin");
 
     return res.status(200).json(
         new ApiResponse(200, updatedPlan, "Plan adjustment proposal approved and applied successfully")
@@ -58,15 +58,42 @@ const rejectPlanAdjustment = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Plan adjustment proposal not found");
     }
 
-    const proposal = await PlanAdjustmentService.rejectPlanAdjustment(adjustmentId, coachId, coachNotes);
+    const proposal = await PlanAdjustmentService.rejectPlanAdjustment(adjustmentId, coachId, coachNotes, req.user.role === "Admin");
 
     return res.status(200).json(
         new ApiResponse(200, proposal, "Plan adjustment proposal rejected successfully")
     );
 });
 
+/**
+ * @description Retrieves a list of plan adjustment proposals
+ * @route GET /api/v1/plan-adjustments
+ * @access Private
+ */
+const getPlanAdjustments = asyncHandler(async (req, res) => {
+    const { userId, userIds, status } = req.query;
+    let filter = {};
+    if (userId) {
+        filter.userId = userId;
+    } else if (userIds) {
+        filter.userId = { $in: Array.isArray(userIds) ? userIds : [userIds] };
+    }
+    if (status) filter.status = status;
+
+    if (req.user.role === "Customer") {
+        filter.userId = req.user._id;
+    }
+
+    const proposals = await PlanAdjustmentService.getPlanAdjustments(filter);
+
+    return res.status(200).json(
+        new ApiResponse(200, proposals, "Plan adjustments retrieved successfully")
+    );
+});
+
 export {
     generatePlanAdjustment,
     approvePlanAdjustment,
-    rejectPlanAdjustment
+    rejectPlanAdjustment,
+    getPlanAdjustments
 };

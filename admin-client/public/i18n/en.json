@@ -7,6 +7,7 @@
     "payments":   "Payments",
     "community":  "Community",
     "analytics":  "Analytics",
+    "plans":      "Plans",
     "signOut":    "Sign Out",
     "adminUser":  "Admin User"
   },
@@ -83,6 +84,20 @@
       "amount": "AMOUNT",
       "status": "STATUS",
       "date":   "DATE"
+    }
+  },
+  "plans": {
+    "title":    "PLAN MANAGEMENT",
+    "subtitle": "Audit and manage all active, completed, or draft macro plans across the platform",
+    "noPlans":  "No overarching macro plans found in the system.",
+    "columns": {
+      "title":    "PLAN TITLE",
+      "client":   "ATHLETE",
+      "coach":    "COACH",
+      "goal":     "GOAL / FOCUS",
+      "status":   "STATUS",
+      "dates":    "DURATION",
+      "actions":  "ACTIONS"
     }
   },
   "status": {

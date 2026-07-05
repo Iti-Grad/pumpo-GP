@@ -305,7 +305,7 @@ const Workouts = () => {
           reps: parseStatVal(w.stats, 'Reps'),
           weight: parseStatVal(w.stats, 'Weight'),
         }));
-      updateWorkoutLog(logId, { exercises }).catch((err) => console.error('Failed to sync workout edit:', err.message));
+      updateWorkoutLog(logId, { exercises }).catch((err) => toast.error(err.message || 'Failed to sync exercise edit to server'));
     }
   }, [editTarget, sessions, updateWorkoutLog]);
 
@@ -412,8 +412,16 @@ const Workouts = () => {
       );
 
       const clientName = targetClient?.profile?.fullName || targetClient?.username || 'Client';
-      const body = {
-        customerId: targetClient._id,
+
+      // BL-02: Refresh the plan list scoped to the target client before deciding create vs update.
+      // This prevents stale store state from causing a wrong create/update decision when the
+      // coach switches between clients without a full page reload.
+      await fetchWorkoutPlans({ userId: targetClient._id });
+
+      // IM-02: Separate create and update payloads.
+      // customerId is required for plan creation but must NOT be sent on a PATCH request
+      // (the backend $set would silently overwrite the plan's ownership field).
+      const sharedPayload = {
         title: `${clientName} — Workout Plan`,
         exercises,
         status: 'active',
@@ -421,12 +429,18 @@ const Workouts = () => {
         endDate: new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString(),
       };
 
-      // Update existing plan for this client or create a new one
-      const existingPlan = workoutPlans.find((p) => p.customerId === targetClient._id || p.customerId?._id === targetClient._id);
+      // Re-read workoutPlans from store after the refresh above
+      const currentPlans = useWorkoutsStore.getState().workoutPlans;
+      const existingPlan = currentPlans.find(
+        (p) => p.customerId === targetClient._id || p.customerId?._id === targetClient._id
+      );
+
       if (existingPlan) {
-        await updateWorkoutPlan(existingPlan._id, body);
+        // Update: do NOT include customerId to avoid corrupting plan ownership
+        await updateWorkoutPlan(existingPlan._id, sharedPayload);
       } else {
-        await createWorkoutPlan(body);
+        // Create: include customerId as it is required for the new document
+        await createWorkoutPlan({ customerId: targetClient._id, ...sharedPayload });
       }
 
       toast.success(`Plan sent to ${clientName} successfully`);
@@ -436,7 +450,7 @@ const Workouts = () => {
     } finally {
       setIsSending(false);
     }
-  }, [sessions, workoutPlans, createWorkoutPlan, updateWorkoutPlan, printPlanAsPdf]);
+  }, [sessions, fetchWorkoutPlans, createWorkoutPlan, updateWorkoutPlan]);
 
   return (
     <DndContext sensors={sensors} collisionDetection={dndCollision} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>

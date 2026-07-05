@@ -46,6 +46,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
   const athleteItems = [
     { text: t('sidebar.overview'), icon: <DashboardIcon />, path: '/dashboard/overview' },
     { text: t('sidebar.profile'), icon: <PersonIcon />, path: '/dashboard/profile' },
+    { text: t('sidebar.payments'), icon: <PaymentsIcon />, path: '/dashboard/payments' },
     { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/dashboard/workouts' },
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/dashboard/checkin' },
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/dashboard/nutrition' },

@@ -38,6 +38,7 @@ import CustomerProgress from './pages/CustomerDashboard/CustomerProgress.jsx';
 import CustomerAnalytics from './pages/CustomerDashboard/CustomerAnalytics.jsx';
 import CustomerProfile from './pages/CustomerDashboard/CustomerProfile.jsx';
 import CustomerCheckIn from './pages/CustomerDashboard/CustomerCheckIn.jsx';
+import CustomerPayments from './pages/CustomerDashboard/CustomerPayments.jsx';
 import Support from './pages/Shared/Support.jsx';
 import Settings from './pages/Shared/Settings.jsx';
 
@@ -103,6 +104,7 @@ function App() {
           <Route path="progress" element={<CustomerProgress />} />
           <Route path="analytics" element={<CustomerAnalytics />} />
           <Route path="profile" element={<CustomerProfile />} />
+          <Route path="payments" element={<CustomerPayments />} />
           <Route path="checkin" element={<CustomerCheckIn />} />
           <Route path="support" element={<Support />} />
           <Route path="settings" element={<Settings />} />

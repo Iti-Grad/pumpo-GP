@@ -4,6 +4,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { PlanService } from "../services/plan.service.js";
 import { NotificationService } from "../services/notification.service.js";
 import { Profile } from "../models/Profile.model.js";
+import { Subscription } from "../models/Subscription.model.js";
 
 /**
  * @description Create a plan (Coach/Admin only)
@@ -12,13 +13,32 @@ import { Profile } from "../models/Profile.model.js";
 const createPlan = asyncHandler(async (req, res) => {
     const { customerId, workoutPlanId, nutritionPlanId, title, goal, plannedSessions, startDate, endDate, status, isActive } = req.body;
 
-    if (req.user.role === "Coach") {
-        const customerProfile = await Profile.findOne({ userId: customerId, coachId: req.user._id });
+    let coachId;
+    if (req.user.role === "Admin") {
+        const customerProfile = await Profile.findOne({ userId: customerId });
+        if (!customerProfile || !customerProfile.coachId) {
+            throw new ApiError(400, "Customer must be assigned to a coach before creating a plan");
+        }
+        coachId = customerProfile.coachId;
+    } else {
+        coachId = req.user._id;
+        const customerProfile = await Profile.findOne({ userId: customerId, coachId });
         if (!customerProfile) throw new ApiError(403, "Cannot assign plan to a customer not linked to you");
+
+        // Verify active coaching subscription
+        const activeSub = await Subscription.findOne({
+            customerId,
+            coachId,
+            status: "active",
+            endDate: { $gte: new Date() }
+        });
+        if (!activeSub) {
+            throw new ApiError(403, "You do not have an active coaching subscription with this customer");
+        }
     }
 
     const plan = await PlanService.createPlan({
-        coachId: req.user._id,
+        coachId,
         customerId,
         workoutPlanId,
         nutritionPlanId,
@@ -31,16 +51,16 @@ const createPlan = asyncHandler(async (req, res) => {
         isActive: isActive !== undefined ? isActive : true
     });
 
-    const coachProfile = await Profile.findOne({ userId: req.user._id });
-    const coachName = coachProfile?.fullName || req.user.username || "Coach";
+    const coachProfile = await Profile.findOne({ userId: coachId });
+    const coachName = coachProfile?.fullName || "Coach";
 
     await NotificationService.sendNotification(
         customerId,
-        req.user._id,
+        coachId,
         'PLAN_ASSIGNED',
         'Macro Plan Assigned',
         `Coach ${coachName} assigned a new overarching plan.`,
-        { planId: plan._id, coachId: req.user._id, customerId }
+        { planId: plan._id, coachId, customerId }
     );
 
     return res.status(201).json(new ApiResponse(201, plan, "Plan created successfully"));

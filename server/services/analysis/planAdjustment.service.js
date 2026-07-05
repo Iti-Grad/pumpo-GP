@@ -8,6 +8,7 @@ import { Plan } from "../../models/Plan.model.js";
 import { WorkoutPlan } from "../../models/WorkoutPlan.model.js";
 import { NutritionPlan } from "../../models/NutritionPlan.model.js";
 import { PlanAdjustment } from "../../models/PlanAdjustment.model.js";
+import { Subscription } from "../../models/Subscription.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 
 class PlanAdjustmentService {
@@ -84,9 +85,10 @@ class PlanAdjustmentService {
      * @param {string} adjustmentId - The proposal ID.
      * @param {string} coachId - The coach ID approving the proposal.
      * @param {string} [coachNotes] - Optional coach notes.
+     * @param {boolean} [isAdmin=false] - Admin bypass flag.
      * @returns {Promise<Object>} The updated overarching active Plan.
      */
-    static async approvePlanAdjustment(adjustmentId, coachId, coachNotes) {
+    static async approvePlanAdjustment(adjustmentId, coachId, coachNotes, isAdmin = false) {
         // 1. Load proposal
         const proposal = await PlanAdjustment.findById(adjustmentId);
         if (!proposal) {
@@ -108,8 +110,21 @@ class PlanAdjustmentService {
         }
 
         // 4. Coach Ownership Authorization check
-        if (activePlan.coachId.toString() !== coachId.toString()) {
-            throw new ApiError(403, "You are not authorized to approve updates for this client plan.");
+        if (!isAdmin) {
+            if (activePlan.coachId.toString() !== coachId.toString()) {
+                throw new ApiError(403, "You are not authorized to approve updates for this client plan.");
+            }
+
+            // Check if coach has active subscription with this customer
+            const activeSub = await Subscription.findOne({
+                customerId: activePlan.customerId,
+                coachId,
+                status: "active",
+                endDate: { $gte: new Date() }
+            });
+            if (!activeSub) {
+                throw new ApiError(403, "You do not have an active coaching subscription with this customer");
+            }
         }
 
         // 5. Optimistic Concurrency check
@@ -318,9 +333,10 @@ class PlanAdjustmentService {
      * @param {string} adjustmentId - The proposal ID.
      * @param {string} coachId - The coach ID rejecting the proposal.
      * @param {string} [coachNotes] - Optional coach notes.
+     * @param {boolean} [isAdmin=false] - Admin bypass flag.
      * @returns {Promise<Object>} The updated rejected PlanAdjustment proposal.
      */
-    static async rejectPlanAdjustment(adjustmentId, coachId, coachNotes) {
+    static async rejectPlanAdjustment(adjustmentId, coachId, coachNotes, isAdmin = false) {
         // 1. Load proposal
         const proposal = await PlanAdjustment.findById(adjustmentId);
         if (!proposal) {
@@ -339,8 +355,21 @@ class PlanAdjustmentService {
         }
 
         // 4. Coach Ownership Authorization check
-        if (activePlan.coachId.toString() !== coachId.toString()) {
-            throw new ApiError(403, "You are not authorized to reject updates for this client plan.");
+        if (!isAdmin) {
+            if (activePlan.coachId.toString() !== coachId.toString()) {
+                throw new ApiError(403, "You are not authorized to reject updates for this client plan.");
+            }
+
+            // Check if coach has active subscription with this customer
+            const activeSub = await Subscription.findOne({
+                customerId: activePlan.customerId,
+                coachId,
+                status: "active",
+                endDate: { $gte: new Date() }
+            });
+            if (!activeSub) {
+                throw new ApiError(403, "You do not have an active coaching subscription with this customer");
+            }
         }
 
         // 5. Mark status rejected
@@ -353,6 +382,15 @@ class PlanAdjustmentService {
         await proposal.save();
 
         return proposal;
+    }
+
+    /**
+     * @description Lists plan adjustments by filter
+     * @param {Object} filter - Query filter parameters
+     * @returns {Promise<Array>} List of plan adjustments
+     */
+    static async getPlanAdjustments(filter = {}) {
+        return await PlanAdjustment.find(filter).sort({ createdAt: -1 });
     }
 }
 

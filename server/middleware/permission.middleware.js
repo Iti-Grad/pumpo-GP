@@ -12,6 +12,7 @@ import { Post } from "../models/Post.model.js";
 import { Comment } from "../models/Comment.model.js";
 import { Subscription } from "../models/Subscription.model.js";
 import { PlanAdjustment } from "../models/PlanAdjustment.model.js";
+import { Plan } from "../models/Plan.model.js";
 
 /**
  * @description Dynamic Ownership Middleware (ABAC)
@@ -36,6 +37,7 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
     if (modelName === "User") resource = await User.findById(resourceId);
     if (modelName === "Post") resource = await Post.findById(resourceId);
     if (modelName === "Comment") resource = await Comment.findById(resourceId);
+    if (modelName === "Plan") resource = await Plan.findById(resourceId);
 
     if (!resource) {
         throw new ApiError(404, `${modelName} not found`);
@@ -48,7 +50,7 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
     let ownerUserId;
     if (modelName === "User") {
         ownerUserId = resource._id;
-    } else if (modelName === "WorkoutPlan" || modelName === "NutritionPlan") {
+    } else if (modelName === "WorkoutPlan" || modelName === "NutritionPlan" || modelName === "Plan") {
         ownerUserId = resource.customerId;
     } else if (modelName === "ProgressPhoto" || modelName === "CheckIn") {
         ownerUserId = resource.userId;
@@ -84,12 +86,45 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
             throw new ApiError(403, "You do not have an active coaching subscription with this customer");
         }
 
-        // All resource models (logs, posts, comments): direct ownership takes priority
-        if (resource.userId?.toString() === user._id.toString()) {
+        // Direct ownership: if the coach owns the resource directly (e.g., their own post, comment, or plan they created)
+        const isDirectOwner = resource.userId?.toString() === user._id.toString() || (modelName === "Plan" && resource.coachId?.toString() === user._id.toString());
+        
+        if (isDirectOwner) {
+            // If the resource is associated with a customer, we must still respect subscription rules.
+            if (ownerUserId.toString() !== user._id.toString()) {
+                if (req.method === "GET") {
+                    return next();
+                }
+                // Write operations on a client's resource: require active subscription
+                const activeSub = await Subscription.findOne({
+                    customerId: ownerUserId,
+                    coachId: user._id,
+                    status: "active",
+                    endDate: { $gte: new Date() }
+                });
+                if (activeSub) {
+                    return next();
+                }
+                throw new ApiError(403, "You do not have an active coaching subscription with this customer");
+            }
+            // If it's the coach's own personal resource (like their own post/comment), grant full access
             return next();
         }
 
-        // Check if there is an active subscription with this coach for the owner of the resource
+        // If the coach is not the direct owner (e.g., viewing a client's workout log or check-in):
+        // Read operations (GET): allow if there is ANY subscription history (active or historical)
+        if (req.method === "GET") {
+            const hasSubHistory = await Subscription.findOne({
+                customerId: ownerUserId,
+                coachId: user._id
+            });
+            if (hasSubHistory) {
+                return next();
+            }
+            throw new ApiError(403, "You do not have a coaching subscription history with this customer");
+        }
+
+        // Write operations (POST, PUT, PATCH, DELETE) for resources not directly owned by coach:
         const activeSub = await Subscription.findOne({
             customerId: ownerUserId,
             coachId: user._id,
@@ -132,17 +167,15 @@ export const verifyCoachOrClientAccess = async (req, targetUserId) => {
         return;
     }
 
-    // Coach: must have active subscription with the target customer.
+    // Coach: must have subscription history with the target customer.
     // Coaches cannot query their own user account via this helper.
     if (user.role === "Coach") {
-        const activeSub = await Subscription.findOne({
+        const hasSubHistory = await Subscription.findOne({
             customerId: targetId,
-            coachId: user._id,
-            status: "active",
-            endDate: { $gte: new Date() }
+            coachId: user._id
         });
-        if (!activeSub) {
-            throw new ApiError(403, "You do not have an active coaching subscription with this customer");
+        if (!hasSubHistory) {
+            throw new ApiError(403, "You do not have a coaching subscription history with this customer");
         }
         return;
     }
@@ -160,9 +193,9 @@ export const verifyCoachOrClientAccess = async (req, targetUserId) => {
 export const checkCoachCustomerAccess = (paramName = "customerId") =>
     asyncHandler(async (req, res, next) => {
         const user = req.user;
-        const targetCustomerId = req.params[paramName];
+        const targetCustomerId = req.params[paramName] || req.query[paramName];
 
-        if (!targetCustomerId) throw new ApiError(400, `Missing path parameter: ${paramName}`);
+        if (!targetCustomerId) throw new ApiError(400, `Missing parameter: ${paramName}`);
 
         // Admin: unrestricted
         if (user.role === "Admin") return next();
@@ -236,3 +269,34 @@ export const checkCoachAdjustmentAccess = (paramName = "adjustmentId") =>
 
         throw new ApiError(403, "Unauthorized access");
     });
+
+/**
+ * @description Middleware for Plan Adjustment listing.
+ * - Admin: unrestricted.
+ * - Customer: allowed only for their own userId.
+ * - Coach: allowed for a target customer if they have subscription history.
+ */
+export const checkAdjustmentsListAccess = asyncHandler(async (req, res, next) => {
+    const user = req.user;
+    const { userId } = req.query;
+
+    if (user.role === "Admin") return next();
+
+    if (user.role === "Customer") {
+        req.query.userId = user._id.toString();
+        return next();
+    }
+
+    if (user.role === "Coach") {
+        if (userId) {
+            await verifyCoachOrClientAccess(req, userId);
+        } else {
+            const subscriptions = await Subscription.find({ coachId: user._id });
+            const customerIds = subscriptions.map((s) => s.customerId.toString());
+            req.query.userIds = customerIds;
+        }
+        return next();
+    }
+
+    throw new ApiError(403, "Unauthorized access to plan adjustments");
+});

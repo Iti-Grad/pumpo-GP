@@ -434,51 +434,24 @@ const getMyPayments = asyncHandler(async (req, res) => {
         query.status = status;
     }
 
-    const payment = await Payment.create({
-        userId,
-        coachId,
-        amount,
-        paymentMethod: paymentMethod || "manual",
-        status: status || "pending",
-        transactionId
-    });
+    const totalDocs = await Payment.countDocuments(query);
+    const payments = await Payment.find(query)
+        .populate("coachId", "fullName email username")
+        .populate("subscriptionId")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
 
-    if (payment.status === "completed") {
-        // Assign the coach to the customer's profile
-        await Profile.findOneAndUpdate(
-            { userId },
-            { $set: { coachId } },
-            { upsert: true }
-        );
+    const totalPages = Math.ceil(totalDocs / limit);
 
-        const [user, coach] = await Promise.all([
-            User.findById(userId).populate("profile"),
-            User.findById(coachId).populate("profile")
-        ]);
-        const displayName = user?.profile?.fullName || user?.username || "A customer";
-        await NotificationService.sendNotification(
-            coachId,
-            userId,
-            'PAYMENT_SUCCESS',
-            'Payment Success',
-            `${displayName} purchased Premium Plan.`,
-            { amount, transactionId, paymentMethod: 'manual' }
-        );
-
-        // Notify Customer about Coach Assignment
-        const coachName = coach?.profile?.fullName || coach?.username || "Coach";
-        await NotificationService.sendNotification(
-            userId,
-            coachId,
-            'COACH_ASSIGNED',
-            'Coach Assigned',
-            `You have been assigned to Coach ${coachName}.`,
-            { coachId }
-        );
-    }
-
-    return res.status(201).json(
-        new ApiResponse(201, payment, "Payment recorded successfully")
+    return res.status(200).json(
+        new ApiResponse(200, {
+            docs: payments,
+            totalDocs,
+            limit,
+            page,
+            totalPages
+        }, "Payments retrieved successfully")
     );
 });
 

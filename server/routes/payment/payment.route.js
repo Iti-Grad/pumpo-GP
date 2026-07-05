@@ -15,14 +15,12 @@ import { schemas } from "../../validations/validation.schema.js";
 
 const router = express.Router();
 
-router.post("/create-checkout-session", optionalAuth, createCheckoutSession);
+router.post("/create-checkout-session", optionalAuth, validate(schemas.payments.createCheckoutSession, "body"), createCheckoutSession);
 router.post("/webhook", handleStripeWebhook);
 router.get("/success", verifyJWT, handlePaymentSuccess);
 router.get("/verify-session/:id", verifyJWT, verifySession);
 
-// router.post("/create", verifyJWT, createPayment);
 router.get("/all", verifyJWT, authorizeRoles("Admin"), getAllPaymentsForAdmin);
-// router.get("/:id", verifyJWT, authorizeRoles("Admin", "Coach", "Customer"), getPaymentById);
 
 router.get("/my-payments", verifyJWT, getMyPayments);
 router.get("/my-payments/:id", verifyJWT, getMyPaymentById);

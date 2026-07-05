@@ -29,8 +29,13 @@ const useCustomerNutritionStore = create((set) => ({
       const res = await API.get('/nutrition/plans');
       const plans = res.data.data?.docs || res.data.data || [];
       // Take the most recent active plan
-      const activePlan = plans.find((p) => p.status === 'active') || plans[0] || null;
-      set({ nutritionPlan: activePlan, isLoadingPlan: false });
+      const activePlanHeader = plans.find((p) => p.status === 'active') || plans[0] || null;
+      if (activePlanHeader) {
+        const detailRes = await API.get(`/nutrition/plans/${activePlanHeader._id}`);
+        set({ nutritionPlan: detailRes.data.data, isLoadingPlan: false });
+      } else {
+        set({ nutritionPlan: null, isLoadingPlan: false });
+      }
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch nutrition plan';
       set({ error: message, isLoadingPlan: false });

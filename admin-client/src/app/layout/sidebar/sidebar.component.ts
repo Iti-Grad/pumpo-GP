@@ -24,6 +24,7 @@ export class SidebarComponent implements OnInit {
     { key: 'nav.coaches',   icon: 'sports',      path: '/coaches'   },
     { key: 'nav.payments',   icon: 'payments',    path: '/payments'   },
     { key: 'nav.community', icon: 'forum',       path: '/community' },
+    { key: 'nav.plans',     icon: 'assignment',  path: '/plans'     },
     { key: 'nav.analytics', icon: 'bar_chart',   path: '/analytics' },
   ];
 

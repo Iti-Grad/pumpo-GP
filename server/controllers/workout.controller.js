@@ -5,6 +5,7 @@ import { WorkoutService } from "../services/workout.service.js";
 import { WorkoutPlanService } from "../services/workoutPlan.service.js";
 import { NotificationService } from "../services/notification.service.js";
 import { Profile } from "../models/Profile.model.js";
+import { Subscription } from "../models/Subscription.model.js";
 
 /**
  * @description Create a workout log
@@ -18,8 +19,15 @@ const createWorkoutLog = asyncHandler(async (req, res) => {
 
     if (req.user.role !== "Customer" && targetUserId) {
         if (req.user.role === "Coach") {
-            const customerProfile = await Profile.findOne({ userId: targetUserId, coachId: req.user._id });
-            if (!customerProfile) throw new ApiError(403, "Cannot log for a customer not assigned to you");
+            // SEC-01: Require an active subscription — Profile.coachId alone does not guarantee
+            // the relationship is still active and allows expired-sub coaches to log for clients.
+            const activeSub = await Subscription.findOne({
+                customerId: targetUserId,
+                coachId: req.user._id,
+                status: "active",
+                endDate: { $gte: new Date() }
+            });
+            if (!activeSub) throw new ApiError(403, "You do not have an active coaching subscription with this customer");
         }
         finalUserId = targetUserId;
     }
@@ -121,8 +129,14 @@ const createWorkoutPlan = asyncHandler(async (req, res) => {
     const { customerId, title, description, exercises, startDate, endDate, status } = req.body;
 
     if (req.user.role === "Coach") {
-        const customerProfile = await Profile.findOne({ userId: customerId, coachId: req.user._id });
-        if (!customerProfile) throw new ApiError(403, "Cannot assign plan to a customer not linked to you");
+        // SEC-01: Require an active subscription — same guard applied to plan creation.
+        const activeSub = await Subscription.findOne({
+            customerId,
+            coachId: req.user._id,
+            status: "active",
+            endDate: { $gte: new Date() }
+        });
+        if (!activeSub) throw new ApiError(403, "You do not have an active coaching subscription with this customer");
     }
 
     const plan = await WorkoutPlanService.createPlan({

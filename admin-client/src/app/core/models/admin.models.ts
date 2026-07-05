@@ -138,3 +138,17 @@ export interface PostComment {
     avatar: string | null;
   };
 }
+
+export interface Plan {
+  _id: string;
+  title: string;
+  goal?: string;
+  plannedSessions?: number;
+  startDate: string;
+  endDate: string;
+  status: string;
+  isActive: boolean;
+  customerId?: { _id: string; fullName: string; email: string; username: string };
+  coachId?: { _id: string; fullName: string; email: string; username: string };
+  createdAt: string;
+}

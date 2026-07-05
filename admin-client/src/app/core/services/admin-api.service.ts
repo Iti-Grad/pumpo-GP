@@ -101,6 +101,17 @@ export class AdminApiService {
       .pipe(map(() => undefined));
   }
 
+  getPlans(params: { page?: number; limit?: number; userId?: string } = {}): Observable<PaginatedResult<any>> {
+    const p = this.buildParams(params);
+    return this.http.get<ApiResponse<PaginatedResult<any>>>(`/api/v1/plans`, { params: p })
+      .pipe(map(r => r.data));
+  }
+
+  deletePlan(id: string): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`/api/v1/plans/${id}`)
+      .pipe(map(() => undefined));
+  }
+
   private buildParams(obj: Record<string, unknown>): HttpParams {
     let params = new HttpParams();
     for (const [k, v] of Object.entries(obj)) {

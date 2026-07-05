@@ -29,8 +29,13 @@ const useCustomerWorkoutsStore = create((set) => ({
       const res = await API.get('/workout/plans');
       const plans = res.data.data?.docs || res.data.data || [];
       // Take the most recent active plan
-      const activePlan = plans.find((p) => p.status === 'active') || plans[0] || null;
-      set({ workoutPlan: activePlan, isLoadingPlan: false });
+      const activePlanHeader = plans.find((p) => p.status === 'active') || plans[0] || null;
+      if (activePlanHeader) {
+        const detailRes = await API.get(`/workout/plans/${activePlanHeader._id}`);
+        set({ workoutPlan: detailRes.data.data, isLoadingPlan: false });
+      } else {
+        set({ workoutPlan: null, isLoadingPlan: false });
+      }
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch workout plan';
       set({ error: message, isLoadingPlan: false });

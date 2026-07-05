@@ -1,0 +1,116 @@
+<div class="plans-container page-layout">
+  <app-page-header
+    titleKey="plans.title"
+    subtitleKey="plans.subtitle"
+  ></app-page-header>
+
+  @if (vm()?.error) {
+    <app-error-alert [message]="vm()!.error!"></app-error-alert>
+  }
+
+  <div class="table-card glow-card">
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="plans()">
+
+        <!-- Title Column -->
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>{{ 'plans.columns.title' | transloco }}</th>
+          <td mat-cell *matCellDef="let p" class="font-bold">{{ p.title || 'Unnamed Plan' }}</td>
+        </ng-container>
+
+        <!-- Client Column -->
+        <ng-container matColumnDef="client">
+          <th mat-header-cell *matHeaderCellDef>{{ 'plans.columns.client' | transloco }}</th>
+          <td mat-cell *matCellDef="let p">
+            @if (p.customerId) {
+              <div class="user-cell">
+                <span class="name">{{ p.customerId.fullName || p.customerId.username }}</span>
+                <span class="email">{{ p.customerId.email }}</span>
+              </div>
+            } @else {
+              <span class="text-muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Coach Column -->
+        <ng-container matColumnDef="coach">
+          <th mat-header-cell *matHeaderCellDef>{{ 'plans.columns.coach' | transloco }}</th>
+          <td mat-cell *matCellDef="let p">
+            @if (p.coachId) {
+              <div class="user-cell">
+                <span class="name">{{ p.coachId.fullName || p.coachId.username }}</span>
+                <span class="email">{{ p.coachId.email }}</span>
+              </div>
+            } @else {
+              <span class="text-muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Goal Column -->
+        <ng-container matColumnDef="goal">
+          <th mat-header-cell *matHeaderCellDef>{{ 'plans.columns.goal' | transloco }}</th>
+          <td mat-cell *matCellDef="let p" class="text-muted italic">
+            {{ p.goal || 'General fitness' }}
+          </td>
+        </ng-container>
+
+        <!-- Status Column -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'plans.columns.status' | transloco }}</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="status-badge" [class.active]="p.isActive">
+              {{ p.status?.toUpperCase() || (p.isActive ? 'ACTIVE' : 'INACTIVE') }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Dates Column -->
+        <ng-container matColumnDef="dates">
+          <th mat-header-cell *matHeaderCellDef>{{ 'plans.columns.dates' | transloco }}</th>
+          <td mat-cell *matCellDef="let p" class="dates-cell">
+            @if (p.startDate && p.endDate) {
+              <span>{{ p.startDate | date:'dd MMM yyyy' }} - {{ p.endDate | date:'dd MMM yyyy' }}</span>
+            } @else {
+              <span class="text-muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>{{ 'plans.columns.actions' | transloco }}</th>
+          <td mat-cell *matCellDef="let p">
+            <button mat-icon-button color="warn" (click)="deletePlan(p._id)" matTooltip="Delete Macro Plan">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="cols"></tr>
+        <tr mat-row *matRowDef="let row; columns: cols;"></tr>
+      </table>
+
+      @if (vm()?.loading) {
+        <div class="loading-overlay">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+      }
+
+      @if (!vm()?.loading && plans().length === 0) {
+        <div class="empty-state">
+          <mat-icon>assignment_late</mat-icon>
+          <p>{{ 'plans.noPlans' | transloco }}</p>
+        </div>
+      }
+    </div>
+
+    <mat-paginator
+      [length]="totalItems()"
+      [pageSize]="params().limit"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPage($event)"
+    ></mat-paginator>
+  </div>
+</div>
