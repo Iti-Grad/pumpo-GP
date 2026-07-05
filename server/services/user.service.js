@@ -22,15 +22,6 @@ class UserService {
         return await User.findById(userId).populate("profile");
     }
 
-    static async unlinkCoach(userId) {
-        await Profile.findOneAndUpdate(
-            { userId },
-            { $unset: { coachId: "" } },
-            { new: true }
-        );
-        return await User.findById(userId).populate("profile");
-    }
-
     static async updateAddress(userId, addressData) {
         const profile = await Profile.findOne({ userId });
         if (!profile) throw new ApiError(404, "Profile not found");

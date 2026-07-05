@@ -39,7 +39,6 @@ import {
   Wc as GenderIcon,
   LocalHospital as MedicalIcon,
   Notes as BioIcon,
-  PersonRemove as UnlinkIcon,
   WorkspacePremium as PlanIcon,
   CardMembership as NoPlanIcon,
 } from '@mui/icons-material';
@@ -49,7 +48,6 @@ import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/g
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import API from '../../services/auth.service';
-import { useConfirm } from '../../context/ConfirmDialogContext';
 import {
   useProfile,
   useIsLoadingProfile,
@@ -59,7 +57,6 @@ import {
   useUploadAvatar,
 } from '../../store/customer/overview/customerOverviewSelectors';
 
-const AVATAR_UPLOAD_ENABLED = true;
 const GENDERS = ['Male', 'Female'];
 
 const inputSx = (isDark) => ({
@@ -84,8 +81,6 @@ const CustomerProfile = () => {
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
   const navigate = useNavigate();
-  const confirm  = useConfirm();
-
   const profile       = useProfile();
   const isLoading     = useIsLoadingProfile();
   const isUploading   = useIsUploadingAvatar();
@@ -103,7 +98,6 @@ const CustomerProfile = () => {
   const [isRequestingCoach, setIsRequestingCoach] = useState(false);
   const [coachDetails, setCoachDetails]           = useState(null);
   const [isLoadingCoach, setIsLoadingCoach]       = useState(false);
-  const [isUnlinking, setIsUnlinking]             = useState(false);
 
   const emptyForm = () => ({
     fullName:          profile?.fullName || '',
@@ -162,11 +156,6 @@ const CustomerProfile = () => {
     }
   };
 
-  const handleAvatarClick = () => {
-    if (!AVATAR_UPLOAD_ENABLED) return;
-    fileInputRef.current?.click();
-  };
-
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -196,27 +185,6 @@ const CustomerProfile = () => {
     }
   };
 
-  const handleUnlinkCoach = async () => {
-    const ok = await confirm({
-      title:       'Unlink Coach',
-      message:     'Are you sure you want to unlink your coach? You will lose access to your personalized plan.',
-      type:        'danger',
-      confirmText: 'Unlink',
-    });
-    if (!ok) return;
-    setIsUnlinking(true);
-    try {
-      await API.delete('/users/unlink-coach');
-      toast.success('Coach unlinked successfully');
-      setCoachDetails(null);
-      fetchProfile();
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to unlink coach');
-    } finally {
-      setIsUnlinking(false);
-    }
-  };
-
   const cardSx = {
     ...getGlowStripe(isDark),
     border: '1px solid',
@@ -231,6 +199,24 @@ const CustomerProfile = () => {
   };
 
   const skeletonSx = { bgcolor: getLimeAlpha(isDark, 0.05), borderRadius: 3 };
+
+  const contrastText = isDark ? '#0A0A0A' : 'white';
+
+  const rowIconSx = { width: 36, height: 36, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.08), display: 'flex', alignItems: 'center', justifyContent: 'center', color: accent, flexShrink: 0 };
+
+  const iconBadgeSx = (color, alpha = 0.06) => ({
+    width: 52, height: 52, borderRadius: 2,
+    bgcolor: getLimeAlpha(isDark, alpha),
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    color, flexShrink: 0,
+  });
+
+  const accentBtnSx = (extra = {}) => ({
+    fontFamily: FONT, fontWeight: 700, letterSpacing: 1.5,
+    bgcolor: accent, color: contrastText, borderRadius: 1.5,
+    '&:hover': { bgcolor: accent, opacity: 0.9 },
+    ...extra,
+  });
 
   const infoRows = [
     { icon: <PersonIcon sx={{ fontSize: '1rem' }} />,        label: 'Full Name',          value: profile?.fullName },
@@ -276,13 +262,13 @@ const CustomerProfile = () => {
           <Skeleton variant="rounded" height={220} sx={skeletonSx} />
         ) : (
           <Box sx={{ ...cardSx, alignItems: 'center', py: 4 }}>
-            <Tooltip title={AVATAR_UPLOAD_ENABLED ? 'Change photo' : 'Photo upload coming soon'} placement="top">
+            <Tooltip title="Change photo" placement="top">
               <Box
-                onClick={handleAvatarClick}
+                onClick={() => fileInputRef.current?.click()}
                 sx={{
                   position: 'relative', mb: 2,
-                  cursor: AVATAR_UPLOAD_ENABLED ? 'pointer' : 'default',
-                  '&:hover .avatar-overlay': { opacity: AVATAR_UPLOAD_ENABLED ? 1 : 0 },
+                  cursor: 'pointer',
+                  '&:hover .avatar-overlay': { opacity: 1 },
                 }}
               >
                 <Avatar
@@ -360,9 +346,9 @@ const CustomerProfile = () => {
                     CANCEL
                   </Button>
                   <Button
-                    startIcon={isSaving ? <CircularProgress size={12} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <SaveIcon />}
+                    startIcon={isSaving ? <CircularProgress size={12} sx={{ color: contrastText }} /> : <SaveIcon />}
                     onClick={handleSave} size="small" disabled={isSaving}
-                    sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 1.5, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}
+                    sx={accentBtnSx({ fontSize: '0.7rem', px: 1.5, '&.Mui-disabled': { opacity: 0.5 } })}
                   >
                     {isSaving ? 'SAVING...' : 'SAVE'}
                   </Button>
@@ -405,7 +391,7 @@ const CustomerProfile = () => {
                     key={row.label}
                     sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 1.2, borderBottom: '1px solid', borderColor: 'divider', '&:last-child': { borderBottom: 'none' } }}
                   >
-                    <Box sx={{ width: 36, height: 36, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.08), display: 'flex', alignItems: 'center', justifyContent: 'center', color: accent, flexShrink: 0 }}>
+                    <Box sx={rowIconSx}>
                       {row.icon}
                     </Box>
                     <Box sx={{ flex: 1 }}>
@@ -421,7 +407,7 @@ const CustomerProfile = () => {
 
                 {profile?.bio && (
                   <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider', display: 'flex', gap: 2 }}>
-                    <Box sx={{ width: 36, height: 36, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.08), display: 'flex', alignItems: 'center', justifyContent: 'center', color: accent, flexShrink: 0 }}>
+                    <Box sx={rowIconSx}>
                       <BioIcon sx={{ fontSize: '1rem' }} />
                     </Box>
                     <Box>
@@ -466,7 +452,7 @@ const CustomerProfile = () => {
             {profile?.subscriptionStatus === 'active' ? (
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Box sx={{ width: 52, height: 52, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.08), display: 'flex', alignItems: 'center', justifyContent: 'center', color: accent, flexShrink: 0 }}>
+                  <Box sx={iconBadgeSx(accent, 0.08)}>
                     <PlanIcon sx={{ fontSize: '1.4rem' }} />
                   </Box>
                   <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
@@ -477,14 +463,14 @@ const CustomerProfile = () => {
                   startIcon={<OpenInNewIcon sx={{ fontSize: '0.85rem !important' }} />}
                   onClick={() => navigate('/dashboard/payments')}
                   size="small"
-                  sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 1.5, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+                  sx={accentBtnSx({ fontSize: '0.68rem', px: 1.5 })}
                 >
                   {t('sidebar.payments')}
                 </Button>
               </Box>
             ) : (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-                <Box sx={{ width: 52, height: 52, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.06), display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'text.disabled', flexShrink: 0 }}>
+                <Box sx={iconBadgeSx('text.disabled')}>
                   <NoPlanIcon sx={{ fontSize: '1.4rem' }} />
                 </Box>
                 <Box sx={{ flex: 1 }}>
@@ -519,7 +505,7 @@ const CustomerProfile = () => {
             {!hasCoach ? (
               /* ── No coach ── */
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-                <Box sx={{ width: 52, height: 52, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.06), display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'text.disabled', flexShrink: 0 }}>
+                <Box sx={iconBadgeSx('text.disabled')}>
                   <UnlinkedIcon sx={{ fontSize: '1.4rem' }} />
                 </Box>
                 <Box sx={{ flex: 1 }}>
@@ -533,7 +519,7 @@ const CustomerProfile = () => {
                 <Button
                   startIcon={<CoachIcon />}
                   onClick={() => setCoachModalOpen(true)}
-                  sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.72rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2.5, py: 0.9, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+                  sx={accentBtnSx({ fontSize: '0.72rem', px: 2.5, py: 0.9, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}` })}
                 >
                   REQUEST COACH
                 </Button>
@@ -575,25 +561,14 @@ const CustomerProfile = () => {
                   </Box>
 
                   {/* Action buttons */}
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flexShrink: 0 }}>
-                    <Button
-                      startIcon={<OpenInNewIcon sx={{ fontSize: '0.85rem !important' }} />}
-                      onClick={() => navigate(`/coaches/${profile.coachId}`)}
-                      size="small"
-                      sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 1.5, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-                    >
-                      VIEW PROFILE
-                    </Button>
-                    <Button
-                      startIcon={isUnlinking ? <CircularProgress size={12} sx={{ color: 'error.main' }} /> : <UnlinkIcon sx={{ fontSize: '0.9rem !important' }} />}
-                      onClick={handleUnlinkCoach}
-                      disabled={isUnlinking}
-                      size="small"
-                      sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1.5, color: 'error.main', border: '1px solid', borderColor: 'error.main', borderRadius: 1.5, px: 1.5, '&:hover': { bgcolor: 'error.main', color: 'white' }, '&.Mui-disabled': { opacity: 0.5 } }}
-                    >
-                      {isUnlinking ? 'UNLINKING...' : 'UNLINK'}
-                    </Button>
-                  </Box>
+                  <Button
+                    startIcon={<OpenInNewIcon sx={{ fontSize: '0.85rem !important' }} />}
+                    onClick={() => navigate(`/coaches/${profile.coachId}`)}
+                    size="small"
+                    sx={accentBtnSx({ fontSize: '0.68rem', px: 1.5, flexShrink: 0 })}
+                  >
+                    VIEW PROFILE
+                  </Button>
                 </Box>
 
                 {/* Bio */}
@@ -661,7 +636,7 @@ const CustomerProfile = () => {
           </Button>
           <Button
             onClick={handleRequestCoach} disabled={isRequestingCoach}
-            sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}
+            sx={accentBtnSx({ fontSize: '0.75rem', px: 2, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&.Mui-disabled': { opacity: 0.5 } })}
           >
             {isRequestingCoach ? 'SENDING...' : 'SEND REQUEST'}
           </Button>
