@@ -43,6 +43,7 @@ import CustomerPayments from './pages/CustomerDashboard/CustomerPayments.jsx';
 import CustomerCheckIn from './pages/CustomerDashboard/CustomerCheckIn.jsx';
 import Support from './pages/Shared/Support.jsx';
 import Settings from './pages/Shared/Settings.jsx';
+import CustomerPaymentDetails from './pages/CustomerDashboard/CustomerPaymentDetails.jsx';
 
 function App() {
   return (
@@ -111,6 +112,7 @@ function App() {
           <Route path="checkin" element={<CustomerCheckIn />} />
           <Route path="support" element={<Support />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="payments/:id" element={<CustomerPaymentDetails />} />
         </Route>
         <Route
           path="/community"
