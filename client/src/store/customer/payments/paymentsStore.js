@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { fetchMyPaymentsService } from '../../../services/customerPayments.service';
+import { fetchMyPaymentsService, fetchMyPaymentByIdService } from '../../../services/customerPayments.service';
 
 const usePaymentsStore = create((set) => ({
   payments: [],
@@ -9,6 +9,9 @@ const usePaymentsStore = create((set) => ({
   pages: 1,
   isLoading: false,
   error: null,
+
+  payment: null,
+  isLoadingPayment: false,
 
   fetchPayments: async ({ page = 1, limit = 20, status } = {}) => {
     set({ isLoading: true, error: null });
@@ -27,6 +30,21 @@ const usePaymentsStore = create((set) => ({
       set({ isLoading: false, error: err?.response?.data?.message || 'Failed to load payments' });
     }
   },
+
+  fetchPaymentById: async (id) => {
+    set({ isLoadingPayment: true, error: null, payment: null });
+    try {
+      const res = await fetchMyPaymentByIdService(id);
+      set({ payment: res.data?.data, isLoadingPayment: false });
+    } catch (err) {
+      set({
+        isLoadingPayment: false,
+        error: err?.response?.data?.message || 'Failed to load payment details',
+      });
+    }
+  },
+
+  clearPayment: () => set({ payment: null, error: null }),
 }));
 
 export default usePaymentsStore;
