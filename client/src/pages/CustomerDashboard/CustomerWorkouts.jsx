@@ -20,6 +20,7 @@ import {
   Add as AddIcon,
   Close as CloseIcon,
   Delete as DeleteIcon,
+  Edit as EditIcon,
   Lock as LockIcon,
   AddCircleOutlined as AddExerciseIcon,
   EventNote as EventNoteIcon,
@@ -36,6 +37,7 @@ import {
   useFetchWorkoutLogs,
   useFetchWorkoutPlan,
   useCreateWorkoutLog,
+  useUpdateWorkoutLog,
   useDeleteWorkoutLog,
 } from '../../store/customer/workouts/customerWorkoutsSelectors';
 
@@ -71,9 +73,11 @@ const CustomerWorkouts = () => {
   const fetchWorkoutLogs = useFetchWorkoutLogs();
   const fetchWorkoutPlan = useFetchWorkoutPlan();
   const createWorkoutLog = useCreateWorkoutLog();
+  const updateWorkoutLog = useUpdateWorkoutLog();
   const deleteWorkoutLog = useDeleteWorkoutLog();
 
   const [modalOpen, setModalOpen]     = useState(false);
+  const [editingLogId, setEditingLogId] = useState(null);
   const [exercises, setExercises]     = useState([{ ...EMPTY_EXERCISE }]);
   const [overallNotes, setOverallNotes] = useState('');
   const [sessionDate, setSessionDate] = useState(new Date().toISOString().split('T')[0]);
@@ -101,14 +105,40 @@ const CustomerWorkouts = () => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleOpen = () => {
+    setEditingLogId(null);
     setExercises([{ ...EMPTY_EXERCISE }]);
     setOverallNotes('');
     setSessionDate(new Date().toISOString().split('T')[0]);
     setModalOpen(true);
   };
 
+  const handleOpenEdit = (log) => {
+    setEditingLogId(log._id);
+    setExercises(
+      log.exercises?.length
+        ? log.exercises.map((ex) => ({
+            exerciseName: ex.exerciseName || '',
+            sets:   ex.sets   != null ? String(ex.sets)   : '',
+            reps:   ex.reps   != null ? String(ex.reps)   : '',
+            weight: ex.weight != null ? String(ex.weight) : '',
+            notes:  ex.notes || '',
+          }))
+        : [{ ...EMPTY_EXERCISE }]
+    );
+    setOverallNotes(log.overallNotes || '');
+    setSessionDate(
+      log.date
+        ? new Date(log.date).toISOString().split('T')[0]
+        : log.createdAt
+        ? new Date(log.createdAt).toISOString().split('T')[0]
+        : new Date().toISOString().split('T')[0]
+    );
+    setModalOpen(true);
+  };
+
   const handleClose = () => {
     setModalOpen(false);
+    setEditingLogId(null);
     setExercises([{ ...EMPTY_EXERCISE }]);
     setOverallNotes('');
   };
@@ -134,7 +164,7 @@ const CustomerWorkouts = () => {
     }
     setIsSaving(true);
     try {
-      await createWorkoutLog({
+      const payload = {
         date: sessionDate,
         exercises: validExercises.map((ex) => ({
           exerciseName: ex.exerciseName.trim(),
@@ -144,12 +174,20 @@ const CustomerWorkouts = () => {
           notes:  ex.notes.trim() || undefined,
         })),
         overallNotes: overallNotes.trim() || undefined,
-      });
+      };
+
+      if (editingLogId) {
+        await updateWorkoutLog(editingLogId, payload);
+        toast.success('Session updated successfully');
+      } else {
+        await createWorkoutLog(payload);
+        toast.success('Session logged successfully');
+      }
+
       await fetchWorkoutLogs();
-      toast.success('Session logged successfully');
       handleClose();
     } catch (err) {
-      toast.error(err.message || 'Failed to log session');
+      toast.error(err.message || 'Failed to save session');
     } finally {
       setIsSaving(false);
     }
@@ -373,6 +411,13 @@ const CustomerWorkouts = () => {
                           }}
                         />
                         <IconButton
+                          onClick={() => handleOpenEdit(log)}
+                          size="small"
+                          sx={{ color: 'text.disabled', '&:hover': { color: accent, bgcolor: getLimeAlpha(isDark, 0.08) } }}
+                        >
+                          <EditIcon sx={{ fontSize: '1rem' }} />
+                        </IconButton>
+                        <IconButton
                           onClick={() => handleDelete(log._id)}
                           disabled={deletingId === log._id}
                           size="small"
@@ -430,7 +475,7 @@ const CustomerWorkouts = () => {
           </Box>
       </Box>
 
-      {/* Log Session Modal */}
+      {/* Log/Edit Session Modal */}
       <Dialog
         open={modalOpen}
         onClose={handleClose}
@@ -440,7 +485,7 @@ const CustomerWorkouts = () => {
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
           <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.2rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary' }}>
-            Log Session
+            {editingLogId ? 'Edit Session' : 'Log Session'}
           </Typography>
           <IconButton onClick={handleClose} size="small" sx={{ color: 'text.disabled' }}>
             <CloseIcon />
@@ -511,7 +556,7 @@ const CustomerWorkouts = () => {
             CANCEL
           </Button>
           <Button onClick={handleSave} disabled={isSaving} sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}>
-            {isSaving ? 'SAVING...' : 'SAVE SESSION'}
+            {isSaving ? 'SAVING...' : editingLogId ? 'UPDATE SESSION' : 'SAVE SESSION'}
           </Button>
         </DialogActions>
       </Dialog>
