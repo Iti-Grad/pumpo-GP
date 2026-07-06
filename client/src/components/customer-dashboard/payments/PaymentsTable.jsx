@@ -14,7 +14,20 @@ const STATUS_META = {
   failed:    { labelKey: 'customer.payments.status_failed',    color: '#ef4444', icon: <FailedIcon    sx={{ fontSize: 12 }} /> },
 };
 
-export default function PaymentsTable({ payments, isLoading, total, page, rowsPerPage, onPageChange, onRowsPerPageChange, isDark, accent, isRTL, t }) {
+export default function PaymentsTable({
+  payments,
+  isLoading,
+  total,
+  page,
+  rowsPerPage,
+  onPageChange,
+  onRowsPerPageChange,
+  isDark,
+  accent,
+  isRTL,
+  t,
+  onRowClick,
+}) {
   const cellSx = { fontFamily: FONT, fontSize: '0.8rem', fontWeight: 600, borderColor: 'divider', textAlign: isRTL ? 'right' : 'left' };
   const headSx = { ...cellSx, fontWeight: 900, fontSize: '0.6rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', pb: 1 };
 
@@ -57,7 +70,15 @@ export default function PaymentsTable({ payments, isLoading, total, page, rowsPe
                     const meta      = STATUS_META[p.status] || STATUS_META.pending;
 
                     return (
-                      <TableRow key={p._id || i} sx={{ '&:hover': { bgcolor: getLimeAlpha(isDark, 0.02) }, '&:last-child td': { border: 0 } }}>
+                      <TableRow
+                        key={p._id || i}
+                        onClick={() => onRowClick?.(p._id)}
+                        sx={{
+                          cursor: onRowClick ? 'pointer' : 'default',
+                          '&:hover': { bgcolor: getLimeAlpha(isDark, 0.02) },
+                          '&:last-child td': { border: 0 },
+                        }}
+                      >
 
                         {/* Coach */}
                         <TableCell sx={cellSx}>
