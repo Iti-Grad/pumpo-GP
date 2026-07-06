@@ -35,6 +35,25 @@ const useCustomerOverviewStore = create((set) => ({
         fitnessGoals: serverFitnessGoal, 
       };
       set({ profile: mergedProfile, isLoadingProfile: false });
+
+      if (userData) {
+        const currentAuthUser = useAuthStore.getState().user || {};
+        const avatarUrl = userData?.profile?.avatar || userData?.avatar || currentAuthUser?.avatar || currentAuthUser?.profile?.avatar || '';
+        useAuthStore.getState().updateUser({
+          ...currentAuthUser,
+          ...userData,
+          avatar: avatarUrl,
+          profile: {
+            ...(currentAuthUser.profile || {}),
+            ...(userData.profile || {}),
+            avatar: avatarUrl,
+            phoneNumber: serverPhone,
+            phone: serverPhone,
+            fitnessGoal: serverFitnessGoal,
+            fitnessGoals: serverFitnessGoal
+          }
+        });
+      }
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch profile';
       set({ error: message, isLoadingProfile: false });
@@ -74,12 +93,15 @@ const useCustomerOverviewStore = create((set) => ({
       }));
 
       const currentAuthUser = useAuthStore.getState().user || {};
+      const avatarUrl = userData?.profile?.avatar || userData?.avatar || currentAuthUser?.avatar || currentAuthUser?.profile?.avatar || '';
       useAuthStore.getState().updateUser({
         ...currentAuthUser,
         ...userData,
+        avatar: avatarUrl,
         profile: {
           ...(currentAuthUser?.profile || {}),
           ...(userData?.profile || {}),
+          avatar: avatarUrl,
           phoneNumber: serverPhone,
           phone: serverPhone,
           fitnessGoal: updatedFitnessGoal,

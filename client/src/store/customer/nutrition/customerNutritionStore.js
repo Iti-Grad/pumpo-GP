@@ -8,6 +8,22 @@ const useCustomerNutritionStore = create((set) => ({
   isLoadingPlan: false,
   error: null,
 
+  updateWorkoutLog: async (id, payload) => {
+  try {
+    const res = await API.patch(`/workout/logs/${id}`, payload);
+    const updated = res.data.data;
+    set((state) => ({
+      workoutLogs: state.workoutLogs.map((log) =>
+        log._id === id ? { ...log, ...updated } : log
+      ),
+    }));
+    return updated;
+  } catch (err) {
+    const message = err?.response?.data?.message || 'Failed to update workout log';
+    throw new Error(message, { cause: err });
+  }
+},
+
   fetchNutritionLogs: async () => {
     set({ isLoadingNutrition: true, error: null });
     try {
@@ -25,10 +41,8 @@ const useCustomerNutritionStore = create((set) => ({
   fetchNutritionPlan: async () => {
     set({ isLoadingPlan: true, error: null });
     try {
-      // GET /api/v1/nutrition/plans — returns plans assigned to logged-in customer
       const res = await API.get('/nutrition/plans');
       const plans = res.data.data?.docs || res.data.data || [];
-      // Take the most recent active plan
       const activePlan = plans.find((p) => p.status === 'active') || plans[0] || null;
       set({ nutritionPlan: activePlan, isLoadingPlan: false });
     } catch (err) {
@@ -43,6 +57,22 @@ const useCustomerNutritionStore = create((set) => ({
       return res.data.data;
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to create nutrition log';
+      throw new Error(message, { cause: err });
+    }
+  },
+
+  updateNutritionLog: async (id, payload) => {
+    try {
+      const res = await API.patch(`/nutrition/logs/${id}`, payload);
+      const updated = res.data.data;
+      set((state) => ({
+        nutritionLogs: state.nutritionLogs.map((log) =>
+          log._id === id ? { ...log, ...updated } : log
+        ),
+      }));
+      return updated;
+    } catch (err) {
+      const message = err?.response?.data?.message || 'Failed to update nutrition log';
       throw new Error(message, { cause: err });
     }
   },

@@ -10,6 +10,7 @@ import {
   Button,
   Tooltip,
   CircularProgress,
+  IconButton,
   Select,
   MenuItem,
   InputLabel,
@@ -25,8 +26,6 @@ import {
   Save as SaveIcon,
   Close as CloseIcon,
   CameraAlt as CameraAltIcon,
-  SportsGymnastics as CoachIcon,
-  LinkOff as UnlinkedIcon,
   OpenInNew as OpenInNewIcon,
   CalendarToday as AgeIcon,
   Height as HeightIcon,
@@ -36,6 +35,8 @@ import {
   Notes as BioIcon,
   WorkspacePremium as PlanIcon,
   CardMembership as NoPlanIcon,
+  Explore as ExploreIcon,
+  GroupOutlined as NoCoachIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -108,6 +109,7 @@ const CustomerProfile = () => {
     age: '', weight: '', height: '', gender: '', medicalConditions: '', bio: '',
   });
 
+  // Coach is now assigned exclusively through an active subscription (see payment flow).
   const hasCoach   = !!profile?.coachId;
   const avatarSrc  = avatarPreview || profile?.avatar || null;
   const avatarLetter = profile?.fullName?.charAt(0).toUpperCase() || 'U';
@@ -454,15 +456,23 @@ const CustomerProfile = () => {
                     {profile?.subscriptionPlan || t('customer.profile.no_plan')}
                   </Typography>
                   <Typography sx={{ fontFamily: FONT, fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
-                    {t('customer.profile.contact_coach')}
+                    Subscribe to a coach's package to get connected and receive a personalized plan
                   </Typography>
                 </Box>
+                <Button
+                  startIcon={<ExploreIcon />}
+                  onClick={() => navigate('/coaches')}
+                  size="small"
+                  sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+                >
+                  BROWSE COACHES
+                </Button>
               </Box>
             )}
           </Box>
         )}
 
-        {/* ── My Coach ── */}
+        {/* ── My Coach (read-only — assigned automatically via subscription) ── */}
         {isLoading ? (
           <Skeleton variant="rounded" height={160} sx={skeletonSx} />
         ) : (
@@ -481,8 +491,8 @@ const CustomerProfile = () => {
             {!hasCoach ? (
               /* ── No coach ── */
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-                <Box sx={iconBadgeSx('text.disabled')}>
-                  <UnlinkedIcon sx={{ fontSize: '1.4rem' }} />
+                <Box sx={{ width: 52, height: 52, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.06), display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'text.disabled', flexShrink: 0 }}>
+                  <NoCoachIcon sx={{ fontSize: '1.4rem' }} />
                 </Box>
                 <Box sx={{ flex: 1 }}>
                   <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
@@ -509,9 +519,8 @@ const CustomerProfile = () => {
                 </Box>
               </Box>
             ) : (
-              /* ── Coach details ── */
+              /* ── Coach details (view only) ── */
               <Box>
-                {/* Top row: avatar + info + actions */}
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
                   <Avatar
                     src={coachDetails?.avatar || undefined}
@@ -547,14 +556,12 @@ const CustomerProfile = () => {
                   </Button>
                 </Box>
 
-                {/* Bio */}
                 {coachDetails?.bio && (
                   <Typography sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.secondary', mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider', lineHeight: 1.7 }}>
                     {coachDetails.bio}
                   </Typography>
                 )}
 
-                {/* Specializations */}
                 {coachDetails?.specializations?.length > 0 && (
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mt: 1.5 }}>
                     {coachDetails.specializations.map((s) => (

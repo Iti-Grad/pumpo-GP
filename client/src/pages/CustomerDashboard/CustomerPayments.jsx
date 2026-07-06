@@ -12,9 +12,10 @@ import usePaymentsStore from '../../store/customer/payments/paymentsStore';
 import PaymentsSummaryCards from '../../components/coach-dashboard/payments/PaymentsSummaryCards';
 import PaymentsFilterChips  from '../../components/customer-dashboard/payments/PaymentsFilterChips';
 import PaymentsTable        from '../../components/customer-dashboard/payments/PaymentsTable';
-
+import { useNavigate } from 'react-router-dom';
 
 export default function CustomerPayments() {
+  const navigate = useNavigate();
   const theme = useTheme();
   const { t, isRTL } = useLanguage();
   const isDark = theme.palette.mode === 'dark';
@@ -65,6 +66,7 @@ export default function CustomerPayments() {
         accent={accent}
         isRTL={isRTL}
         t={t}
+        onRowClick={(id) => navigate(`/dashboard/payments/${id}`)}
       />
     </Box>
   );
