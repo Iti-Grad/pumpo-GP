@@ -1,75 +1,28 @@
 import { useEffect, useState } from 'react';
+import { Box, Grid, Typography, Skeleton, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import {
-  Box,
-  Grid,
-  Typography,
-  Skeleton,
-  ToggleButton,
-  ToggleButtonGroup,
-} from '@mui/material';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  LineChart,
-  Line,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line,
 } from 'recharts';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
 import SectionLabel from '../../components/ui/SectionLabel';
 import {
-  useCustomerWorkoutLogs,
-  useIsLoadingCustomerWorkouts,
-  useFetchWorkoutLogs,
-} from '../../store/customer/workouts/customerWorkoutsSelectors';
+  useWorkoutAnalytics,
+  useNutritionAnalytics,
+  useIsLoadingWorkoutAnalytics,
+  useIsLoadingNutritionAnalytics,
+  useFetchWorkoutAnalytics,
+  useFetchNutritionAnalytics,
+} from '../../store/customer/analytics/customerAnalyticsSelectors';
+import { normalizeSeries } from '../../store/customer/analytics/customerAnalyticsStore';
 
-
-// Mock weekly volume data — replace when backend aggregation is ready
-const MOCK_WEEKLY_VOLUME = [
-  { day: 'MON', volume: 4200 },
-  { day: 'TUE', volume: 3800 },
-  { day: 'WED', volume: 5100 },
-  { day: 'THU', volume: 6200 },
-  { day: 'FRI', volume: 4700 },
-  { day: 'SAT', volume: 7300 },
-  { day: 'SUN', volume: 2100 },
-];
-
-const MOCK_MONTHLY_VOLUME = [
-  { day: 'W1', volume: 18000 },
-  { day: 'W2', volume: 22000 },
-  { day: 'W3', volume: 19500 },
-  { day: 'W4', volume: 25000 },
-];
-
-const MOCK_3M_VOLUME = [
-  { day: 'M1', volume: 72000 },
-  { day: 'M2', volume: 85000 },
-  { day: 'M3', volume: 91000 },
-];
-
-const CustomTooltip = ({ active, payload, label, isDark }) => {
+const CustomTooltip = ({ active, payload, label, isDark, unit }) => {
   if (!active || !payload?.length) return null;
   return (
-    <Box
-      sx={{
-        bgcolor: 'background.paper',
-        border: '1px solid',
-        borderColor: getLimeAlpha(isDark, 0.2),
-        borderRadius: 2,
-        px: 1.5,
-        py: 1,
-      }}
-    >
-      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', color: 'text.disabled', letterSpacing: 1 }}>
-        {label}
-      </Typography>
+    <Box sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2), borderRadius: 2, px: 1.5, py: 1 }}>
+      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', color: 'text.disabled', letterSpacing: 1 }}>{label}</Typography>
       <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', color: getAccentColor(isDark) }}>
-        {payload[0].value.toLocaleString()} kg
+        {payload[0].value.toLocaleString()} {unit}
       </Typography>
     </Box>
   );
@@ -78,123 +31,49 @@ const CustomTooltip = ({ active, payload, label, isDark }) => {
 const CustomerAnalytics = () => {
   const { mode } = useThemeMode();
   const isDark = mode === 'dark';
+  const accent = getAccentColor(isDark);
 
   const [range, setRange] = useState('1W');
 
-  const workoutLogs = useCustomerWorkoutLogs();
-  const isLoading = useIsLoadingCustomerWorkouts();
-  const fetchWorkoutLogs = useFetchWorkoutLogs();
+  const workoutAnalytics   = useWorkoutAnalytics();
+  const nutritionAnalytics = useNutritionAnalytics();
+  const isLoadingWorkout   = useIsLoadingWorkoutAnalytics();
+  const isLoadingNutrition = useIsLoadingNutritionAnalytics();
+  const fetchWorkoutAnalytics   = useFetchWorkoutAnalytics();
+  const fetchNutritionAnalytics = useFetchNutritionAnalytics();
 
   useEffect(() => {
-    fetchWorkoutLogs();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    fetchWorkoutAnalytics(range);
+    fetchNutritionAnalytics(range);
+  }, [range]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Helper to calculate total volume for a single workout log
-  const getLogVolume = (log) => {
-    return (log.exercises || []).reduce((sum, ex) => {
-      return sum + (ex.sets || 0) * (ex.reps || 0) * (ex.weight || 0);
-    }, 0);
-  };
+  // ADJUST: keys are default until confirm the actual shape of AnalyticsService
+  const volumeData       = normalizeSeries(workoutAnalytics?.volumeSeries || workoutAnalytics);
+  const consistencyData  = normalizeSeries(workoutAnalytics?.consistencySeries).length
+    ? normalizeSeries(workoutAnalytics?.consistencySeries)
+    : normalizeSeries(workoutAnalytics?.sessionsSeries);
+  const caloriesData     = normalizeSeries(nutritionAnalytics?.caloriesSeries || nutritionAnalytics);
 
-  // Derive volume data dynamically from logs
-  const volumeData = (() => {
-    if (range === '1W') {
-      const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-      const oneWeekAgo = new Date();
-      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-      
-      return days.map((day, i) => {
-        const volume = workoutLogs
-          .filter((log) => {
-            const date = new Date(log.date || log.createdAt);
-            if (date < oneWeekAgo) return false;
-            const d = date.getDay();
-            const adjusted = d === 0 ? 6 : d - 1;
-            return adjusted === i;
-          })
-          .reduce((sum, log) => sum + getLogVolume(log), 0);
-        return { day, volume };
-      });
-    } else if (range === '1M') {
-      const weeks = ['W1', 'W2', 'W3', 'W4'];
-      return weeks.map((week, i) => {
-        const now = new Date();
-        const startLimit = new Date();
-        startLimit.setDate(now.getDate() - ((i + 1) * 7));
-        const endLimit = new Date();
-        endLimit.setDate(now.getDate() - (i * 7));
-        
-        const volume = workoutLogs
-          .filter((log) => {
-            const date = new Date(log.date || log.createdAt);
-            return date >= startLimit && date < endLimit;
-          })
-          .reduce((sum, log) => sum + getLogVolume(log), 0);
-        return { day: week, volume };
-      });
-    } else {
-      const months = ['M1', 'M2', 'M3'];
-      return months.map((month, i) => {
-        const now = new Date();
-        const startLimit = new Date();
-        startLimit.setDate(now.getDate() - ((i + 1) * 30));
-        const endLimit = new Date();
-        endLimit.setDate(now.getDate() - (i * 30));
-        
-        const volume = workoutLogs
-          .filter((log) => {
-            const date = new Date(log.date || log.createdAt);
-            return date >= startLimit && date < endLimit;
-          })
-          .reduce((sum, log) => sum + getLogVolume(log), 0);
-        return { day: month, volume };
-      });
-    }
-  })();
+  const totalSessions = workoutAnalytics?.totalSessions ?? workoutAnalytics?.sessionsCount ?? '—';
+  const totalSets      = workoutAnalytics?.totalSets ?? '—';
+  const totalReps      = workoutAnalytics?.totalReps ?? '—';
+  const maxWeight       = workoutAnalytics?.maxWeight ?? '—';
 
-  // Derive consistency data from real logs
-  const consistencyData = (() => {
-    const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-    return days.map((day, i) => {
-      const count = workoutLogs.filter((log) => {
-        const d = new Date(log.date || log.createdAt).getDay();
-        // Sunday=0 in JS, our array starts Monday
-        const adjusted = d === 0 ? 6 : d - 1;
-        return adjusted === i;
-      }).length;
-      return { day, sessions: count };
-    });
-  })();
-
-  const accent = getAccentColor(isDark);
+  const avgCalories = nutritionAnalytics?.avgCalories ?? nutritionAnalytics?.averageCalories ?? '—';
+  const avgProtein  = nutritionAnalytics?.avgProtein  ?? '—';
+  const avgCarbs    = nutritionAnalytics?.avgCarbs    ?? '—';
+  const avgFats     = nutritionAnalytics?.avgFats     ?? '—';
 
   const cardSx = {
-    ...getGlowStripe(isDark),
-    border: '1px solid',
-    borderColor: 'divider',
-    borderRadius: 3,
-    bgcolor: 'background.paper',
-    p: 2.5,
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
-    transition: 'border-color 0.3s',
+    ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3,
+    bgcolor: 'background.paper', p: 2.5, height: '100%', display: 'flex', flexDirection: 'column',
+    '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) }, transition: 'border-color 0.3s',
   };
-
   const skeletonSx = { bgcolor: getLimeAlpha(isDark, 0.05), borderRadius: 3 };
-
-  const axisStyle = {
-    fontFamily: FONT,
-    fontSize: 11,
-    fill: isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.4)',
-    fontWeight: 700,
-    letterSpacing: 1,
-  };
+  const axisStyle = { fontFamily: FONT, fontSize: 11, fill: isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.4)', fontWeight: 700, letterSpacing: 1 };
 
   return (
     <Box>
-      {/* ─── Header ─── */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
           <SectionLabel>My Dashboard</SectionLabel>
@@ -202,165 +81,125 @@ const CustomerAnalytics = () => {
             ANALYTICS
           </Typography>
           <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
-            Volume trends and session consistency
+            Volume, consistency, and nutrition trends
           </Typography>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
-          <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>Live</Typography>
-        </Box>
+        <ToggleButtonGroup value={range} exclusive onChange={(_, val) => val && setRange(val)} size="small">
+          {['1W', '1M', '3M'].map((r) => (
+            <ToggleButton
+              key={r} value={r}
+              sx={{
+                fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, px: 1.5, py: 0.3,
+                color: 'text.disabled', border: '1px solid', borderColor: 'divider',
+                '&.Mui-selected': { bgcolor: getLimeAlpha(isDark, 0.1), color: accent, borderColor: getLimeAlpha(isDark, 0.3) },
+                '&:hover': { bgcolor: getLimeAlpha(isDark, 0.05) },
+              }}
+            >
+              {r}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
       </Box>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+
         {/* ─── Volume Trends ─── */}
-          {isLoading ? (
-            <Skeleton variant="rounded" height={300} sx={skeletonSx} />
-          ) : (
-            <Box sx={cardSx}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                <SectionLabel>Volume Trends</SectionLabel>
-                <ToggleButtonGroup
-                  value={range}
-                  exclusive
-                  onChange={(_, val) => val && setRange(val)}
-                  size="small"
-                >
-                  {['1W', '1M', '3M'].map((r) => (
-                    <ToggleButton
-                      key={r}
-                      value={r}
-                      sx={{
-                        fontFamily: FONT,
-                        fontWeight: 700,
-                        fontSize: '0.65rem',
-                        letterSpacing: 1,
-                        px: 1.5,
-                        py: 0.3,
-                        color: 'text.disabled',
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        '&.Mui-selected': {
-                          bgcolor: getLimeAlpha(isDark, 0.1),
-                          color: getAccentColor(isDark),
-                          borderColor: getLimeAlpha(isDark, 0.3),
-                        },
-                        '&:hover': { bgcolor: getLimeAlpha(isDark, 0.05) },
-                      }}
-                    >
-                      {r}
-                    </ToggleButton>
-                  ))}
-                </ToggleButtonGroup>
-              </Box>
+        {isLoadingWorkout ? (
+          <Skeleton variant="rounded" height={300} sx={skeletonSx} />
+        ) : (
+          <Box sx={cardSx}>
+            <SectionLabel>Volume Trends</SectionLabel>
+            {volumeData.length > 0 ? (
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={volumeData} barSize={28}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke={isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)'}
-                    vertical={false}
-                  />
-                  <XAxis dataKey="day" tick={axisStyle} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)'} vertical={false} />
+                  <XAxis dataKey="label" tick={axisStyle} axisLine={false} tickLine={false} />
                   <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={40} />
-                  <Tooltip content={<CustomTooltip isDark={isDark} />} cursor={{ fill: getLimeAlpha(isDark, 0.04) }} />
-                  <Bar
-                    dataKey="volume"
-                    fill={getLimeAlpha(isDark, 0.15)}
-                    radius={[4, 4, 0, 0]}
-                    activeBar={{ fill: getAccentColor(isDark) }}
-                  />
+                  <Tooltip content={<CustomTooltip isDark={isDark} unit="kg" />} cursor={{ fill: getLimeAlpha(isDark, 0.04) }} />
+                  <Bar dataKey="value" fill={getLimeAlpha(isDark, 0.15)} radius={[4, 4, 0, 0]} activeBar={{ fill: accent }} />
                 </BarChart>
               </ResponsiveContainer>
-            </Box>
-          )}
+            ) : (
+              <Typography sx={{ fontSize: '0.85rem', color: 'text.disabled', textAlign: 'center', py: 4 }}>No data for this period</Typography>
+            )}
+          </Box>
+        )}
 
         {/* ─── Session Consistency ─── */}
-          {isLoading ? (
-            <Skeleton variant="rounded" height={240} sx={skeletonSx} />
-          ) : (
-            <Box sx={cardSx}>
-              <SectionLabel>Weekly Consistency</SectionLabel>
+        {isLoadingWorkout ? (
+          <Skeleton variant="rounded" height={240} sx={skeletonSx} />
+        ) : (
+          <Box sx={cardSx}>
+            <SectionLabel>Session Consistency</SectionLabel>
+            {consistencyData.length > 0 ? (
               <ResponsiveContainer width="100%" height={200}>
                 <LineChart data={consistencyData}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke={isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)'}
-                    vertical={false}
-                  />
-                  <XAxis dataKey="day" tick={axisStyle} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)'} vertical={false} />
+                  <XAxis dataKey="label" tick={axisStyle} axisLine={false} tickLine={false} />
                   <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={30} allowDecimals={false} />
-                  <Tooltip
-                    contentStyle={{
-                      bgcolor: 'background.paper',
-                      border: `1px solid ${getLimeAlpha(isDark, 0.2)}`,
-                      borderRadius: 8,
-                      fontFamily: FONT,
-                    }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="sessions"
-                    stroke={getAccentColor(isDark)}
-                    strokeWidth={2}
-                    dot={{ fill: getAccentColor(isDark), r: 4 }}
-                    activeDot={{ r: 6 }}
-                  />
+                  <Tooltip content={<CustomTooltip isDark={isDark} unit="sessions" />} />
+                  <Line type="monotone" dataKey="value" stroke={accent} strokeWidth={2} dot={{ fill: accent, r: 4 }} activeDot={{ r: 6 }} />
                 </LineChart>
               </ResponsiveContainer>
-            </Box>
-          )}
+            ) : (
+              <Typography sx={{ fontSize: '0.85rem', color: 'text.disabled', textAlign: 'center', py: 4 }}>No data for this period</Typography>
+            )}
+          </Box>
+        )}
 
-        {/* ─── Total Stats ─── */}
+        {/* ─── Workout Totals ─── */}
+        <Box sx={cardSx}>
+          <SectionLabel>Workout Totals ({range})</SectionLabel>
+          <Grid container spacing={2}>
+            {[
+              { label: 'Total Sessions', value: totalSessions },
+              { label: 'Total Sets',     value: totalSets },
+              { label: 'Total Reps',     value: totalReps },
+              { label: 'Max Weight',     value: maxWeight !== '—' ? `${maxWeight} kg` : '—' },
+            ].map((stat) => (
+              <Grid item xs={6} key={stat.label}>
+                <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.04), border: '1px solid', borderColor: 'divider' }}>
+                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.6rem', color: accent, lineHeight: 1 }}>{stat.value}</Typography>
+                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mt: 0.5 }}>{stat.label}</Typography>
+                </Box>
+              </Grid>
+            ))}
+          </Grid>
+        </Box>
+
+        {/* ─── NEW: Nutrition Analytics ─── */}
+        {isLoadingNutrition ? (
+          <Skeleton variant="rounded" height={280} sx={skeletonSx} />
+        ) : (
           <Box sx={cardSx}>
-            <SectionLabel>All Time Stats</SectionLabel>
-            <Grid container spacing={2}>
-              {(() => {
-                let totalSets = 0, totalReps = 0, maxWeight = 0;
-                workoutLogs.forEach(log => {
-                  log.exercises?.forEach(ex => {
-                    totalSets += Number(ex.sets) || 0;
-                    totalReps += Number(ex.reps) || 0;
-                    if ((Number(ex.weight) || 0) > maxWeight) maxWeight = Number(ex.weight);
-                  });
-                });
-                return [
-                  { label: 'Total Sessions', value: workoutLogs.length },
-                  { label: 'Total Sets', value: totalSets },
-                  { label: 'Total Reps', value: totalReps },
-                  { label: 'Max Weight', value: `${maxWeight} kg` },
-                ];
-              })().map((stat) => (
-                <Grid item xs={6} key={stat.label}>
-                  <Box
-                    sx={{
-                      p: 1.5,
-                      borderRadius: 2,
-                      bgcolor: getLimeAlpha(isDark, 0.04),
-                      border: '1px solid',
-                      borderColor: 'divider',
-                    }}
-                  >
-                    <Typography
-                      sx={{
-                        fontFamily: FONT,
-                        fontWeight: 900,
-                        fontSize: '1.6rem',
-                        color: getAccentColor(isDark),
-                        lineHeight: 1,
-                      }}
-                    >
-                      {stat.value}
+            <SectionLabel>Nutrition Trends</SectionLabel>
+            {caloriesData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={220}>
+                <LineChart data={caloriesData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)'} vertical={false} />
+                  <XAxis dataKey="label" tick={axisStyle} axisLine={false} tickLine={false} />
+                  <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={40} />
+                  <Tooltip content={<CustomTooltip isDark={isDark} unit="kcal" />} />
+                  <Line type="monotone" dataKey="value" stroke="#38bdf8" strokeWidth={2} dot={{ fill: '#38bdf8', r: 4 }} activeDot={{ r: 6 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <Typography sx={{ fontSize: '0.85rem', color: 'text.disabled', textAlign: 'center', py: 4 }}>No nutrition data for this period</Typography>
+            )}
+
+            <Grid container spacing={2} sx={{ mt: 1 }}>
+              {[
+                { label: 'Avg Calories', value: avgCalories, unit: 'kcal', color: '#38bdf8' },
+                { label: 'Avg Protein',  value: avgProtein,  unit: 'g',    color: accent },
+                { label: 'Avg Carbs',    value: avgCarbs,    unit: 'g',    color: '#38bdf8' },
+                { label: 'Avg Fats',     value: avgFats,     unit: 'g',    color: 'rgba(255,255,255,0.5)' },
+              ].map((stat) => (
+                <Grid item xs={6} sm={3} key={stat.label}>
+                  <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.04), border: '1px solid', borderColor: 'divider' }}>
+                    <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.2rem', color: stat.color, lineHeight: 1 }}>
+                      {stat.value}{stat.value !== '—' ? ` ${stat.unit}` : ''}
                     </Typography>
-                    <Typography
-                      sx={{
-                        fontFamily: FONT,
-                        fontWeight: 700,
-                        fontSize: '0.6rem',
-                        letterSpacing: 1.5,
-                        textTransform: 'uppercase',
-                        color: 'text.disabled',
-                        mt: 0.5,
-                      }}
-                    >
+                    <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.58rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mt: 0.5 }}>
                       {stat.label}
                     </Typography>
                   </Box>
@@ -368,6 +207,7 @@ const CustomerAnalytics = () => {
               ))}
             </Grid>
           </Box>
+        )}
       </Box>
     </Box>
   );
