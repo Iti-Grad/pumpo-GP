@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Box, Typography, Chip, Button, Skeleton, Divider, Avatar } from '@mui/material';
+import { Box, Typography, Chip, Button, Skeleton, Avatar } from '@mui/material';
 import { ArrowBack as BackIcon, Print as PrintIcon } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
@@ -34,6 +34,19 @@ export default function CustomerPaymentDetails() {
       <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', color: 'text.primary' }}>{value ?? '—'}</Typography>
     </Box>
   );
+
+  // Backend currently populates coachId with only "fullName email" directly from the
+  // User model (not the nested Profile), and fullName usually lives on Profile —
+  // so this will often be empty. We fall back gracefully to email/username instead
+  // of showing a blank field. This is a frontend-only accommodation; no backend change.
+  const coachDisplayName =
+    payment?.coachId?.fullName ||
+    payment?.coachId?.profile?.fullName ||
+    payment?.coachId?.username ||
+    payment?.coachId?.email ||
+    '—';
+
+  const coachAvatarLetter = coachDisplayName !== '—' ? coachDisplayName.charAt(0).toUpperCase() : 'C';
 
   return (
     <Box>
@@ -72,10 +85,22 @@ export default function CustomerPaymentDetails() {
               ${Number(payment.amount || 0).toFixed(2)}
             </Typography>
 
+            {/* Coach row with avatar for a bit more context since name may be missing */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1.2, borderBottom: '1px solid', borderColor: 'divider' }}>
+              <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', flex: 1 }}>
+                Coach
+              </Typography>
+              <Avatar sx={{ width: 24, height: 24, bgcolor: getLimeAlpha(isDark, 0.12), color: accent, fontSize: '0.65rem', fontWeight: 800, fontFamily: FONT }}>
+                {coachAvatarLetter}
+              </Avatar>
+              <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', color: 'text.primary' }}>
+                {coachDisplayName}
+              </Typography>
+            </Box>
+
             {row('Transaction ID', payment.transactionId)}
             {row('Payment Method', payment.paymentMethod)}
             {row('Date', payment.createdAt ? new Date(payment.createdAt).toLocaleString('en-GB') : '—')}
-            {row('Coach', payment.coachId?.fullName || payment.coachId?.email || '—')}
             {payment.subscriptionId && row('Subscription Package', payment.subscriptionId?.title || payment.subscriptionId?._id)}
           </Box>
 
