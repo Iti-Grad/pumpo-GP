@@ -47,6 +47,20 @@ const useCustomerWorkoutsStore = create((set) => ({
     }
   },
 
+  updateWorkoutLog: async (id, payload) => {
+    try {
+      const res = await API.patch(`/workout/logs/${id}`, payload);
+      const updated = res.data.data;
+      set((state) => ({
+        workoutLogs: state.workoutLogs.map((log) => (log._id === id ? { ...log, ...updated } : log)),
+      }));
+      return updated;
+    } catch (err) {
+      const message = err?.response?.data?.message || 'Failed to update workout log';
+      throw new Error(message, { cause: err });
+    }
+  },
+  
   deleteWorkoutLog: async (id) => {
     try {
       await API.delete(`/workout/logs/${id}`);
