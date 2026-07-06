@@ -87,7 +87,8 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
         }
 
         // Direct ownership: if the coach owns the resource directly (e.g., their own post, comment, or plan they created)
-        const isDirectOwner = resource.userId?.toString() === user._id.toString() || (modelName === "Plan" && resource.coachId?.toString() === user._id.toString());
+        const isDirectOwner = resource.userId?.toString() === user._id.toString() || 
+            (["Plan", "NutritionPlan", "WorkoutPlan"].includes(modelName) && resource.coachId?.toString() === user._id.toString());
         
         if (isDirectOwner) {
             // If the resource is associated with a customer, we must still respect subscription rules.

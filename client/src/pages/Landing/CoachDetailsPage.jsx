@@ -374,7 +374,7 @@ export default function CoachDetailsPage() {
                       fullWidth
                       variant="contained"
                       disabled={subscribing}
-                      onClick={handleSubscribe}
+                      onClick={() => handleSubscribe()}
                       sx={{
                         bgcolor: theme.palette.primary.main,
                         color: '#000',

@@ -58,7 +58,9 @@ const mealsToApiShape = (meals) =>
     time: m.time,
     foods: m.sources.filter((s) => s.label === 'FOOD' || s.label === 'FUEL SOURCE' || s.label.includes('SOURCE') || s.label === 'VEGETABLES' || s.label === 'ADD-ONS').map((s) => s.val),
     calories: parseInt(m.tag) || 0,
-    protein: 0, carbs: 0, fat: 0,
+    protein: parseFloat(m.sources.find((s) => s.label === 'PROTEIN')?.val) || 0,
+    carbs: parseFloat(m.sources.find((s) => s.label === 'CARBS')?.val) || 0,
+    fat: parseFloat(m.sources.find((s) => s.label === 'FAT')?.val) || 0,
   }));
 
 const Nutrition = () => {

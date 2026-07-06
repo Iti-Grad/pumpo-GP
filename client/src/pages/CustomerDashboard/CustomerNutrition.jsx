@@ -13,6 +13,7 @@ import {
   TextField,
   IconButton,
   Chip,
+  Alert,
 } from '@mui/material';
 import {
   Restaurant as RestaurantIcon,
@@ -35,7 +36,14 @@ import {
   useFetchNutritionPlan,
   useCreateNutritionLog,
   useDeleteNutritionLog,
+  useCustomerNutritionError,
 } from '../../store/customer/nutrition/customerNutritionSelectors';
+import {
+  useCustomerActivePlan,
+  useIsLoadingCustomerPlans,
+  useCustomerPlansError,
+  useFetchCustomerPlans,
+} from '../../store/customer/plans/customerPlansSelectors';
 
 
 const inputSx = (isDark) => ({

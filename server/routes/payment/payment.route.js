@@ -15,7 +15,7 @@ import { schemas } from "../../validations/validation.schema.js";
 
 const router = express.Router();
 
-router.post("/create-checkout-session", optionalAuth, validate(schemas.payments.createCheckoutSession, "body"), createCheckoutSession);
+router.post("/create-checkout-session", verifyJWT, validate(schemas.payments.createCheckoutSession, "body"), createCheckoutSession);
 router.post("/webhook", handleStripeWebhook);
 router.get("/success", verifyJWT, handlePaymentSuccess);
 router.get("/verify-session/:id", verifyJWT, verifySession);

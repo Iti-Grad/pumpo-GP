@@ -117,6 +117,35 @@ const schemas = {
             endDate: Joi.date().iso().required(),
             status: Joi.string().valid("active", "completed", "cancelled").optional().default("active")
         }),
+        nutritionLog: Joi.object({
+            mealName: Joi.string().required(),
+            totalCalories: Joi.number().optional().min(0),
+            protein: Joi.number().optional().min(0),
+            carbs: Joi.number().optional().min(0),
+            fats: Joi.number().optional().min(0),
+            userId: Joi.string().optional().regex(/^[0-9a-fA-F]{24}$/).message("Invalid userId format")
+        }),
+        updateNutritionPlan: Joi.object({
+            title: Joi.string().optional().min(3).max(100),
+            description: Joi.string().optional().allow(""),
+            targetCalories: Joi.number().optional().min(0),
+            targetProtein: Joi.number().optional().min(0),
+            targetCarbs: Joi.number().optional().min(0),
+            targetFats: Joi.number().optional().min(0),
+            targetWater: Joi.number().optional().min(0),
+            meals: Joi.array().items(Joi.object({
+                mealName: Joi.string().required(),
+                time: Joi.string().optional().allow(""),
+                foods: Joi.array().items(Joi.string()).required(),
+                calories: Joi.number().optional().min(0),
+                protein: Joi.number().optional().min(0),
+                carbs: Joi.number().optional().min(0),
+                fat: Joi.number().optional().min(0)
+            })).optional(),
+            startDate: Joi.date().iso().optional(),
+            endDate: Joi.date().iso().optional(),
+            status: Joi.string().valid("active", "completed", "cancelled").optional()
+        }),
         progressPhoto: Joi.object({
             frontImage: Joi.string().required().uri(),
             sideImage: Joi.string().required().uri(),

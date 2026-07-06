@@ -21,6 +21,7 @@ import { Comment } from "../models/Comment.model.js";
 import { Connection } from "../models/Connection.model.js";
 import { SubscriptionPackage } from "../models/SubscriptionPackage.model.js";
 import { Subscription } from "../models/Subscription.model.js";
+import { PlanAdjustment } from "../models/PlanAdjustment.model.js";
 
 import { createUserFactory } from "./factories/user.factory.js";
 import {
@@ -43,18 +44,6 @@ import { getRandomNumber } from "./utils.js";
 
 dotenv.config();
 
-const SEED_CONFIG = {
-    ADMINS: 1,
-    COACHES: 5,
-    CUSTOMERS_PER_COACH: 4,
-    LOGS_PER_CUSTOMER: 7,       // one week of daily logs
-    CHECKIN_WEEKS: 8,            // 8 weeks of check-in history for charts
-    PAYMENTS_PER_CUSTOMER: 2,
-    KNOWLEDGE_PER_COACH: 3,
-    POSTS_PER_USER: 3,
-    COMMENTS_PER_POST: 2,
-};
-
 const clearDatabase = async () => {
     console.log("Clearing existing data...");
     await User.deleteMany({});
@@ -76,63 +65,19 @@ const clearDatabase = async () => {
     await Connection.deleteMany({});
     await SubscriptionPackage.deleteMany({});
     await Subscription.deleteMany({});
+    await PlanAdjustment.deleteMany({});
     console.log("Database cleared.");
 };
 
-/** Returns the Monday (00:00:00 UTC) that is `weeksAgo` weeks before today. */
-const getMondayOf = (weeksAgo = 0) => {
-    const d = new Date();
-    const day = d.getDay(); // 0=Sun … 6=Sat
-    const diffToMonday = day === 0 ? -6 : 1 - day;
-    d.setDate(d.getDate() + diffToMonday - weeksAgo * 7);
-    d.setHours(0, 0, 0, 0);
-    return new Date(d);
-};
-
-const ensureSubscriptionData = async (customer, coach, packageDoc) => {
-    const packageDocToUse = packageDoc
-        || await SubscriptionPackage.findOne({ coachId: coach._id })
-        || await SubscriptionPackage.create(createSubscriptionPackageFactory(coach._id, 0));
-
-    const existingSubscription = await Subscription.findOne({ customerId: customer._id, coachId: coach._id });
-    if (existingSubscription) {
-        await Profile.findOneAndUpdate(
-            { userId: customer._id },
-            {
-                $set: {
-                    coachId: coach._id,
-                    subscriptionStatus: existingSubscription.status === "active" ? "active" : "inactive",
-                    subscriptionPlan: packageDocToUse.title
-                }
-            },
-            { upsert: true, new: true }
-        );
-        return existingSubscription;
+const findOrCreate = async (data, profileData) => {
+    const existing = await User.findOne({ email: data.email });
+    if (existing) {
+        console.log(`  User ${data.email} already exists, skipping.`);
+        return { user: existing, created: false };
     }
-
-    const subscription = await Subscription.create(createSubscriptionFactory(customer._id, coach._id, packageDocToUse));
-    const payment = await Payment.create({
-        ...createPaymentFactory(customer._id, coach._id),
-        status: "completed",
-        subscriptionId: subscription._id,
-        amount: packageDocToUse.price
-    });
-    subscription.paymentId = payment._id;
-    await subscription.save();
-
-    await Profile.findOneAndUpdate(
-        { userId: customer._id },
-        {
-            $set: {
-                coachId: coach._id,
-                subscriptionStatus: "active",
-                subscriptionPlan: packageDocToUse.title
-            }
-        },
-        { upsert: true, new: true }
-    );
-
-    return subscription;
+    const user = await User.create(data);
+    await Profile.create({ userId: user._id, ...profileData });
+    return { user, created: true };
 };
 
 const seed = async () => {
@@ -141,223 +86,289 @@ const seed = async () => {
         console.log("Connected to MongoDB for seeding...");
 
         const append = process.argv.includes("--append");
-        if (append) {
-            console.log("Append mode — existing data will be kept.");
-        } else {
+        if (!append) {
             await clearDatabase();
         }
-
-        // ── helper: find-or-create a fixed account ────────────────────────────
-        // Returns { user, created } — created=false means already existed, skip dependent data
-        const findOrCreate = async (data, profileData) => {
-            const existing = await User.findOne({ username: data.username });
-            if (existing) {
-                console.log(`  ${data.username} already exists, skipping.`);
-                return { user: existing, created: false };
-            }
-            const user = await User.create(data);
-            await Profile.create({ userId: user._id, ...profileData });
-            return { user, created: true };
-        };
 
         // ── 1. Admin ──────────────────────────────────────────────────────────
         console.log("Seeding Admin...");
         const adminData = createUserFactory({ fullName: "System Admin", email: "admin@pumpo.com", username: "admin", role: "Admin" });
         const { user: admin } = await findOrCreate(adminData, { fullName: adminData.fullName, phoneNumber: adminData.phoneNumber });
 
-        // ── 2. Known Coach ────────────────────────────────────────────────────
-        console.log("Seeding known Coach account...");
-        const knownCoachData = createUserFactory({ fullName: "Alex Carter", email: "coach@pumpo.com", username: "coach_alex", role: "Coach" });
-        const { user: knownCoach, created: coachCreated } = await findOrCreate(knownCoachData, {
-            fullName: knownCoachData.fullName,
-            phoneNumber: knownCoachData.phoneNumber,
-            avatar: "https://i.pravatar.cc/150?u=coach_alex"
-        });
-        const knownCoachPackage = await SubscriptionPackage.findOne({ coachId: knownCoach._id }) || await SubscriptionPackage.create(createSubscriptionPackageFactory(knownCoach._id, 0));
-        const coachPackages = new Map([[knownCoach._id.toString(), knownCoachPackage]]);
-        if (coachCreated) {
-            for (let j = 0; j < SEED_CONFIG.KNOWLEDGE_PER_COACH; j++) {
-                await KnowledgeBase.create(createKnowledgeFactory(knownCoach._id));
-            }
+        // ── 2. Coaches ────────────────────────────────────────────────────────
+        console.log("Seeding 3 Coaches...");
+        const coachConfigs = [
+            { fullName: "Alex Carter", email: "coach@pumpo.com", username: "coach_alex" },
+            { fullName: "Franz MacGyver", email: "coach2@pumpo.com", username: "coach_franz" },
+            { fullName: "Elena Rostova", email: "coach3@pumpo.com", username: "coach_elena" }
+        ];
+
+        const coaches = [];
+        for (const cfg of coachConfigs) {
+            const coachData = createUserFactory({ ...cfg, role: "Coach" });
+            const { user: coach } = await findOrCreate(coachData, {
+                fullName: coachData.fullName,
+                phoneNumber: coachData.phoneNumber,
+                avatar: `https://i.pravatar.cc/150?u=${cfg.username}`
+            });
+            coaches.push(coach);
         }
 
-        // ── 3. Random Coaches ─────────────────────────────────────────────────
-        console.log(`Seeding ${SEED_CONFIG.COACHES} random Coaches...`);
-        const coaches = [knownCoach];
-        for (let i = 0; i < SEED_CONFIG.COACHES; i++) {
-            try {
-                const coachData = createUserFactory({ role: "Coach" });
-                const coach = await User.create(coachData);
-                coaches.push(coach);
-                await Profile.create({ userId: coach._id, fullName: coachData.fullName, phoneNumber: coachData.phoneNumber });
-                for (let j = 0; j < SEED_CONFIG.KNOWLEDGE_PER_COACH; j++) {
-                    await KnowledgeBase.create(createKnowledgeFactory(coach._id));
-                }
-
-                const packageDoc = await SubscriptionPackage.create(createSubscriptionPackageFactory(coach._id, i));
-                coachPackages.set(coach._id.toString(), packageDoc);
-            } catch (e) {
-                if (e.code === 11000) { console.log("  Duplicate coach skipped."); }
-                else throw e;
-            }
-        }
-
-        // ── 4. Customers ──────────────────────────────────────────────────────
-        console.log("Seeding Customers...");
-        const allCustomers = [];
-
-        // Known customer for the known coach
-        const knownCustomerData = createUserFactory({ fullName: "Marcus Chen", email: "client@pumpo.com", username: "marcus_chen", role: "Customer" });
-        const { user: knownCustomer, created: knownCustomerCreated } = await findOrCreate(knownCustomerData, {
-            fullName: knownCustomerData.fullName,
-            phoneNumber: knownCustomerData.phoneNumber,
-            coachId: knownCoach._id,
-            age: 29, weight: 82, height: 178, gender: "Male",
-            medicalConditions: "None", fitnessGoal: "Muscle Gain",
-            avatar: "https://i.pravatar.cc/150?u=marcus_chen"
-        });
-        allCustomers.push(knownCustomer);
-        if (knownCustomerCreated) {
-            await seedCustomerData(knownCustomer, knownCoach, coachPackages.get(knownCoach._id.toString()));
-        }
-        await ensureSubscriptionData(knownCustomer, knownCoach, coachPackages.get(knownCoach._id.toString()));
-
-        // Random customers per coach
+        // Seed packages for each coach
+        console.log("Seeding packages for coaches...");
+        const packages = [];
         for (const coach of coaches) {
-            for (let i = 0; i < SEED_CONFIG.CUSTOMERS_PER_COACH; i++) {
-                const customerData = createUserFactory({ role: "Customer" });
-                const customer = await User.create(customerData);
+            const pkg = await SubscriptionPackage.create({
+                coachId: coach._id,
+                title: "Premium Plan",
+                description: "Complete custom training, meal structure, and AI check-in feedback.",
+                price: 99,
+                durationDays: 30,
+                isActive: true
+            });
+            packages.push(pkg);
+        }
 
-                await Profile.create({
-                    userId: customer._id,
-                    fullName: customerData.fullName,
-                    phoneNumber: customerData.phoneNumber,
+        // ── 3. Customers ──────────────────────────────────────────────────────
+        console.log("Seeding 10 Customers...");
+        const customerConfigs = [
+            { fullName: "Marcus Chen", email: "client@pumpo.com", username: "marcus_chen", coachIndex: 0 },
+            { fullName: "Sara Ghali", email: "client2@pumpo.com", username: "sara_ghali", coachIndex: 0 },
+            { fullName: "John Doe", email: "client3@pumpo.com", username: "john_doe", coachIndex: 0 },
+            { fullName: "Jane Smith", email: "client4@pumpo.com", username: "jane_smith", coachIndex: 1 },
+            { fullName: "Michael Jordan", email: "client5@pumpo.com", username: "michael_jordan", coachIndex: 1 },
+            { fullName: "Lebron James", email: "client6@pumpo.com", username: "lebron_james", coachIndex: 1 },
+            { fullName: "Kobe Bryant", email: "client7@pumpo.com", username: "kobe_bryant", coachIndex: 2 },
+            { fullName: "Lionel Messi", email: "client8@pumpo.com", username: "lionel_messi", coachIndex: 2 },
+            { fullName: "Cristiano Ronaldo", email: "client9@pumpo.com", username: "cristiano_ronaldo", coachIndex: 2 },
+            { fullName: "New Client", email: "newclient@pumpo.com", username: "new_client", coachIndex: -1 } // no coach / unsubscribed scenario
+        ];
+
+        const customers = [];
+        for (const cfg of customerConfigs) {
+            const custData = createUserFactory({
+                fullName: cfg.fullName,
+                email: cfg.email,
+                username: cfg.username,
+                role: "Customer"
+            });
+            const assignedCoachId = cfg.coachIndex !== -1 ? coaches[cfg.coachIndex]._id : null;
+
+            const { user: customer } = await findOrCreate(custData, {
+                fullName: custData.fullName,
+                phoneNumber: custData.phoneNumber,
+                coachId: assignedCoachId,
+                age: 28 + getRandomNumber(0, 10),
+                weight: 70 + getRandomNumber(0, 30),
+                height: 165 + getRandomNumber(0, 25),
+                gender: getRandomNumber(0, 1) === 0 ? "Male" : "Female",
+                medicalConditions: "None",
+                fitnessGoal: "Weight Loss",
+                avatar: `https://i.pravatar.cc/150?u=${cfg.username}`
+            });
+            customers.push({ customer, coachIndex: cfg.coachIndex });
+        }
+
+        // ── 4. Subscriptions, Payments, Plans, Logs ────────────────────────────
+        console.log("Seeding Scenario Relationships...");
+        for (let idx = 0; idx < customers.length; idx++) {
+            const { customer, coachIndex } = customers[idx];
+            if (coachIndex === -1) {
+                // Customer 10 has no coach and no subscription (New Client scenario)
+                continue;
+            }
+
+            const coach = coaches[coachIndex];
+            const packageDoc = packages[coachIndex];
+
+            // Expired subscription scenario
+            if (idx === 1 || idx === 4 || idx === 7) {
+                console.log(`  Seeding expired subscription scenario for: ${customer.username}`);
+                const expiredStart = new Date();
+                expiredStart.setDate(expiredStart.getDate() - 40);
+                const expiredEnd = new Date();
+                expiredEnd.setDate(expiredEnd.getDate() - 10);
+
+                const expSub = await Subscription.create({
+                    customerId: customer._id,
                     coachId: coach._id,
-                    age: customerData.age,
-                    weight: customerData.weight,
-                    height: customerData.height,
-                    gender: customerData.gender,
-                    medicalConditions: customerData.medicalConditions,
-                    fitnessGoal: customerData.fitnessGoal
+                    packageId: packageDoc._id,
+                    startDate: expiredStart,
+                    endDate: expiredEnd,
+                    status: "expired"
                 });
 
-                const packageDoc = coachPackages.get(coach._id.toString()) || await SubscriptionPackage.findOne({ coachId: coach._id }) || await SubscriptionPackage.create(createSubscriptionPackageFactory(coach._id, i));
-                coachPackages.set(coach._id.toString(), packageDoc);
+                await Payment.create({
+                    userId: customer._id,
+                    coachId: coach._id,
+                    amount: packageDoc.price,
+                    status: "completed",
+                    paymentMethod: "card",
+                    subscriptionId: expSub._id,
+                    transactionId: "ch_" + Math.random().toString(36).substr(2, 9)
+                });
 
-                // Seed Workout and Nutrition Plans
+                await Profile.findOneAndUpdate(
+                    { userId: customer._id },
+                    { $set: { coachId: coach._id, subscriptionStatus: "inactive", subscriptionPlan: packageDoc.title } }
+                );
+            } else {
+                // Active subscription scenario
+                console.log(`  Seeding active subscription scenario for: ${customer.username}`);
+                const activeStart = new Date();
+                activeStart.setDate(activeStart.getDate() - 5);
+                const activeEnd = new Date();
+                activeEnd.setDate(activeEnd.getDate() + 25);
+
+                const activeSub = await Subscription.create({
+                    customerId: customer._id,
+                    coachId: coach._id,
+                    packageId: packageDoc._id,
+                    startDate: activeStart,
+                    endDate: activeEnd,
+                    status: "active"
+                });
+
+                await Payment.create({
+                    userId: customer._id,
+                    coachId: coach._id,
+                    amount: packageDoc.price,
+                    status: "completed",
+                    paymentMethod: "card",
+                    subscriptionId: activeSub._id,
+                    transactionId: "ch_" + Math.random().toString(36).substr(2, 9)
+                });
+
+                await Profile.findOneAndUpdate(
+                    { userId: customer._id },
+                    { $set: { coachId: coach._id, subscriptionStatus: "active", subscriptionPlan: packageDoc.title } }
+                );
+            }
+
+            // Completed Plan scenario vs Active Plan scenario
+            if (idx === 2 || idx === 5) {
+                console.log(`  Seeding completed plan scenario for: ${customer.username}`);
+                const wp = await WorkoutPlan.create({
+                    ...createWorkoutPlanFactory(customer._id, coach._id),
+                    startDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
+                    endDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+                    status: "completed"
+                });
+                const np = await NutritionPlan.create({
+                    ...createNutritionPlanFactory(customer._id, coach._id),
+                    startDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
+                    endDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+                    status: "completed"
+                });
+                await Plan.create({
+                    ...createPlanFactory(customer._id, coach._id, wp._id, np._id),
+                    startDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
+                    endDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+                    status: "completed",
+                    isActive: false
+                });
+            } else {
+                console.log(`  Seeding active plan scenario for: ${customer.username}`);
                 const wp = await WorkoutPlan.create(createWorkoutPlanFactory(customer._id, coach._id));
                 const np = await NutritionPlan.create(createNutritionPlanFactory(customer._id, coach._id));
+                const activePlan = await Plan.create(createPlanFactory(customer._id, coach._id, wp._id, np._id));
 
-                // Seed overarching Plan
-                await Plan.create(createPlanFactory(customer._id, coach._id, wp._id, np._id));
-
-                // Seed Daily Logs for each customer
-                for (let j = 0; j < SEED_CONFIG.LOGS_PER_CUSTOMER; j++) {
-                    const date = new Date();
-                    date.setDate(date.getDate() - j);
-                    
-                    await WorkoutLog.create(createWorkoutLogFactory(customer._id, coach._id, date));
-                    await NutritionLog.create(createNutritionLogFactory(customer._id, coach._id, date));
-                }
-
-                // Seed weekly check-ins loop (3 weeks of history)
-                for (let j = 0; j < 3; j++) {
-                    const weekStartDate = new Date();
-                    // Normalize to Monday 00:00:00 UTC
-                    const day = weekStartDate.getDay();
-                    const diff = weekStartDate.getDate() - day + (day === 0 ? -6 : 1) - (j * 7);
-                    weekStartDate.setDate(diff);
-                    weekStartDate.setHours(0, 0, 0, 0);
-
-                    // 1. Create ProgressPhoto
-                    const photo = await ProgressPhoto.create(createProgressPhotoFactory(customer._id, coach._id, weekStartDate));
-
-                    // 2. Create CheckIn linking the progress photo
-                    const checkIn = await CheckIn.create(createCheckInFactory(customer._id, coach._id, photo._id, weekStartDate));
-
-                    // 3. Create AI Analysis linking the check-in
-                    await AIAnalysis.create(createAIAnalysisFactory(checkIn._id, customer._id));
-
-                    // 4. Create Adherence Score (from coach) linking the check-in
-                    await AdherenceScore.create(createAdherenceScoreFactory(customer._id, coach._id, checkIn._id, weekStartDate));
-                }
-
-                await ensureSubscriptionData(customer, coach, packageDoc);
-
-                // Seed Payments
-                for (let k = 0; k < SEED_CONFIG.PAYMENTS_PER_CUSTOMER; k++) {
-                    await Payment.create(createPaymentFactory(customer._id, coach._id));
-                }
-
-                // Seed Notifications
-                for (let n = 0; n < 3; n++) {
-                    await Notification.create(createNotificationFactory(coach._id, customer._id));
+                // ── 5. Plan Adjustments (Pending, Approved, Rejected) ────────────────
+                if (idx === 0) {
+                    console.log(`  Seeding pending AI adjustment for: ${customer.username}`);
+                    const photo = await ProgressPhoto.create(createProgressPhotoFactory(customer._id, coach._id));
+                    const checkIn = await CheckIn.create(createCheckInFactory(customer._id, coach._id, photo._id));
+                    const analysis = await AIAnalysis.create(createAIAnalysisFactory(checkIn._id, customer._id));
+                    await PlanAdjustment.create({
+                        userId: customer._id,
+                        analysisId: analysis._id,
+                        currentPlanId: activePlan._id,
+                        planVersion: 1,
+                        status: "pending",
+                        summary: "Increase daily calorie target by 200 kcal to fuel hypertrophy demands.",
+                        workoutChanges: [{ exercise: "Squats", changeType: "sets", currentValue: 3, suggestedValue: 4, reason: "Progressive overload" }],
+                        nutritionChanges: [{ field: "targetCalories", currentValue: 2500, suggestedValue: 2700, reason: "Energy demand" }]
+                    });
+                } else if (idx === 3) {
+                    console.log(`  Seeding approved adjustment for: ${customer.username}`);
+                    const photo = await ProgressPhoto.create(createProgressPhotoFactory(customer._id, coach._id));
+                    const checkIn = await CheckIn.create(createCheckInFactory(customer._id, coach._id, photo._id));
+                    const analysis = await AIAnalysis.create(createAIAnalysisFactory(checkIn._id, customer._id));
+                    await PlanAdjustment.create({
+                        userId: customer._id,
+                        analysisId: analysis._id,
+                        currentPlanId: activePlan._id,
+                        planVersion: 1,
+                        status: "approved",
+                        summary: "Adjust macros: boost protein intake.",
+                        approvedBy: coach._id,
+                        approvedAt: new Date(),
+                        workoutChanges: [],
+                        nutritionChanges: [{ field: "targetProtein", currentValue: 140, suggestedValue: 160, reason: "Muscle preservation" }]
+                    });
+                } else if (idx === 6) {
+                    console.log(`  Seeding rejected adjustment for: ${customer.username}`);
+                    const photo = await ProgressPhoto.create(createProgressPhotoFactory(customer._id, coach._id));
+                    const checkIn = await CheckIn.create(createCheckInFactory(customer._id, coach._id, photo._id));
+                    const analysis = await AIAnalysis.create(createAIAnalysisFactory(checkIn._id, customer._id));
+                    await PlanAdjustment.create({
+                        userId: customer._id,
+                        analysisId: analysis._id,
+                        currentPlanId: activePlan._id,
+                        planVersion: 1,
+                        status: "rejected",
+                        summary: "Reduce training frequency.",
+                        coachNotes: "Client can sustain current volume; no reduction needed.",
+                        workoutChanges: [{ exercise: "Squats", changeType: "sets", currentValue: 4, suggestedValue: 3, reason: "Fatigue control" }],
+                        nutritionChanges: []
+                    });
                 }
             }
+
+            // Daily Logs (Workout & Nutrition)
+            for (let d = 0; d < 7; d++) {
+                const logDate = new Date();
+                logDate.setDate(logDate.getDate() - d);
+                await WorkoutLog.create(createWorkoutLogFactory(customer._id, coach._id, logDate));
+                await NutritionLog.create(createNutritionLogFactory(customer._id, coach._id, logDate));
+            }
+
+            // Check-ins, AI analysis, adherence scores
+            for (let w = 0; w < 4; w++) {
+                const checkInDate = new Date();
+                checkInDate.setDate(checkInDate.getDate() - w * 7);
+                const photo = await ProgressPhoto.create(createProgressPhotoFactory(customer._id, coach._id, checkInDate));
+                const checkIn = await CheckIn.create(createCheckInFactory(customer._id, coach._id, photo._id, checkInDate));
+                await AIAnalysis.create(createAIAnalysisFactory(checkIn._id, customer._id));
+                await AdherenceScore.create(createAdherenceScoreFactory(customer._id, coach._id, checkIn._id, checkInDate));
+            }
+
+            // Notifications
+            await Notification.create(createNotificationFactory(coach._id, customer._id, null, "Coach"));
+            await Notification.create(createNotificationFactory(customer._id, coach._id, null, "Customer"));
         }
 
-        // ── 5. Community Posts & Comments ─────────────────────────────────────
+        // ── 6. Community Posts & Comments ─────────────────────────────────────
         console.log("Seeding Community posts and comments...");
-        const allUsers = [admin, ...coaches, ...allCustomers];
+        const allUsers = [admin, ...coaches, ...customers.map(c => c.customer)];
         const posts = [];
 
         for (const user of allUsers) {
-            const postCount = getRandomNumber(1, SEED_CONFIG.POSTS_PER_USER);
-            for (let p = 0; p < postCount; p++) {
-                // Pick random likers from other users
-                const otherUsers = allUsers.filter((u) => u._id.toString() !== user._id.toString());
-                const likerCount = getRandomNumber(0, Math.min(8, otherUsers.length));
-                const likers = otherUsers.slice(0, likerCount).map((u) => u._id);
-                const post = await Post.create(createPostFactory(user._id, likers));
-                posts.push(post);
-            }
+            const post = await Post.create(createPostFactory(user._id, []));
+            posts.push(post);
         }
 
         for (const post of posts) {
-            const commentCount = getRandomNumber(1, SEED_CONFIG.COMMENTS_PER_POST);
-            const otherUsers = allUsers.filter((u) => u._id.toString() !== post.userId.toString());
-            for (let c = 0; c < commentCount && c < otherUsers.length; c++) {
-                await Comment.create(createCommentFactory(post._id, otherUsers[c]._id));
-            }
+            const otherUsers = allUsers.filter(u => u._id.toString() !== post.userId.toString());
+            await Comment.create(createCommentFactory(post._id, otherUsers[0]._id));
+            await Comment.create(createCommentFactory(post._id, otherUsers[1]._id));
         }
 
-        // ── 6. Connections ────────────────────────────────────────────────────
+        // ── 7. Connections ────────────────────────────────────────────────────
         console.log("Seeding Connections...");
-        const connectionPairs = new Set();
-
-        const addConnection = async (a, b, status = "accepted") => {
-            const key = [a._id.toString(), b._id.toString()].sort().join("-");
-            if (connectionPairs.has(key)) return;
-            connectionPairs.add(key);
-            await Connection.create(createConnectionFactory(a._id, b._id, status));
-        };
-
-        // Coaches connect with each other
         for (let i = 0; i < coaches.length; i++) {
             for (let j = i + 1; j < coaches.length; j++) {
-                if (Math.random() > 0.4) {
-                    await addConnection(coaches[i], coaches[j], "accepted");
-                }
-            }
-        }
-
-        // Customers of the same coach connect with each other
-        for (const coach of coaches) {
-            const coachCustomers = allCustomers.filter((_, idx) => idx % coaches.length === coaches.indexOf(coach));
-            for (let i = 0; i < coachCustomers.length; i++) {
-                for (let j = i + 1; j < coachCustomers.length; j++) {
-                    const status = Math.random() > 0.3 ? "accepted" : "pending";
-                    await addConnection(coachCustomers[i], coachCustomers[j], status);
-                }
-            }
-        }
-
-        // A few cross-coach customer connections
-        for (let i = 0; i < Math.min(10, allCustomers.length); i++) {
-            const a = allCustomers[i];
-            const b = allCustomers[(i + 3) % allCustomers.length];
-            if (a._id.toString() !== b._id.toString()) {
-                await addConnection(a, b, "accepted");
+                await Connection.create(createConnectionFactory(coaches[i]._id, coaches[j]._id, "accepted"));
             }
         }
 
@@ -366,53 +377,12 @@ const seed = async () => {
         console.log("  Admin  → admin@pumpo.com   / password123");
         console.log("  Coach  → coach@pumpo.com   / password123");
         console.log("  Client → client@pumpo.com  / password123");
+
         process.exit(0);
     } catch (error) {
         console.error("Seeding failed:", error);
         process.exit(1);
     }
 };
-
-/** Seeds all fitness data for one customer + coach pair. */
-async function seedCustomerData(customer, coach, packageDoc) {
-    const packageDocToUse = packageDoc || await SubscriptionPackage.findOne({ coachId: coach._id }) || await SubscriptionPackage.create(createSubscriptionPackageFactory(coach._id, 0));
-
-    // Workout + Nutrition Plans
-    await WorkoutPlan.create(createWorkoutPlanFactory(customer._id, coach._id));
-    await NutritionPlan.create(createNutritionPlanFactory(customer._id, coach._id));
-
-    // Daily logs for the past week
-    for (let j = 0; j < SEED_CONFIG.LOGS_PER_CUSTOMER; j++) {
-        const date = new Date();
-        date.setDate(date.getDate() - j);
-        await WorkoutLog.create(createWorkoutLogFactory(customer._id, coach._id, date));
-        await NutritionLog.create(createNutritionLogFactory(customer._id, coach._id, date));
-    }
-
-    // Weekly check-ins (8 weeks of history for rich chart data)
-    for (let j = 0; j < SEED_CONFIG.CHECKIN_WEEKS; j++) {
-        const weekStartDate = getMondayOf(j);
-
-        const photo = await ProgressPhoto.create(createProgressPhotoFactory(customer._id, coach._id, weekStartDate));
-        const checkIn = await CheckIn.create(createCheckInFactory(customer._id, coach._id, photo._id, weekStartDate));
-        await AIAnalysis.create(createAIAnalysisFactory(checkIn._id, customer._id));
-        await AdherenceScore.create(createAdherenceScoreFactory(customer._id, coach._id, checkIn._id, weekStartDate));
-    }
-
-    await ensureSubscriptionData(customer, coach, packageDocToUse);
-
-    // Payments
-    for (let k = 0; k < SEED_CONFIG.PAYMENTS_PER_CUSTOMER; k++) {
-        await Payment.create(createPaymentFactory(customer._id, coach._id));
-    }
-
-    // Notifications
-    for (let n = 0; n < 3; n++) {
-        await Notification.create(createNotificationFactory(coach._id, customer._id, null, 'Coach'));
-    }
-    for (let n = 0; n < 3; n++) {
-        await Notification.create(createNotificationFactory(customer._id, coach._id, null, 'Customer'));
-    }
-}
 
 seed();

@@ -5,6 +5,7 @@ import { NutritionService } from "../services/nutrition.service.js";
 import { NutritionPlanService } from "../services/nutritionPlan.service.js";
 import { NotificationService } from "../services/notification.service.js";
 import { Profile } from "../models/Profile.model.js";
+import { Subscription } from "../models/Subscription.model.js";
 
 /**
  * @description Create a new nutrition log
@@ -68,7 +69,7 @@ const getNutritionLogs = asyncHandler(async (req, res) => {
         filter = { userId };
     }
 
-    const logs = await NutritionService.getNutritionLogs(filter, { page, limit });
+    const logs = await NutritionService.getNutritionLogs(filter, { page, limit, flatten: req.user.role === "Customer" });
     return res.status(200).json(
         new ApiResponse(200, logs, "Nutrition logs retrieved successfully")
     );
@@ -121,6 +122,14 @@ const createNutritionPlan = asyncHandler(async (req, res) => {
     if (req.user.role === "Coach") {
         const customerProfile = await Profile.findOne({ userId: customerId, coachId: req.user._id });
         if (!customerProfile) throw new ApiError(403, "Cannot assign plan to a customer not linked to you");
+
+        const activeSub = await Subscription.findOne({
+            customerId,
+            coachId: req.user._id,
+            status: "active",
+            endDate: { $gte: new Date() }
+        });
+        if (!activeSub) throw new ApiError(403, "You do not have an active coaching subscription with this customer");
     }
 
     const plan = await NutritionPlanService.createPlan({

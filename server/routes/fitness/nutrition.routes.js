@@ -23,19 +23,19 @@ router.use(verifyJWT);
 /**
  * Nutrition Logs Routes
  */
-router.post("/logs", createNutritionLog);
+router.post("/logs", validate(schemas.fitness.nutritionLog), createNutritionLog);
 router.get("/logs", getNutritionLogs);
-router.get("/logs/:id", checkOwnership("NutritionLog"), getNutritionLogById);
-router.patch("/logs/:id", checkOwnership("NutritionLog"), updateNutritionLog);
-router.delete("/logs/:id", checkOwnership("NutritionLog"), deleteNutritionLog);
+router.get("/logs/:id", validate(schemas.params.objectId, "params"), checkOwnership("NutritionLog"), getNutritionLogById);
+router.patch("/logs/:id", validate(schemas.params.objectId, "params"), checkOwnership("NutritionLog"), updateNutritionLog);
+router.delete("/logs/:id", validate(schemas.params.objectId, "params"), checkOwnership("NutritionLog"), deleteNutritionLog);
 
 /**
  * Nutrition Plans Routes
  */
 router.post("/plans", authorizeRoles("Coach", "Admin"), validate(schemas.fitness.nutritionPlan), createNutritionPlan);
 router.get("/plans", getNutritionPlans);
-router.get("/plans/:id", checkOwnership("NutritionPlan"), getNutritionPlanById);
-router.patch("/plans/:id", authorizeRoles("Coach", "Admin"), checkOwnership("NutritionPlan"), updateNutritionPlan);
-router.delete("/plans/:id", authorizeRoles("Coach", "Admin"), checkOwnership("NutritionPlan"), deleteNutritionPlan);
+router.get("/plans/:id", validate(schemas.params.objectId, "params"), checkOwnership("NutritionPlan"), getNutritionPlanById);
+router.patch("/plans/:id", authorizeRoles("Coach", "Admin"), validate(schemas.params.objectId, "params"), checkOwnership("NutritionPlan"), validate(schemas.fitness.updateNutritionPlan), updateNutritionPlan);
+router.delete("/plans/:id", authorizeRoles("Coach", "Admin"), validate(schemas.params.objectId, "params"), checkOwnership("NutritionPlan"), deleteNutritionPlan);
 
 export default router;
