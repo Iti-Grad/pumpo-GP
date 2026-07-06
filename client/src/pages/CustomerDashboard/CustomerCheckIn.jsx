@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import {
   Box,
-  Grid,
   Typography,
   Skeleton,
   Button,
@@ -290,14 +289,14 @@ const CustomerCheckIn = () => {
                 <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary', mb: 1.5 }}>
                   Progress Photos (optional — upload all 3 to attach them)
                 </Typography>
-                <Grid container spacing={1.5}>
+                <Box sx={{ display: 'flex', gap: 1.5 }}>
                   {PHOTO_SLOTS.map((slot) => (
-                    <Grid item xs={4} key={slot}>
+                    <Box key={slot} sx={{ flex: 1, minWidth: 0 }}>
                       <input type="file" accept="image/*" ref={fileRefs[slot]} onChange={handlePhotoChange(slot)} style={{ display: 'none' }} />
                       <Box
                         onClick={() => !photoPreviews[slot] && fileRefs[slot].current?.click()}
                         sx={{
-                          position: 'relative', height: 120, borderRadius: 2, border: '2px dashed',
+                          position: 'relative', height: 160, borderRadius: 2, border: '2px dashed',
                           borderColor: photoPreviews[slot] ? accent : getLimeAlpha(isDark, 0.15),
                           bgcolor: photoPreviews[slot] ? 'transparent' : getLimeAlpha(isDark, 0.02),
                           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
@@ -314,14 +313,15 @@ const CustomerCheckIn = () => {
                           </>
                         ) : (
                           <>
-                            <AddPhotoIcon sx={{ fontSize: '1.5rem', color: 'text.disabled', mb: 0.5 }} />
-                            <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.disabled' }}>{slot}</Typography>
+                            <AddPhotoIcon sx={{ fontSize: '2rem', color: getLimeAlpha(isDark, 0.25), mb: 0.8 }} />
+                            <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>{slot}</Typography>
+                            <Typography sx={{ fontFamily: FONT, fontSize: '0.6rem', letterSpacing: 0.5, color: 'text.disabled', mt: 0.3 }}>No photo added</Typography>
                           </>
                         )}
                       </Box>
-                    </Grid>
+                    </Box>
                   ))}
-                </Grid>
+                </Box>
               </Box>
 
               <Box>

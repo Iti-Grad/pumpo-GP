@@ -50,8 +50,8 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/dashboard/workouts' },
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/dashboard/nutrition' },
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/dashboard/checkin' },
-    { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/dashboard/progress' },
-    { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/dashboard/analytics' },
+    // { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/dashboard/progress' },
+    // { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/dashboard/analytics' },
     { text: t('sidebar.payments'), icon: <PaymentsIcon />, path: '/dashboard/payments' },
     { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
 

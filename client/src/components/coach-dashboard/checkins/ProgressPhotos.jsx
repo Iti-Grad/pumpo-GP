@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Box, Typography, Avatar, Button } from '@mui/material';
-import { PhotoCameraOutlined as CameraIcon } from '@mui/icons-material';
+import { Box, Typography, Button } from '@mui/material';
+import { HideImageOutlined as NoImageIcon } from '@mui/icons-material';
 import { getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
 import { useLanguage } from '../../../context/LanguageContext';
 
@@ -69,38 +69,26 @@ const ProgressPhotos = ({ progressPhotos, clientName, isDark, accent }) => {
         />
       ) : (
         <Box sx={{
-          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          height: 420, borderRadius: 2, border: '1px dashed', borderColor: 'divider',
-          bgcolor: isDark ? 'rgba(255,255,255,0.01)' : 'rgba(0,0,0,0.01)',
-          gap: 2,
+          position: 'relative', height: 420, borderRadius: 2, overflow: 'hidden',
+          bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)',
+          border: '1px solid', borderColor: 'divider',
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1.5,
         }}>
-          <Avatar
-            sx={{
-              width: 72, height: 72,
-              bgcolor: getLimeAlpha(isDark, 0.08),
-              border: `2px dashed ${getLimeAlpha(isDark, 0.2)}`,
-              fontSize: '1.6rem', fontWeight: 900, fontFamily: FONT,
-              color: getLimeAlpha(isDark, 0.4),
-            }}
-          >
-            {clientName && clientName !== '—'
-              ? clientName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()
-              : <CameraIcon sx={{ fontSize: 32, opacity: 0.3 }} />}
-          </Avatar>
+          {/* grid pattern overlay */}
+          <Box sx={{
+            position: 'absolute', inset: 0,
+            backgroundImage: `linear-gradient(${getLimeAlpha(isDark, 0.04)} 1px, transparent 1px), linear-gradient(90deg, ${getLimeAlpha(isDark, 0.04)} 1px, transparent 1px)`,
+            backgroundSize: '32px 32px',
+          }} />
 
-          <Box sx={{ p: 1.2, borderRadius: '50%', bgcolor: getLimeAlpha(isDark, 0.06), border: `1px solid ${getLimeAlpha(isDark, 0.12)}`, display: 'flex' }}>
-            <CameraIcon sx={{ fontSize: 22, color: getLimeAlpha(isDark, 0.35) }} />
-          </Box>
+          <NoImageIcon sx={{ fontSize: '4rem', color: getLimeAlpha(isDark, 0.18), position: 'relative' }} />
 
-          <Box sx={{ textAlign: 'center', px: 3 }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: FONT, letterSpacing: 1.5, fontWeight: 800, fontSize: '0.7rem', display: 'block', mb: 0.8 }}>
-              NO PROGRESS PHOTOS
+          <Box sx={{ textAlign: 'center', position: 'relative' }}>
+            <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.9rem', letterSpacing: 2.5, textTransform: 'uppercase', color: 'text.secondary', display: 'block' }}>
+              No Photo Added
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.65rem', lineHeight: 1.6, display: 'block' }}>
-              {clientName && clientName !== '—' ? clientName : 'This client'} hasn't submitted any progress photos yet.
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.6rem', opacity: 0.6, display: 'block', mt: 0.4 }}>
-              Photos will appear here once uploaded via the client app.
+            <Typography sx={{ fontFamily: FONT, fontSize: '0.68rem', color: 'text.disabled', mt: 0.5, letterSpacing: 0.5 }}>
+              {clientName && clientName !== '—' ? clientName : 'This client'} hasn't submitted photos yet
             </Typography>
           </Box>
         </Box>
