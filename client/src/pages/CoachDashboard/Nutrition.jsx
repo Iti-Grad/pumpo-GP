@@ -141,7 +141,7 @@ const Nutrition = () => {
   const handleAddMeal = useCallback(() => {
     const next = [
       ...editableMeals,
-      { num: editableMeals.length + 1, name: 'New Meal', time: '—', tag: 'Balanced', sources: [] },
+      { num: editableMeals.length + 1, name: 'New Meal', time: '12:00 PM', tag: 'Balanced', sources: [] },
     ];
     setEditableMeals(next);
     syncMeals(next);
@@ -204,7 +204,7 @@ const Nutrition = () => {
 
   const handleUpdateTarget = (field, rawValue) => {
     const parsed = parseFloat(rawValue);
-    if (isNaN(parsed)) return;
+    if (isNaN(parsed) || parsed < 0) return;
     setOverrides((prev) => ({ ...prev, [field]: parsed }));
     if (activePlan?._id) {
       const key = { calories: 'targetCalories', protein: 'targetProtein', carbs: 'targetCarbs', fats: 'targetFats', water: 'targetWater' }[field];

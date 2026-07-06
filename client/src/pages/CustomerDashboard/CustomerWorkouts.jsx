@@ -12,6 +12,7 @@ import {
   TextField,
   IconButton,
   Divider,
+  InputAdornment,
 } from '@mui/material';
 import {
   FitnessCenter as FitnessCenterIcon,
@@ -40,9 +41,19 @@ import {
   useDeleteWorkoutLog,
 } from '../../store/customer/workouts/customerWorkoutsSelectors';
 
-const EMPTY_EXERCISE = { exerciseName: '', sets: '', reps: '', weight: '', notes: '' };
+const EMPTY_EXERCISE = { exerciseName: '', sets: 3, reps: 10, weight: 0, notes: '' };
 
 const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+const formatDayLabel = (dateStr) => {
+  const d = new Date(dateStr);
+  const now = new Date();
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (d.toDateString() === now.toDateString()) return 'Today';
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+};
 
 const PlanStatBlock = ({ label, val }) => (
   <Box sx={{ p: 0.8, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
@@ -94,23 +105,23 @@ const CustomerWorkouts = () => {
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
 
-  const workoutLogs     = useCustomerWorkoutLogs();
-  const workoutPlan     = useCustomerWorkoutPlan();
-  const isLoading       = useIsLoadingCustomerWorkouts();
-  const isLoadingPlan   = useIsLoadingCustomerPlan();
+  const workoutLogs      = useCustomerWorkoutLogs();
+  const workoutPlan      = useCustomerWorkoutPlan();
+  const isLoading        = useIsLoadingCustomerWorkouts();
+  const isLoadingPlan    = useIsLoadingCustomerPlan();
   const fetchWorkoutLogs = useFetchWorkoutLogs();
   const fetchWorkoutPlan = useFetchWorkoutPlan();
   const createWorkoutLog = useCreateWorkoutLog();
   const updateWorkoutLog = useUpdateWorkoutLog();
   const deleteWorkoutLog = useDeleteWorkoutLog();
 
-  const [modalOpen, setModalOpen]     = useState(false);
-  const [editingLogId, setEditingLogId] = useState(null);
-  const [exercises, setExercises]     = useState([{ ...EMPTY_EXERCISE }]);
-  const [overallNotes, setOverallNotes] = useState('');
-  const [sessionDate, setSessionDate] = useState(new Date().toISOString().split('T')[0]);
-  const [isSaving, setIsSaving]       = useState(false);
-  const [deletingId, setDeletingId]   = useState(null);
+  const [modalOpen, setModalOpen]           = useState(false);
+  const [exercises, setExercises]           = useState([{ ...EMPTY_EXERCISE }]);
+  const [overallNotes, setOverallNotes]     = useState('');
+  const [sessionDate, setSessionDate]       = useState(new Date().toISOString().split('T')[0]);
+  const [isSaving, setIsSaving]             = useState(false);
+  const [deletingId, setDeletingId]         = useState(null);
+  const [editingLogId, setEditingLogId]     = useState(null);
 
   const sessionsByDay = useMemo(() => {
     if (!workoutPlan?.exercises?.length) return [];
@@ -126,6 +137,17 @@ const CustomerWorkouts = () => {
     if (map['Unscheduled']) ordered.push({ day: 'Unscheduled', exercises: map['Unscheduled'] });
     return ordered;
   }, [workoutPlan]);
+
+  const logsByDay = useMemo(() => {
+    const map = {};
+    workoutLogs.forEach((log) => {
+      const raw = log.date || log.createdAt;
+      const key = raw ? new Date(raw).toDateString() : 'Unknown';
+      if (!map[key]) map[key] = { key, raw, logs: [] };
+      map[key].logs.push(log);
+    });
+    return Object.values(map).sort((a, b) => new Date(b.raw) - new Date(a.raw));
+  }, [workoutLogs]);
 
   useEffect(() => {
     fetchWorkoutLogs();
@@ -190,6 +212,17 @@ const CustomerWorkouts = () => {
       toast.error('Add at least one exercise');
       return;
     }
+    for (const ex of validExercises) {
+      if (ex.sets !== '' && ex.sets != null && Number(ex.sets) < 1) {
+        toast.error('Sets must be at least 1'); return;
+      }
+      if (ex.reps !== '' && ex.reps != null && Number(ex.reps) < 1) {
+        toast.error('Reps must be at least 1'); return;
+      }
+      if (ex.weight !== '' && ex.weight != null && Number(ex.weight) < 0) {
+        toast.error('Weight cannot be negative'); return;
+      }
+    }
     setIsSaving(true);
     try {
       const payload = {
@@ -240,7 +273,6 @@ const CustomerWorkouts = () => {
     borderRadius: 3,
     bgcolor: 'background.paper',
     p: 2.5,
-    height: '100%',
     display: 'flex',
     flexDirection: 'column',
     '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
@@ -280,118 +312,118 @@ const CustomerWorkouts = () => {
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 
         {/* Coach Plan */}
-          {isLoadingPlan ? (
-            <Skeleton variant="rounded" height={200} sx={skeletonSx} />
-          ) : (
-            <Box sx={cardSx}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                <LockIcon sx={{ fontSize: '0.9rem', color: accent }} />
-                <SectionLabel>Weekly Plan — By Your Coach</SectionLabel>
-                {workoutPlan && (
-                  <Chip
-                    label={workoutPlan.status?.toUpperCase() || 'ACTIVE'}
-                    size="small"
-                    sx={{ ml: 'auto', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
-                  />
-                )}
-              </Box>
-
-              {workoutPlan ? (
-                <Box>
-                  {/* Plan header */}
-                  <Box sx={{ mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-                    <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
-                      {workoutPlan.title}
-                    </Typography>
-                    {workoutPlan.description && (
-                      <Typography sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
-                        {workoutPlan.description}
-                      </Typography>
-                    )}
-                    <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
-                      {workoutPlan.startDate && (
-                        <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
-                          Start: {new Date(workoutPlan.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                        </Typography>
-                      )}
-                      {workoutPlan.endDate && (
-                        <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
-                          End: {new Date(workoutPlan.endDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                        </Typography>
-                      )}
-                    </Box>
-                  </Box>
-
-                  {/* Exercises — grouped into day columns when available, flat grid otherwise */}
-                  {sessionsByDay.length > 0 ? (
-                    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 2 }}>
-                      {sessionsByDay.map(({ day, exercises: dayExercises }) => (
-                        <Box
-                          key={day}
-                          sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2, bgcolor: getLimeAlpha(isDark, 0.015) }}
-                        >
-                          <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.72rem', letterSpacing: 2, textTransform: 'uppercase', color: accent, mb: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-                            {day}
-                            <Typography component="span" sx={{ color: 'text.disabled', fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, ml: 0.8 }}>
-                              · {dayExercises.length}
-                            </Typography>
-                          </Typography>
-                          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2 }}>
-                            {dayExercises.map((ex, i) => (
-                              <PlanExerciseCard key={i} ex={ex} isDark={isDark} />
-                            ))}
-                          </Box>
-                        </Box>
-                      ))}
-                    </Box>
-                  ) : (
-                    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 1.5 }}>
-                      {workoutPlan.exercises?.map((ex, i) => (
-                        <PlanExerciseCard key={i} ex={ex} isDark={isDark} />
-                      ))}
-                    </Box>
-                  )}
-                </Box>
-              ) : (
-                <Box sx={{ textAlign: 'center', py: 4 }}>
-                  <EventNoteIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
-                    No plan assigned yet
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.5 }}>
-                    Your coach will assign a workout plan once you're linked
-                  </Typography>
-                </Box>
+        {isLoadingPlan ? (
+          <Skeleton variant="rounded" height={200} sx={skeletonSx} />
+        ) : (
+          <Box sx={cardSx}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+              <LockIcon sx={{ fontSize: '0.9rem', color: accent }} />
+              <SectionLabel>Weekly Plan — By Your Coach</SectionLabel>
+              {workoutPlan && (
+                <Chip
+                  label={workoutPlan.status?.toUpperCase() || 'ACTIVE'}
+                  size="small"
+                  sx={{ ml: 'auto', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
+                />
               )}
             </Box>
-          )}
 
-        {/* Session Logs */}
-          <Box sx={cardSx}>
-            <SectionLabel>My Session Logs</SectionLabel>
-            {isLoading ? (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} variant="rounded" height={80} sx={skeletonSx} />
-                ))}
+            {workoutPlan ? (
+              <Box>
+                <Box sx={{ mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
+                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
+                    {workoutPlan.title}
+                  </Typography>
+                  {workoutPlan.description && (
+                    <Typography sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
+                      {workoutPlan.description}
+                    </Typography>
+                  )}
+                  <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
+                    {workoutPlan.startDate && (
+                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
+                        Start: {new Date(workoutPlan.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </Typography>
+                    )}
+                    {workoutPlan.endDate && (
+                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
+                        End: {new Date(workoutPlan.endDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </Typography>
+                    )}
+                  </Box>
+                </Box>
+
+                {sessionsByDay.length > 0 ? (
+                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 2 }}>
+                    {sessionsByDay.map(({ day, exercises: dayExercises }) => (
+                      <Box key={day} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2, bgcolor: getLimeAlpha(isDark, 0.015) }}>
+                        <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.72rem', letterSpacing: 2, textTransform: 'uppercase', color: accent, mb: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+                          {day}
+                          <Typography component="span" sx={{ color: 'text.disabled', fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, ml: 0.8 }}>
+                            · {dayExercises.length}
+                          </Typography>
+                        </Typography>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2 }}>
+                          {dayExercises.map((ex, i) => (
+                            <PlanExerciseCard key={i} ex={ex} isDark={isDark} />
+                          ))}
+                        </Box>
+                      </Box>
+                    ))}
+                  </Box>
+                ) : (
+                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 1.5 }}>
+                    {workoutPlan.exercises?.map((ex, i) => (
+                      <PlanExerciseCard key={i} ex={ex} isDark={isDark} />
+                    ))}
+                  </Box>
+                )}
               </Box>
-            ) : workoutLogs.length > 0 ? (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                {workoutLogs.map((log) => (
-                  <Box
-                    key={log._id}
-                    sx={{
-                      p: 2,
-                      borderRadius: 2,
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      bgcolor: getLimeAlpha(isDark, 0.02),
-                      '&:hover': { borderColor: getLimeAlpha(isDark, 0.15) },
-                      transition: 'border-color 0.2s',
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: log.exercises?.length > 0 ? 1.5 : 0 }}>
-                      <Box>
+            ) : (
+              <Box sx={{ textAlign: 'center', py: 4 }}>
+                <EventNoteIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
+                <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                  No plan assigned yet
+                </Typography>
+                <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.5 }}>
+                  Your coach will assign a workout plan once you're linked
+                </Typography>
+              </Box>
+            )}
+          </Box>
+        )}
+
+        {/* Session Logs — grouped by day */}
+        {isLoading ? (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <SectionLabel>My Session Logs</SectionLabel>
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} variant="rounded" height={120} sx={skeletonSx} />
+            ))}
+          </Box>
+        ) : logsByDay.length > 0 ? (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <SectionLabel>My Session Logs</SectionLabel>
+            {logsByDay.map(({ key: dayKey, raw, logs: dayLogs }) => (
+              <Box key={dayKey} sx={cardSx}>
+                {/* Day header */}
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
+                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.75rem', letterSpacing: 2, textTransform: 'uppercase', color: accent }}>
+                    {formatDayLabel(raw)}
+                  </Typography>
+                  <Typography sx={{ ml: 'auto', fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
+                    {dayLogs.length} session{dayLogs.length > 1 ? 's' : ''}
+                  </Typography>
+                </Box>
+
+                {/* Logs for this day */}
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                  {dayLogs.map((log) => (
+                    <Box
+                      key={log._id}
+                      sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02), '&:hover': { borderColor: getLimeAlpha(isDark, 0.15) }, transition: 'border-color 0.2s' }}
+                    >
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: log.exercises?.length > 0 ? 1.5 : 0 }}>
                         <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
                           {log.exercises?.[0]?.exerciseName || 'Workout Session'}
                           {log.exercises?.length > 1 && (
@@ -400,89 +432,68 @@ const CustomerWorkouts = () => {
                             </Typography>
                           )}
                         </Typography>
-                        <Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', mt: 0.2 }}>
-                          {log.date
-                            ? new Date(log.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                            : log.createdAt
-                            ? new Date(log.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                            : '—'}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Chip
-                          label={log.status === 'reviewed' ? 'REVIEWED' : 'PENDING'}
-                          size="small"
-                          sx={{
-                            bgcolor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.04)',
-                            color: log.status === 'reviewed' ? accent : 'text.disabled',
-                            fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1,
-                            border: '1px solid',
-                            borderColor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.2) : 'divider',
-                          }}
-                        />
-                        <IconButton
-                          onClick={() => handleOpenEdit(log)}
-                          size="small"
-                          sx={{ color: 'text.disabled', '&:hover': { color: accent, bgcolor: getLimeAlpha(isDark, 0.08) } }}
-                        >
-                          <EditIcon sx={{ fontSize: '1rem' }} />
-                        </IconButton>
-                        <IconButton
-                          onClick={() => handleDelete(log._id)}
-                          disabled={deletingId === log._id}
-                          size="small"
-                          sx={{ color: 'text.disabled', '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}
-                        >
-                          <DeleteIcon sx={{ fontSize: '1rem' }} />
-                        </IconButton>
-                      </Box>
-                    </Box>
-
-                    {log.exercises?.length > 0 && (
-                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
-                        {log.exercises.map((ex, i) => (
-                          <Box
-                            key={i}
-                            sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.8, px: 1.2, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.03), border: '1px solid', borderColor: 'divider' }}
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Chip
+                            label={log.status === 'reviewed' ? 'REVIEWED' : 'PENDING'}
+                            size="small"
+                            sx={{ bgcolor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.04)', color: log.status === 'reviewed' ? accent : 'text.disabled', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.2) : 'divider' }}
+                          />
+                          <IconButton
+                            onClick={() => handleDelete(log._id)}
+                            disabled={deletingId === log._id}
+                            size="small"
+                            sx={{ color: 'text.disabled', '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}
                           >
-                            <FitnessCenterIcon sx={{ fontSize: '0.9rem', color: accent, flexShrink: 0 }} />
-                            <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.82rem', color: 'text.primary', flex: 1 }}>
-                              {ex.exerciseName}
-                            </Typography>
-                            <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
-                              {ex.sets   && <Chip label={`${ex.sets}×`}       size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
-                              {ex.reps   && <Chip label={`${ex.reps} reps`}   size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
-                              {ex.weight && <Chip icon={<BoltIcon sx={{ fontSize: '0.65rem !important' }} />} label={`${ex.weight}kg`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
-                            </Box>
-                          </Box>
-                        ))}
+                            <DeleteIcon sx={{ fontSize: '1rem' }} />
+                          </IconButton>
+                        </Box>
                       </Box>
-                    )}
 
-                    {log.overallNotes && (
-                      <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', fontStyle: 'italic', mt: 1, pl: 0.5 }}>
-                        "{log.overallNotes}"
-                      </Typography>
-                    )}
-                  </Box>
-                ))}
+                      {log.exercises?.length > 0 && (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
+                          {log.exercises.map((ex, i) => (
+                            <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.8, px: 1.2, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.03), border: '1px solid', borderColor: 'divider' }}>
+                              <FitnessCenterIcon sx={{ fontSize: '0.9rem', color: accent, flexShrink: 0 }} />
+                              <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.82rem', color: 'text.primary', flex: 1 }}>
+                                {ex.exerciseName}
+                              </Typography>
+                              <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
+                                {ex.sets   && <Chip label={`${ex.sets}×`}       size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
+                                {ex.reps   && <Chip label={`${ex.reps} reps`}   size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
+                                {ex.weight && <Chip icon={<BoltIcon sx={{ fontSize: '0.65rem !important' }} />} label={`${ex.weight}kg`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
+                              </Box>
+                            </Box>
+                          ))}
+                        </Box>
+                      )}
+
+                      {log.overallNotes && (
+                        <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', fontStyle: 'italic', mt: 1, pl: 0.5 }}>
+                          "{log.overallNotes}"
+                        </Typography>
+                      )}
+                    </Box>
+                  ))}
+                </Box>
               </Box>
-            ) : (
-              <Box sx={{ textAlign: 'center', py: 6 }}>
-                <FitnessCenterIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-                <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mb: 2 }}>
-                  No sessions logged yet
-                </Typography>
-                <Button
-                  startIcon={<AddIcon />}
-                  onClick={handleOpen}
-                  sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-                >
-                  LOG YOUR FIRST SESSION
-                </Button>
-              </Box>
-            )}
+            ))}
           </Box>
+        ) : (
+          <Box sx={{ ...cardSx, textAlign: 'center', py: 6 }}>
+            <SectionLabel>My Session Logs</SectionLabel>
+            <FitnessCenterIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1, mt: 2 }} />
+            <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mb: 2 }}>
+              No sessions logged yet
+            </Typography>
+            <Button
+              startIcon={<AddIcon />}
+              onClick={handleOpen}
+              sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+            >
+              LOG YOUR FIRST SESSION
+            </Button>
+          </Box>
+        )}
       </Box>
 
       {/* Log/Edit Session Modal */}
@@ -531,9 +542,27 @@ const CustomerWorkouts = () => {
                 </Box>
                 <TextField label="Exercise Name *" value={ex.exerciseName} onChange={handleExerciseChange(index, 'exerciseName')} fullWidth size="small" sx={{ ...inputSx(isDark), mb: 1.5 }} />
                 <Box sx={{ display: 'flex', gap: 1.5, mb: 1.5 }}>
-                  <TextField label="Sets"        type="number" value={ex.sets}   onChange={handleExerciseChange(index, 'sets')}   size="small" sx={inputSx(isDark)} />
-                  <TextField label="Reps"        type="number" value={ex.reps}   onChange={handleExerciseChange(index, 'reps')}   size="small" sx={inputSx(isDark)} />
-                  <TextField label="Weight (kg)" type="number" value={ex.weight} onChange={handleExerciseChange(index, 'weight')} size="small" sx={inputSx(isDark)} />
+                  <TextField
+                    label="Sets" type="number" value={ex.sets}
+                    onChange={handleExerciseChange(index, 'sets')}
+                    size="small" sx={inputSx(isDark)}
+                    inputProps={{ min: 1, step: 1 }}
+                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', fontFamily: FONT }}>×</Typography></InputAdornment> }}
+                  />
+                  <TextField
+                    label="Reps" type="number" value={ex.reps}
+                    onChange={handleExerciseChange(index, 'reps')}
+                    size="small" sx={inputSx(isDark)}
+                    inputProps={{ min: 1, step: 1 }}
+                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', fontFamily: FONT }}>reps</Typography></InputAdornment> }}
+                  />
+                  <TextField
+                    label="Weight" type="number" value={ex.weight}
+                    onChange={handleExerciseChange(index, 'weight')}
+                    size="small" sx={inputSx(isDark)}
+                    inputProps={{ min: 0, step: 0.5 }}
+                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', fontFamily: FONT }}>kg</Typography></InputAdornment> }}
+                  />
                 </Box>
                 <TextField label="Notes (optional)" value={ex.notes} onChange={handleExerciseChange(index, 'notes')} fullWidth size="small" sx={inputSx(isDark)} />
               </Box>

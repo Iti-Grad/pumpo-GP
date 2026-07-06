@@ -10,7 +10,7 @@ import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../../theme/glow
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 // ── Inline editable field ─────────────────────────────────────────────────────
-const InlineEditField = ({ value, unit, onSave, isDark, typographyProps = {}, inputWidth = 80 }) => {
+const InlineEditField = ({ value, unit, onSave, isDark, typographyProps = {}, inputWidth = 80, type = 'text' }) => {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const accent = getAccentColor(isDark);
@@ -26,7 +26,9 @@ const InlineEditField = ({ value, unit, onSave, isDark, typographyProps = {}, in
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
+          type={type}
           autoFocus size="small" variant="outlined"
+          inputProps={type === 'number' ? { min: 0, step: 1 } : undefined}
           sx={{
             width: inputWidth,
             '& .MuiOutlinedInput-root': { fontFamily: FONT, fontWeight: 900, fontSize: typographyProps.fontSize || '1.2rem', height: 36, '& fieldset': { borderColor: accent }, '&:hover fieldset': { borderColor: accent }, '&.Mui-focused fieldset': { borderColor: accent } },
@@ -89,6 +91,7 @@ const MacroPanel = ({ targets, macros, isLoading, isDark, t, isRTL, onUpdateTarg
             <InlineEditField
               value={String(targets.calories)}
               unit="kcal"
+              type="number"
               isDark={isDark}
               inputWidth={90}
               onSave={(v) => onUpdateTarget('calories', v)}
@@ -129,6 +132,7 @@ const MacroPanel = ({ targets, macros, isLoading, isDark, t, isRTL, onUpdateTarg
                   <InlineEditField
                     value={String(macro.value)}
                     unit={macro.unit}
+                    type="number"
                     isDark={isDark}
                     inputWidth={60}
                     onSave={(v) => onUpdateTarget(macro.key, v)}
@@ -168,6 +172,7 @@ const MacroPanel = ({ targets, macros, isLoading, isDark, t, isRTL, onUpdateTarg
               <InlineEditField
                 value={String(targets[item.key])}
                 unit={item.unit}
+                type="number"
                 isDark={isDark}
                 inputWidth={60}
                 onSave={(v) => onUpdateTarget(item.key, v)}

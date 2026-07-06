@@ -15,6 +15,7 @@ const nutritionLogSchema = new Schema({
         fat: Number
     }],
     totalDailyCalories: Number,
+    water: { type: Number, default: 0 },
     metabolicStrategy: String,
     digestionNotes: String,
     status: {

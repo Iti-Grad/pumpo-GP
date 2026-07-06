@@ -114,7 +114,7 @@ const SortableWorkoutItem = ({ workout, sessionId, onRequestDelete, onEdit, isDa
         {(workout.stats || []).map((stat, k) => (
           <Box key={k} sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
             <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1, fontFamily: FONT }}>{stat.label.toUpperCase()}</Typography>
-            <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT }}>{stat.val}</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT }}>{stat.val || '—'}</Typography>
           </Box>
         ))}
       </Box>
