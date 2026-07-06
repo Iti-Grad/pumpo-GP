@@ -14,12 +14,31 @@ import { StatCardComponent } from '../../shared/components/stat-card/stat-card.c
 import { AnalysisFiltersComponent } from './components/analysis-filters/analysis-filters.component';
 import { AnalysesTableComponent } from './components/analyses-table/analyses-table.component';
 import { AnalysisDetailDialogComponent } from './components/analysis-detail-dialog/analysis-detail-dialog.component';
+import { SAMPLE_ANALYSIS_STATS, SAMPLE_ANALYSES } from './sample-data';
 
 interface AnalysesVm {
-  data:    PaginatedResult<AiAnalysis> | null;
-  loading: boolean;
-  error:   string | null;
+  data:     PaginatedResult<AiAnalysis> | null;
+  loading:  boolean;
+  error:    string | null;
+  isSample: boolean;
 }
+
+interface StatsVm {
+  data:     AnalysisStats | null;
+  isSample: boolean;
+}
+
+const SAMPLE_ANALYSES_RESULT: PaginatedResult<AiAnalysis> = {
+  docs: SAMPLE_ANALYSES,
+  totalDocs: SAMPLE_ANALYSES.length,
+  limit: 10,
+  totalPages: 1,
+  page: 1,
+  hasPrevPage: false,
+  hasNextPage: false,
+  prevPage: null,
+  nextPage: null,
+};
 
 @Component({
   selector: 'app-analytics',
@@ -38,13 +57,18 @@ export class AnalyticsComponent {
   private dialog = inject(MatDialog);
 
   // ── Stat cards ────────────────────────────────────────────────────────────────
-  private readonly stats = toSignal<AnalysisStats | null>(
-    this.api.getAnalysisStats().pipe(catchError(() => of(null))),
-    { initialValue: null }
+  private readonly statsVm = toSignal(
+    this.api.getAnalysisStats().pipe(
+      map((data): StatsVm => ({ data, isSample: false })),
+      catchError(() => of<StatsVm>({ data: SAMPLE_ANALYSIS_STATS, isSample: true }))
+    ),
+    { initialValue: { data: null, isSample: false } as StatsVm }
   );
 
+  readonly statsIsSample = computed(() => this.statsVm().isSample);
+
   readonly statCards = computed(() => {
-    const s = this.stats();
+    const s = this.statsVm().data;
     if (!s) return [];
     return [
       { titleKey: 'analytics.stats.total',        value: s.totalAnalyses,               icon: 'analytics'      },
@@ -76,9 +100,14 @@ export class AnalyticsComponent {
           riskLevel: p.riskLevel || undefined,
           search: p.search || undefined,
         }).pipe(
-          map(data  => ({ data, loading: false, error: null } satisfies AnalysesVm)),
-          startWith(  { data: null, loading: true,  error: null } satisfies AnalysesVm),
-          catchError(() => of({ data: null, loading: false, error: 'Failed to load analyses' } satisfies AnalysesVm))
+          map(data  => ({ data, loading: false, error: null, isSample: false } satisfies AnalysesVm)),
+          startWith(  { data: null, loading: true,  error: null, isSample: false } satisfies AnalysesVm),
+          catchError(() => of({
+            data: SAMPLE_ANALYSES_RESULT,
+            loading: false,
+            error: 'Showing sample data — could not connect to the server.',
+            isSample: true,
+          } satisfies AnalysesVm))
         )
       )
     )
@@ -86,6 +115,14 @@ export class AnalyticsComponent {
 
   readonly analyses   = computed(() => this.vm()?.data?.docs      ?? []);
   readonly totalItems = computed(() => this.vm()?.data?.totalDocs ?? 0);
+
+  /** Shown whenever EITHER the stats or the list had to fall back to sample data. */
+  readonly sampleBannerMessage = computed(() => {
+    if (this.vm()?.isSample || this.statsIsSample()) {
+      return 'Showing sample data — could not connect to the server. Real analyses will appear once the connection is restored.';
+    }
+    return null;
+  });
 
   onSearch(v: string) { this.searchQuery.set(v); }
 
@@ -99,8 +136,11 @@ export class AnalyticsComponent {
 
   onViewAnalysis(analysis: AiAnalysis) {
     document.body.classList.add('dialog-open');
+    // Sample rows aren't backed by a real record — pass the data straight through
+    // instead of asking the dialog to (fruitlessly) fetch it by id.
+    const dialogData = this.vm()?.isSample ? { analysis } : { analysisId: analysis._id };
     this.dialog.open(AnalysisDetailDialogComponent, {
-      data: { analysisId: analysis._id },
+      data: dialogData,
       panelClass:    'pumpo-dialog',
       backdropClass: 'pumpo-backdrop',
     }).afterClosed().subscribe(() => {

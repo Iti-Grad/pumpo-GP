@@ -24,7 +24,8 @@ import { RiskBadgeComponent } from '../../../../shared/components/risk-badge/ris
 })
 export class AnalysisDetailDialogComponent implements OnInit {
   ref  = inject(MatDialogRef<AnalysisDetailDialogComponent>);
-  data = inject<{ analysisId: string }>(MAT_DIALOG_DATA);
+  /** Either a real id to fetch, or an already-loaded (e.g. sample) analysis to render as-is. */
+  data = inject<{ analysisId?: string; analysis?: AiAnalysis }>(MAT_DIALOG_DATA);
   private api = inject(AdminApiService);
 
   readonly analysis = signal<AiAnalysis | null>(null);
@@ -32,7 +33,12 @@ export class AnalysisDetailDialogComponent implements OnInit {
   readonly error     = signal<string | null>(null);
 
   ngOnInit(): void {
-    this.api.getAnalysisById(this.data.analysisId).subscribe({
+    if (this.data.analysis) {
+      this.analysis.set(this.data.analysis);
+      this.loading.set(false);
+      return;
+    }
+    this.api.getAnalysisById(this.data.analysisId!).subscribe({
       next: a => { this.analysis.set(a); this.loading.set(false); },
       error: () => { this.error.set('Failed to load analysis details'); this.loading.set(false); },
     });

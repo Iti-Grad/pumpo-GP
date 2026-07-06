@@ -3,6 +3,10 @@
   subtitleKey="analytics.subtitle">
 </app-page-header>
 
+@if (sampleBannerMessage(); as msg) {
+  <app-error-alert [message]="msg" />
+}
+
 @if (statCards().length) {
   <div class="stats-grid">
     @for (card of statCards(); track card.titleKey) {
@@ -21,10 +25,6 @@
   (searchChange)="onSearch($event)"
   (riskLevelChange)="onRiskLevel($event)">
 </app-analysis-filters>
-
-@if (vm()?.error) {
-  <app-error-alert [message]="vm()!.error!" />
-}
 
 <app-analyses-table
   [analyses]="analyses()"
