@@ -24,21 +24,7 @@ import { useUser, useAuthActions } from '../../store/auth/authSelectors';
 import { useConfirm } from '../../context/ConfirmDialogContext';
 import toast from 'react-hot-toast';
 import NotificationPanel from './NotificationPanel';
-
-const iconBtnSx = {
-  width: 34,
-  height: 34,
-  borderRadius: 1.5,
-  border: '1px solid',
-  borderColor: 'rgba(255,255,255,0.07)',
-  color: 'text.secondary',
-  transition: 'all 0.2s ease',
-  '&:hover': {
-    borderColor: 'primary.main',
-    color: 'primary.main',
-    bgcolor: 'rgba(198,241,53,0.06)',
-  },
-};
+import { getLimeAlpha } from '../../theme/glowStripe';
 
 export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuClick }) {
   const { t, isRTL } = useLanguage();
@@ -46,6 +32,22 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
   const user          = useUser();
   const { clearAuth } = useAuthActions();
   const confirm       = useConfirm();
+
+  const isDark = mode === 'dark';
+  const iconBtnSx = {
+    width: 34,
+    height: 34,
+    borderRadius: 1.5,
+    border: '1px solid',
+    borderColor: 'divider',
+    color: 'text.secondary',
+    transition: 'all 0.2s ease',
+    '&:hover': {
+      borderColor: 'primary.main',
+      color: 'primary.main',
+      bgcolor: getLimeAlpha(isDark, 0.06),
+    },
+  };
 
   const [anchorEl, setAnchorEl] = useState(null);
   const handleMenuOpen  = (event) => setAnchorEl(event.currentTarget);
@@ -106,7 +108,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
           position: 'absolute',
           top: 0, left: 0, right: 0,
           height: '2px',
-          background: 'linear-gradient(90deg, transparent 0%, rgba(198,241,53,0.6) 50%, transparent 100%)',
+          background: `linear-gradient(90deg, transparent 0%, ${getLimeAlpha(isDark, 0.6)} 50%, transparent 100%)`,
           pointerEvents: 'none',
         },
       }}
@@ -159,13 +161,13 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
               py: 0.6,
               borderRadius: 1.5,
               border: '1px solid',
-              borderColor: 'rgba(198,241,53,0.15)',
-              bgcolor: 'rgba(198,241,53,0.04)',
+              borderColor: getLimeAlpha(isDark, 0.15),
+              bgcolor: getLimeAlpha(isDark, 0.04),
               transition: 'all 0.2s ease',
               '&:hover': {
                 borderColor: 'primary.main',
-                bgcolor: 'rgba(198,241,53,0.08)',
-                boxShadow: '0 0 12px rgba(198,241,53,0.12)',
+                bgcolor: getLimeAlpha(isDark, 0.08),
+                boxShadow: `0 0 12px ${getLimeAlpha(isDark, 0.12)}`,
               },
             }}
           >
@@ -225,7 +227,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
             PaperProps={{
               sx: {
                 mt: 1,
-                border: '1px solid rgba(198,241,53,0.15)',
+                border: `1px solid ${getLimeAlpha(isDark, 0.15)}`,
                 bgcolor: 'background.paper',
                 borderRadius: 2,
                 boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
@@ -238,7 +240,7 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
                   textTransform: 'uppercase',
                   py: 1,
                   '&:hover': {
-                    bgcolor: 'rgba(198,241,53,0.06)',
+                    bgcolor: getLimeAlpha(isDark, 0.06),
                     color: 'primary.main',
                   },
                 },

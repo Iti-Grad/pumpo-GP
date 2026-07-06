@@ -79,10 +79,10 @@ const buildSessionsFromPlans = (plans) => {
         name: ex.exerciseName,
         technique: ex.notes || '',
         stats: [
-          { label: 'Sets', val: String(ex.sets || '—') },
-          { label: 'Reps', val: String(ex.reps || '—') },
-          { label: 'Weight', val: ex.targetWeight ? `${ex.targetWeight}kg` : '—' },
-          { label: 'RPE', val: '—' },
+          { label: 'Sets',   val: String(ex.sets   ?? '') },
+          { label: 'Reps',   val: String(ex.reps   ?? '') },
+          { label: 'Weight', val: ex.targetWeight != null ? String(ex.targetWeight) : '' },
+          { label: 'RPE',    val: '' },
         ],
       })),
     }));
@@ -100,10 +100,10 @@ const buildSessionsFromLogs = (logs) =>
       name: ex.exerciseName,
       technique: ex.notes || '',
       stats: [
-        { label: 'Sets', val: String(ex.sets || '—') },
-        { label: 'Reps', val: String(ex.reps || '—') },
-        { label: 'Weight', val: ex.weight ? `${ex.weight}kg` : '—' },
-        { label: 'RPE', val: String(ex.rpe || '—') },
+        { label: 'Sets',   val: String(ex.sets   || '') },
+        { label: 'Reps',   val: String(ex.reps   || '') },
+        { label: 'Weight', val: ex.weight ? String(ex.weight) : '' },
+        { label: 'RPE',    val: String(ex.rpe    || '') },
       ],
     })),
   }));
@@ -237,8 +237,10 @@ const Workouts = () => {
                 uid: `${exercise.id}-${Date.now()}`,
                 name: exercise.name, technique: '',
                 stats: [
-                  { label: 'Sets', val: '—' }, { label: 'Reps', val: '—' },
-                  { label: 'Weight', val: '—' }, { label: 'RPE', val: '—' },
+                  { label: 'Sets',   val: '3'  },
+                  { label: 'Reps',   val: '10' },
+                  { label: 'Weight', val: '0'  },
+                  { label: 'RPE',    val: '7'  },
                 ],
               }],
             };

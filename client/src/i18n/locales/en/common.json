@@ -226,6 +226,27 @@
       "col_date": "Date",
       "empty": "No payments found"
     },
+    "packages": {
+      "title": "Packages",
+      "subtitle": "Manage the plans clients can subscribe to",
+      "new_package": "New Package",
+      "edit_title": "Edit Package",
+      "field_title": "Title",
+      "field_description": "Description",
+      "field_price": "Price",
+      "field_duration": "Duration",
+      "days": "days",
+      "status_active": "Active",
+      "status_inactive": "Inactive",
+      "edit": "Edit",
+      "save": "Save",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "created": "Package created",
+      "updated": "Package updated",
+      "save_failed": "Failed to save package",
+      "empty": "You haven't created any packages yet"
+    },
     "logs": {
       "tab_workouts": "Workouts",
       "tab_nutrition": "Nutrition",
@@ -310,6 +331,7 @@
     "clients": "CLIENTS",
     "checkins": "CHECK INS",
     "payments": "PAYMENTS",
+    "packages": "PACKAGES",
     "logs": "LOGS",
     "reports": "REPORTS",
     "workouts": "WORKOUTS",
@@ -466,6 +488,23 @@
       "update_failed": "Failed to update profile",
       "photo_coming_soon": "Photo upload coming soon",
       "change_photo": "Change photo"
+    },
+    "payments": {
+      "total_spent": "Total Spent",
+      "total_payments": "Total Payments",
+      "status_completed": "Completed",
+      "status_pending": "Pending",
+      "status_failed": "Failed",
+      "filter_all": "All",
+      "method_card": "Card",
+      "method_manual": "Manual",
+      "method_stripe": "Stripe",
+      "col_coach": "Coach",
+      "col_amount": "Amount",
+      "col_method": "Method",
+      "col_status": "Status",
+      "col_date": "Date",
+      "empty": "No payments found"
     },
     "checkin": {
       "title": "Check In",
@@ -866,6 +905,10 @@
     "request_coach": "Request Coach",
     "about": "About",
     "specializations": "Specializations",
-    "error_loading_coaches": "Failed to load coaches."
+    "error_loading_coaches": "Failed to load coaches.",
+    "no_packages": "This coach hasn't published any plans yet.",
+    "pricing_title": "Choose Your Plan",
+    "select_plan": "Choose a plan to get started",
+    "days": "days"
   }
 }

@@ -41,6 +41,9 @@ const darkTheme = createTheme({
       },
     },
     MuiButton: {
+      defaultProps: {
+        disableElevation: true,
+      },
       styleOverrides: {
         root: {
           textTransform: 'uppercase',
@@ -48,6 +51,8 @@ const darkTheme = createTheme({
           letterSpacing: '2px',
           fontSize: '0.9rem',
           padding: '14px',
+          boxShadow: 'none',
+          '&:hover': { boxShadow: 'none' },
         },
       },
     },

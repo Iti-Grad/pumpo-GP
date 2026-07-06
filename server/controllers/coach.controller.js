@@ -304,13 +304,6 @@ const updateCoachProfile = asyncHandler(async (req, res) => {
     if (!profile) throw new ApiError(404, "Profile not found");
     return res.status(200).json(new ApiResponse(200, profile, "Profile updated successfully"));
 });
-const unlinkCustomer = asyncHandler(async (req, res) => {
-    const { customerId } = req.body;
-    if (!customerId) throw new ApiError(400, "Customer ID is required");
-
-    const result = await CoachService.unlinkCustomer(req.user._id, customerId);
-    return res.status(200).json(new ApiResponse(200, result, "Customer unlinked successfully"));
-});
 
 export {
     getMyCustomers,
@@ -327,7 +320,6 @@ export {
     getCoachPackagesPublic,
     getCoachPayments,
     getCoachPaymentById,
-    unlinkCustomer,
     getCoachLogs,
     updateLogStatus,
     getCoachProfile,

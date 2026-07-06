@@ -26,3 +26,6 @@ export const useCreateWorkoutLog = () =>
 
 export const useDeleteWorkoutLog = () =>
   useCustomerWorkoutsStore((state) => state.deleteWorkoutLog);
+
+export const useUpdateWorkoutLog = () => 
+  useCustomerWorkoutsStore((s) => s.updateWorkoutLog);

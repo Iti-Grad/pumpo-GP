@@ -71,3 +71,24 @@ html, body {
 [dir="rtl"] .MuiTablePagination-actions svg {
   transform: scaleX(-1);
 }
+
+/* ── Smaller buttons for customer dashboard pages ─────────────────────────── */
+.customer-dashboard-shell .MuiButton-root {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.1px !important;
+  padding: 7px 12px !important;
+  min-height: 34px !important;
+  border-radius: 8px !important;
+}
+
+.customer-dashboard-shell .MuiButton-sizeSmall {
+  font-size: 0.68rem !important;
+  padding: 6px 10px !important;
+  min-height: 30px !important;
+}
+
+.customer-dashboard-shell .MuiIconButton-root {
+  width: 34px !important;
+  height: 34px !important;
+}

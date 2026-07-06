@@ -24,7 +24,7 @@ router.get("/verify-session/:id", verifyJWT, verifySession);
 router.get("/all", verifyJWT, authorizeRoles("Admin"), getAllPaymentsForAdmin);
 // router.get("/:id", verifyJWT, authorizeRoles("Admin", "Coach", "Customer"), getPaymentById);
 
-router.get("/my-payments", verifyJWT, getMyPayments);
+router.get("/my-payments", verifyJWT, validate(schemas.query.payments, "query"), getMyPayments);
 router.get("/my-payments/:id", verifyJWT, getMyPaymentById);
 
 

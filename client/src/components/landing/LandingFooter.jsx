@@ -36,7 +36,17 @@ export default function LandingFooter() {
               viewport={{ once: true, margin: '-60px' }}
               transition={{ duration: 0.6, delay: 0, ease: [0.4, 0, 0.2, 1] }}
             >
-              <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 900, mb: 1.5, fontStyle: 'italic', letterSpacing: 1 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  color: 'primary.main',
+                  fontWeight: 900,
+                  mb: 1.5,
+                  fontStyle: 'italic',
+                  letterSpacing: 1,
+                  textShadow: '0 0 20px rgba(198, 241, 53, 0.6), 0 0 40px rgba(198, 241, 53, 0.5)',
+                }}
+              >
                 {t('landing.footer.brand')}
               </Typography>
               <Typography sx={{ color: 'rgba(255,255,255,0.5)', mb: 1.5, lineHeight: 1.6, fontSize: '0.85rem' }}>

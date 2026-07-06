@@ -26,3 +26,6 @@ export const useCreateNutritionLog = () =>
 
 export const useDeleteNutritionLog = () =>
   useCustomerNutritionStore((state) => state.deleteNutritionLog);
+
+export const useUpdateNutritionLog = () => 
+  useCustomerNutritionStore((s) => s.updateNutritionLog);

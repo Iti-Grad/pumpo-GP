@@ -32,9 +32,16 @@ const schemas = {
     },
     user: {
         updateProfile: Joi.object({
-            fullName: Joi.string().optional().min(3).max(50),
-            phoneNumber: Joi.string().optional(),
-            fitnessGoal: Joi.string().optional().allow("")
+            fullName:          Joi.string().optional().min(3).max(50),
+            phoneNumber:       Joi.string().optional().allow(""),
+            phone:             Joi.string().optional().allow(""),
+            fitnessGoal:       Joi.string().optional().allow(""),
+            age:               Joi.number().integer().min(0).max(120).optional().allow(null),
+            weight:            Joi.number().min(0).max(500).optional().allow(null),
+            height:            Joi.number().min(0).max(300).optional().allow(null),
+            gender:            Joi.string().valid("Male", "Female").optional().allow(null, ""),
+            medicalConditions: Joi.string().optional().allow(""),
+            bio:               Joi.string().max(1000).optional().allow(""),
         }),
         address: Joi.object({
             addressLine1: Joi.string().required(),
@@ -174,7 +181,7 @@ const schemas = {
             page: Joi.number().integer().min(1).optional(),
             limit: Joi.number().integer().min(1).max(100).optional(),
             search: Joi.string().optional().allow(""),
-            status: Joi.string().valid("active", "restricted").optional()
+            status: Joi.string().valid("active", "restricted").optional().allow("")
         }),
         payments: Joi.object({
             page: Joi.number().integer().min(1).optional(),

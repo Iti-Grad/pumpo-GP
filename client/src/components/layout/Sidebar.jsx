@@ -29,6 +29,7 @@ import {
   Assessment as ReportsIcon,
   Payments as PaymentsIcon,
   ListAlt as LogsIcon,
+  Sell as PackagesIcon,
 } from '@mui/icons-material';
 import { useUser } from '../../store/auth/authSelectors';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
@@ -47,10 +48,11 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.overview'), icon: <DashboardIcon />, path: '/dashboard/overview' },
     { text: t('sidebar.profile'), icon: <PersonIcon />, path: '/dashboard/profile' },
     { text: t('sidebar.workouts'), icon: <FitnessCenterIcon />, path: '/dashboard/workouts' },
-    { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/dashboard/checkin' },
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/dashboard/nutrition' },
-    { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/dashboard/progress' },
-    { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/dashboard/analytics' },
+    { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/dashboard/checkin' },
+    // { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/dashboard/progress' },
+    // { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/dashboard/analytics' },
+    { text: t('sidebar.payments'), icon: <PaymentsIcon />, path: '/dashboard/payments' },
     { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
 
   ];
@@ -63,6 +65,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.nutrition'), icon: <RestaurantIcon />, path: '/coach/dashboard/nutrition' },
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/coach/dashboard/check-ins' },
     { text: t('sidebar.payments'), icon: <PaymentsIcon />, path: '/coach/dashboard/payments' },
+    { text: t('sidebar.packages'), icon: <PackagesIcon />, path: '/coach/dashboard/packages' },
     { text: t('sidebar.logs'),    icon: <LogsIcon />,     path: '/coach/dashboard/logs' },
     { text: t('sidebar.reports'), icon: <ReportsIcon />, path: '/coach/dashboard/reports' },
     { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },

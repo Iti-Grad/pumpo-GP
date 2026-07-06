@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Box, Typography, Button, IconButton, Dialog, DialogTitle,
-  DialogContent, DialogActions, TextField,
+  DialogContent, DialogActions, TextField, InputAdornment,
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../../theme/glowStripe';
@@ -68,12 +68,41 @@ const EditExerciseModal = ({ open, workout, onClose, onSave, isDark }) => {
         <Box>
           <Typography variant="caption" sx={{ fontFamily: FONT, fontSize: '0.7rem', color: 'text.disabled', letterSpacing: 1.5, display: 'block', mb: 1.5 }}>STATS</Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.5 }}>
-            {form.stats.map((stat, idx) => (
-              <Box key={idx} sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
-                <TextField label="Label" value={stat.label} onChange={handleStat(idx, 'label')} size="small" fullWidth sx={inputSx} />
-                <TextField label="Value" value={stat.val} onChange={handleStat(idx, 'val')} size="small" fullWidth sx={inputSx} />
-              </Box>
-            ))}
+            {form.stats.map((stat, idx) => {
+              const lbl = stat.label.toLowerCase();
+              const isWeight = lbl === 'weight';
+              const isRpe    = lbl === 'rpe';
+              const isNum    = ['sets', 'reps', 'weight', 'rpe'].includes(lbl);
+              const displayVal = stat.val.replace(/^—$/, '').replace(/kg$/i, '');
+              return (
+                <Box key={idx} sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
+                  <TextField label="Label" value={stat.label} onChange={handleStat(idx, 'label')} size="small" fullWidth sx={inputSx} />
+                  <TextField
+                    label="Value"
+                    value={displayVal}
+                    onChange={handleStat(idx, 'val')}
+                    type={isNum ? 'number' : 'text'}
+                    size="small"
+                    fullWidth
+                    sx={inputSx}
+                    inputProps={isNum ? {
+                      min: lbl === 'sets' || lbl === 'reps' ? 1 : 0,
+                      max: isRpe ? 10 : undefined,
+                      step: isRpe ? 0.5 : 1,
+                    } : undefined}
+                    InputProps={(isWeight || isRpe) ? {
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
+                            {isWeight ? 'kg' : '/10'}
+                          </Typography>
+                        </InputAdornment>
+                      ),
+                    } : undefined}
+                  />
+                </Box>
+              );
+            })}
           </Box>
         </Box>
       </DialogContent>

@@ -45,8 +45,7 @@ const uploadAvatar = asyncHandler(async (req, res) => {
 export {
     getProfile,
     updateProfile,
-    updateAddress,
-    
+    updateAddress,    
     uploadAvatar,
     getCoaches,
     getCoachById,
