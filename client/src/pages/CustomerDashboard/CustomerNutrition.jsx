@@ -20,6 +20,7 @@ import {
   Add as AddIcon,
   Close as CloseIcon,
   Delete as DeleteIcon,
+  Edit as EditIcon,
   MenuBook as MenuBookIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
@@ -34,6 +35,7 @@ import {
   useFetchNutritionLogs,
   useFetchNutritionPlan,
   useCreateNutritionLog,
+  useUpdateNutritionLog,
   useDeleteNutritionLog,
 } from '../../store/customer/nutrition/customerNutritionSelectors';
 
@@ -54,10 +56,10 @@ const inputSx = (isDark) => ({
   },
 });
 
-const MacroCard = ({ label, current, goal, color, isDark }) => {
+const MacroCell = ({ label, current, goal, color, isDark }) => {
   const percent = goal > 0 ? Math.min((current / goal) * 100, 100) : 0;
   return (
-    <Box sx={{ ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 2, '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) }, transition: 'border-color 0.3s' }}>
+    <Box sx={{ flex: 1, minWidth: { xs: '100%', sm: '200px' } }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
         <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
           {label}
@@ -113,12 +115,14 @@ const CustomerNutrition = () => {
   const fetchNutritionLogs = useFetchNutritionLogs();
   const fetchNutritionPlan = useFetchNutritionPlan();
   const createNutritionLog = useCreateNutritionLog();
+  const updateNutritionLog = useUpdateNutritionLog();
   const deleteNutritionLog = useDeleteNutritionLog();
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm]           = useState(EMPTY_FORM);
-  const [isSaving, setIsSaving]   = useState(false);
-  const [deletingId, setDeletingId] = useState(null);
+  const [modalOpen, setModalOpen]       = useState(false);
+  const [editingLogId, setEditingLogId] = useState(null);
+  const [form, setForm]                 = useState(EMPTY_FORM);
+  const [isSaving, setIsSaving]         = useState(false);
+  const [deletingId, setDeletingId]     = useState(null);
 
   useEffect(() => {
     fetchNutritionLogs();
@@ -128,14 +132,12 @@ const CustomerNutrition = () => {
   const today    = new Date().toDateString();
   const todayLog = nutritionLogs.find((log) => new Date(log.createdAt).toDateString() === today) || nutritionLogs[0] || null;
 
-  // Use plan targets if available, fall back to todayLog targets, then defaults
   const caloriesGoal  = nutritionPlan?.targetCalories  ?? todayLog?.targetCalories  ?? 2500;
   const proteinGoal   = nutritionPlan?.targetProtein   ?? todayLog?.targetProtein   ?? 180;
   const carbsGoal     = nutritionPlan?.targetCarbs     ?? todayLog?.targetCarbs     ?? 300;
   const fatsGoal      = nutritionPlan?.targetFats      ?? todayLog?.targetFats      ?? 80;
   const waterGoal     = nutritionPlan?.targetWater     ?? todayLog?.targetWater     ?? 3;
 
-  // Sum today's consumed values from all logs today
   const todayLogs = nutritionLogs.filter((log) => new Date(log.createdAt).toDateString() === today);
   const sumMeal = (logs, field) => logs.reduce((sum, l) => sum + (l.meals?.reduce((a, m) => a + (m[field] || 0), 0) ?? 0), 0);
   const caloriesConsumed = todayLogs.reduce((sum, l) => sum + (l.totalDailyCalories ?? 0), 0);
@@ -144,16 +146,29 @@ const CustomerNutrition = () => {
   const fatsConsumed     = sumMeal(todayLogs, 'fat');
   const waterConsumed    = todayLog?.water ?? 0;
 
-  const handleOpen  = () => { setForm(EMPTY_FORM); setModalOpen(true); };
-  const handleClose = () => { setModalOpen(false); setForm(EMPTY_FORM); };
+  const handleOpen  = () => { setEditingLogId(null); setForm(EMPTY_FORM); setModalOpen(true); };
+  const handleClose = () => { setModalOpen(false); setEditingLogId(null); setForm(EMPTY_FORM); };
   const handleChange = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
+
+  const handleOpenEdit = (log) => {
+    const meal = log.meals?.[0] || {};
+    setEditingLogId(log._id);
+    setForm({
+      mealName:      meal.mealName || '',
+      totalCalories: log.totalDailyCalories != null ? String(log.totalDailyCalories) : '',
+      protein:       meal.protein != null ? String(meal.protein) : '',
+      carbs:         meal.carbs   != null ? String(meal.carbs)   : '',
+      fats:          meal.fat     != null ? String(meal.fat)     : '',
+    });
+    setModalOpen(true);
+  };
 
   const handleSave = async () => {
     if (!form.mealName.trim()) { toast.error('Meal name is required'); return; }
     setIsSaving(true);
     try {
       const cal = form.totalCalories ? Number(form.totalCalories) : 0;
-      await createNutritionLog({
+      const payload = {
         meals: [{
           mealName: form.mealName.trim(),
           calories: cal,
@@ -162,12 +177,20 @@ const CustomerNutrition = () => {
           fat:      form.fats    ? Number(form.fats)    : 0,
         }],
         totalDailyCalories: cal,
-      });
+      };
+
+      if (editingLogId) {
+        await updateNutritionLog(editingLogId, payload);
+        toast.success('Meal updated successfully');
+      } else {
+        await createNutritionLog(payload);
+        toast.success('Meal logged successfully');
+      }
+
       await fetchNutritionLogs();
-      toast.success('Meal logged successfully');
       handleClose();
     } catch (err) {
-      toast.error(err.message || 'Failed to log meal');
+      toast.error(err.message || 'Failed to save meal');
     } finally {
       setIsSaving(false);
     }
@@ -252,22 +275,19 @@ const CustomerNutrition = () => {
             </Box>
           )}
 
-        {/* Macros */}
           {isLoading ? (
             <Skeleton variant="rounded" height={240} sx={skeletonSx} />
           ) : (
-            <Grid container spacing={2} sx={{ height: '100%' }}>
-              <Grid item xs={12} sm={4}>
-                <MacroCard label="Protein" current={proteinConsumed} goal={proteinGoal} color={accent} isDark={isDark} />
-              </Grid>
-              <Grid item xs={12} sm={4}>
-                <MacroCard label="Carbs" current={carbsConsumed} goal={carbsGoal} color="#38bdf8" isDark={isDark} />
-              </Grid>
-              <Grid item xs={12} sm={4}>
-                <MacroCard label="Fats" current={fatsConsumed} goal={fatsGoal} color="rgba(255,255,255,0.5)" isDark={isDark} />
-              </Grid>
-              <Grid item xs={12}>
-                <Box sx={cardSx}>
+            <Box sx={cardSx}>
+              <Grid container spacing={3} alignItems="center">
+                <Grid item xs={12} md={9}>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+                    <MacroCell label="Protein" current={proteinConsumed} goal={proteinGoal} color={accent} isDark={isDark} />
+                    <MacroCell label="Carbs" current={carbsConsumed} goal={carbsGoal} color="#38bdf8" isDark={isDark} />
+                    <MacroCell label="Fats" current={fatsConsumed} goal={fatsGoal} color="rgba(255,255,255,0.5)" isDark={isDark} />
+                  </Box>
+                </Grid>
+                <Grid item xs={12} md={3} sx={{ borderLeft: { md: '1px solid' }, borderColor: { md: 'divider' }, pl: { md: 3 } }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <WaterDropIcon sx={{ fontSize: '1rem', color: '#38bdf8' }} />
@@ -278,9 +298,9 @@ const CustomerNutrition = () => {
                     </Typography>
                   </Box>
                   <LinearProgress variant="determinate" value={waterGoal > 0 ? Math.min((waterConsumed / waterGoal) * 100, 100) : 0} sx={{ height: 6, borderRadius: 3, bgcolor: getLimeAlpha(isDark, 0.08), '& .MuiLinearProgress-bar': { bgcolor: '#38bdf8', borderRadius: 3 } }} />
-                </Box>
+                </Grid>
               </Grid>
-            </Grid>
+            </Box>
           )}
 
         {/* Meal Log */}
@@ -310,6 +330,9 @@ const CustomerNutrition = () => {
                       <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.9rem', color: accent, flexShrink: 0 }}>
                         {log.totalDailyCalories ?? 0} kcal
                       </Typography>
+                      <IconButton onClick={() => handleOpenEdit(log)} size="small" sx={{ color: 'text.disabled', flexShrink: 0, '&:hover': { color: accent, bgcolor: getLimeAlpha(isDark, 0.08) } }}>
+                        <EditIcon sx={{ fontSize: '1rem' }} />
+                      </IconButton>
                       <IconButton onClick={() => handleDelete(log._id)} disabled={deletingId === log._id} size="small" sx={{ color: 'text.disabled', flexShrink: 0, '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}>
                         <DeleteIcon sx={{ fontSize: '1rem' }} />
                       </IconButton>
@@ -331,11 +354,11 @@ const CustomerNutrition = () => {
           )}
       </Box>
 
-      {/* Log Meal Modal */}
+      {/* Log/Edit Meal Modal */}
       <Dialog open={modalOpen} onClose={handleClose} maxWidth="sm" fullWidth PaperProps={{ sx: { ...getGlowStripe(isDark), bgcolor: 'background.paper', border: '1px solid', borderColor: getLimeAlpha(isDark, 0.15), borderRadius: 3 } }}>
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
           <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.2rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary' }}>
-            Log Meal
+            {editingLogId ? 'Edit Meal' : 'Log Meal'}
           </Typography>
           <IconButton onClick={handleClose} size="small" sx={{ color: 'text.disabled' }}><CloseIcon /></IconButton>
         </DialogTitle>
@@ -353,7 +376,7 @@ const CustomerNutrition = () => {
             CANCEL
           </Button>
           <Button onClick={handleSave} disabled={isSaving} sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}>
-            {isSaving ? 'SAVING...' : 'SAVE MEAL'}
+            {isSaving ? 'SAVING...' : editingLogId ? 'UPDATE MEAL' : 'SAVE MEAL'}
           </Button>
         </DialogActions>
       </Dialog>
