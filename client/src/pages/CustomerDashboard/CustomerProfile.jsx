@@ -10,10 +10,6 @@ import {
   Button,
   Tooltip,
   CircularProgress,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   IconButton,
   Select,
   MenuItem,
@@ -30,8 +26,6 @@ import {
   Save as SaveIcon,
   Close as CloseIcon,
   CameraAlt as CameraAltIcon,
-  SportsGymnastics as CoachIcon,
-  LinkOff as UnlinkedIcon,
   OpenInNew as OpenInNewIcon,
   CalendarToday as AgeIcon,
   Height as HeightIcon,
@@ -39,9 +33,10 @@ import {
   Wc as GenderIcon,
   LocalHospital as MedicalIcon,
   Notes as BioIcon,
-  PersonRemove as UnlinkIcon,
   WorkspacePremium as PlanIcon,
   CardMembership as NoPlanIcon,
+  Explore as ExploreIcon,
+  GroupOutlined as NoCoachIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -49,7 +44,6 @@ import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/g
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import API from '../../services/auth.service';
-import { useConfirm } from '../../context/ConfirmDialogContext';
 import {
   useProfile,
   useIsLoadingProfile,
@@ -84,7 +78,6 @@ const CustomerProfile = () => {
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
   const navigate = useNavigate();
-  const confirm  = useConfirm();
 
   const profile       = useProfile();
   const isLoading     = useIsLoadingProfile();
@@ -95,15 +88,11 @@ const CustomerProfile = () => {
 
   const fileInputRef = useRef(null);
 
-  const [avatarPreview, setAvatarPreview]         = useState(null);
-  const [isEditing, setIsEditing]                 = useState(false);
-  const [isSaving, setIsSaving]                   = useState(false);
-  const [coachModalOpen, setCoachModalOpen]       = useState(false);
-  const [coachId, setCoachId]                     = useState('');
-  const [isRequestingCoach, setIsRequestingCoach] = useState(false);
-  const [coachDetails, setCoachDetails]           = useState(null);
-  const [isLoadingCoach, setIsLoadingCoach]       = useState(false);
-  const [isUnlinking, setIsUnlinking]             = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState(null);
+  const [isEditing, setIsEditing]         = useState(false);
+  const [isSaving, setIsSaving]           = useState(false);
+  const [coachDetails, setCoachDetails]   = useState(null);
+  const [isLoadingCoach, setIsLoadingCoach] = useState(false);
 
   const emptyForm = () => ({
     fullName:          profile?.fullName || '',
@@ -122,6 +111,7 @@ const CustomerProfile = () => {
     age: '', weight: '', height: '', gender: '', medicalConditions: '', bio: '',
   });
 
+  // Coach is now assigned exclusively through an active subscription (see payment flow).
   const hasCoach   = !!profile?.coachId;
   const avatarSrc  = avatarPreview || profile?.avatar || null;
   const avatarLetter = profile?.fullName?.charAt(0).toUpperCase() || 'U';
@@ -177,43 +167,6 @@ const CustomerProfile = () => {
     } catch (err) {
       toast.error(err.message || 'Failed to upload photo');
       setAvatarPreview(null);
-    }
-  };
-
-  const handleRequestCoach = async () => {
-    if (!coachId.trim()) { toast.error('Please enter a Coach ID'); return; }
-    setIsRequestingCoach(true);
-    try {
-      await API.post('/users/request-coach', { coachId: coachId.trim() });
-      toast.success('Coach request sent successfully!');
-      setCoachModalOpen(false);
-      setCoachId('');
-      fetchProfile();
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to send coach request');
-    } finally {
-      setIsRequestingCoach(false);
-    }
-  };
-
-  const handleUnlinkCoach = async () => {
-    const ok = await confirm({
-      title:       'Unlink Coach',
-      message:     'Are you sure you want to unlink your coach? You will lose access to your personalized plan.',
-      type:        'danger',
-      confirmText: 'Unlink',
-    });
-    if (!ok) return;
-    setIsUnlinking(true);
-    try {
-      await API.delete('/users/unlink-coach');
-      toast.success('Coach unlinked successfully');
-      setCoachDetails(null);
-      fetchProfile();
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to unlink coach');
-    } finally {
-      setIsUnlinking(false);
     }
   };
 
@@ -492,15 +445,23 @@ const CustomerProfile = () => {
                     {profile?.subscriptionPlan || t('customer.profile.no_plan')}
                   </Typography>
                   <Typography sx={{ fontFamily: FONT, fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
-                    {t('customer.profile.contact_coach')}
+                    Subscribe to a coach's package to get connected and receive a personalized plan
                   </Typography>
                 </Box>
+                <Button
+                  startIcon={<ExploreIcon />}
+                  onClick={() => navigate('/coaches')}
+                  size="small"
+                  sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+                >
+                  BROWSE COACHES
+                </Button>
               </Box>
             )}
           </Box>
         )}
 
-        {/* ── My Coach ── */}
+        {/* ── My Coach (read-only — assigned automatically via subscription) ── */}
         {isLoading ? (
           <Skeleton variant="rounded" height={160} sx={skeletonSx} />
         ) : (
@@ -520,23 +481,16 @@ const CustomerProfile = () => {
               /* ── No coach ── */
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
                 <Box sx={{ width: 52, height: 52, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.06), display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'text.disabled', flexShrink: 0 }}>
-                  <UnlinkedIcon sx={{ fontSize: '1.4rem' }} />
+                  <NoCoachIcon sx={{ fontSize: '1.4rem' }} />
                 </Box>
                 <Box sx={{ flex: 1 }}>
                   <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
                     No Coach Assigned
                   </Typography>
                   <Typography sx={{ fontFamily: FONT, fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
-                    Request a coach to get a personalized training plan
+                    You'll be automatically connected once you subscribe to a coach's plan
                   </Typography>
                 </Box>
-                <Button
-                  startIcon={<CoachIcon />}
-                  onClick={() => setCoachModalOpen(true)}
-                  sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.72rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2.5, py: 0.9, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-                >
-                  REQUEST COACH
-                </Button>
               </Box>
             ) : isLoadingCoach ? (
               <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
@@ -547,9 +501,8 @@ const CustomerProfile = () => {
                 </Box>
               </Box>
             ) : (
-              /* ── Coach details ── */
+              /* ── Coach details (view only) ── */
               <Box>
-                {/* Top row: avatar + info + actions */}
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
                   <Avatar
                     src={coachDetails?.avatar || undefined}
@@ -574,36 +527,22 @@ const CustomerProfile = () => {
                     )}
                   </Box>
 
-                  {/* Action buttons */}
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flexShrink: 0 }}>
-                    <Button
-                      startIcon={<OpenInNewIcon sx={{ fontSize: '0.85rem !important' }} />}
-                      onClick={() => navigate(`/coaches/${profile.coachId}`)}
-                      size="small"
-                      sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 1.5, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-                    >
-                      VIEW PROFILE
-                    </Button>
-                    <Button
-                      startIcon={isUnlinking ? <CircularProgress size={12} sx={{ color: 'error.main' }} /> : <UnlinkIcon sx={{ fontSize: '0.9rem !important' }} />}
-                      onClick={handleUnlinkCoach}
-                      disabled={isUnlinking}
-                      size="small"
-                      sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1.5, color: 'error.main', border: '1px solid', borderColor: 'error.main', borderRadius: 1.5, px: 1.5, '&:hover': { bgcolor: 'error.main', color: 'white' }, '&.Mui-disabled': { opacity: 0.5 } }}
-                    >
-                      {isUnlinking ? 'UNLINKING...' : 'UNLINK'}
-                    </Button>
-                  </Box>
+                  <Button
+                    startIcon={<OpenInNewIcon sx={{ fontSize: '0.85rem !important' }} />}
+                    onClick={() => navigate(`/coaches/${profile.coachId}`)}
+                    size="small"
+                    sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 1.5, flexShrink: 0, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+                  >
+                    VIEW PROFILE
+                  </Button>
                 </Box>
 
-                {/* Bio */}
                 {coachDetails?.bio && (
                   <Typography sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.secondary', mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider', lineHeight: 1.7 }}>
                     {coachDetails.bio}
                   </Typography>
                 )}
 
-                {/* Specializations */}
                 {coachDetails?.specializations?.length > 0 && (
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mt: 1.5 }}>
                     {coachDetails.specializations.map((s) => (
@@ -618,55 +557,6 @@ const CustomerProfile = () => {
 
         </Box>
       </Box>
-
-      {/* ── Request Coach Modal ── */}
-      <Dialog
-        open={coachModalOpen}
-        onClose={() => setCoachModalOpen(false)}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{
-          sx: { ...getGlowStripe(isDark), bgcolor: 'background.paper', border: '1px solid', borderColor: getLimeAlpha(isDark, 0.15), borderRadius: 3 },
-        }}
-      >
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
-          <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary' }}>
-            Request a Coach
-          </Typography>
-          <IconButton onClick={() => setCoachModalOpen(false)} size="small" sx={{ color: 'text.disabled' }}>
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-
-        <DialogContent sx={{ pt: 2 }}>
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.82rem', color: 'text.secondary', mb: 2.5, lineHeight: 1.6 }}>
-            Enter the Coach ID provided by your coach to link your account and start receiving personalized plans.
-          </Typography>
-          <TextField
-            label="Coach ID"
-            value={coachId}
-            onChange={(e) => setCoachId(e.target.value)}
-            fullWidth size="small"
-            placeholder="e.g. 69fcb4d9eda433df451df3fe"
-            sx={inputSx(isDark)}
-          />
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
-          <Button
-            onClick={() => setCoachModalOpen(false)} disabled={isRequestingCoach}
-            sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, px: 2 }}
-          >
-            CANCEL
-          </Button>
-          <Button
-            onClick={handleRequestCoach} disabled={isRequestingCoach}
-            sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}
-          >
-            {isRequestingCoach ? 'SENDING...' : 'SEND REQUEST'}
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Box>
   );
 };
