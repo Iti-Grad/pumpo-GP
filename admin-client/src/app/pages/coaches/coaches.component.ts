@@ -1,16 +1,17 @@
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { PageEvent } from '@angular/material/paginator';
 import { TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { ToastService } from '../../core/services/toast.service';
 import { Coach, PaginatedResult } from '../../core/models/admin.models';
-import { RestrictDialogComponent } from '../users/users.component';
+import { RestrictDialogComponent, DIALOG_BUTTON_STYLES } from '../users/users.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { ErrorAlertComponent } from '../../shared/components/error-alert/error-alert.component';
 import { CoachFiltersComponent } from './components/coach-filters/coach-filters.component';
@@ -22,65 +23,91 @@ import { UserAvatarComponent } from '../../shared/components/user-avatar/user-av
 @Component({
   selector: 'app-coach-detail-dialog',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, DatePipe, DecimalPipe, MatButtonModule, MatDialogModule, StatusBadgeComponent, UserAvatarComponent],
+  imports: [CommonModule, CurrencyPipe, DatePipe, DecimalPipe, MatButtonModule, MatDialogModule, MatProgressSpinnerModule, StatusBadgeComponent, UserAvatarComponent],
   template: `
-    <div class="dialog-inner">
-      <div class="coach-header">
-        <app-user-avatar [name]="data.coach.fullName" type="coach" />
-        <div class="coach-info">
-          <h2 class="dialog-title">{{ data.coach.fullName }}</h2>
-          <p class="dialog-email">{{ data.coach.email }}</p>
+    @if (loading()) {
+      <div class="dialog-loading"><mat-spinner diameter="32"></mat-spinner></div>
+    } @else {
+      @if (error()) {
+        <div class="dialog-inner">
+          <p class="dialog-error">{{ error() }}</p>
+          <div class="dialog-actions"><button mat-stroked-button class="cancel-btn" (click)="ref.close()">Close</button></div>
         </div>
-      </div>
-      <div class="coach-status-row">
-        <app-status-badge
-          [isDeleted]="data.coach.isDeleted"
-          [isRestricted]="data.coach.isRestricted"
-          [restrictionReason]="data.coach.restrictionReason ?? ''">
-        </app-status-badge>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-box">
-          <span class="stat-label">CLIENTS</span>
-          <span class="stat-value">{{ data.coach.clientCount }}</span>
+      }
+      @if (coach(); as c) {
+        <div class="dialog-inner">
+          <div class="coach-header">
+            <app-user-avatar [name]="c.fullName" type="coach" />
+            <div class="coach-info">
+              <h2 class="dialog-title">{{ c.fullName }}</h2>
+              <p class="dialog-email">{{ c.email }}</p>
+            </div>
+          </div>
+          <div class="coach-status-row">
+            <app-status-badge
+              [isDeleted]="c.isDeleted"
+              [isRestricted]="c.isRestricted"
+              [restrictionReason]="c.restrictionReason ?? ''">
+            </app-status-badge>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">CLIENTS</span>
+              <span class="stat-value">{{ c.clientCount }}</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">REVENUE</span>
+              <span class="stat-value accent">{{ c.totalRevenue | currency:'USD':'symbol':'1.0-0' }}</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">ADHERENCE</span>
+              <span class="stat-value" [style.color]="adherenceColor(c.averageAdherence)">{{ c.averageAdherence | number:'1.0-1' }}%</span>
+            </div>
+          </div>
+          <p class="dialog-sub">Joined {{ c.createdAt | date:'MMM d, y' }}</p>
+          <div class="dialog-actions">
+            <button mat-stroked-button class="cancel-btn" (click)="ref.close()">Close</button>
+          </div>
         </div>
-        <div class="stat-box">
-          <span class="stat-label">REVENUE</span>
-          <span class="stat-value accent">{{ data.coach.totalRevenue | currency:'USD':'symbol':'1.0-0' }}</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">ADHERENCE</span>
-          <span class="stat-value" [style.color]="adherenceColor">{{ data.coach.averageAdherence | number:'1.0-1' }}%</span>
-        </div>
-      </div>
-      <p class="dialog-sub">Joined {{ data.coach.createdAt | date:'MMM d, y' }}</p>
-      <div class="dialog-actions">
-        <button mat-button (click)="ref.close()">Close</button>
-      </div>
-    </div>
+      }
+    }
   `,
   styles: [`
-    .dialog-inner      { padding: 8px; display: flex; flex-direction: column; gap: 16px; min-width: 360px; }
+    .dialog-loading    { display: flex; align-items: center; justify-content: center; min-width: 380px; min-height: 220px; }
+    .dialog-inner      { padding: 28px; display: flex; flex-direction: column; gap: 20px; min-width: 380px; }
+    .dialog-error      { color: var(--error); font-size: 0.85rem; margin: 0; }
     .coach-header      { display: flex; align-items: center; gap: 16px; }
     .coach-info        { display: flex; flex-direction: column; gap: 4px; }
     .dialog-title      { margin: 0; font-size: 1rem; font-weight: 900; letter-spacing: 1.5px; color: var(--text-primary); }
     .dialog-email      { margin: 0; font-size: 0.78rem; color: var(--text-secondary); }
     .coach-status-row  { display: flex; align-items: center; }
     .stats-grid        { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .stat-box          { background: rgba(var(--accent-rgb), 0.04); border: 1px solid var(--divider); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+    .stat-box          { background: rgba(var(--accent-rgb), 0.04); border: 1px solid var(--divider); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
     .stat-label        { font-size: 0.6rem; font-weight: 800; letter-spacing: 2px; color: var(--text-disabled); text-transform: uppercase; }
     .stat-value        { font-size: 1.1rem; font-weight: 900; color: var(--text-primary); }
     .stat-value.accent { color: var(--accent); }
     .dialog-sub        { margin: 0; font-size: 0.78rem; color: var(--text-secondary); }
-    .dialog-actions    { display: flex; justify-content: flex-end; }
+    .dialog-actions    { display: flex; justify-content: flex-end; margin-top: 4px; }
+    ${DIALOG_BUTTON_STYLES}
   `]
 })
-export class CoachDetailDialogComponent {
+export class CoachDetailDialogComponent implements OnInit {
   ref  = inject(MatDialogRef<CoachDetailDialogComponent>);
-  data = inject<{ coach: Coach }>(MAT_DIALOG_DATA);
+  data = inject<{ coachId: string }>(MAT_DIALOG_DATA);
+  private api = inject(AdminApiService);
 
-  get adherenceColor(): string {
-    const v = this.data.coach.averageAdherence;
+  readonly coach   = signal<Coach | null>(null);
+  readonly loading = signal(true);
+  readonly error   = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.api.getCoachById(this.data.coachId).subscribe({
+      next: c => { this.coach.set(c); this.loading.set(false); },
+      error: () => { this.error.set('Failed to load coach details'); this.loading.set(false); },
+    });
+  }
+
+  adherenceColor(v: number): string {
     if (v >= 75) return 'var(--success)';
     if (v >= 50) return 'var(--warning)';
     return 'var(--error)';
@@ -101,14 +128,14 @@ interface CoachesVm {
   imports: [
     PageHeaderComponent, ErrorAlertComponent,
     CoachFiltersComponent, CoachesTableComponent,
-    MatSnackBarModule, MatDialogModule,
+    MatDialogModule,
   ],
   templateUrl: './coaches.component.html',
   styleUrl:    './coaches.component.scss'
 })
 export class CoachesComponent {
   private api       = inject(AdminApiService);
-  private snack     = inject(MatSnackBar);
+  private toast     = inject(ToastService);
   private dialog    = inject(MatDialog);
   private confirm   = inject(ConfirmDialogService);
   private transloco = inject(TranslocoService);
@@ -160,7 +187,7 @@ export class CoachesComponent {
       }).subscribe(confirmed => {
         if (!confirmed) return;
         this.api.updateCoachStatus(coach._id, { isRestricted: false, restrictionReason: '' }).subscribe({
-          next: () => { this.snack.open(`${coach.fullName} unrestricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+          next: () => { this.toast.success(`${coach.fullName} unrestricted`); this.refresh.update(v => v + 1); }
         });
       });
       return;
@@ -176,7 +203,7 @@ export class CoachesComponent {
       document.body.classList.remove('dialog-open');
       if (!reason) return;
       this.api.updateCoachStatus(coach._id, { isRestricted: true, restrictionReason: reason }).subscribe({
-        next: () => { this.snack.open(`${coach.fullName} restricted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+        next: () => { this.toast.success(`${coach.fullName} restricted`); this.refresh.update(v => v + 1); }
       });
     });
   }
@@ -184,7 +211,7 @@ export class CoachesComponent {
   onViewCoach(coach: Coach) {
     document.body.classList.add('dialog-open');
     this.dialog.open(CoachDetailDialogComponent, {
-      data: { coach },
+      data: { coachId: coach._id },
       panelClass:    'pumpo-dialog',
       backdropClass: 'pumpo-backdrop',
     }).afterClosed().subscribe(() => {
@@ -202,7 +229,7 @@ export class CoachesComponent {
     }).subscribe(confirmed => {
       if (!confirmed) return;
       this.api.updateCoachStatus(coach._id, { isDeleted: true }).subscribe({
-        next: () => { this.snack.open(`${coach.fullName} deleted`, 'OK', { duration: 3000 }); this.refresh.update(v => v + 1); }
+        next: () => { this.toast.success(`${coach.fullName} deleted`); this.refresh.update(v => v + 1); }
       });
     });
   }

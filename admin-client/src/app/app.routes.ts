@@ -35,6 +35,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/community/community.component').then(m => m.CommunityComponent)
       },
+      {
+        path: 'subscriptions',
+        loadComponent: () =>
+          import('./pages/subscriptions/subscriptions.component').then(m => m.SubscriptionsComponent)
+      },
+      {
+        path: 'analytics',
+        loadComponent: () =>
+          import('./pages/analytics/analytics.component').then(m => m.AnalyticsComponent)
+      },
     ]
   },
   { path: 'not-found', component: NotFoundComponent },

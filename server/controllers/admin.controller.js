@@ -1,5 +1,6 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { ApiError } from "../utils/ApiError.js";
 import { AdminService } from "../services/admin.service.js";
 import { CommunityService } from "../services/community.service.js";
 
@@ -40,6 +41,16 @@ const updateUserStatus = asyncHandler(async (req, res) => {
     const { isDeleted, isRestricted, restrictionReason } = req.body;
     const user = await AdminService.updateUserStatus(req.params.id, { isDeleted, isRestricted, restrictionReason }, req.user._id);
     return res.status(200).json(new ApiResponse(200, user, "User status updated successfully"));
+});
+
+/**
+ * @description Permanently delete a user and their owned data (irreversible)
+ * @route DELETE /api/v1/admin/users/:id
+ * @body confirm — must exactly equal the user's username
+ */
+const hardDeleteUser = asyncHandler(async (req, res) => {
+    await AdminService.hardDeleteUser(req.params.id, req.body.confirm, req.user._id);
+    return res.status(200).json(new ApiResponse(200, {}, "User permanently deleted"));
 });
 
 /**
@@ -143,6 +154,38 @@ const cancelSubscription = asyncHandler(async (req, res) => {
     const sub = await AdminService.cancelSubscription(customerId);
     return res.status(200).json(new ApiResponse(200, sub, "Subscription cancelled successfully"));
 });
+
+// ── AI Analysis ───────────────────────────────────────────────────────────────
+
+/**
+ * @description Aggregate stats for the analytics dashboard (total analyses, average adherence, risk breakdown)
+ * @route GET /api/v1/admin/analyses/stats
+ */
+const getAnalysisStats = asyncHandler(async (req, res) => {
+    const data = await AdminService.getAnalysisStats();
+    return res.status(200).json(new ApiResponse(200, data, "Analysis stats retrieved successfully"));
+});
+
+/**
+ * @description Paginated list of AI-generated check-in analyses
+ * @route GET /api/v1/admin/analyses
+ * @query page, limit, riskLevel, search
+ */
+const getAllAnalyses = asyncHandler(async (req, res) => {
+    const { page, limit, riskLevel, search } = req.query;
+    const data = await AdminService.getAllAnalyses({ page, limit, riskLevel, search });
+    return res.status(200).json(new ApiResponse(200, data, "Analyses retrieved successfully"));
+});
+
+/**
+ * @description Full detail of a single AI-generated analysis
+ * @route GET /api/v1/admin/analyses/:id
+ */
+const getAnalysisById = asyncHandler(async (req, res) => {
+    const data = await AdminService.getAnalysisById(req.params.id);
+    return res.status(200).json(new ApiResponse(200, data, "Analysis retrieved successfully"));
+});
+
 // ── Community (posts / comments) ─────────────────────────────────────────────
 
 const adminGetAllPosts = asyncHandler(async (req, res) => {
@@ -177,6 +220,7 @@ export {
     getAllUsers,
     getUserById,
     updateUserStatus,
+    hardDeleteUser,
     getAllPayments,
     getAllCoaches,
     getCoachById,
@@ -186,6 +230,9 @@ export {
     manualAssignSubscription,
     transferSubscription,
     cancelSubscription,
+    getAnalysisStats,
+    getAllAnalyses,
+    getAnalysisById,
     adminGetAllPosts,
     adminGetPostById,
     adminDeletePost,

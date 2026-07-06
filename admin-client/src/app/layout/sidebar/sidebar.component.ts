@@ -19,12 +19,13 @@ export class SidebarComponent implements OnInit {
   isMobile = false;
 
   navItems = [
-    { key: 'nav.overview',  icon: 'dashboard',  path: '/overview'  },
-    { key: 'nav.users',     icon: 'people',      path: '/users'     },
-    { key: 'nav.coaches',   icon: 'sports',      path: '/coaches'   },
-    { key: 'nav.payments',   icon: 'payments',    path: '/payments'   },
-    { key: 'nav.community', icon: 'forum',       path: '/community' },
-    { key: 'nav.analytics', icon: 'bar_chart',   path: '/analytics' },
+    { key: 'nav.overview',      icon: 'dashboard',    path: '/overview'      },
+    { key: 'nav.users',         icon: 'people',        path: '/users'         },
+    { key: 'nav.coaches',       icon: 'sports',        path: '/coaches'       },
+    { key: 'nav.subscriptions', icon: 'card_membership', path: '/subscriptions' },
+    { key: 'nav.payments',      icon: 'payments',      path: '/payments'      },
+    { key: 'nav.community',     icon: 'forum',         path: '/community'     },
+    { key: 'nav.analytics',     icon: 'bar_chart',     path: '/analytics'     },
   ];
 
   ngOnInit() { this.checkScreenSize(); }

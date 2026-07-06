@@ -1,4 +1,4 @@
-<div class="stat-card">
+<ng-template #cardContent>
   <div class="stat-header">
     <span class="stat-title">{{ title }}</span>
     <div class="icon-wrapper">
@@ -16,4 +16,14 @@
       </div>
     }
   </div>
-</div>
+</ng-template>
+
+@if (link) {
+  <a class="stat-card" [routerLink]="link" [queryParams]="queryParams">
+    <ng-container [ngTemplateOutlet]="cardContent"></ng-container>
+  </a>
+} @else {
+  <div class="stat-card">
+    <ng-container [ngTemplateOutlet]="cardContent"></ng-container>
+  </div>
+}

@@ -5,7 +5,9 @@ import { map } from 'rxjs/operators';
 import {
   AdminSummary, User, Coach, PaginatedResult,
   PaymentsResult, UpdateStatusPayload, RevenueDataPoint,
-  GrowthDataPoint, StatPeriod, Post, PostComment
+  GrowthDataPoint, StatPeriod, Post, PostComment,
+  Subscription, SubscriptionPackage, AssignSubscriptionPayload,
+  AiAnalysis, AnalysisStats, RiskLevel
 } from '../models/admin.models';
 
 interface ApiResponse<T> {
@@ -38,6 +40,12 @@ export class AdminApiService {
   updateUserStatus(id: string, payload: UpdateStatusPayload): Observable<User> {
     return this.http.patch<ApiResponse<User>>(`${this.base}/users/${id}/status`, payload)
       .pipe(map(r => r.data));
+  }
+
+  /** Permanently deletes a user and their owned data. Irreversible — `confirm` must equal their username. */
+  hardDeleteUser(id: string, confirm: string): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${this.base}/users/${id}`, { body: { confirm } })
+      .pipe(map(() => undefined));
   }
 
   getCoaches(params: { page?: number; limit?: number; search?: string } = {}): Observable<PaginatedResult<Coach>> {
@@ -99,6 +107,47 @@ export class AdminApiService {
   deleteComment(id: string): Observable<void> {
     return this.http.delete<ApiResponse<void>>(`${this.base}/comments/${id}`)
       .pipe(map(() => undefined));
+  }
+
+  // ── Subscription overrides ────────────────────────────────────────────────────
+
+  /** A coach's active packages — used to populate the package picker once a coach is selected. */
+  getCoachPackages(coachId: string): Observable<SubscriptionPackage[]> {
+    return this.http.get<ApiResponse<SubscriptionPackage[]>>(`/api/v1/coach/packages/public/${coachId}`)
+      .pipe(map(r => r.data));
+  }
+
+  assignSubscription(payload: AssignSubscriptionPayload): Observable<Subscription> {
+    return this.http.post<ApiResponse<Subscription>>(`${this.base}/subscriptions/assign`, payload)
+      .pipe(map(r => r.data));
+  }
+
+  transferSubscription(customerId: string, newCoachId: string): Observable<Subscription> {
+    return this.http.post<ApiResponse<Subscription>>(`${this.base}/subscriptions/transfer`, { customerId, newCoachId })
+      .pipe(map(r => r.data));
+  }
+
+  cancelSubscription(customerId: string): Observable<Subscription> {
+    return this.http.post<ApiResponse<Subscription>>(`${this.base}/subscriptions/cancel`, { customerId })
+      .pipe(map(r => r.data));
+  }
+
+  // ── AI Analysis ────────────────────────────────────────────────────────────────
+
+  getAnalysisStats(): Observable<AnalysisStats> {
+    return this.http.get<ApiResponse<AnalysisStats>>(`${this.base}/analyses/stats`)
+      .pipe(map(r => r.data));
+  }
+
+  getAllAnalyses(params: { page?: number; limit?: number; riskLevel?: RiskLevel | ''; search?: string } = {}): Observable<PaginatedResult<AiAnalysis>> {
+    const p = this.buildParams(params);
+    return this.http.get<ApiResponse<PaginatedResult<AiAnalysis>>>(`${this.base}/analyses`, { params: p })
+      .pipe(map(r => r.data));
+  }
+
+  getAnalysisById(id: string): Observable<AiAnalysis> {
+    return this.http.get<ApiResponse<AiAnalysis>>(`${this.base}/analyses/${id}`)
+      .pipe(map(r => r.data));
   }
 
   private buildParams(obj: Record<string, unknown>): HttpParams {

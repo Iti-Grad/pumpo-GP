@@ -1,0 +1,118 @@
+<app-page-header
+  titleKey="subscriptions.title"
+  subtitleKey="subscriptions.subtitle">
+</app-page-header>
+
+<div class="tabs-bar">
+  @for (tab of tabs; track tab.key) {
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === tab.key"
+      (click)="activeTab.set(tab.key)">
+      {{ tab.labelKey | transloco }}
+    </button>
+  }
+</div>
+
+<div class="action-card">
+  @switch (activeTab()) {
+
+    @case ('assign') {
+      <div class="card-header">
+        <h2 class="card-title">{{ 'subscriptions.assign.title' | transloco }}</h2>
+        <p class="card-desc">{{ 'subscriptions.assign.description' | transloco }}</p>
+      </div>
+      <div class="card-body">
+        <app-user-picker
+          [label]="'subscriptions.fields.customer' | transloco"
+          avatarType="user"
+          [searchFn]="searchCustomers"
+          [selected]="assignCustomer()"
+          (selectionChange)="assignCustomer.set($event)">
+        </app-user-picker>
+
+        <app-user-picker
+          [label]="'subscriptions.fields.coach' | transloco"
+          avatarType="coach"
+          [searchFn]="searchCoaches"
+          [selected]="assignCoach()"
+          (selectionChange)="onAssignCoachChange($event)">
+        </app-user-picker>
+
+        @if (assignCoach()) {
+          <div class="field">
+            <label class="field-label">{{ 'subscriptions.fields.package' | transloco }}</label>
+            <select class="field-select" [value]="assignPackageId()" (change)="assignPackageId.set($any($event.target).value)">
+              <option value="">{{ 'subscriptions.fields.customDuration' | transloco }}</option>
+              @for (pkg of assignPackages(); track pkg._id) {
+                <option [value]="pkg._id">{{ pkg.title }} — {{ pkg.durationDays }}d — {{ pkg.price | currency:'USD':'symbol':'1.0-0' }}</option>
+              }
+            </select>
+          </div>
+
+          @if (!assignPackageId()) {
+            <div class="field">
+              <label class="field-label">{{ 'subscriptions.fields.durationDays' | transloco }}</label>
+              <input class="field-input" type="number" min="1"
+                [value]="assignDurationDays()"
+                (input)="assignDurationDays.set($any($event.target).valueAsNumber || null)" />
+            </div>
+          }
+        }
+
+        <button class="submit-btn" [disabled]="!assignCanSubmit()" (click)="submitAssign()">
+          {{ 'subscriptions.assign.submit' | transloco }}
+        </button>
+      </div>
+    }
+
+    @case ('transfer') {
+      <div class="card-header">
+        <h2 class="card-title">{{ 'subscriptions.transfer.title' | transloco }}</h2>
+        <p class="card-desc">{{ 'subscriptions.transfer.description' | transloco }}</p>
+      </div>
+      <div class="card-body">
+        <app-user-picker
+          [label]="'subscriptions.fields.customer' | transloco"
+          avatarType="user"
+          [searchFn]="searchCustomers"
+          [selected]="transferCustomer()"
+          (selectionChange)="transferCustomer.set($event)">
+        </app-user-picker>
+
+        <app-user-picker
+          [label]="'subscriptions.fields.newCoach' | transloco"
+          avatarType="coach"
+          [searchFn]="searchCoaches"
+          [selected]="transferCoach()"
+          (selectionChange)="transferCoach.set($event)">
+        </app-user-picker>
+
+        <button class="submit-btn" [disabled]="!transferCanSubmit()" (click)="submitTransfer()">
+          {{ 'subscriptions.transfer.submit' | transloco }}
+        </button>
+      </div>
+    }
+
+    @case ('cancel') {
+      <div class="card-header">
+        <h2 class="card-title">{{ 'subscriptions.cancel.title' | transloco }}</h2>
+        <p class="card-desc">{{ 'subscriptions.cancel.description' | transloco }}</p>
+      </div>
+      <div class="card-body">
+        <app-user-picker
+          [label]="'subscriptions.fields.customer' | transloco"
+          avatarType="user"
+          [searchFn]="searchCustomers"
+          [selected]="cancelCustomer()"
+          (selectionChange)="cancelCustomer.set($event)">
+        </app-user-picker>
+
+        <button class="submit-btn danger" [disabled]="!cancelCanSubmit()" (click)="submitCancel()">
+          {{ 'subscriptions.cancel.submit' | transloco }}
+        </button>
+      </div>
+    }
+  }
+</div>

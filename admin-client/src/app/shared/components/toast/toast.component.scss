@@ -1,0 +1,92 @@
+:host { display: block; }
+
+.toast-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 360px;
+  max-width: 480px;
+  padding: 20px 20px 20px 18px;
+  border-radius: 10px;
+  background: var(--bg-paper);
+  border: 1px solid var(--divider);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  animation: pop-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  &.success { border-color: rgba(76, 175, 80, 0.35); border-left: 4px solid #4caf50; }
+  &.error   { border-color: rgba(244, 67, 54, 0.35); border-left: 4px solid #f44336; }
+}
+
+@keyframes pop-in {
+  0%   { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.toast-icon {
+  flex: 0 0 auto;
+  width: 40px; height: 40px;
+}
+
+.status-svg { width: 100%; height: 100%; }
+
+.status-circle {
+  stroke-width: 3;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: draw-circle 0.5s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.success .status-circle { stroke: #4caf50; }
+.error   .status-circle { stroke: #f44336; }
+
+.status-check {
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke: #4caf50;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw-mark 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.45s forwards;
+}
+
+.status-x {
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke: #f44336;
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+}
+
+.status-x1 { animation: draw-mark 0.2s cubic-bezier(0.65, 0, 0.45, 1) 0.45s forwards; }
+.status-x2 { animation: draw-mark 0.2s cubic-bezier(0.65, 0, 0.45, 1) 0.65s forwards; }
+
+@keyframes draw-circle {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes draw-mark {
+  to { stroke-dashoffset: 0; }
+}
+
+.toast-message {
+  flex: 1;
+  font-family: var(--font-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.toast-close {
+  flex: 0 0 auto;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-disabled);
+  font-size: 0.75rem;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+
+  &:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
+}

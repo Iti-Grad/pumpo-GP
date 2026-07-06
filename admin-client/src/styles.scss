@@ -23,6 +23,11 @@
   --warning: #ff9800;
   --info: #2196f3;
 
+  /* Chart series (categorical identity — validated for CVD-safety + lightness band) */
+  --chart-series-1: #7a9a1f;
+  --chart-series-2: #2196f3;
+  --chart-grid: rgba(255, 255, 255, 0.08);
+
   /* Typography */
   --font-primary: "Barlow Condensed", "Oswald", sans-serif;
   --font-body: "Barlow Condensed", "Oswald", sans-serif;
@@ -51,6 +56,10 @@
   --accent-text: #ffffff;
   --border-color: #CCCCCC;
   --divider: rgba(0, 0, 0, 0.08);
+
+  --chart-series-1: #0e8049;
+  --chart-series-2: #2196f3;
+  --chart-grid: rgba(0, 0, 0, 0.08);
 }
 
 /* ── Reset & Base ── */
@@ -154,6 +163,24 @@ body {
   border-radius: var(--radius-md) !important;
 }
 
+/* ── Toast (app-toast component) — strip MDC's own surface/padding so only
+   our custom card (bigger, square, animated icon) is visible, not a card-in-a-card. */
+.pumpo-toast.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: transparent;
+  border: none !important;
+
+  .mdc-snackbar__surface {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+
+  .mdc-snackbar__label {
+    padding: 0 !important;
+  }
+}
+
 /* ── Select / Option ── */
 .mat-mdc-option {
   font-family: var(--font-primary) !important;
@@ -219,6 +246,20 @@ body {
   ::ng-deep tr.mat-mdc-row:hover td {
     background: rgba(var(--accent-rgb), 0.04) !important;
   }
+}
+
+/* ── Tooltips — themed to match the app instead of default Material grey ── */
+.mat-mdc-tooltip .mdc-tooltip__surface {
+  background: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid rgba(var(--accent-rgb), 0.25) !important;
+  border-radius: var(--radius-sm) !important;
+  font-family: var(--font-primary) !important;
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px !important;
+  padding: 6px 10px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
 }
 
 /* ── mat-menu glow ── */

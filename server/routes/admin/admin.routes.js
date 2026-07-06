@@ -4,6 +4,7 @@ import {
     getAllUsers,
     getUserById,
     updateUserStatus,
+    hardDeleteUser,
     getAllPayments,
     getAllCoaches,
     getCoachById,
@@ -13,6 +14,9 @@ import {
     manualAssignSubscription,
     transferSubscription,
     cancelSubscription,
+    getAnalysisStats,
+    getAllAnalyses,
+    getAnalysisById,
     adminGetAllPosts,
     adminGetPostById,
     adminDeletePost,
@@ -41,6 +45,7 @@ router.get("/user-growth", getUserGrowthStats);
 router.get("/users", getAllUsers);
 router.get("/users/:id", getUserById);
 router.patch("/users/:id/status", validate(schemas.admin.updateStatus), updateUserStatus);
+router.delete("/users/:id", validate(schemas.admin.hardDelete), hardDeleteUser);
 
 // Coaches
 router.get("/coaches", getAllCoaches);
@@ -48,9 +53,14 @@ router.get("/coaches/:id", getCoachById);
 router.patch("/coaches/:id/status", validate(schemas.admin.updateStatus), updateCoachStatus);
 
 // Subscription Overrides
-router.post("/subscriptions/assign", manualAssignSubscription);
-router.post("/subscriptions/transfer", transferSubscription);
-router.post("/subscriptions/cancel", cancelSubscription);
+router.post("/subscriptions/assign", validate(schemas.admin.assignSubscription), manualAssignSubscription);
+router.post("/subscriptions/transfer", validate(schemas.admin.transferSubscription), transferSubscription);
+router.post("/subscriptions/cancel", validate(schemas.admin.cancelSubscription), cancelSubscription);
+
+// AI Analysis
+router.get("/analyses/stats", getAnalysisStats);
+router.get("/analyses", getAllAnalyses);
+router.get("/analyses/:id", getAnalysisById);
 
 // Payments
 router.get("/payments", getAllPayments);

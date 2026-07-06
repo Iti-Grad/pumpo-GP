@@ -1,12 +1,12 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { TranslocoService } from '@jsverse/transloco';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { ToastService } from '../../core/services/toast.service';
 import { PaginatedResult, Post } from '../../core/models/admin.models';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { ErrorAlertComponent } from '../../shared/components/error-alert/error-alert.component';
@@ -27,14 +27,14 @@ interface CommunityVm {
   imports: [
     PageHeaderComponent, ErrorAlertComponent,
     PostsFiltersComponent, PostsTableComponent,
-    MatSnackBarModule, MatDialogModule,
+    MatDialogModule,
   ],
   templateUrl: './community.component.html',
   styleUrl:    './community.component.scss',
 })
 export class CommunityComponent {
   private api       = inject(AdminApiService);
-  private snack     = inject(MatSnackBar);
+  private toast     = inject(ToastService);
   private dialog    = inject(MatDialog);
   private confirm   = inject(ConfirmDialogService);
   private transloco = inject(TranslocoService);
@@ -118,7 +118,7 @@ export class CommunityComponent {
       if (!confirmed) return;
       this.api.deletePost(post._id).subscribe({
         next: () => {
-          this.snack.open(this.transloco.translate('community.toast.post_deleted'), 'OK', { duration: 3000 });
+          this.toast.success(this.transloco.translate('community.toast.post_deleted'));
           this.refresh.update(v => v + 1);
         },
       });

@@ -138,3 +138,76 @@ export interface PostComment {
     avatar: string | null;
   };
 }
+
+export type SubscriptionStatus = 'active' | 'expired' | 'cancelled' | 'refunded';
+
+export interface SubscriptionPackage {
+  _id: string;
+  coachId: string;
+  title: string;
+  description?: string;
+  price: number;
+  durationDays: number;
+  isActive: boolean;
+}
+
+export interface Subscription {
+  _id: string;
+  customerId: string;
+  coachId: string;
+  packageId: string;
+  paymentId?: string;
+  startDate: string;
+  endDate: string;
+  status: SubscriptionStatus;
+  autoRenew: boolean;
+}
+
+export interface AssignSubscriptionPayload {
+  customerId: string;
+  coachId: string;
+  packageId?: string;
+  durationDays?: number;
+}
+
+export type RiskLevel = 'low' | 'medium' | 'high';
+export type RecommendationCategory = 'workout' | 'nutrition' | 'recovery' | 'hydration' | 'lifestyle' | 'progress';
+export type RecommendationPriority = 'high' | 'medium' | 'low';
+
+export interface AnalysisRecommendation {
+  category: RecommendationCategory;
+  title: string;
+  reason: string;
+  action: string;
+  priority: RecommendationPriority;
+}
+
+export interface AnalysisCustomer {
+  _id: string;
+  fullName: string;
+  email: string;
+}
+
+export interface AiAnalysis {
+  _id: string;
+  checkInId: string;
+  userId: string;
+  customer: AnalysisCustomer | null;
+  workoutAdherence: number;
+  nutritionAdherence: number;
+  adherenceScore: number;
+  summary: string;
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: AnalysisRecommendation[];
+  workoutAdjustment?: string;
+  nutritionAdjustment?: string;
+  riskLevel: RiskLevel;
+  generatedAt: string;
+}
+
+export interface AnalysisStats {
+  totalAnalyses: number;
+  averageAdherence: number;
+  riskBreakdown: { low: number; medium: number; high: number };
+}

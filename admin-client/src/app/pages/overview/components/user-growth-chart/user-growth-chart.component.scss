@@ -1,0 +1,23 @@
+@use '../../../../shared/styles/bar-chart' as *;
+
+.stack {
+  width: 100%; max-width: 24px;
+  display: flex; flex-direction: column; gap: 2px;
+  transition: filter 0.15s ease;
+
+  &.hovered { filter: brightness(1.15); }
+}
+
+.segment {
+  flex-grow: 0; flex-shrink: 0; width: 100%;
+  &.series-1 { background: var(--chart-series-1); border-radius: 0; }
+  &.series-2 { background: var(--chart-series-2); border-radius: 4px 4px 0 0; }
+}
+
+.swatch {
+  &.series-1 { background: var(--chart-series-1); }
+  &.series-2 { background: var(--chart-series-2); }
+}
+.card-title {
+  margin: 1.6rem;
+}

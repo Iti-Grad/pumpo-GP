@@ -1,0 +1,20 @@
+<div class="toast-box" [class.success]="data.type === 'success'" [class.error]="data.type === 'error'">
+  <div class="toast-icon">
+    @if (data.type === 'success') {
+      <svg class="status-svg" viewBox="0 0 52 52">
+        <circle class="status-circle" cx="26" cy="26" r="24" fill="none"/>
+        <path class="status-check" fill="none" d="M14 27l7.5 7.5L38 17"/>
+      </svg>
+    } @else {
+      <svg class="status-svg" viewBox="0 0 52 52">
+        <circle class="status-circle" cx="26" cy="26" r="24" fill="none"/>
+        <path class="status-x status-x1" fill="none" d="M17 17l18 18"/>
+        <path class="status-x status-x2" fill="none" d="M35 17l-18 18"/>
+      </svg>
+    }
+  </div>
+
+  <span class="toast-message">{{ data.message }}</span>
+
+  <button type="button" class="toast-close" (click)="dismiss()" aria-label="Dismiss">✕</button>
+</div>

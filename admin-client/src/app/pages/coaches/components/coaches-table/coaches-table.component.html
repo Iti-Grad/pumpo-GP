@@ -67,7 +67,7 @@
         <td mat-cell *matCellDef="let c">
           <div class="actions">
             <button mat-icon-button class="view-btn"
-              matTooltip="View profile"
+              [matTooltip]="'actions.view' | transloco"
               (click)="viewCoach.emit(c)">
               <mat-icon>person</mat-icon>
             </button>

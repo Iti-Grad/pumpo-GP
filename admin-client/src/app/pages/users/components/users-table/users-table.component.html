@@ -59,6 +59,11 @@
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let u">
           <div class="actions">
+            <button mat-icon-button class="view-btn"
+              [matTooltip]="'actions.view' | transloco"
+              (click)="viewUser.emit(u)">
+              <mat-icon>person</mat-icon>
+            </button>
             @if (!u.isDeleted) {
               <button mat-icon-button
                 [matTooltip]="(u.isRestricted ? 'actions.unrestrict' : 'actions.restrict') | transloco"
@@ -71,6 +76,13 @@
                 [matTooltip]="'actions.delete' | transloco"
                 (click)="deleteUser.emit(u)">
                 <mat-icon>delete_outline</mat-icon>
+              </button>
+            }
+            @if (u.role !== 'Admin') {
+              <button mat-icon-button class="hard-delete-btn"
+                [matTooltip]="'actions.hardDelete' | transloco"
+                (click)="hardDeleteUser.emit(u)">
+                <mat-icon>delete_forever</mat-icon>
               </button>
             }
           </div>
