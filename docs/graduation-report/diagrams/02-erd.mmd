@@ -1,0 +1,133 @@
+erDiagram
+  USER ||--|| USERPROFILE : has
+  USER ||--o{ WORKOUTLOG : owns
+  USER ||--o{ NUTRITIONLOG : owns
+  USER ||--o{ PAYMENT : makes
+  USER ||--o{ ADHERENCESCORE : receives
+  USER ||--o{ KNOWLEDGEBASE : uploads
+  USER ||--o{ NOTIFICATION : receives
+  USER ||--o{ PLAN : coaches
+  USER ||--o{ PROGRESSPHOTO : owns
+  USER ||--o{ CHECKIN : submits
+  USERPROFILE ||--o{ ADDRESS : contains
+  PLAN ||--|| WORKOUTPLAN : includes
+  PLAN ||--|| NUTRITIONPLAN : includes
+  CHECKIN ||--|| AIANALYSIS : generates
+  CHECKIN ||--o| PROGRESSPHOTO : attaches
+  AIANALYSIS ||--o{ PLANADJUSTMENT : proposes
+  PLANADJUSTMENT }o--|| PLAN : modifies
+
+  USER {
+    string username
+    string email
+    string password
+    string googleId
+    string role
+    string refreshToken
+    bool isEmailVerified
+    bool isDeleted
+    bool isRestricted
+  }
+  USERPROFILE {
+    ObjectId userId FK
+    string fullName
+    string phone
+    string avatar
+    ObjectId coachId FK
+    string subscriptionPlan
+    string subscriptionStatus
+    number age
+    number weight
+    number height
+    string gender
+    string fitnessGoal
+  }
+  PLAN {
+    ObjectId coachId FK
+    ObjectId customerId FK
+    string title
+    string status
+    date startDate
+    date endDate
+  }
+  WORKOUTPLAN {
+    ObjectId coachId FK
+    ObjectId customerId FK
+    string title
+    string status
+  }
+  NUTRITIONPLAN {
+    ObjectId coachId FK
+    ObjectId customerId FK
+    number targetCalories
+    string status
+  }
+  WORKOUTLOG {
+    ObjectId userId FK
+    ObjectId coachId FK
+    date date
+    string status
+  }
+  NUTRITIONLOG {
+    ObjectId userId FK
+    ObjectId coachId FK
+    date date
+    number totalDailyCalories
+    string status
+  }
+  PROGRESSPHOTO {
+    ObjectId userId FK
+    ObjectId coachId FK
+    string frontImage
+    date date
+  }
+  CHECKIN {
+    ObjectId userId FK
+    ObjectId coachId FK
+    date weekStartDate
+    number weight
+    string mood
+  }
+  AIANALYSIS {
+    ObjectId checkInId FK
+    number workoutAdherence
+    number nutritionAdherence
+    string riskLevel
+  }
+  PLANADJUSTMENT {
+    ObjectId analysisId FK
+    string reason
+    string status
+  }
+  ADHERENCESCORE {
+    ObjectId userId FK
+    ObjectId coachId FK
+    date weekStartDate
+    number adherenceScore
+    string feedback
+  }
+  PAYMENT {
+    ObjectId userId FK
+    ObjectId coachId FK
+    number amount
+    string status
+    string transactionId
+  }
+  KNOWLEDGEBASE {
+    ObjectId coachId FK
+    string title
+    string fileUrl
+    string category
+  }
+  NOTIFICATION {
+    ObjectId recipientId FK
+    ObjectId senderId FK
+    string type
+    string title
+    bool isRead
+  }
+  ADDRESS {
+    string city
+    string country
+    bool isDefault
+  }

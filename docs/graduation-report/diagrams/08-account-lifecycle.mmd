@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> Unverified: Registration (local or Google)
+  Unverified --> Active: Email verification link confirmed
+  Unverified --> [*]: Verification token expires (24h)
+  Active --> Restricted: Admin restricts account
+  Restricted --> Active: Admin lifts restriction
+  Active --> Deactivated: Admin soft-deletes (isDeleted)
+  Deactivated --> Active: Admin restores account

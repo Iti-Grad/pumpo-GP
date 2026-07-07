@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> Pending: Customer creates Stripe Checkout Session
+  Pending --> Completed: Stripe webhook checkout.session.completed (upsert by transactionId)
+  Pending --> Completed: Client redirect verify-session confirms paid
+  Pending --> Failed: Checkout expired or card declined
+  Completed --> [*]: Coach/Admin notified, receipt recorded
+  Failed --> [*]

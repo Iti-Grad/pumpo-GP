@@ -1,0 +1,5 @@
+stateDiagram-v2
+  [*] --> Pending: Customer submits workout/nutrition log
+  Pending --> Reviewed: Coach reviews and comments
+  Pending --> [*]: Customer deletes before review
+  Reviewed --> [*]

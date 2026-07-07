@@ -1,0 +1,16 @@
+graph LR
+  U["User Actions<br/>Browser"] --> FE["React / Angular Frontend"]
+  FE -- "Axios / HttpClient" --> API["Express REST API"]
+  FE -- "WebSocket" --> RT["Socket.IO Server"]
+  API --> MW["Auth + Validation Middleware"]
+  MW --> SVC["Controllers / Services"]
+  SVC --> DB[("MongoDB")]
+  SVC --> AI["LangChain + Gemini"]
+  SVC --> PAY["Stripe"]
+  SVC --> STORE["Supabase Storage"]
+  SVC --> MAIL["Nodemailer / SMTP"]
+  RT --> DB
+  DB --> SVC
+  SVC --> API
+  API --> FE
+  FE --> U

@@ -1,0 +1,36 @@
+sequenceDiagram
+  actor User
+  participant SPA as Client (React/Angular)
+  participant API as Express API
+  participant DB as MongoDB
+
+  User->>SPA: Enter credentials
+  SPA->>API: POST /api/v1/auth/login
+  API->>DB: Find user by email/username/phone
+  DB-->>API: User document
+  API->>API: bcrypt.compare(password, hash)
+  alt credentials valid and account active
+    API->>API: Sign access token (15m) + refresh token (7d)
+    API->>DB: Persist refreshToken on User
+    API-->>SPA: 200 OK, Set-Cookie refreshToken, data.accessToken
+    SPA->>SPA: Keep access token in memory
+    SPA->>User: Redirect to dashboard
+  else invalid credentials, restricted or deleted
+    API-->>SPA: 401 / 403 error envelope
+    SPA->>User: Show error message
+  end
+
+  Note over SPA,API: Later - access token expires
+  SPA->>API: Request with expired access token
+  API-->>SPA: 401 Unauthorized
+  SPA->>API: POST /api/v1/auth/refresh-token (cookie)
+  API->>DB: Validate stored refreshToken matches
+  alt token valid and not reused
+    API->>DB: Rotate - store new refreshToken
+    API-->>SPA: 200 OK, new access + refresh tokens
+    SPA->>API: Retry original request
+  else token reuse detected
+    API->>DB: Unset refreshToken (revoke all sessions)
+    API-->>SPA: 401 Unauthorized
+    SPA->>User: Force re-login
+  end

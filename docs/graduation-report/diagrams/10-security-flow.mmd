@@ -1,0 +1,16 @@
+flowchart TD
+  A["Incoming Request"] --> B{"Has Access Token?"}
+  B -- No --> B1["401 Unauthorized"]
+  B -- Yes --> C{"Token Valid and Not Expired?"}
+  C -- "No, Expired" --> C1["401 Token Expired, Client Refreshes"]
+  C -- "No, Invalid" --> C2["401 Invalid Token"]
+  C -- Yes --> D{"Role Authorized for Route? (RBAC)"}
+  D -- No --> D1["403 Forbidden"]
+  D -- Yes --> E{"Owns Resource or Linked Coach? (ABAC)"}
+  E -- No --> E1["403 Forbidden"]
+  E -- Yes --> F{"Joi / Zod Input Valid?"}
+  F -- No --> F1["400 Bad Request"]
+  F -- Yes --> G["Execute Business Logic"]
+  G --> H{"Success?"}
+  H -- Yes --> H1["200 / 201 Success Envelope"]
+  H -- No --> H2["4xx / 5xx Error Envelope"]

@@ -1,0 +1,22 @@
+graph TD
+  Admin["Admin<br/>Full CRUD + Governance"]
+  Coach["Coach<br/>Roster + Plan Management"]
+  Customer["Customer<br/>Self-Service Logging"]
+
+  Admin --> Coach
+  Coach --> Customer
+
+  Admin --> AD1["Manage All Users"]
+  Admin --> AD2["Audit All Payments"]
+  Admin --> AD3["Restrict / Restore Accounts"]
+  Admin --> AD4["View System-Wide Metrics"]
+
+  Coach --> CO1["Link / Unlink Customers"]
+  Coach --> CO2["Review Logs and Approve Plan Adjustments"]
+  Coach --> CO3["Upload Knowledge Base PDFs"]
+  Coach --> CO4["Record Manual Payments"]
+
+  Customer --> CU1["Log Workouts and Nutrition"]
+  Customer --> CU2["Submit Weekly Check-ins"]
+  Customer --> CU3["Pay via Stripe Checkout"]
+  Customer --> CU4["Request a Coach"]

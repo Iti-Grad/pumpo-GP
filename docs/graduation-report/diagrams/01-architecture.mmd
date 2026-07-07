@@ -1,0 +1,45 @@
+graph TD
+  subgraph CLIENT["Client Layer"]
+    A1["React 19 + Vite SPA<br/>Customer and Coach Web App"]
+    A2["Angular 18 Admin Console<br/>Angular Material and Transloco"]
+  end
+
+  subgraph API["API Layer - Node.js 20 and Express 5"]
+    B1["Express REST API<br/>/api/v1"]
+    B2["Socket.IO Gateway<br/>Real-time notifications"]
+    B3["Auth Middleware<br/>JWT + RBAC + ABAC"]
+    B4["Controllers and Services"]
+  end
+
+  subgraph AI["AI Layer"]
+    C1["LangChain Orchestration"]
+    C2["Google Generative AI - Gemini"]
+    C3["pdf-parse Knowledge Extraction"]
+  end
+
+  subgraph DATA["Data Layer"]
+    D1["MongoDB (Mongoose ODM)"]
+  end
+
+  subgraph EXT["External Services"]
+    E1["Stripe - Checkout and Webhooks"]
+    E2["Supabase Storage - PDFs, Avatars, Photos"]
+    E3["Google OAuth 2.0"]
+    E4["SMTP - Nodemailer"]
+  end
+
+  A1 -- "HTTPS / REST" --> B1
+  A1 -- "WebSocket" --> B2
+  A2 -- "HTTPS / REST" --> B1
+  A2 -- "WebSocket" --> B2
+  B1 --> B3
+  B3 --> B4
+  B4 --> D1
+  B4 --> C1
+  C1 --> C2
+  C1 --> C3
+  B4 --> E1
+  B4 --> E2
+  B3 --> E3
+  B4 --> E4
+  B2 --> D1

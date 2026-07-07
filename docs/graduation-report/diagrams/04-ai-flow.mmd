@@ -1,0 +1,30 @@
+sequenceDiagram
+  actor Customer
+  actor Coach
+  participant API as Express API
+  participant AI as LangChain + Google Gemini
+  participant DB as MongoDB
+  participant RT as Socket.IO
+
+  Customer->>API: Submit weekly Check-In (weight, mood, notes)
+  API->>DB: Save CheckIn document
+  API->>DB: Load Profile, active Plan, workout/nutrition metrics
+  API->>AI: Build context and request analysis
+  AI->>AI: Compute workoutAdherence, nutritionAdherence, riskLevel
+  AI-->>API: AIAnalysis (summary, strengths, weaknesses, recommendations)
+  API->>DB: Save AIAnalysis linked to CheckIn
+  API->>RT: Emit "new analysis ready"
+  RT-->>Coach: Real-time notification
+
+  Coach->>API: POST /api/v1/analysis/:customerId/plan-adjustment (reason)
+  API->>DB: Verify AIAnalysis exists for customer
+  alt no prior recommendation
+    API-->>Coach: 400 Recommendations must be generated first
+  else recommendation exists
+    API->>DB: Create PlanAdjustment proposal (status pending)
+    API-->>Coach: 200 Adjustment proposal created
+    Coach->>API: POST /api/v1/plan-adjustments/:id/approve (or /reject)
+    API->>DB: Update Plan / WorkoutPlan / NutritionPlan
+    API->>RT: Emit "plan updated"
+    RT-->>Customer: Real-time notification
+  end
