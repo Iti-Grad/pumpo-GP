@@ -6,8 +6,7 @@ import {
   AdminSummary, User, Coach, PaginatedResult,
   PaymentsResult, UpdateStatusPayload, RevenueDataPoint,
   GrowthDataPoint, StatPeriod, Post, PostComment,
-  Subscription, SubscriptionPackage, AssignSubscriptionPayload,
-  AiAnalysis, AnalysisStats, RiskLevel
+  Subscription, SubscriptionPackage, AssignSubscriptionPayload
 } from '../models/admin.models';
 
 interface ApiResponse<T> {
@@ -129,24 +128,6 @@ export class AdminApiService {
 
   cancelSubscription(customerId: string): Observable<Subscription> {
     return this.http.post<ApiResponse<Subscription>>(`${this.base}/subscriptions/cancel`, { customerId })
-      .pipe(map(r => r.data));
-  }
-
-  // ── AI Analysis ────────────────────────────────────────────────────────────────
-
-  getAnalysisStats(): Observable<AnalysisStats> {
-    return this.http.get<ApiResponse<AnalysisStats>>(`${this.base}/analyses/stats`)
-      .pipe(map(r => r.data));
-  }
-
-  getAllAnalyses(params: { page?: number; limit?: number; riskLevel?: RiskLevel | ''; search?: string } = {}): Observable<PaginatedResult<AiAnalysis>> {
-    const p = this.buildParams(params);
-    return this.http.get<ApiResponse<PaginatedResult<AiAnalysis>>>(`${this.base}/analyses`, { params: p })
-      .pipe(map(r => r.data));
-  }
-
-  getAnalysisById(id: string): Observable<AiAnalysis> {
-    return this.http.get<ApiResponse<AiAnalysis>>(`${this.base}/analyses/${id}`)
       .pipe(map(r => r.data));
   }
 
