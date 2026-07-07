@@ -8,7 +8,8 @@
     "email": "البريد الإلكتروني",
     "password": "كلمة المرور",
     "full_name": "الاسم الكامل",
-    "confirm_password": "تأكيد كلمة المرور"
+    "confirm_password": "تأكيد كلمة المرور",
+    "new_password": "كلمة المرور الجديدة"
   },
   "placeholders": {
     "email": "athlete@ironpulse.fit",
@@ -25,7 +26,9 @@
     "google": "جوجل",
     "apple": "أبل",
     "view_all": "عرض الكل",
-    "priority": "أولوية"
+    "priority": "أولوية",
+    "send_reset_link": "إرسال رابط إعادة التعيين",
+    "reset_password": "إعادة تعيين كلمة المرور"
   },
   "common": {
     "recent": "حديث"
@@ -39,7 +42,17 @@
     "passwords_dont_match": "كلمات المرور غير متطابقة",
     "welcome": "مرحباً بك في بومبو!",
     "authentication_failed": "فشل المصادقة",
-    "completing_authentication": "جاري إكمال المصادقة..."
+    "completing_authentication": "جاري إكمال المصادقة...",
+    "forgot_password_title": "نسيت كلمة المرور؟",
+    "forgot_password_subtitle": "أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.",
+    "reset_password_title": "إعادة تعيين كلمة المرور",
+    "reset_password_subtitle": "أدخل كلمة المرور الجديدة أدناه.",
+    "back_to_login": "العودة إلى تسجيل الدخول",
+    "remember_password": "تتذكر كلمة المرور؟",
+    "invalid_reset_link": "رابط إعادة تعيين كلمة المرور غير صالح أو منتهي الصلاحية.",
+    "request_new_link": "طلب رابط جديد",
+    "check_email_title": "تحقق من بريدك الإلكتروني",
+    "check_email_desc": "إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد أرسلنا رابط إعادة تعيين كلمة المرور."
   },
   "coach": {
     "dashboard": "لوحة التحكم",
@@ -298,7 +311,13 @@
     "login_failed": "فشل تسجيل الدخول",
     "creating_account": "جاري إنشاء حسابك...",
     "register_success": "تم تسجيل الحساب بنجاح! يرجى تسجيل الدخول.",
-    "register_failed": "فشل التسجيل"
+    "register_failed": "فشل التسجيل",
+    "sending_reset_link": "جاري إرسال رابط إعادة التعيين...",
+    "reset_link_sent": "تم إرسال رابط إعادة التعيين! تحقق من بريدك الإلكتروني.",
+    "reset_link_failed": "فشل إرسال رابط إعادة التعيين",
+    "resetting_password": "جاري إعادة تعيين كلمة المرور...",
+    "password_reset_success": "تم إعادة تعيين كلمة المرور بنجاح! يرجى تسجيل الدخول.",
+    "password_reset_failed": "فشل إعادة تعيين كلمة المرور"
   },
   "footer": {
     "brand": "بومبو",

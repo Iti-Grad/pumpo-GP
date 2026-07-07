@@ -8,7 +8,8 @@
     "email": "EMAIL ADDRESS",
     "password": "PASSWORD",
     "full_name": "FULL NAME",
-    "confirm_password": "CONFIRM PASSWORD"
+    "confirm_password": "CONFIRM PASSWORD",
+    "new_password": "NEW PASSWORD"
   },
   "placeholders": {
     "email": "athlete@ironpulse.fit",
@@ -27,7 +28,9 @@
     "view_all": "View All",
     "priority": "Priority",
     "recent": "Recent",
-    "view_profile": "View Profile"
+    "view_profile": "View Profile",
+    "send_reset_link": "SEND RESET LINK",
+    "reset_password": "RESET PASSWORD"
   },
   "common": {
     "recent": "Recent"
@@ -41,7 +44,17 @@
     "passwords_dont_match": "Passwords don't match",
     "welcome": "Welcome to Pumpo!",
     "authentication_failed": "Authentication failed",
-    "completing_authentication": "Completing authentication..."
+    "completing_authentication": "Completing authentication...",
+    "forgot_password_title": "Forgot Password?",
+    "forgot_password_subtitle": "Enter your email address and we'll send you a link to reset your password.",
+    "reset_password_title": "Reset Password",
+    "reset_password_subtitle": "Enter your new password below.",
+    "back_to_login": "Back to Login",
+    "remember_password": "Remember your password?",
+    "invalid_reset_link": "This password reset link is invalid or has expired.",
+    "request_new_link": "Request a new link",
+    "check_email_title": "Check Your Email",
+    "check_email_desc": "If an account exists for that email, we've sent a password reset link."
   },
   "coach": {
     "dashboard": "DASHBOARD",
@@ -300,7 +313,13 @@
     "login_failed": "Login failed",
     "creating_account": "Creating your account...",
     "register_success": "Registration successful! Please login.",
-    "register_failed": "Registration failed"
+    "register_failed": "Registration failed",
+    "sending_reset_link": "Sending reset link...",
+    "reset_link_sent": "Reset link sent! Check your email.",
+    "reset_link_failed": "Failed to send reset link",
+    "resetting_password": "Resetting password...",
+    "password_reset_success": "Password reset successfully! Please login.",
+    "password_reset_failed": "Failed to reset password"
   },
   "footer": {
     "brand": "PUMPO",

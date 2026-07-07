@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { TextField, InputAdornment, IconButton, Typography, Box, Link } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { useLanguage } from '../../context/LanguageContext';
@@ -16,7 +17,7 @@ export default function PasswordField({ name, control, error, label, showForgot 
           {label}
         </Typography>
         {showForgot && (
-          <Link href="#" sx={{ color: 'primary.main', fontSize: '0.75rem', textDecoration: 'none' }}>
+          <Link component={RouterLink} to="/forgot-password" sx={{ color: 'primary.main', fontSize: '0.75rem', textDecoration: 'none' }}>
             {t('buttons.forgot_password')}
           </Link>
         )}

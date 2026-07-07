@@ -8,6 +8,8 @@ import Connections from './pages/Shared/Connections.jsx';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
+import ForgotPassword from './pages/Auth/ForgotPassword.jsx';
+import ResetPassword from './pages/Auth/ResetPassword.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
 import { getToastConfig } from './theme/toastConfig.js';
 import { useThemeMode } from './context/ThemeContext.jsx';
@@ -60,6 +62,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email/:token" element={<VerifyEmail />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="/community" element={<Community />} />
