@@ -314,6 +314,15 @@ class PlanAdjustmentService {
     }
 
     /**
+     * @description Fetches the most recent plan adjustment proposal for a customer
+     * @param {string} customerId - The target customer ID.
+     * @returns {Promise<Object|null>} The latest PlanAdjustment document, or null if none exists yet
+     */
+    static async getLatestPlanAdjustment(customerId) {
+        return PlanAdjustment.findOne({ userId: customerId }).sort({ createdAt: -1 }).lean();
+    }
+
+    /**
      * @description Rejects a plan adjustment proposal.
      * @param {string} adjustmentId - The proposal ID.
      * @param {string} coachId - The coach ID rejecting the proposal.
