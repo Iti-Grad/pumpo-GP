@@ -483,7 +483,7 @@ const Workouts = () => {
               anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
             >
               {clients.length === 0 ? (
-                <MenuItem disabled sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.disabled' }}>No active clients</MenuItem>
+                <MenuItem disabled sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.disabled' }}>{t('common.empty.no_clients')}</MenuItem>
               ) : (
                 clients.map((client) => {
                   const name = client.profile?.fullName || client.username || 'Unknown';

@@ -29,6 +29,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
 import SectionLabel from '../../components/ui/SectionLabel';
+import EmptyState from '../../components/ui/EmptyState';
 import {
   useDashboardSummary,
   useRecentActivity,
@@ -195,13 +196,7 @@ const Overview = () => {
                 ))
               : activities.length > 0
                 ? <ActivityList activities={activities} />
-                : (
-                  <Box sx={{ p: 3, textAlign: 'center' }}>
-                    <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1 }}>
-                      No recent activity
-                    </Typography>
-                  </Box>
-                )
+                : <EmptyState compact title={t('common.empty.no_activity')} />
             }
           </DashboardSection>
 
@@ -220,9 +215,7 @@ const Overview = () => {
           >
             <SectionLabel>{t('coach.overview.top_performers')}</SectionLabel>
             {topAthletes.length === 0 && (
-              <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1 }}>
-                No clients yet
-              </Typography>
+              <EmptyState compact title={t('common.empty.no_clients')} subtitle={t('common.empty.no_clients_subtitle')} />
             )}
             {topAthletes.map((a, i) => (
               <Box

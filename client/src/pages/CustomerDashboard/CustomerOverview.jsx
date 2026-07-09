@@ -86,6 +86,7 @@ const CustomerOverview = () => {
 
         <OverviewCoachMessage
           latestScore={latestScore}
+          isLoading={isLoadingScores}
           isDark={isDark}
         />
 

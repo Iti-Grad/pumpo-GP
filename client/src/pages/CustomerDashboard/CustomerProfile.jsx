@@ -37,6 +37,7 @@ import {
   CardMembership as NoPlanIcon,
   Explore as ExploreIcon,
   GroupOutlined as NoCoachIcon,
+  Groups as CoachIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';

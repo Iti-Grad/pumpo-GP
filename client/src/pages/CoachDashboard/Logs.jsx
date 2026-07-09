@@ -28,8 +28,9 @@ export default function Logs() {
   const [rowsPerPage, setRows]    = useState(10);
 
   const { logs, total, isLoading, fetchLogs, updateLogStatus } = useLogsStore();
-  const clients      = useClientsStore((s) => s.clients);
-  const fetchClients = useClientsStore((s) => s.fetchClients);
+  const clients          = useClientsStore((s) => s.clients);
+  const isLoadingClients = useClientsStore((s) => s.isLoadingClients);
+  const fetchClients     = useClientsStore((s) => s.fetchClients);
 
   useEffect(() => {
     if (clients.length === 0) fetchClients({ page: 1, limit: 100 });
@@ -69,6 +70,7 @@ export default function Logs() {
       {/* Left: Client selector */}
       <ClientPanel
         clients={clients}
+        isLoading={isLoadingClients}
         selectedClient={selectedClient}
         onSelect={handleClientSelect}
         search={search}

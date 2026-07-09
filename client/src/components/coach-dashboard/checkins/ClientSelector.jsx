@@ -1,10 +1,13 @@
 import { Box, Typography, Avatar, Chip, Select, MenuItem, FormControl } from '@mui/material';
 import { KeyboardArrowDown as ArrowDownIcon } from '@mui/icons-material';
 import { getLimeAlpha } from '../../../theme/glowStripe';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
-const ClientSelector = ({ clients, clientId, activeClient, latestCheckIn, onClientChange, isDark, accent }) => (
+const ClientSelector = ({ clients, isLoading = false, clientId, activeClient, latestCheckIn, onClientChange, isDark, accent }) => {
+  const { t } = useLanguage();
+  return (
   <Box>
     <Typography
       variant="caption"
@@ -31,7 +34,7 @@ const ClientSelector = ({ clients, clientId, activeClient, latestCheckIn, onClie
       >
         {clients.length === 0 && (
           <MenuItem value="" disabled sx={{ fontFamily: FONT, fontSize: '0.85rem' }}>
-            Loading clients…
+            {isLoading ? t('common.loading') : t('common.empty.no_clients')}
           </MenuItem>
         )}
         {clients.map((c) => (
@@ -73,6 +76,7 @@ const ClientSelector = ({ clients, clientId, activeClient, latestCheckIn, onClie
       </Box>
     )}
   </Box>
-);
+  );
+};
 
 export default ClientSelector;

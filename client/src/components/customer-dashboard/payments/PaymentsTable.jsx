@@ -5,6 +5,7 @@ import {
   CancelOutlined as FailedIcon,
 } from '@mui/icons-material';
 import { getLimeAlpha, getGlowStripe } from '../../../theme/glowStripe';
+import EmptyState from '../../ui/EmptyState';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
@@ -59,8 +60,8 @@ export default function PaymentsTable({
               : payments.length === 0
                 ? (
                   <TableRow>
-                    <TableCell colSpan={5} sx={{ ...cellSx, textAlign: 'center', py: 6, color: 'text.disabled' }}>
-                      {t('customer.payments.empty')}
+                    <TableCell colSpan={5} sx={{ border: 0, py: 0 }}>
+                      <EmptyState title={t('customer.payments.empty')} />
                     </TableCell>
                   </TableRow>
                 )

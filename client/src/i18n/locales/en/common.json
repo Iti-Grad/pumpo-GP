@@ -33,7 +33,33 @@
     "reset_password": "RESET PASSWORD"
   },
   "common": {
-    "recent": "Recent"
+    "recent": "Recent",
+    "loading": "Loading…",
+    "empty": {
+      "no_data": "No data yet",
+      "no_data_subtitle": "Once there is activity, it will show up here.",
+      "no_results": "No results found",
+      "no_results_subtitle": "Try adjusting your search or filters.",
+      "no_clients": "No clients yet",
+      "no_clients_subtitle": "Link a client or share your invite to get started.",
+      "no_activity": "No recent activity",
+      "no_checkins": "No check-ins yet",
+      "no_checkins_subtitle": "Weekly check-ins will appear here once submitted.",
+      "no_photos": "No progress photos yet",
+      "no_chart_data": "Not enough data to draw this chart yet",
+      "no_workouts": "No workouts yet",
+      "no_workout_plan": "No workout plan assigned yet",
+      "no_nutrition_plan": "No nutrition plan assigned yet",
+      "no_meals": "No meals added yet",
+      "no_notes": "No notes yet",
+      "no_payments": "No payments recorded yet",
+      "no_notifications": "No notifications yet",
+      "no_posts": "No posts yet",
+      "no_comments": "No comments yet",
+      "no_connections": "No connections yet",
+      "no_coaches": "No coaches available right now",
+      "no_reports": "No report data available yet"
+    }
   },
   "auth": {
     "new_to_pumpo": "New to the Pumpo?",

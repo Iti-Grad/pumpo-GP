@@ -16,6 +16,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
 import SectionLabel from '../../components/ui/SectionLabel';
+import EmptyState from '../../components/ui/EmptyState';
 import {
   useDashboardSummary,
   useRecentActivity,
@@ -93,6 +94,7 @@ export default function Reports() {
   const isLoadingActivity = useIsLoadingActivity();
 
   const clients = useClientsStore((s) => s.clients);
+  const isLoadingClients = useClientsStore((s) => s.isLoadingClients);
   const fetchClients = useClientsStore((s) => s.fetchClients);
 
   useEffect(() => {
@@ -248,11 +250,7 @@ export default function Reports() {
                       </Box>
                     );
                   })
-                : (
-                  <Box sx={{ p: 4, textAlign: 'center' }}>
-                    <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1 }}>No recent activity</Typography>
-                  </Box>
-                )
+                : <EmptyState compact title={t('common.empty.no_activity')} />
             }
           </Box>
         </Box>
@@ -270,14 +268,22 @@ export default function Reports() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {clients.length === 0
-                  ? (
-                    <TableRow>
-                      <TableCell colSpan={3} sx={{ ...cellSx, textAlign: 'center', py: 4, color: 'text.disabled' }}>
-                        {t('coach.clients.management')}…
-                      </TableCell>
-                    </TableRow>
-                  )
+                {isLoadingClients
+                  ? [0, 1, 2].map((i) => (
+                      <TableRow key={i}>
+                        <TableCell colSpan={3} sx={{ py: 1.5, border: 0 }}>
+                          <Skeleton variant="text" sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  : clients.length === 0
+                    ? (
+                      <TableRow>
+                        <TableCell colSpan={3} sx={{ border: 0, py: 0 }}>
+                          <EmptyState title={t('common.empty.no_clients')} subtitle={t('common.empty.no_clients_subtitle')} />
+                        </TableCell>
+                      </TableRow>
+                    )
                   : clients.map((c) => {
                       const name = c.profile?.fullName || c.username || c.email || '—';
                       const active = !c.isRestricted;

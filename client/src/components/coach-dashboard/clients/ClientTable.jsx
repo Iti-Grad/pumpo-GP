@@ -13,6 +13,7 @@ import {
 import { useLanguage } from '../../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { getAccentColor, getLimeAlpha, FONT } from '../../../theme/glowStripe';
+import EmptyState from '../../ui/EmptyState';
 
 const ROWS_PER_PAGE = 5;
 
@@ -133,10 +134,8 @@ const ClientTable = ({
           <TableBody>
             {displayedClients.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} sx={{ textAlign: 'center', py: 6, border: 0 }}>
-                  <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, fontSize: '0.7rem' }}>
-                    NO CLIENTS FOUND
-                  </Typography>
+                <TableCell colSpan={4} sx={{ textAlign: 'center', py: 0, border: 0 }}>
+                  <EmptyState title={t('common.empty.no_clients')} subtitle={t('common.empty.no_clients_subtitle')} />
                 </TableCell>
               </TableRow>
             ) : (

@@ -5,7 +5,12 @@ import { User } from "../models/User.model.js";
 
 export const verifyJWT = asyncHandler(async (req, res, next) => {
     try {
-        const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
+        // Prefer the Authorization header — it's what the client explicitly sends for the
+        // active session. The accessToken cookie is shared per-browser/domain across every
+        // tab, so trusting it first lets a login in one tab silently override the identity
+        // resolved for requests from a different tab/account (see: navbar showing another
+        // user's data after switching accounts in the same browser).
+        const token = req.header("Authorization")?.replace("Bearer ", "") || req.cookies?.accessToken;
 
         if (!token) {
             throw new ApiError(401, "Unauthorized request");
@@ -40,7 +45,8 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
  */
 export const optionalAuth = asyncHandler(async (req, res, next) => {
     try {
-        const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
+        // Same header-first precedence as verifyJWT — see comment there.
+        const token = req.header("Authorization")?.replace("Bearer ", "") || req.cookies?.accessToken;
 
         if (!token) {
             req.user = null;

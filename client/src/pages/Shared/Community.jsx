@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { Box, CircularProgress, Button, Typography } from '@mui/material';
+import { Box, CircularProgress, Button } from '@mui/material';
 import MainLayout from '../../components/layout/MainLayout';
+import EmptyState from '../../components/ui/EmptyState';
 import CreatePost from '../../components/community/CreatePost';
 import PostCard from '../../components/community/PostCard';
 import CoachingWidget from '../../components/community/CoachingWidget';
@@ -47,9 +48,7 @@ export default function Community() {
                 <CircularProgress size={32} />
               </Box>
             ) : posts.length === 0 ? (
-              <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 6, fontSize: 13 }}>
-                {t('community.feed.empty')}
-              </Typography>
+              <EmptyState title={t('community.feed.empty')} />
             ) : (
               <>
                 {posts.map((post) => (
