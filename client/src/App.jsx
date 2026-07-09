@@ -8,7 +8,10 @@ import Connections from './pages/Shared/Connections.jsx';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
+import ForgotPassword from './pages/Auth/ForgotPassword.jsx';
+import ResetPassword from './pages/Auth/ResetPassword.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
+import PaymentSuccess from './pages/Shared/PaymentSuccess.jsx';
 import { getToastConfig } from './theme/toastConfig.js';
 import { useThemeMode } from './context/ThemeContext.jsx';
 
@@ -18,7 +21,6 @@ import Clients from './pages/CoachDashboard/Clients.jsx';
 import Workouts from './pages/CoachDashboard/Workouts.jsx';
 import Nutrition from './pages/CoachDashboard/Nutrition.jsx';
 import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
-import AddClient from './pages/CoachDashboard/AddClient.jsx';
 import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
 import Reports from './pages/CoachDashboard/Reports.jsx';
 import Payments from './pages/CoachDashboard/Payments.jsx';
@@ -59,8 +61,11 @@ function App() {
         <Route path="/landing" element={<ForceDarkTheme><Landing /></ForceDarkTheme>} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/verify-email/:token" element={<VerifyEmail />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
+        <Route path="/payment/success" element={<PaymentSuccess />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="/community" element={<Community />} />
 
@@ -80,7 +85,6 @@ function App() {
           <Route index element={<Navigate to="overview" />} />
           <Route path="overview" element={<Overview />} />
           <Route path="clients" element={<Clients />} />
-          <Route path="clients/add" element={<AddClient />} />
           <Route path="clients/:id" element={<ClientProfile />} />
           <Route path="workouts" element={<Workouts />} />
           <Route path="nutrition" element={<Nutrition />} />

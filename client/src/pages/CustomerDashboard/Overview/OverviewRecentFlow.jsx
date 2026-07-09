@@ -2,9 +2,12 @@ import { Box, Typography, Skeleton } from '@mui/material';
 import { FitnessCenter as FitnessCenterIcon, Restaurant as RestaurantIcon } from '@mui/icons-material';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../../theme/glowStripe';
 import SectionLabel from '../../../components/ui/SectionLabel';
+import EmptyState from '../../../components/ui/EmptyState';
+import { useLanguage } from '../../../context/LanguageContext';
 
 const OverviewRecentFlow = ({ workoutLogs, nutritionLogs, isLoading, isDark }) => {
   const accent = getAccentColor(isDark);
+  const { t } = useLanguage();
 
   const items = [
     ...workoutLogs.slice(0, 2).map((log) => ({
@@ -47,11 +50,7 @@ const OverviewRecentFlow = ({ workoutLogs, nutritionLogs, isLoading, isDark }) =
           ))}
         </Box>
       ) : (
-        <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', py: 2 }}>
-          <Typography sx={{ color: 'text.disabled', fontSize: '0.85rem', fontFamily: FONT }}>
-            No recent activity
-          </Typography>
-        </Box>
+        <EmptyState compact title={t('common.empty.no_activity')} />
       )}
     </Box>
   );

@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Box, Typography, CircularProgress } from '@mui/material';
 import { verifyEmailService } from '../../services/auth.service';
 import toast from 'react-hot-toast';
 
 export default function VerifyEmail() {
-  const { token } = useParams();
+  const { token: tokenParam } = useParams();
+  const [searchParams] = useSearchParams();
+  // The verification email links with ?token=..., but support /verify-email/:token too
+  const token = tokenParam || searchParams.get('token');
   const navigate = useNavigate();
-  const [status, setStatus] = useState('loading'); // loading | success | error
+  const [status, setStatus] = useState(token ? 'loading' : 'error'); // loading | success | error
 
   useEffect(() => {
+    if (!token) {
+      toast.error('Verification link is invalid or incomplete');
+      return;
+    }
     const verify = async () => {
       try {
         await verifyEmailService(token);

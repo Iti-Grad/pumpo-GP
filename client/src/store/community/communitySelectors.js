@@ -10,10 +10,11 @@ export const usePostComments = (postId) => useCommunityStore((s) => s.comments[p
 export const useCommunityActions = () => {
     const fetchPosts = useCommunityStore((s) => s.fetchPosts);
     const createPost = useCommunityStore((s) => s.createPost);
+    const updatePost = useCommunityStore((s) => s.updatePost);
     const deletePost = useCommunityStore((s) => s.deletePost);
     const toggleLike = useCommunityStore((s) => s.toggleLike);
     const fetchComments = useCommunityStore((s) => s.fetchComments);
     const addComment = useCommunityStore((s) => s.addComment);
     const deleteComment = useCommunityStore((s) => s.deleteComment);
-    return { fetchPosts, createPost, deletePost, toggleLike, fetchComments, addComment, deleteComment };
+    return { fetchPosts, createPost, updatePost, deletePost, toggleLike, fetchComments, addComment, deleteComment };
 };

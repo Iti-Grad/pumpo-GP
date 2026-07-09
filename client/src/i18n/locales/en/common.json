@@ -8,7 +8,8 @@
     "email": "EMAIL ADDRESS",
     "password": "PASSWORD",
     "full_name": "FULL NAME",
-    "confirm_password": "CONFIRM PASSWORD"
+    "confirm_password": "CONFIRM PASSWORD",
+    "new_password": "NEW PASSWORD"
   },
   "placeholders": {
     "email": "athlete@ironpulse.fit",
@@ -27,10 +28,38 @@
     "view_all": "View All",
     "priority": "Priority",
     "recent": "Recent",
-    "view_profile": "View Profile"
+    "view_profile": "View Profile",
+    "send_reset_link": "SEND RESET LINK",
+    "reset_password": "RESET PASSWORD"
   },
   "common": {
-    "recent": "Recent"
+    "recent": "Recent",
+    "loading": "Loading…",
+    "empty": {
+      "no_data": "No data yet",
+      "no_data_subtitle": "Once there is activity, it will show up here.",
+      "no_results": "No results found",
+      "no_results_subtitle": "Try adjusting your search or filters.",
+      "no_clients": "No clients yet",
+      "no_clients_subtitle": "Link a client or share your invite to get started.",
+      "no_activity": "No recent activity",
+      "no_checkins": "No check-ins yet",
+      "no_checkins_subtitle": "Weekly check-ins will appear here once submitted.",
+      "no_photos": "No progress photos yet",
+      "no_chart_data": "Not enough data to draw this chart yet",
+      "no_workouts": "No workouts yet",
+      "no_workout_plan": "No workout plan assigned yet",
+      "no_nutrition_plan": "No nutrition plan assigned yet",
+      "no_meals": "No meals added yet",
+      "no_notes": "No notes yet",
+      "no_payments": "No payments recorded yet",
+      "no_notifications": "No notifications yet",
+      "no_posts": "No posts yet",
+      "no_comments": "No comments yet",
+      "no_connections": "No connections yet",
+      "no_coaches": "No coaches available right now",
+      "no_reports": "No report data available yet"
+    }
   },
   "auth": {
     "new_to_pumpo": "New to the Pumpo?",
@@ -41,7 +70,17 @@
     "passwords_dont_match": "Passwords don't match",
     "welcome": "Welcome to Pumpo!",
     "authentication_failed": "Authentication failed",
-    "completing_authentication": "Completing authentication..."
+    "completing_authentication": "Completing authentication...",
+    "forgot_password_title": "Forgot Password?",
+    "forgot_password_subtitle": "Enter your email address and we'll send you a link to reset your password.",
+    "reset_password_title": "Reset Password",
+    "reset_password_subtitle": "Enter your new password below.",
+    "back_to_login": "Back to Login",
+    "remember_password": "Remember your password?",
+    "invalid_reset_link": "This password reset link is invalid or has expired.",
+    "request_new_link": "Request a new link",
+    "check_email_title": "Check Your Email",
+    "check_email_desc": "If an account exists for that email, we've sent a password reset link."
   },
   "coach": {
     "dashboard": "DASHBOARD",
@@ -300,7 +339,13 @@
     "login_failed": "Login failed",
     "creating_account": "Creating your account...",
     "register_success": "Registration successful! Please login.",
-    "register_failed": "Registration failed"
+    "register_failed": "Registration failed",
+    "sending_reset_link": "Sending reset link...",
+    "reset_link_sent": "Reset link sent! Check your email.",
+    "reset_link_failed": "Failed to send reset link",
+    "resetting_password": "Resetting password...",
+    "password_reset_success": "Password reset successfully! Please login.",
+    "password_reset_failed": "Failed to reset password"
   },
   "footer": {
     "brand": "PUMPO",
@@ -795,6 +840,11 @@
       "failed_delete": "Failed to delete comment"
     },
     "posts": {
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "toast_updated": "Post updated",
+      "toast_update_failed": "Failed to update post",
       "delete": "Delete",
       "toast_deleting": "Deleting…",
       "toast_deleted": "Post deleted",

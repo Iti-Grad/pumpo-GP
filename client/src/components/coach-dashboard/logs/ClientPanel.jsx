@@ -1,10 +1,11 @@
 import { Avatar, Box, Divider, InputBase, Skeleton, Typography } from '@mui/material';
 import { Search as SearchIcon } from '@mui/icons-material';
 import { getLimeAlpha } from '../../../theme/glowStripe';
+import EmptyState from '../../ui/EmptyState';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
-export default function ClientPanel({ clients, selectedClient, onSelect, search, onSearch, isDark, accent, isRTL, t }) {
+export default function ClientPanel({ clients, isLoading = false, selectedClient, onSelect, search, onSearch, isDark, accent, isRTL, t }) {
   const filtered = clients.filter((c) => {
     const name = (c.profile?.fullName || c.username || c.email || '').toLowerCase();
     return name.includes(search.toLowerCase());
@@ -52,7 +53,7 @@ export default function ClientPanel({ clients, selectedClient, onSelect, search,
           '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(255,255,255,0.08)', borderRadius: 99 },
         }}
       >
-        {clients.length === 0
+        {isLoading
           ? [0, 1, 2, 3].map((i) => (
               <Box key={i} sx={{ display: 'flex', gap: 1.5, px: 2, py: 1.2 }}>
                 <Skeleton variant="circular" width={32} height={32} sx={{ bgcolor: getLimeAlpha(isDark, 0.05), flexShrink: 0 }} />
@@ -62,7 +63,11 @@ export default function ClientPanel({ clients, selectedClient, onSelect, search,
                 </Box>
               </Box>
             ))
-          : filtered.map((c) => {
+          : clients.length === 0
+            ? <EmptyState compact title={t('common.empty.no_clients')} />
+            : filtered.length === 0
+              ? <EmptyState compact title={t('common.empty.no_results')} />
+              : filtered.map((c) => {
               const name     = c.profile?.fullName || c.username || c.email || '—';
               const initials = name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
               const active   = selectedClient?._id === c._id;

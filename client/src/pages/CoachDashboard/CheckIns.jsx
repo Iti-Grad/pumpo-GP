@@ -13,6 +13,7 @@ import WeeklyFeedback from '../../components/coach-dashboard/checkins/WeeklyFeed
 import WeightChart from '../../components/coach-dashboard/checkins/WeightChart';
 import ProgressPhotos from '../../components/coach-dashboard/checkins/ProgressPhotos';
 import CoachFeedbackForm from '../../components/coach-dashboard/checkins/CoachFeedbackForm';
+import EmptyState from '../../components/ui/EmptyState';
 
 const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
@@ -26,6 +27,7 @@ const CheckIns = () => {
 
   // ── clients store ──
   const clients = useClientsStore((state) => state.clients);
+  const isLoadingClients = useClientsStore((state) => state.isLoadingClients);
   const fetchClients = useClientsStore((state) => state.fetchClients);
   const clientProgress = useClientsStore((state) => state.clientProgress);
   const fetchClientProgress = useClientsStore((state) => state.fetchClientProgress);
@@ -154,6 +156,7 @@ const CheckIns = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4, gap: 2, flexWrap: 'wrap' }}>
         <ClientSelector
           clients={clients}
+          isLoading={isLoadingClients}
           clientId={clientId}
           activeClient={activeClient}
           latestCheckIn={latestCheckIn}
@@ -163,7 +166,12 @@ const CheckIns = () => {
         />
       </Box>
 
-      {/* no client guard */}
+      {/* no clients at all */}
+      {!isLoadingClients && clients.length === 0 && (
+        <EmptyState title={t('common.empty.no_clients')} subtitle={t('common.empty.no_clients_subtitle')} />
+      )}
+
+      {/* clients exist, but none selected yet */}
       {!activeClient && clients.length > 0 && (
         <Box sx={{ p: 6, textAlign: 'center' }}>
           <Typography variant="body2" sx={{ color: 'text.disabled', fontFamily: FONT }}>

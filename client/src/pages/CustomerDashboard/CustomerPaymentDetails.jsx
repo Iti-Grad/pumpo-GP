@@ -5,6 +5,7 @@ import { ArrowBack as BackIcon, Print as PrintIcon } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
 import SectionLabel from '../../components/ui/SectionLabel';
+import EmptyState from '../../components/ui/EmptyState';
 import usePaymentsStore from '../../store/customer/payments/paymentsStore';
 
 const STATUS_COLORS = { completed: '#22c55e', pending: '#f59e0b', failed: '#ef4444' };
@@ -117,7 +118,7 @@ export default function CustomerPaymentDetails() {
           </Button>
         </Box>
       ) : (
-        <Typography sx={{ color: 'text.disabled', fontFamily: FONT }}>Payment not found.</Typography>
+        <EmptyState title="Payment not found" />
       )}
     </Box>
   );

@@ -10,16 +10,52 @@ const rangeToDates = (range) => {
   return { startDate: start.toISOString(), endDate: end.toISOString() };
 };
 
-// ADJUST: this function tries to recognize the response format automatically from AnalyticsService.
-const normalizeSeries = (raw) => {
-  if (!raw) return [];
-  const arr = Array.isArray(raw) ? raw
-    : raw.series || raw.daily || raw.points || raw.data || [];
-  if (!Array.isArray(arr)) return [];
-  return arr.map((item) => ({
-    label: item.day || item.date || item.label || item._id || '',
-    value: item.volume ?? item.totalVolume ?? item.value ?? item.calories ?? item.totalCalories ?? 0,
-  }));
+// The analytics endpoints return summary objects only (no time series);
+// the one chartable signal is `sessionDates` — bucket it into a series.
+// Daily buckets for 1W, weekly buckets for 1M/3M.
+const buildSessionsSeries = (sessionDates, range = '1W') => {
+  if (!Array.isArray(sessionDates) || sessionDates.length === 0) return [];
+  const days = range === '1W' ? 7 : range === '1M' ? 30 : 90;
+  const end = new Date();
+  end.setHours(0, 0, 0, 0);
+  const start = new Date(end);
+  start.setDate(end.getDate() - (days - 1));
+
+  const counts = new Map();
+  sessionDates.forEach((d) => {
+    const day = new Date(d);
+    day.setHours(0, 0, 0, 0);
+    if (day < start || day > end) return;
+    counts.set(day.getTime(), (counts.get(day.getTime()) || 0) + 1);
+  });
+
+  const series = [];
+  if (range === '1W') {
+    for (let i = 0; i < days; i++) {
+      const day = new Date(start);
+      day.setDate(start.getDate() + i);
+      series.push({
+        label: day.toLocaleDateString('en-US', { weekday: 'short' }),
+        value: counts.get(day.getTime()) || 0,
+      });
+    }
+  } else {
+    for (let w = 0; w < Math.ceil(days / 7); w++) {
+      const weekStart = new Date(start);
+      weekStart.setDate(start.getDate() + w * 7);
+      let value = 0;
+      for (let i = 0; i < 7; i++) {
+        const day = new Date(weekStart);
+        day.setDate(weekStart.getDate() + i);
+        value += counts.get(day.getTime()) || 0;
+      }
+      series.push({
+        label: weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        value,
+      });
+    }
+  }
+  return series;
 };
 
 const useCustomerAnalyticsStore = create((set) => ({
@@ -54,5 +90,5 @@ const useCustomerAnalyticsStore = create((set) => ({
   },
 }));
 
-export { normalizeSeries };
+export { buildSessionsSeries };
 export default useCustomerAnalyticsStore;

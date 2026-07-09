@@ -1,17 +1,14 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  Box, Typography, Button, Tabs, Tab, useTheme,
+  Box, Typography, Tabs, Tab, useTheme,
   IconButton, Skeleton,
   Menu, MenuItem, TextField, InputAdornment, Tooltip,
-  Dialog, DialogTitle, DialogContent, DialogActions,
 } from '@mui/material';
 import {
-  PersonAdd as PersonAddIcon,
   FilterList as FilterIcon,
   FileDownload as ExportIcon,
   Search as SearchIcon,
   Close as CloseIcon,
-  Send as SendIcon,
 } from '@mui/icons-material';
 import DashboardSection from '../../components/coach-dashboard/DashboardSection';
 import ClientTable from '../../components/coach-dashboard/clients/ClientTable';
@@ -32,7 +29,6 @@ const Clients = () => {
   const pagination = useClientsStore((state) => state.pagination);
   const isLoadingClients = useClientsStore((state) => state.isLoadingClients);
   const fetchClients = useClientsStore((state) => state.fetchClients);
-  const unlinkClient = useClientsStore((state) => state.unlinkClient);
 
   // ── local state ──
   const [page, setPage] = useState(1);
@@ -40,8 +36,6 @@ const Clients = () => {
   const [showSearch, setShowSearch] = useState(false);
   const [filterAnchor, setFilterAnchor] = useState(null);
   const [activeFilter, setActiveFilter] = useState('ALL');
-  const [inviteOpen, setInviteOpen] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState('');
 
   // fetch on mount / tab / page change
   useEffect(() => {
@@ -89,18 +83,6 @@ const Clients = () => {
     return matchesSearch && matchesFilter;
   });
 
-  const STATUS_MAP = ['', 'ACTIVE', 'INACTIVE'];
-
-  // ── delete client ──
-  const handleDeleteClient = useCallback(async (clientId) => {
-    try {
-      await unlinkClient(clientId);
-      fetchClients({ status: STATUS_MAP[tab], page, limit: 5 });
-    } catch (err) {
-      console.error('Failed to unlink client:', err.message);
-    }
-  }, [unlinkClient, fetchClients, tab, page]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const iconBtnSx = {
     border: '1px solid',
     borderColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.1)',
@@ -111,76 +93,6 @@ const Clients = () => {
 
   return (
     <Box>
-      {/* ── Invite Dialog ── */}
-      <Dialog
-        open={inviteOpen}
-        onClose={() => { setInviteOpen(false); setInviteEmail(''); }}
-        PaperProps={{
-          sx: {
-            bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider',
-            borderRadius: 3, boxShadow: '0 24px 64px rgba(0,0,0,0.4)', minWidth: 380,
-          },
-        }}
-      >
-        <DialogTitle sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', letterSpacing: 0.5, pb: 0.5 }}>
-          Invite to Pumpo
-        </DialogTitle>
-        <DialogContent sx={{ pt: '12px !important' }}>
-          <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.7, mb: 2.5 }}>
-            Enter the email address of the person you'd like to invite. They'll receive a link to join as your client.
-          </Typography>
-          <TextField
-            fullWidth
-            autoFocus
-            size="small"
-            placeholder="athlete@email.com"
-            value={inviteEmail}
-            onChange={(e) => setInviteEmail(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && inviteEmail.trim() && setInviteOpen(false)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <PersonAddIcon sx={{ fontSize: 15, color: 'text.disabled' }} />
-                </InputAdornment>
-              ),
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                fontFamily: FONT, fontSize: '0.82rem',
-                '& fieldset': { borderColor: 'divider' },
-                '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
-              },
-            }}
-          />
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
-          <Button
-            onClick={() => { setInviteOpen(false); setInviteEmail(''); }}
-            sx={{
-              fontFamily: FONT, fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1.5,
-              color: 'text.secondary', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 1.5,
-              '&:hover': { borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.04) },
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            disabled={!inviteEmail.trim()}
-            endIcon={<SendIcon sx={{ fontSize: 13 }} />}
-            variant="contained"
-            onClick={() => { setInviteOpen(false); setInviteEmail(''); }}
-            sx={{
-              fontFamily: FONT, fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5,
-              bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5,
-              boxShadow: '0 4px 14px rgba(198,241,53,0.25)',
-              '&:hover': { boxShadow: '0 4px 20px rgba(198,241,53,0.4)' },
-            }}
-          >
-            Send Invite
-          </Button>
-        </DialogActions>
-      </Dialog>
-
       {/* ── Header ── */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
@@ -194,20 +106,6 @@ const Clients = () => {
               : t('coach.clients.subtitle')}
           </Typography>
         </Box>
-        <Button
-          variant="contained"
-          startIcon={<PersonAddIcon />}
-          onClick={() => setInviteOpen(true)}
-          sx={{
-            bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white',
-            fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem',
-            borderRadius: 1.5, px: 3, py: 1.2,
-            boxShadow: '0 8px 20px rgba(198,241,53,0.25)',
-            '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' },
-          }}
-        >
-          Invite Client
-        </Button>
       </Box>
 
       {/* ── Client Table ── */}
@@ -331,7 +229,6 @@ const Clients = () => {
                   totalPages={pagination?.totalPages || 1}
                   onPageChange={setPage}
                   useBackendPagination={!searchQuery}
-                  onDeleteClient={handleDeleteClient}
                 />
               )
             }

@@ -8,7 +8,8 @@
     "email": "البريد الإلكتروني",
     "password": "كلمة المرور",
     "full_name": "الاسم الكامل",
-    "confirm_password": "تأكيد كلمة المرور"
+    "confirm_password": "تأكيد كلمة المرور",
+    "new_password": "كلمة المرور الجديدة"
   },
   "placeholders": {
     "email": "athlete@ironpulse.fit",
@@ -25,10 +26,38 @@
     "google": "جوجل",
     "apple": "أبل",
     "view_all": "عرض الكل",
-    "priority": "أولوية"
+    "priority": "أولوية",
+    "send_reset_link": "إرسال رابط إعادة التعيين",
+    "reset_password": "إعادة تعيين كلمة المرور"
   },
   "common": {
-    "recent": "حديث"
+    "recent": "حديث",
+    "loading": "جارٍ التحميل…",
+    "empty": {
+      "no_data": "لا توجد بيانات بعد",
+      "no_data_subtitle": "بمجرد وجود نشاط، سيظهر هنا.",
+      "no_results": "لا توجد نتائج",
+      "no_results_subtitle": "جرّب تعديل البحث أو عوامل التصفية.",
+      "no_clients": "لا يوجد عملاء بعد",
+      "no_clients_subtitle": "اربط عميلاً أو شارك دعوتك للبدء.",
+      "no_activity": "لا يوجد نشاط حديث",
+      "no_checkins": "لا توجد تسجيلات متابعة بعد",
+      "no_checkins_subtitle": "ستظهر تسجيلات المتابعة الأسبوعية هنا بمجرد إرسالها.",
+      "no_photos": "لا توجد صور تقدم بعد",
+      "no_chart_data": "لا توجد بيانات كافية لرسم هذا المخطط بعد",
+      "no_workouts": "لا توجد تمارين بعد",
+      "no_workout_plan": "لا توجد خطة تمرين مخصصة بعد",
+      "no_nutrition_plan": "لا توجد خطة تغذية مخصصة بعد",
+      "no_meals": "لم تتم إضافة وجبات بعد",
+      "no_notes": "لا توجد ملاحظات بعد",
+      "no_payments": "لا توجد مدفوعات مسجلة بعد",
+      "no_notifications": "لا توجد إشعارات بعد",
+      "no_posts": "لا توجد منشورات بعد",
+      "no_comments": "لا توجد تعليقات بعد",
+      "no_connections": "لا توجد اتصالات بعد",
+      "no_coaches": "لا يوجد مدربون متاحون حالياً",
+      "no_reports": "لا توجد بيانات تقارير متاحة بعد"
+    }
   },
   "auth": {
     "new_to_pumpo": "جديد في بومبو؟",
@@ -39,7 +68,17 @@
     "passwords_dont_match": "كلمات المرور غير متطابقة",
     "welcome": "مرحباً بك في بومبو!",
     "authentication_failed": "فشل المصادقة",
-    "completing_authentication": "جاري إكمال المصادقة..."
+    "completing_authentication": "جاري إكمال المصادقة...",
+    "forgot_password_title": "نسيت كلمة المرور؟",
+    "forgot_password_subtitle": "أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.",
+    "reset_password_title": "إعادة تعيين كلمة المرور",
+    "reset_password_subtitle": "أدخل كلمة المرور الجديدة أدناه.",
+    "back_to_login": "العودة إلى تسجيل الدخول",
+    "remember_password": "تتذكر كلمة المرور؟",
+    "invalid_reset_link": "رابط إعادة تعيين كلمة المرور غير صالح أو منتهي الصلاحية.",
+    "request_new_link": "طلب رابط جديد",
+    "check_email_title": "تحقق من بريدك الإلكتروني",
+    "check_email_desc": "إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد أرسلنا رابط إعادة تعيين كلمة المرور."
   },
   "coach": {
     "dashboard": "لوحة التحكم",
@@ -298,7 +337,13 @@
     "login_failed": "فشل تسجيل الدخول",
     "creating_account": "جاري إنشاء حسابك...",
     "register_success": "تم تسجيل الحساب بنجاح! يرجى تسجيل الدخول.",
-    "register_failed": "فشل التسجيل"
+    "register_failed": "فشل التسجيل",
+    "sending_reset_link": "جاري إرسال رابط إعادة التعيين...",
+    "reset_link_sent": "تم إرسال رابط إعادة التعيين! تحقق من بريدك الإلكتروني.",
+    "reset_link_failed": "فشل إرسال رابط إعادة التعيين",
+    "resetting_password": "جاري إعادة تعيين كلمة المرور...",
+    "password_reset_success": "تم إعادة تعيين كلمة المرور بنجاح! يرجى تسجيل الدخول.",
+    "password_reset_failed": "فشل إعادة تعيين كلمة المرور"
   },
   "footer": {
     "brand": "بومبو",
@@ -664,6 +709,11 @@
       "failed_delete": "فشل حذف التعليق"
     },
     "posts": {
+      "edit": "تعديل",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "toast_updated": "تم تحديث المنشور",
+      "toast_update_failed": "فشل تحديث المنشور",
       "delete": "حذف",
       "toast_deleting": "جاري الحذف...",
       "toast_deleted": "تم حذف المنشور",

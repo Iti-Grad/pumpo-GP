@@ -1,7 +1,9 @@
 import { create } from 'zustand';
+import toast from 'react-hot-toast';
 import {
     fetchPostsService,
     createPostService,
+    updatePostService,
     deletePostService,
     toggleLikeService,
     fetchCommentsService,
@@ -38,8 +40,9 @@ const useCommunityStore = create((set, get) => ({
                 totalPages,
                 loadingFeed: false,
             }));
-        } catch {
+        } catch (err) {
             set({ loadingFeed: false });
+            toast.error(err?.response?.data?.message || 'Failed to load feed');
         }
     },
 
@@ -69,6 +72,18 @@ const useCommunityStore = create((set, get) => ({
             set({ creating: false });
             throw err;
         }
+    },
+
+    // Update a post's content
+    updatePost: async (postId, data) => {
+        const res = await updatePostService(postId, data);
+        const updated = res.data.data;
+        set((state) => ({
+            posts: state.posts.map((p) =>
+                p._id === postId ? { ...p, ...updated } : p
+            ),
+        }));
+        return updated;
     },
 
     // Delete a post
@@ -130,13 +145,14 @@ const useCommunityStore = create((set, get) => ({
                     [postId]: { docs, loading: false, page, totalPages },
                 },
             }));
-        } catch {
+        } catch (err) {
             set((state) => ({
                 comments: {
                     ...state.comments,
                     [postId]: { ...(state.comments[postId] || {}), loading: false },
                 },
             }));
+            toast.error(err?.response?.data?.message || 'Failed to load comments');
         }
     },
 

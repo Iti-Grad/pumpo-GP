@@ -380,7 +380,17 @@ const CustomerProgress = () => {
                 ))}
               </Box>
             </Box>
-          ) : null}
+          ) : (
+            <Box sx={cardSx}>
+              <SectionLabel>Photo History</SectionLabel>
+              <Box sx={{ textAlign: 'center', py: 4 }}>
+                <AddPhotoIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
+                <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                  No progress photos yet
+                </Typography>
+              </Box>
+            </Box>
+          )}
 
       </Box>
     </Box>
