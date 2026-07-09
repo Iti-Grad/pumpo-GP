@@ -24,6 +24,7 @@ import CheckIns from './pages/CoachDashboard/CheckIns.jsx';
 import ClientProfile from './pages/CoachDashboard/ClientProfile.jsx';
 import Reports from './pages/CoachDashboard/Reports.jsx';
 import Payments from './pages/CoachDashboard/Payments.jsx';
+import CoachPaymentDetails from './pages/CoachDashboard/CoachPaymentDetails.jsx';
 import Packages from './pages/CoachDashboard/Packages.jsx';
 import Logs from './pages/CoachDashboard/Logs.jsx';
 import CoachProfile from './pages/CoachDashboard/CoachProfile.jsx';
@@ -92,6 +93,7 @@ function App() {
           <Route path="check-ins/:clientId" element={<CheckIns />} />
           <Route path="reports" element={<Reports />} />
           <Route path="payments" element={<Payments />} />
+          <Route path="payments/:id" element={<CoachPaymentDetails />} />
           <Route path="packages" element={<Packages />} />
           <Route path="logs" element={<Logs />} />
           <Route path="profile" element={<CoachProfile />} />
