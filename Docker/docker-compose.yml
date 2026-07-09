@@ -36,6 +36,34 @@ services:
     depends_on:
       - langflow
 
+  client:
+    build:
+      context: ..
+      dockerfile: client/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+        VITE_ADMIN_URL: ${VITE_ADMIN_URL}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+        VITE_SUPABASE_PROGRESS_BUCKET: ${VITE_SUPABASE_PROGRESS_BUCKET}
+    container_name: pumpo-client
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  admin-client:
+    build:
+      context: ..
+      dockerfile: admin-client/Dockerfile
+    container_name: pumpo-admin-client
+    ports:
+      - "4200:80"
+    restart: unless-stopped
+    depends_on:
+      - backend
+
 volumes:
   langflow_data:
 
