@@ -1,10 +1,5 @@
 import { create } from 'zustand';
-import axios from 'axios';
-
-const API = axios.create({
-  baseURL: 'http://localhost:8000/api/v1',
-  withCredentials: true,
-});
+import API from '../../../services/api';
 
 const useClientsStore = create((set) => ({
   // state
@@ -63,17 +58,6 @@ const useClientsStore = create((set) => ({
     }
   },
 
-  // POST /api/v1/coach/link-customer
-  linkClient: async (email) => {
-    try {
-      const res = await API.post('/coach/link-customer', { email });
-      return res.data.data;
-    } catch (err) {
-      const message = err.response?.data?.message || 'Failed to link client';
-        set({ error: message, isLoading: false });
-        throw new Error(message, { cause: err });    }
-  },
-
   // PATCH /api/v1/coach/customer-profile/:id
   updateClientProfile: async (id, data) => {
     try {
@@ -84,20 +68,6 @@ const useClientsStore = create((set) => ({
       const message = err.response?.data?.message || 'Failed to update client profile';
         set({ error: message, isLoading: false });
         throw new Error(message, { cause: err });    }
-  },
-
-  // DELETE /api/v1/coach/unlink-customer/:id
-  unlinkClient: async (id) => {
-    try {
-      await API.delete(`/coach/unlink-customer/${id}`);
-      set((state) => ({
-        clients: state.clients.filter((c) => c._id !== id),
-      }));
-    } catch (err) {
-      const message = err.response?.data?.message || 'Failed to unlink client';
-        set({ error: message, isLoading: false });
-        throw new Error(message, { cause: err });
-    }
   },
 
   clearSelectedClient: () => set({ selectedClient: null, clientProgress: null }),

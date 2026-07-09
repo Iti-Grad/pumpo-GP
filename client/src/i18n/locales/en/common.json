@@ -840,6 +840,11 @@
       "failed_delete": "Failed to delete comment"
     },
     "posts": {
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "toast_updated": "Post updated",
+      "toast_update_failed": "Failed to update post",
       "delete": "Delete",
       "toast_deleting": "Deleting…",
       "toast_deleted": "Post deleted",

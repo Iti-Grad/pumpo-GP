@@ -709,6 +709,11 @@
       "failed_delete": "فشل حذف التعليق"
     },
     "posts": {
+      "edit": "تعديل",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "toast_updated": "تم تحديث المنشور",
+      "toast_update_failed": "فشل تحديث المنشور",
       "delete": "حذف",
       "toast_deleting": "جاري الحذف...",
       "toast_deleted": "تم حذف المنشور",

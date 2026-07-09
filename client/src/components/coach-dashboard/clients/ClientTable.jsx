@@ -209,15 +209,17 @@ const ClientTable = ({
                           <ViewIcon sx={{ fontSize: 14 }} />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip title="Remove client">
-                        <IconButton
-                          size="small"
-                          onClick={() => setDeleteTarget(row)}
-                          sx={{ ...iconBtnSx, '&:hover': { borderColor: 'error.main', color: 'error.main', bgcolor: 'rgba(239,68,68,0.06)' } }}
-                        >
-                          <DeleteIcon sx={{ fontSize: 14 }} />
-                        </IconButton>
-                      </Tooltip>
+                      {onDeleteClient && (
+                        <Tooltip title="Remove client">
+                          <IconButton
+                            size="small"
+                            onClick={() => setDeleteTarget(row)}
+                            sx={{ ...iconBtnSx, '&:hover': { borderColor: 'error.main', color: 'error.main', bgcolor: 'rgba(239,68,68,0.06)' } }}
+                          >
+                            <DeleteIcon sx={{ fontSize: 14 }} />
+                          </IconButton>
+                        </Tooltip>
+                      )}
                     </Box>
                   </TableCell>
                 </TableRow>
@@ -246,13 +248,15 @@ const ClientTable = ({
         </Box>
       )}
 
-      <DeleteDialog
-        open={Boolean(deleteTarget)}
-        clientName={deleteTarget?.profile?.fullName || deleteTarget?.username || ''}
-        onConfirm={handleDeleteConfirm}
-        onCancel={() => setDeleteTarget(null)}
-        isDark={isDark}
-      />
+      {onDeleteClient && (
+        <DeleteDialog
+          open={Boolean(deleteTarget)}
+          clientName={deleteTarget?.profile?.fullName || deleteTarget?.username || ''}
+          onConfirm={handleDeleteConfirm}
+          onCancel={() => setDeleteTarget(null)}
+          isDark={isDark}
+        />
+      )}
     </>
   );
 };

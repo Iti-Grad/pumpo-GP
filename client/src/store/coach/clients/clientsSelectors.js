@@ -12,9 +12,7 @@ export const useClientsActions = () => useClientsStore((state) => ({
   fetchClients: state.fetchClients,
   fetchClientDetails: state.fetchClientDetails,
   fetchClientProgress: state.fetchClientProgress,
-  linkClient: state.linkClient,
   updateClientProfile: state.updateClientProfile,
-  unlinkClient: state.unlinkClient,
   clearSelectedClient: state.clearSelectedClient,
   clearError: state.clearError,
 }));

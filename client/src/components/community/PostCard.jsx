@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Avatar, Typography, IconButton, Divider, Chip, Menu, MenuItem } from '@mui/material';
+import { Box, Avatar, Typography, IconButton, Divider, Chip, Menu, MenuItem, TextField, Button } from '@mui/material';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
@@ -7,6 +7,7 @@ import ShareIcon from '@mui/icons-material/Share';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import LockIcon from '@mui/icons-material/Lock';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import { useTheme } from '@mui/material/styles';
 import { useLanguage } from '../../context/LanguageContext';
@@ -24,15 +25,41 @@ export default function PostCard({ post }) {
 
   const [showComments, setShowComments] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const currentUser = useUser();
-  const { toggleLike, deletePost } = useCommunityActions();
+  const { toggleLike, updatePost, deletePost } = useCommunityActions();
 
   const fmt = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : n);
   const proBg = getLimeAlpha(isDark, 0.12);
   const proColor = isDark ? '#4caf82' : '#1b6b3a';
 
   const isOwner = post.author?._id?.toString() === currentUser?._id?.toString();
+
+  const startEditing = () => {
+    setMenuAnchor(null);
+    setDraft(post.content || '');
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!draft.trim() || draft === post.content) {
+      setIsEditing(false);
+      return;
+    }
+    setSaving(true);
+    try {
+      await updatePost(post._id, { content: draft.trim() });
+      setIsEditing(false);
+      toast.success(t('community.posts.toast_updated'));
+    } catch (err) {
+      toast.error(err?.response?.data?.message || t('community.posts.toast_update_failed'));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleDelete = async () => {
     setMenuAnchor(null);
@@ -88,6 +115,9 @@ export default function PostCard({ post }) {
               <MoreHorizIcon sx={{ fontSize: 18 }} />
             </IconButton>
             <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
+              <MenuItem onClick={startEditing} sx={{ fontSize: 13, gap: 1 }}>
+                <EditOutlinedIcon sx={{ fontSize: 16 }} /> {t('community.posts.edit')}
+              </MenuItem>
               <MenuItem onClick={handleDelete} sx={{ color: 'error.main', fontSize: 13, gap: 1 }}>
                 <DeleteOutlineIcon sx={{ fontSize: 16 }} /> {t('community.posts.delete')}
               </MenuItem>
@@ -97,9 +127,32 @@ export default function PostCard({ post }) {
       </Box>
 
       {/* ── Body ── */}
-      <Typography sx={{ fontSize: 13, color: 'text.secondary', lineHeight: 1.6, mb: 1.25 }}>
-        {post.content}
-      </Typography>
+      {isEditing ? (
+        <Box sx={{ mb: 1.25 }}>
+          <TextField
+            fullWidth
+            multiline
+            minRows={2}
+            size="small"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            disabled={saving}
+            sx={{ '& .MuiOutlinedInput-root': { fontSize: 13 } }}
+          />
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 1 }}>
+            <Button size="small" onClick={() => setIsEditing(false)} disabled={saving} sx={{ fontSize: 11, color: 'text.secondary' }}>
+              {t('community.posts.cancel')}
+            </Button>
+            <Button size="small" variant="contained" onClick={handleSaveEdit} disabled={saving || !draft.trim()} sx={{ fontSize: 11 }}>
+              {t('community.posts.save')}
+            </Button>
+          </Box>
+        </Box>
+      ) : (
+        <Typography sx={{ fontSize: 13, color: 'text.secondary', lineHeight: 1.6, mb: 1.25 }}>
+          {post.content}
+        </Typography>
+      )}
 
       {post.imageUrl && (
         <Box sx={{ width: '100%', borderRadius: 1.5, overflow: 'hidden', mb: 1.25 }}>

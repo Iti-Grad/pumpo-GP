@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Box, Grid, Typography, Skeleton, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
@@ -14,7 +14,7 @@ import {
   useFetchWorkoutAnalytics,
   useFetchNutritionAnalytics,
 } from '../../store/customer/analytics/customerAnalyticsSelectors';
-import { normalizeSeries } from '../../store/customer/analytics/customerAnalyticsStore';
+import { buildSessionsSeries } from '../../store/customer/analytics/customerAnalyticsStore';
 
 const CustomTooltip = ({ active, payload, label, isDark, unit }) => {
   if (!active || !payload?.length) return null;
@@ -47,22 +47,21 @@ const CustomerAnalytics = () => {
     fetchNutritionAnalytics(range);
   }, [range]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ADJUST: keys are default until confirm the actual shape of AnalyticsService
-  const volumeData       = normalizeSeries(workoutAnalytics?.volumeSeries || workoutAnalytics);
-  const consistencyData  = normalizeSeries(workoutAnalytics?.consistencySeries).length
-    ? normalizeSeries(workoutAnalytics?.consistencySeries)
-    : normalizeSeries(workoutAnalytics?.sessionsSeries);
-  const caloriesData     = normalizeSeries(nutritionAnalytics?.caloriesSeries || nutritionAnalytics);
+  // Response shape: { completedSessions, totalVolumeKg, totalSets, totalReps,
+  // averageVolumePerSession, sessionDates } / { avgDailyCalories, avgDailyProtein, avgDailyCarbs, avgDailyFat }
+  const consistencyData = buildSessionsSeries(workoutAnalytics?.sessionDates, range);
 
-  const totalSessions = workoutAnalytics?.totalSessions ?? workoutAnalytics?.sessionsCount ?? '—';
-  const totalSets      = workoutAnalytics?.totalSets ?? '—';
-  const totalReps      = workoutAnalytics?.totalReps ?? '—';
-  const maxWeight       = workoutAnalytics?.maxWeight ?? '—';
+  const totalSessions = workoutAnalytics?.completedSessions ?? '—';
+  const totalSets     = workoutAnalytics?.totalSets ?? '—';
+  const totalReps     = workoutAnalytics?.totalReps ?? '—';
+  const totalVolume   = workoutAnalytics?.totalVolumeKg != null
+    ? Math.round(workoutAnalytics.totalVolumeKg).toLocaleString()
+    : '—';
 
-  const avgCalories = nutritionAnalytics?.avgCalories ?? nutritionAnalytics?.averageCalories ?? '—';
-  const avgProtein  = nutritionAnalytics?.avgProtein  ?? '—';
-  const avgCarbs    = nutritionAnalytics?.avgCarbs    ?? '—';
-  const avgFats     = nutritionAnalytics?.avgFats     ?? '—';
+  const avgCalories = nutritionAnalytics?.avgDailyCalories ?? '—';
+  const avgProtein  = nutritionAnalytics?.avgDailyProtein  ?? '—';
+  const avgCarbs    = nutritionAnalytics?.avgDailyCarbs    ?? '—';
+  const avgFats     = nutritionAnalytics?.avgDailyFat      ?? '—';
 
   const cardSx = {
     ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3,
@@ -103,43 +102,21 @@ const CustomerAnalytics = () => {
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 
-        {/* ─── Volume Trends ─── */}
+        {/* ─── Session Consistency ─── */}
         {isLoadingWorkout ? (
           <Skeleton variant="rounded" height={300} sx={skeletonSx} />
         ) : (
           <Box sx={cardSx}>
-            <SectionLabel>Volume Trends</SectionLabel>
-            {volumeData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={volumeData} barSize={28}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)'} vertical={false} />
-                  <XAxis dataKey="label" tick={axisStyle} axisLine={false} tickLine={false} />
-                  <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={40} />
-                  <Tooltip content={<CustomTooltip isDark={isDark} unit="kg" />} cursor={{ fill: getLimeAlpha(isDark, 0.04) }} />
-                  <Bar dataKey="value" fill={getLimeAlpha(isDark, 0.15)} radius={[4, 4, 0, 0]} activeBar={{ fill: accent }} />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <Typography sx={{ fontSize: '0.85rem', color: 'text.disabled', textAlign: 'center', py: 4 }}>No data for this period</Typography>
-            )}
-          </Box>
-        )}
-
-        {/* ─── Session Consistency ─── */}
-        {isLoadingWorkout ? (
-          <Skeleton variant="rounded" height={240} sx={skeletonSx} />
-        ) : (
-          <Box sx={cardSx}>
             <SectionLabel>Session Consistency</SectionLabel>
             {consistencyData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={200}>
-                <LineChart data={consistencyData}>
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={consistencyData} barSize={28}>
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)'} vertical={false} />
                   <XAxis dataKey="label" tick={axisStyle} axisLine={false} tickLine={false} />
                   <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={30} allowDecimals={false} />
-                  <Tooltip content={<CustomTooltip isDark={isDark} unit="sessions" />} />
-                  <Line type="monotone" dataKey="value" stroke={accent} strokeWidth={2} dot={{ fill: accent, r: 4 }} activeDot={{ r: 6 }} />
-                </LineChart>
+                  <Tooltip content={<CustomTooltip isDark={isDark} unit="sessions" />} cursor={{ fill: getLimeAlpha(isDark, 0.04) }} />
+                  <Bar dataKey="value" fill={getLimeAlpha(isDark, 0.15)} radius={[4, 4, 0, 0]} activeBar={{ fill: accent }} />
+                </BarChart>
               </ResponsiveContainer>
             ) : (
               <Typography sx={{ fontSize: '0.85rem', color: 'text.disabled', textAlign: 'center', py: 4 }}>No data for this period</Typography>
@@ -155,7 +132,7 @@ const CustomerAnalytics = () => {
               { label: 'Total Sessions', value: totalSessions },
               { label: 'Total Sets',     value: totalSets },
               { label: 'Total Reps',     value: totalReps },
-              { label: 'Max Weight',     value: maxWeight !== '—' ? `${maxWeight} kg` : '—' },
+              { label: 'Total Volume',   value: totalVolume !== '—' ? `${totalVolume} kg` : '—' },
             ].map((stat) => (
               <Grid item xs={6} key={stat.label}>
                 <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.04), border: '1px solid', borderColor: 'divider' }}>
@@ -172,18 +149,8 @@ const CustomerAnalytics = () => {
           <Skeleton variant="rounded" height={280} sx={skeletonSx} />
         ) : (
           <Box sx={cardSx}>
-            <SectionLabel>Nutrition Trends</SectionLabel>
-            {caloriesData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={220}>
-                <LineChart data={caloriesData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)'} vertical={false} />
-                  <XAxis dataKey="label" tick={axisStyle} axisLine={false} tickLine={false} />
-                  <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={40} />
-                  <Tooltip content={<CustomTooltip isDark={isDark} unit="kcal" />} />
-                  <Line type="monotone" dataKey="value" stroke="#38bdf8" strokeWidth={2} dot={{ fill: '#38bdf8', r: 4 }} activeDot={{ r: 6 }} />
-                </LineChart>
-              </ResponsiveContainer>
-            ) : (
+            <SectionLabel>Nutrition — Daily Averages ({range})</SectionLabel>
+            {avgCalories === '—' && avgProtein === '—' && (
               <Typography sx={{ fontSize: '0.85rem', color: 'text.disabled', textAlign: 'center', py: 4 }}>No nutrition data for this period</Typography>
             )}
 

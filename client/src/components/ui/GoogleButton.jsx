@@ -6,7 +6,7 @@ export default function GoogleButton() {
   const { t } = useLanguage();
 
   const handleGoogleLogin = () => {
-    window.location.href = 'http://localhost:8000/api/v1/auth/google';
+    window.location.href = `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/v1/auth/google`;
   };
 
   return (
