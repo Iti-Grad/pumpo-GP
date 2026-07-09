@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Box, Typography, useTheme } from '@mui/material';
 import {
   AttachMoney as MoneyIcon,
@@ -15,6 +16,7 @@ import PaymentsTable        from '../../components/coach-dashboard/payments/Paym
 
 
 export default function Payments() {
+  const navigate = useNavigate();
   const theme = useTheme();
   const { t, isRTL } = useLanguage();
   const isDark = theme.palette.mode === 'dark';
@@ -61,6 +63,7 @@ export default function Payments() {
         rowsPerPage={rowsPerPage}
         onPageChange={(_, p) => setPage(p)}
         onRowsPerPageChange={(e) => { setRows(parseInt(e.target.value, 10)); setPage(0); }}
+        onRowClick={(id) => navigate(`/coach/dashboard/payments/${id}`)}
         isDark={isDark}
         accent={accent}
         isRTL={isRTL}
