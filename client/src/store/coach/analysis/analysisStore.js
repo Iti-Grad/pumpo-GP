@@ -96,10 +96,10 @@ const useAnalysisStore = create((set) => ({
   },
 
   // POST /api/v1/plan-adjustments/:adjustmentId/approve
-  approvePlanAdjustment: async (adjustmentId, coachNotes) => {
+  approvePlanAdjustment: async (adjustmentId, coachNotes, overrides) => {
     set({ isApprovingPlanAdjustment: true, error: null });
     try {
-      const res = await approvePlanAdjustmentService(adjustmentId, coachNotes);
+      const res = await approvePlanAdjustmentService(adjustmentId, coachNotes, overrides);
       set((state) => ({
         planAdjustment: state.planAdjustment?._id === adjustmentId
           ? { ...state.planAdjustment, status: 'approved' }

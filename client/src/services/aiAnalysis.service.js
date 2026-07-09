@@ -21,8 +21,10 @@ export const fetchLatestPlanAdjustmentService = (customerId) =>
     API.get(`/analysis/${customerId}/plan-adjustment`);
 
 // POST /api/v1/plan-adjustments/:adjustmentId/approve
-export const approvePlanAdjustmentService = (adjustmentId, coachNotes) =>
-    API.post(`/plan-adjustments/${adjustmentId}/approve`, coachNotes ? { coachNotes } : {});
+// overrides: optional { workoutChanges: [{ suggestedValue }], nutritionChanges: [{ suggestedValue }] }
+// positionally aligned with the proposal's stored change arrays, for coach-edited values.
+export const approvePlanAdjustmentService = (adjustmentId, coachNotes, overrides) =>
+    API.post(`/plan-adjustments/${adjustmentId}/approve`, { ...(coachNotes ? { coachNotes } : {}), ...(overrides || {}) });
 
 // POST /api/v1/plan-adjustments/:adjustmentId/reject
 export const rejectPlanAdjustmentService = (adjustmentId, coachNotes) =>

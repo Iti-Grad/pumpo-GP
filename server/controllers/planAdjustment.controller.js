@@ -49,14 +49,15 @@ const getLatestPlanAdjustment = asyncHandler(async (req, res) => {
  */
 const approvePlanAdjustment = asyncHandler(async (req, res) => {
     const { adjustmentId } = req.params;
-    const { coachNotes } = req.body || {};
+    const { coachNotes, workoutChanges, nutritionChanges } = req.body || {};
     const coachId = req.user._id;
 
     if (!mongoose.Types.ObjectId.isValid(adjustmentId)) {
         throw new ApiError(404, "Plan adjustment proposal not found");
     }
 
-    const updatedPlan = await PlanAdjustmentService.approvePlanAdjustment(adjustmentId, coachId, coachNotes);
+    const overrides = (workoutChanges || nutritionChanges) ? { workoutChanges, nutritionChanges } : undefined;
+    const updatedPlan = await PlanAdjustmentService.approvePlanAdjustment(adjustmentId, coachId, coachNotes, overrides);
 
     return res.status(200).json(
         new ApiResponse(200, updatedPlan, "Plan adjustment proposal approved and applied successfully")

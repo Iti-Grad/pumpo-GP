@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Box, Typography, Button, Skeleton, Divider, Avatar, Menu, MenuItem,
-  useTheme, Chip, CircularProgress,
+  useTheme, Chip, CircularProgress, TextField,
 } from '@mui/material';
 import {
   ArrowDropDown,
@@ -9,12 +9,17 @@ import {
   AutoAwesome as AiIcon,
   Bolt as BoltIcon,
   Close as CloseIcon,
+  Edit as EditIcon,
+  FitnessCenter as WorkoutIcon,
+  Restaurant as NutritionIcon,
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
 import SectionLabel from '../../components/ui/SectionLabel';
 import useClientsStore from '../../store/coach/clients/clientsStore';
+import useWorkoutsStore from '../../store/coach/workouts/workoutsStore';
+import useNutritionStore from '../../store/coach/nutrition/nutritionStore';
 import {
   useAnalysis,
   useIsLoadingAnalysis,
@@ -39,6 +44,14 @@ export default function Analysis() {
 
   const clients = useClientsStore((s) => s.clients);
   const fetchClients = useClientsStore((s) => s.fetchClients);
+
+  // ── current active plan (full detail) ──
+  const workoutPlans = useWorkoutsStore((s) => s.workoutPlans);
+  const isLoadingWorkoutPlans = useWorkoutsStore((s) => s.isLoadingPlans);
+  const fetchWorkoutPlans = useWorkoutsStore((s) => s.fetchWorkoutPlans);
+  const nutritionPlans = useNutritionStore((s) => s.nutritionPlans);
+  const isLoadingNutritionPlans = useNutritionStore((s) => s.isLoadingPlans);
+  const fetchNutritionPlans = useNutritionStore((s) => s.fetchNutritionPlans);
 
   // ── AI analysis / recommendations ──
   const analysis = useAnalysis();
@@ -67,6 +80,11 @@ export default function Analysis() {
   const [clientAnchor, setClientAnchor] = useState(null);
   const activeClient = clients.find((c) => c._id === pickedClientId) || clients?.[0];
 
+  // ── plan adjustment edit mode ──
+  const [isEditingProposal, setIsEditingProposal] = useState(false);
+  const [editedWorkoutValues, setEditedWorkoutValues] = useState([]);
+  const [editedNutritionValues, setEditedNutritionValues] = useState([]);
+
   useEffect(() => {
     if (clients.length === 0) fetchClients({ status: 'active', limit: 100 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -81,8 +99,20 @@ export default function Analysis() {
     if (activeClient?._id) {
       fetchLatestAnalysis(activeClient._id);
       fetchLatestPlanAdjustment(activeClient._id);
+      fetchWorkoutPlans({ userId: activeClient._id });
+      fetchNutritionPlans({ userId: activeClient._id });
     }
   }, [activeClient?._id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const activeWorkoutPlan = workoutPlans.find((p) => p.isActive) || workoutPlans?.[0];
+  const activeNutritionPlan = nutritionPlans.find((p) => p.isActive) || nutritionPlans?.[0];
+
+  // reset edit state whenever a new/different proposal loads
+  useEffect(() => {
+    setIsEditingProposal(false);
+    setEditedWorkoutValues((planAdjustment?.workoutChanges || []).map((c) => String(c.suggestedValue ?? '')));
+    setEditedNutritionValues((planAdjustment?.nutritionChanges || []).map((c) => String(c.suggestedValue ?? '')));
+  }, [planAdjustment?._id]);
 
   const handleGenerateAnalysis = async () => {
     if (!activeClient?._id) { toast.error('No client selected'); return; }
@@ -117,8 +147,13 @@ export default function Analysis() {
   const handleApprovePlanAdjustment = async () => {
     if (!planAdjustment?._id) return;
     try {
-      await approvePlanAdjustment(planAdjustment._id);
+      const overrides = {
+        workoutChanges: editedWorkoutValues.map((v) => ({ suggestedValue: v })),
+        nutritionChanges: editedNutritionValues.map((v) => ({ suggestedValue: v })),
+      };
+      await approvePlanAdjustment(planAdjustment._id, undefined, overrides);
       toast.success('Plan adjustment approved and applied');
+      setIsEditingProposal(false);
     } catch (err) {
       toast.error(err.message || 'Failed to approve plan adjustment');
     }
@@ -132,6 +167,14 @@ export default function Analysis() {
     } catch (err) {
       toast.error(err.message || 'Failed to reject plan adjustment');
     }
+  };
+
+  const handleUpdateWorkoutValue = (index, value) => {
+    setEditedWorkoutValues((prev) => prev.map((v, i) => (i === index ? value : v)));
+  };
+
+  const handleUpdateNutritionValue = (index, value) => {
+    setEditedNutritionValues((prev) => prev.map((v, i) => (i === index ? value : v)));
   };
 
   return (
@@ -343,6 +386,115 @@ export default function Analysis() {
         </Box>
       </Box>
 
+      {/* ── Current Active Plan (full detail) ── */}
+      <Box sx={{ mb: 4 }}>
+        <SectionLabel sx={{ textAlign: isRTL ? 'right' : 'left' }}>Current Active Plan</SectionLabel>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5 }}>
+
+          {/* workout plan */}
+          <Box sx={{ ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 3 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+              <WorkoutIcon sx={{ fontSize: 17, color: accent }} />
+              <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem' }}>
+                {activeWorkoutPlan?.title || 'Workout Plan'}
+              </Typography>
+            </Box>
+            {isLoadingWorkoutPlans ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                {[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={72} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />)}
+              </Box>
+            ) : !activeWorkoutPlan || activeWorkoutPlan.exercises?.length === 0 ? (
+              <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>No active workout plan for this client</Typography>
+            ) : (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, maxHeight: 420, overflowY: 'auto', pr: 0.5 }}>
+                {activeWorkoutPlan.exercises.map((ex, i) => (
+                  <Box key={i} sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.8rem' }}>{ex.exerciseName}</Typography>
+                      {ex.day && (
+                        <Chip label={ex.day} size="small" sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.1), color: accent, borderRadius: 1 }} />
+                      )}
+                    </Box>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 1, mt: 1 }}>
+                      {[
+                        { label: 'Sets', val: ex.sets },
+                        { label: 'Reps', val: ex.reps },
+                        { label: 'Weight', val: ex.targetWeight != null ? `${ex.targetWeight}kg` : null },
+                      ].map((stat, j) => (
+                        <Box key={j} sx={{ p: 0.75, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
+                          <Typography variant="caption" sx={{ fontSize: '0.52rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1, fontFamily: FONT }}>{stat.label.toUpperCase()}</Typography>
+                          <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.78rem' }}>{stat.val ?? '—'}</Typography>
+                        </Box>
+                      ))}
+                    </Box>
+                    {ex.notes && (
+                      <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.65rem', display: 'block', mt: 0.75 }}>{ex.notes}</Typography>
+                    )}
+                  </Box>
+                ))}
+              </Box>
+            )}
+          </Box>
+
+          {/* nutrition plan */}
+          <Box sx={{ ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 3 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+              <NutritionIcon sx={{ fontSize: 17, color: '#f59e0b' }} />
+              <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem' }}>
+                {activeNutritionPlan?.title || 'Nutrition Plan'}
+              </Typography>
+            </Box>
+            {isLoadingNutritionPlans ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                {[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={72} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />)}
+              </Box>
+            ) : !activeNutritionPlan ? (
+              <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>No active nutrition plan for this client</Typography>
+            ) : (
+              <>
+                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 1, mb: 2 }}>
+                  {[
+                    { label: 'Calories', val: activeNutritionPlan.targetCalories, unit: 'kcal', color: '#f59e0b' },
+                    { label: 'Protein', val: activeNutritionPlan.targetProtein, unit: 'g', color: '#3b82f6' },
+                    { label: 'Carbs', val: activeNutritionPlan.targetCarbs, unit: 'g', color: '#f59e0b' },
+                    { label: 'Fats', val: activeNutritionPlan.targetFats, unit: 'g', color: '#a855f7' },
+                  ].map((m, i) => (
+                    <Box key={i} sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
+                      <Typography variant="caption" sx={{ fontSize: '0.52rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1, fontFamily: FONT }}>{m.label.toUpperCase()}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.78rem', color: m.color }}>{m.val != null ? `${m.val}${m.unit}` : '—'}</Typography>
+                    </Box>
+                  ))}
+                </Box>
+                {activeNutritionPlan.meals?.length > 0 ? (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, maxHeight: 300, overflowY: 'auto', pr: 0.5 }}>
+                    {activeNutritionPlan.meals.map((meal, i) => (
+                      <Box key={i} sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.8rem' }}>{meal.mealName}</Typography>
+                          {meal.calories != null && (
+                            <Typography variant="caption" sx={{ fontWeight: 800, fontFamily: FONT, color: '#f59e0b', fontSize: '0.7rem' }}>{meal.calories} kcal</Typography>
+                          )}
+                        </Box>
+                        {meal.time && (
+                          <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.62rem' }}>{meal.time}</Typography>
+                        )}
+                        {meal.foods?.length > 0 && (
+                          <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: FONT, fontSize: '0.68rem', display: 'block', mt: 0.5 }}>
+                            {meal.foods.join(', ')}
+                          </Typography>
+                        )}
+                      </Box>
+                    ))}
+                  </Box>
+                ) : (
+                  <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>No meals defined yet</Typography>
+                )}
+              </>
+            )}
+          </Box>
+        </Box>
+      </Box>
+
       {/* ── AI Plan Adjustment Proposal ── */}
       {!isLoadingPlanAdjustment && planAdjustment?.status === 'pending' && (
         <Box>
@@ -354,6 +506,20 @@ export default function Analysis() {
                 <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem' }}>Proposed Changes</Typography>
               </Box>
               <Box sx={{ display: 'flex', gap: 1 }}>
+                <Button
+                  size="small"
+                  startIcon={<EditIcon sx={{ fontSize: 14 }} />}
+                  onClick={() => setIsEditingProposal((prev) => !prev)}
+                  disabled={isApprovingPlanAdjustment || isRejectingPlanAdjustment}
+                  sx={{
+                    fontWeight: 800, fontFamily: FONT, fontSize: '0.65rem', letterSpacing: 1, borderRadius: 1.5,
+                    color: isEditingProposal ? accent : 'text.secondary',
+                    border: `1px solid ${isEditingProposal ? accent : getLimeAlpha(isDark, 0.2)}`,
+                    bgcolor: isEditingProposal ? getLimeAlpha(isDark, 0.08) : 'transparent',
+                  }}
+                >
+                  {isEditingProposal ? 'EDITING…' : 'EDIT'}
+                </Button>
                 <Button
                   size="small"
                   startIcon={isRejectingPlanAdjustment ? <CircularProgress size={12} /> : <CloseIcon sx={{ fontSize: 14 }} />}
@@ -380,39 +546,112 @@ export default function Analysis() {
               {planAdjustment.summary}
             </Typography>
 
+            {isEditingProposal && (
+              <Typography variant="caption" sx={{ display: 'block', mb: 2, color: accent, fontFamily: FONT, fontWeight: 700, letterSpacing: 0.5 }}>
+                Editing suggested values — click Approve to apply your edits to the client's plan.
+              </Typography>
+            )}
+
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5 }}>
-              {/* workout changes */}
+              {/* workout changes — styled like the workout-plan exercise cards */}
               <Box>
-                <Typography variant="caption" sx={{ fontWeight: 800, color: accent, letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1 }}>
-                  Workout Changes
-                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
+                  <WorkoutIcon sx={{ fontSize: 15, color: accent }} />
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: accent, letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase' }}>
+                    Workout Changes
+                  </Typography>
+                </Box>
                 {planAdjustment.workoutChanges?.length > 0 ? (
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                     {planAdjustment.workoutChanges.map((c, i) => (
-                      <Box key={i} sx={{ p: 1.5, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)', border: '1px solid', borderColor: 'divider' }}>
-                        <Typography sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.78rem' }}>
-                          {c.exercise} — {c.changeType}: {String(c.currentValue ?? '—')} → {String(c.suggestedValue ?? '—')}
+                      <Box
+                        key={i}
+                        sx={{
+                          ...getGlowStripe(isDark), p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
+                          bgcolor: 'background.default', transition: 'border-color 0.2s',
+                          '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
+                        }}
+                      >
+                        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.82rem', mb: 0.3 }}>
+                          {c.exercise}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>{c.reason}</Typography>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.62rem', letterSpacing: 0.5, display: 'block', mb: 1.2 }}>
+                          {c.changeType?.toUpperCase()}
+                        </Typography>
+                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 1 }}>
+                          <Box sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
+                            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1, fontFamily: FONT }}>CURRENT</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT }}>{String(c.currentValue ?? '—')}</Typography>
+                          </Box>
+                          <Box sx={{ p: 1, bgcolor: getLimeAlpha(isDark, 0.06), borderRadius: 1.5, textAlign: 'center' }}>
+                            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: accent, letterSpacing: 1, fontFamily: FONT }}>SUGGESTED</Typography>
+                            {isEditingProposal ? (
+                              <TextField
+                                value={editedWorkoutValues[i] ?? ''}
+                                onChange={(e) => handleUpdateWorkoutValue(i, e.target.value)}
+                                size="small"
+                                variant="standard"
+                                inputProps={{ style: { textAlign: 'center', fontFamily: FONT, fontWeight: 900 } }}
+                                sx={{ width: '100%' }}
+                              />
+                            ) : (
+                              <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT, color: accent }}>{String(c.suggestedValue ?? '—')}</Typography>
+                            )}
+                          </Box>
+                        </Box>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, display: 'block', mt: 1 }}>{c.reason}</Typography>
                       </Box>
                     ))}
                   </Box>
                 ) : <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>No workout changes proposed</Typography>}
               </Box>
 
-              {/* nutrition changes */}
+              {/* nutrition changes — styled like the nutrition-plan macro rows */}
               <Box>
-                <Typography variant="caption" sx={{ fontWeight: 800, color: '#f59e0b', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1 }}>
-                  Nutrition Changes
-                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
+                  <NutritionIcon sx={{ fontSize: 15, color: '#f59e0b' }} />
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#f59e0b', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase' }}>
+                    Nutrition Changes
+                  </Typography>
+                </Box>
                 {planAdjustment.nutritionChanges?.length > 0 ? (
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                     {planAdjustment.nutritionChanges.map((c, i) => (
-                      <Box key={i} sx={{ p: 1.5, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)', border: '1px solid', borderColor: 'divider' }}>
-                        <Typography sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.78rem' }}>
-                          {c.field}: {String(c.currentValue ?? '—')} → {String(c.suggestedValue ?? '—')}
-                        </Typography>
-                        <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>{c.reason}</Typography>
+                      <Box
+                        key={i}
+                        sx={{
+                          ...getGlowStripe(isDark), p: 1.5, borderRadius: 2,
+                          bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+                          border: '1px solid', borderColor: 'divider',
+                          display: 'flex', alignItems: 'center', gap: 1.5,
+                          transition: 'border-color 0.2s', '&:hover': { borderColor: '#f59e0b40' },
+                        }}
+                      >
+                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#f59e0b', boxShadow: '0 0 6px #f59e0b80', flexShrink: 0 }} />
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography variant="caption" sx={{ fontWeight: 900, fontSize: '0.72rem', fontFamily: FONT, letterSpacing: 0.5, display: 'block', lineHeight: 1.2 }}>
+                            {c.field}
+                          </Typography>
+                          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>{c.reason}</Typography>
+                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+                          <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.72rem', textDecoration: 'line-through' }}>
+                            {String(c.currentValue ?? '—')}
+                          </Typography>
+                          {isEditingProposal ? (
+                            <TextField
+                              value={editedNutritionValues[i] ?? ''}
+                              onChange={(e) => handleUpdateNutritionValue(i, e.target.value)}
+                              size="small"
+                              variant="standard"
+                              inputProps={{ style: { textAlign: 'center', fontFamily: FONT, fontWeight: 900, width: 56 } }}
+                            />
+                          ) : (
+                            <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, color: '#f59e0b' }}>
+                              {String(c.suggestedValue ?? '—')}
+                            </Typography>
+                          )}
+                        </Box>
                       </Box>
                     ))}
                   </Box>
