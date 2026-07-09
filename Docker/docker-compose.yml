@@ -14,5 +14,28 @@ services:
 
     restart: unless-stopped
 
+  backend:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    container_name: pumpo-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ../server/.env
+    environment:
+      - LANGFLOW_API_URL=http://langflow:7860
+      - MONGODB_URI=mongodb://host.docker.internal:27017/pumpo-GP
+    volumes:
+      - ../server:/usr/src/app/server
+      - ../shared:/usr/src/app/shared
+      - /usr/src/app/server/node_modules
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    depends_on:
+      - langflow
+
 volumes:
   langflow_data:
+
