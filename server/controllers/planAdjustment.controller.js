@@ -24,20 +24,40 @@ const generatePlanAdjustment = asyncHandler(async (req, res) => {
 });
 
 /**
+ * @description Fetches the most recent plan adjustment proposal for a customer
+ * @route GET /api/v1/analysis/:customerId/plan-adjustment
+ * @access Private
+ */
+const getLatestPlanAdjustment = asyncHandler(async (req, res) => {
+    const { customerId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(customerId)) {
+        throw new ApiError(404, "Customer not found");
+    }
+
+    const proposal = await PlanAdjustmentService.getLatestPlanAdjustment(customerId);
+
+    return res.status(200).json(
+        new ApiResponse(200, proposal, proposal ? "Latest plan adjustment proposal retrieved successfully" : "No plan adjustment proposal found for this customer yet")
+    );
+});
+
+/**
  * @description Approves a plan adjustment proposal, versioning and cloning workout/nutrition plans
  * @route POST /api/v1/plan-adjustments/:adjustmentId/approve
  * @access Private
  */
 const approvePlanAdjustment = asyncHandler(async (req, res) => {
     const { adjustmentId } = req.params;
-    const { coachNotes } = req.body || {};
+    const { coachNotes, workoutChanges, nutritionChanges } = req.body || {};
     const coachId = req.user._id;
 
     if (!mongoose.Types.ObjectId.isValid(adjustmentId)) {
         throw new ApiError(404, "Plan adjustment proposal not found");
     }
 
-    const updatedPlan = await PlanAdjustmentService.approvePlanAdjustment(adjustmentId, coachId, coachNotes);
+    const overrides = (workoutChanges || nutritionChanges) ? { workoutChanges, nutritionChanges } : undefined;
+    const updatedPlan = await PlanAdjustmentService.approvePlanAdjustment(adjustmentId, coachId, coachNotes, overrides);
 
     return res.status(200).json(
         new ApiResponse(200, updatedPlan, "Plan adjustment proposal approved and applied successfully")
@@ -67,6 +87,7 @@ const rejectPlanAdjustment = asyncHandler(async (req, res) => {
 
 export {
     generatePlanAdjustment,
+    getLatestPlanAdjustment,
     approvePlanAdjustment,
     rejectPlanAdjustment
 };

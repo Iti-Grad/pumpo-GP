@@ -4,7 +4,7 @@ import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
 const planSchema = new Schema({
     coachId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    customerId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    customerId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     workoutPlanId: { type: Schema.Types.ObjectId, ref: "WorkoutPlan", required: true },
     nutritionPlanId: { type: Schema.Types.ObjectId, ref: "NutritionPlan", required: true },
     title: { type: String, required: true, trim: true },

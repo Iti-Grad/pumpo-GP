@@ -47,6 +47,7 @@ import CustomerCheckIn from './pages/CustomerDashboard/CustomerCheckIn.jsx';
 import Support from './pages/Shared/Support.jsx';
 import Settings from './pages/Shared/Settings.jsx';
 import CustomerPaymentDetails from './pages/CustomerDashboard/CustomerPaymentDetails.jsx';
+import Analysis from './pages/CoachDashboard/Analysis.jsx';
 
 function App() {
   const { mode } = useThemeMode();
@@ -97,6 +98,7 @@ function App() {
           <Route path="profile" element={<CoachProfile />} />
           <Route path="support" element={<Support />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="analysis" element={<Analysis />} />
         </Route>
 
         {/* Customer Protected Routes */}

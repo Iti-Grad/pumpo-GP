@@ -1,6 +1,7 @@
 import express from "express";
 import {
     generatePlanAdjustment,
+    getLatestPlanAdjustment,
     approvePlanAdjustment,
     rejectPlanAdjustment
 } from "../controllers/planAdjustment.controller.js";
@@ -26,6 +27,18 @@ generationRouter.post(
     validate(schemas.params.customerId, "params"),
     checkCoachCustomerAccess("customerId"),
     generatePlanAdjustment
+);
+
+/**
+ * @route   GET /api/v1/analysis/:customerId/plan-adjustment
+ * @desc    Fetch the most recent plan adjustment proposal for a customer
+ * @access  Coach (with active subscription), Admin
+ */
+generationRouter.get(
+    "/:customerId/plan-adjustment",
+    validate(schemas.params.customerId, "params"),
+    checkCoachCustomerAccess("customerId"),
+    getLatestPlanAdjustment
 );
 
 // --- Approval Router (POST /api/v1/plan-adjustments/:adjustmentId/approve|reject) ---

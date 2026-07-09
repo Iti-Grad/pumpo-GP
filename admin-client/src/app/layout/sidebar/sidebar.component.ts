@@ -25,7 +25,6 @@ export class SidebarComponent implements OnInit {
     { key: 'nav.subscriptions', icon: 'card_membership', path: '/subscriptions' },
     { key: 'nav.payments',      icon: 'payments',      path: '/payments'      },
     { key: 'nav.community',     icon: 'forum',         path: '/community'     },
-    { key: 'nav.analytics',     icon: 'bar_chart',     path: '/analytics'     },
   ];
 
   ngOnInit() { this.checkScreenSize(); }

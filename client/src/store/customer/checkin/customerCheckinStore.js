@@ -7,9 +7,6 @@ const useCustomerCheckinStore = create((set) => ({
   isSubmitting: false,
   error: null,
 
-  analysisByCheckinId: {},
-  loadingAnalysisIds: [],
-
   fetchCheckins: async () => {
     set({ isLoadingCheckins: true, error: null });
     try {
@@ -53,29 +50,6 @@ const useCustomerCheckinStore = create((set) => ({
       }));
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to delete check-in';
-      throw new Error(message, { cause: err });
-    }
-  },
-
-  // GET /checkin/:id/analysis
-  fetchCheckinAnalysis: async (checkinId) => {
-    set((state) => ({
-      loadingAnalysisIds: [...state.loadingAnalysisIds, checkinId],
-      error: null,
-    }));
-    try {
-      const res = await API.get(`/checkin/${checkinId}/analysis`);
-      const analysis = res.data.data;
-      set((state) => ({
-        analysisByCheckinId: { ...state.analysisByCheckinId, [checkinId]: analysis },
-        loadingAnalysisIds: state.loadingAnalysisIds.filter((id) => id !== checkinId),
-      }));
-      return analysis;
-    } catch (err) {
-      set((state) => ({
-        loadingAnalysisIds: state.loadingAnalysisIds.filter((id) => id !== checkinId),
-      }));
-      const message = err?.response?.data?.message || 'Failed to fetch AI analysis';
       throw new Error(message, { cause: err });
     }
   },
