@@ -18,7 +18,7 @@ RUN npm ci && npm install --no-save @esbuild/linux-x64
 COPY admin-client/ ./admin-client/
 
 # Build Angular admin-client workspace
-RUN npm run build --workspace=admin-client
+RUN npm run build --workspace=admin-client -- --base-href /admin/
 
 # Stage 2: Serve with Nginx
 FROM nginx:alpine
