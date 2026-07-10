@@ -9,7 +9,6 @@ import {
   Chip,
   IconButton,
   CircularProgress,
-  Collapse,
 } from '@mui/material';
 import {
   Send as SendIcon,
@@ -18,8 +17,6 @@ import {
   BoltOutlined as EnergyIcon,
   AddPhotoAlternate as AddPhotoIcon,
   Close as CloseIcon,
-  AutoAwesome as AIIcon,
-  ExpandMore as ExpandMoreIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
@@ -31,9 +28,6 @@ import {
   useIsSubmittingCheckin,
   useFetchCheckins,
   useSubmitCheckin,
-  useCheckinAnalysisMap,
-  useLoadingAnalysisIds,
-  useFetchCheckinAnalysis,
 } from '../../store/customer/checkin/customerCheckinSelectors';
 import {
   useSubmitProgressPhotos,
@@ -102,11 +96,6 @@ const CustomerCheckIn = () => {
   const isSubmitting = useIsSubmittingCheckin();
   const fetchCheckins = useFetchCheckins();
   const submitCheckin = useSubmitCheckin();
-
-  const analysisMap          = useCheckinAnalysisMap();
-  const loadingAnalysisIds   = useLoadingAnalysisIds();
-  const fetchCheckinAnalysis = useFetchCheckinAnalysis();
-  const [expandedId, setExpandedId] = useState(null);
 
   const submitProgressPhotos = useSubmitProgressPhotos();
   const isUploadingPhotos    = useIsUploadingProgressPhotos();
@@ -188,18 +177,6 @@ const CustomerCheckIn = () => {
       setPhotoPreviews({ Front: null, Side: null, Back: null });
     } catch (err) {
       toast.error(err.message || 'Failed to submit check-in');
-    }
-  };
-
-  const handleToggleAnalysis = async (checkinId) => {
-    const next = expandedId === checkinId ? null : checkinId;
-    setExpandedId(next);
-    if (next && !analysisMap[checkinId]) {
-      try {
-        await fetchCheckinAnalysis(checkinId);
-      } catch (err) {
-        toast.error(err.message || 'Failed to load AI analysis');
-      }
     }
   };
 
@@ -357,53 +334,17 @@ const CustomerCheckIn = () => {
             </Box>
           ) : checkins.length > 0 ? (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-              {checkins.map((checkin) => {
-                const isExpanded = expandedId === checkin._id;
-                const isLoadingAnalysis = loadingAnalysisIds.includes(checkin._id);
-                const analysis = analysisMap[checkin._id];
-
-                // ADJUST: بدّل الأسماء دي بمجرد ما تشوف شكل الـ response الحقيقي من AnalysisService
-                const analysisText = analysis?.summary || analysis?.feedback || analysis?.analysisText || analysis?.content || null;
-
-                return (
-                  <Box key={checkin._id} sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02), '&:hover': { borderColor: getLimeAlpha(isDark, 0.15) }, transition: 'border-color 0.2s' }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
-                        {checkin.weekStartDate
-                          ? `Week of ${new Date(checkin.weekStartDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
-                          : checkin.createdAt
-                          ? new Date(checkin.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                          : '—'}
-                      </Typography>
-
-                      <Button
-                        size="small"
-                        onClick={() => handleToggleAnalysis(checkin._id)}
-                        startIcon={isLoadingAnalysis ? <CircularProgress size={12} /> : <AIIcon sx={{ fontSize: '0.9rem !important' }} />}
-                        endIcon={<ExpandMoreIcon sx={{ fontSize: '1rem !important', transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />}
-                        sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 1, color: accent }}
-                      >
-                        AI ANALYSIS
-                      </Button>
-                    </Box>
-
-                    <Collapse in={isExpanded}>
-                      <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.04), border: '1px solid', borderColor: getLimeAlpha(isDark, 0.1), mt: 1 }}>
-                        <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: accent, mb: 0.5 }}>
-                          AI Analysis
-                        </Typography>
-                        {isLoadingAnalysis ? (
-                          <Skeleton variant="text" height={40} sx={skeletonSx} />
-                        ) : analysisText ? (
-                          <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', fontStyle: 'italic', lineHeight: 1.6 }}>{analysisText}</Typography>
-                        ) : (
-                          <Typography sx={{ fontSize: '0.8rem', color: 'text.disabled' }}>No AI analysis available for this check-in yet.</Typography>
-                        )}
-                      </Box>
-                    </Collapse>
-                  </Box>
-                );
-              })}
+              {checkins.map((checkin) => (
+                <Box key={checkin._id} sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02), '&:hover': { borderColor: getLimeAlpha(isDark, 0.15) }, transition: 'border-color 0.2s' }}>
+                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
+                    {checkin.weekStartDate
+                      ? `Week of ${new Date(checkin.weekStartDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
+                      : checkin.createdAt
+                      ? new Date(checkin.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                      : '—'}
+                  </Typography>
+                </Box>
+              ))}
             </Box>
           ) : (
             <Box sx={{ textAlign: 'center', py: 6 }}>

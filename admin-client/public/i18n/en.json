@@ -7,7 +7,6 @@
     "subscriptions": "Subscriptions",
     "payments":   "Payments",
     "community":  "Community",
-    "analytics":  "Analytics",
     "signOut":    "Sign Out",
     "adminUser":  "Admin User"
   },
@@ -223,35 +222,6 @@
       "title":       "CANCEL SUBSCRIPTION",
       "description": "Immediately terminate a customer's active subscription and unlink their coach.",
       "submit":      "Cancel subscription"
-    }
-  },
-  "analytics": {
-    "title":             "AI ANALYTICS",
-    "subtitle":           "AI-generated check-in analyses across all customers",
-    "searchPlaceholder": "Search by customer name, email or username...",
-    "noAnalyses":         "No analyses found",
-    "stats": {
-      "total":         "TOTAL ANALYSES",
-      "avgAdherence":  "AVG ADHERENCE",
-      "lowRisk":       "LOW RISK",
-      "highRisk":      "HIGH RISK"
-    },
-    "riskFilter": {
-      "all":    "All",
-      "low":    "Low",
-      "medium": "Medium",
-      "high":   "High"
-    },
-    "risk": {
-      "low":    "Low",
-      "medium": "Medium",
-      "high":   "High"
-    },
-    "columns": {
-      "customer":  "CUSTOMER",
-      "adherence": "ADHERENCE",
-      "risk":      "RISK",
-      "generated": "GENERATED"
     }
   },
   "confirm": {

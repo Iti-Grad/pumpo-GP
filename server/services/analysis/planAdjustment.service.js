@@ -80,13 +80,46 @@ class PlanAdjustmentService {
     }
 
     /**
+     * @description Merges coach-edited suggestedValue overrides onto a proposal's changes in place.
+     * Only suggestedValue may be overridden; exercise/field/changeType/currentValue/reason always
+     * come from the stored proposal, so the coach can tweak numbers without being able to inject
+     * arbitrary fields. Numeric changeTypes (weight/sets) are coerced to Number so the apply logic
+     * in approvePlanAdjustment (which checks `typeof === "number"`) still recognizes them.
+     * @param {Object} proposal - The PlanAdjustment document (mutated in place).
+     * @param {Object} [overrides] - { workoutChanges, nutritionChanges } arrays, positionally aligned.
+     */
+    static _applyOverrides(proposal, overrides) {
+        if (!overrides) return;
+
+        if (Array.isArray(overrides.workoutChanges)) {
+            proposal.workoutChanges.forEach((change, i) => {
+                const override = overrides.workoutChanges[i];
+                if (!override || override.suggestedValue === undefined || override.suggestedValue === null) return;
+                const isNumeric = /weight|sets/i.test(change.changeType);
+                const parsed = isNumeric ? Number(override.suggestedValue) : override.suggestedValue;
+                if (isNumeric && Number.isNaN(parsed)) return;
+                change.suggestedValue = parsed;
+            });
+        }
+
+        if (Array.isArray(overrides.nutritionChanges)) {
+            proposal.nutritionChanges.forEach((change, i) => {
+                const override = overrides.nutritionChanges[i];
+                if (!override || override.suggestedValue === undefined || override.suggestedValue === null) return;
+                change.suggestedValue = override.suggestedValue;
+            });
+        }
+    }
+
+    /**
      * @description Approves a plan adjustment proposal inside a transaction.
      * @param {string} adjustmentId - The proposal ID.
      * @param {string} coachId - The coach ID approving the proposal.
      * @param {string} [coachNotes] - Optional coach notes.
+     * @param {Object} [overrides] - Optional coach-edited { workoutChanges, nutritionChanges } suggestedValue overrides.
      * @returns {Promise<Object>} The updated overarching active Plan.
      */
-    static async approvePlanAdjustment(adjustmentId, coachId, coachNotes) {
+    static async approvePlanAdjustment(adjustmentId, coachId, coachNotes, overrides) {
         // 1. Load proposal
         const proposal = await PlanAdjustment.findById(adjustmentId);
         if (!proposal) {
@@ -116,6 +149,9 @@ class PlanAdjustmentService {
         if (proposal.planVersion !== activePlan.currentVersion) {
             throw new ApiError(409, "This proposal is outdated because the client's active plan has changed.");
         }
+
+        // 5b. Apply any coach edits to the proposed suggestedValue fields before applying
+        PlanAdjustmentService._applyOverrides(proposal, overrides);
 
         // 6. Execute approval inside MongoDB Transaction (with Standalone deployment fallback)
         const session = await mongoose.startSession();
@@ -311,6 +347,15 @@ class PlanAdjustmentService {
 
         // Return fully populated updated plan
         return await Plan.findById(updatedPlanId).populate("workoutPlanId nutritionPlanId");
+    }
+
+    /**
+     * @description Fetches the most recent plan adjustment proposal for a customer
+     * @param {string} customerId - The target customer ID.
+     * @returns {Promise<Object|null>} The latest PlanAdjustment document, or null if none exists yet
+     */
+    static async getLatestPlanAdjustment(customerId) {
+        return PlanAdjustment.findOne({ userId: customerId }).sort({ createdAt: -1 }).lean();
     }
 
     /**

@@ -1,5 +1,5 @@
 import express from "express";
-import { generateMonthlyAnalysis } from "../controllers/analysis.controller.js";
+import { generateMonthlyAnalysis, getLatestAnalysis } from "../controllers/analysis.controller.js";
 import { verifyJWT } from "../middleware/auth.middleware.js";
 import { checkCoachCustomerAccess } from "../middleware/permission.middleware.js";
 import { validate } from "../middleware/validation.middleware.js";
@@ -20,6 +20,18 @@ router.post(
     validate(schemas.params.customerId, "params"),
     checkCoachCustomerAccess("customerId"),
     generateMonthlyAnalysis
+);
+
+/**
+ * @route   GET /api/v1/analysis/:customerId/latest
+ * @desc    Fetch the most recently generated AI analysis for a customer
+ * @access  Coach (with active subscription), Admin
+ */
+router.get(
+    "/:customerId/latest",
+    validate(schemas.params.customerId, "params"),
+    checkCoachCustomerAccess("customerId"),
+    getLatestAnalysis
 );
 
 export default router;

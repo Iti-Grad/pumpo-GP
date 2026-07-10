@@ -30,6 +30,7 @@ import {
   Payments as PaymentsIcon,
   ListAlt as LogsIcon,
   Sell as PackagesIcon,
+  AutoAwesome as AiIcon,
 } from '@mui/icons-material';
 import { useUser } from '../../store/auth/authSelectors';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
@@ -68,6 +69,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.packages'), icon: <PackagesIcon />, path: '/coach/dashboard/packages' },
     { text: t('sidebar.logs'),    icon: <LogsIcon />,     path: '/coach/dashboard/logs' },
     { text: t('sidebar.reports'), icon: <ReportsIcon />, path: '/coach/dashboard/reports' },
+    { text: t('sidebar.analysis'), icon: <AiIcon />, path: '/coach/dashboard/analysis' },
     { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
   ];
 

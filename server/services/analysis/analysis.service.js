@@ -158,6 +158,15 @@ class AnalysisService {
     }
 
     /**
+     * @description Fetch the most recently generated AI analysis for a customer
+     * @param {string} customerId
+     * @returns {Promise<Object|null>} The latest AIAnalysis document, or null if none exists yet
+     */
+    static async getLatestAnalysisByCustomer(customerId) {
+        return AIAnalysis.findOne({ userId: customerId }).sort({ generatedAt: -1 }).lean();
+    }
+
+    /**
      * @description Updates recommendations for a specific AI Analysis ID
      * @param {string} analysisId 
      * @param {Array} recommendations 

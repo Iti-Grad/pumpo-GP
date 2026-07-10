@@ -20,11 +20,3 @@ export const useSubmitCheckin = () =>
 
 export const useDeleteCheckin = () =>
   useCustomerCheckinStore((state) => state.deleteCheckin);
-
-
-export const useCheckinAnalysisMap   = () => 
-  useCustomerCheckinStore((s) => s.analysisByCheckinId);
-export const useLoadingAnalysisIds   = () => 
-  useCustomerCheckinStore((s) => s.loadingAnalysisIds);
-export const useFetchCheckinAnalysis = () => 
-  useCustomerCheckinStore((s) => s.fetchCheckinAnalysis);

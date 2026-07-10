@@ -18,6 +18,22 @@ const generateMonthlyAnalysis = asyncHandler(async (req, res) => {
     );
 });
 
+/**
+ * @description Fetches the most recently generated AI analysis for a customer
+ * @route GET /api/v1/analysis/:customerId/latest
+ * @access Private
+ */
+const getLatestAnalysis = asyncHandler(async (req, res) => {
+    const { customerId } = req.params;
+
+    const analysis = await AnalysisService.getLatestAnalysisByCustomer(customerId);
+
+    return res.status(200).json(
+        new ApiResponse(200, analysis, analysis ? "Latest client analysis retrieved successfully" : "No analysis found for this customer yet")
+    );
+});
+
 export {
-    generateMonthlyAnalysis
+    generateMonthlyAnalysis,
+    getLatestAnalysis
 };
