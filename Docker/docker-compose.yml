@@ -3,9 +3,6 @@ services:
     image: langflowai/langflow:latest
     container_name: pumpo-langflow
 
-    ports:
-      - "7860:7860"
-
     environment:
       LANGFLOW_AUTO_LOGIN: "true"
 
@@ -14,5 +11,63 @@ services:
 
     restart: unless-stopped
 
+  backend:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    container_name: pumpo-backend
+    env_file:
+      - ../server/.env
+    environment:
+      - LANGFLOW_API_URL=http://langflow:7860
+      - MONGODB_URI=mongodb://host.docker.internal:27017/pumpo-GP
+    volumes:
+      - ../server:/usr/src/app/server
+      - ../shared:/usr/src/app/shared
+      - /usr/src/app/server/node_modules
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    depends_on:
+      - langflow
+
+  client:
+    build:
+      context: ..
+      dockerfile: client/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+        VITE_ADMIN_URL: ${VITE_ADMIN_URL}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+        VITE_SUPABASE_PROGRESS_BUCKET: ${VITE_SUPABASE_PROGRESS_BUCKET}
+    container_name: pumpo-client
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  admin-client:
+    build:
+      context: ..
+      dockerfile: admin-client/Dockerfile
+    container_name: pumpo-admin-client
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  nginx:
+    image: nginx:alpine
+    container_name: pumpo-gateway
+    ports:
+      - "80:80"
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - client
+      - admin-client
+      - backend
+    restart: unless-stopped
+
 volumes:
   langflow_data:
+

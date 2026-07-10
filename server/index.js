@@ -136,7 +136,7 @@ const startServer = async () => {
   app.use('/api/v1/plan-adjustments', planAdjustmentApprovalRouter);
 
   // Health Check
-  app.get('/health', (req, res) => {
+  app.get(['/health', '/api/health'], (req, res) => {
     res.status(200).json({ status: 'OK', message: 'Server is healthy' });
   });
 
