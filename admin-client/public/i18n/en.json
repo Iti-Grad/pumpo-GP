@@ -100,6 +100,16 @@
       "amount": "AMOUNT",
       "status": "STATUS",
       "date":   "DATE"
+    },
+    "details": {
+      "title":         "Payment Details",
+      "customer":      "Customer",
+      "coach":         "Coach",
+      "transactionId": "Transaction ID",
+      "method":        "Payment Method",
+      "date":          "Date",
+      "subscription":  "Subscription Package",
+      "close":         "Close"
     }
   },
   "status": {

@@ -65,6 +65,15 @@ const getAllPayments = asyncHandler(async (req, res) => {
 });
 
 /**
+ * @description Get a single payment's full details
+ * @route GET /api/v1/admin/payments/:id
+ */
+const getPaymentById = asyncHandler(async (req, res) => {
+    const payment = await AdminService.getPaymentById(req.params.id);
+    return res.status(200).json(new ApiResponse(200, payment, "Payment details retrieved successfully"));
+});
+
+/**
  * @description Get all coaches with client count and revenue stats
  * @route GET /api/v1/admin/coaches
  * @query page, limit, search
@@ -222,6 +231,7 @@ export {
     updateUserStatus,
     hardDeleteUser,
     getAllPayments,
+    getPaymentById,
     getAllCoaches,
     getCoachById,
     updateCoachStatus,

@@ -18,5 +18,6 @@
   [totalItems]="totalItems()"
   [pageIndex]="params().page - 1"
   [pageSize]="params().limit"
-  (pageChange)="onPage($event)">
+  (pageChange)="onPage($event)"
+  (viewPayment)="onViewPayment($event)">
 </app-payments-table>

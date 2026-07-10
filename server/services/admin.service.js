@@ -291,6 +291,29 @@ class AdminService {
     }
 
     /**
+     * @description Single payment by id, fully resolved for the admin detail view.
+     * Admins can view any payment — no ownership restriction.
+     */
+    static async getPaymentById(paymentId) {
+        const payment = await Payment.findById(paymentId)
+            .populate({ path: "userId", select: "email username", populate: { path: "profile" } })
+            .populate({ path: "coachId", select: "email username", populate: { path: "profile" } })
+            .populate("subscriptionId")
+            .lean();
+
+        if (!payment) throw new ApiError(404, "Payment not found");
+
+        if (payment.userId) {
+            payment.userId.fullName = payment.userId.profile?.fullName || payment.userId.username;
+        }
+        if (payment.coachId) {
+            payment.coachId.fullName = payment.coachId.profile?.fullName || payment.coachId.username;
+        }
+
+        return payment;
+    }
+
+    /**
      * @description Paginated list of all coaches with client count and revenue
      */
     static async getAllCoaches({ page = 1, limit = 10, search }) {
