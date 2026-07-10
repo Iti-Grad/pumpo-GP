@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import API from '../../../services/api';
+import API, { SOCKET_URL } from '../../../services/api';
 import useAuthStore from '../../auth/authStore';
 import useConnectionStore from '../../connections/connectionStore';
 import useCustomerNotificationsStore from '../../customer/notifications/customerNotificationsStore';
@@ -76,7 +76,7 @@ const useNotificationStore = create((set, get) => ({
       existing.disconnect();
     }
 
-    const socket = io(import.meta.env.VITE_API_URL || 'http://localhost:8000', {
+    const socket = io(SOCKET_URL, {
       auth: { token },
       transports: ['websocket'],
     });

@@ -1,12 +1,13 @@
 import { Button } from '@mui/material';
 import GoogleIcon from '@mui/icons-material/Google';
 import { useLanguage } from '../../context/LanguageContext';
+import { API_BASE_URL } from '../../services/api';
 
 export default function GoogleButton() {
   const { t } = useLanguage();
 
   const handleGoogleLogin = () => {
-    window.location.href = `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/v1/auth/google`;
+    window.location.href = `${API_BASE_URL}/auth/google`;
   };
 
   return (
