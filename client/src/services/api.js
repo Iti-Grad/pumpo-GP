@@ -1,8 +1,37 @@
 import axios from 'axios';
 import useAuthStore from '../store/auth/authStore';
 
+export const getApiBaseUrl = () => {
+  const url = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+  if (url.endsWith('/api')) {
+    return `${url}/v1`;
+  }
+  if (url.endsWith('/api/')) {
+    return `${url}v1`;
+  }
+  return `${url.replace(/\/$/, '')}/api/v1`;
+};
+
+export const getSocketUrl = () => {
+  const url = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    try {
+      return new URL(url).origin;
+    } catch {
+      return url.replace(/\/api\/?$/, '');
+    }
+  }
+  if (url === '/api' || url === '/api/') {
+    return '/';
+  }
+  return url;
+};
+
+export const API_BASE_URL = getApiBaseUrl();
+export const SOCKET_URL = getSocketUrl();
+
 const API = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/v1`,
+  baseURL: API_BASE_URL,
   withCredentials: true,
 });
 
