@@ -3,8 +3,13 @@ services:
     image: langflowai/langflow:latest
     container_name: pumpo-langflow
 
+    ports:
+      - "7860:7860"
+
     environment:
       LANGFLOW_AUTO_LOGIN: "true"
+      LANGFLOW_CONFIG_DIR: "/app/langflow"
+      LANGFLOW_DATABASE_URL: "sqlite:////app/langflow/langflow.db"
 
     volumes:
       - langflow_data:/app/langflow
