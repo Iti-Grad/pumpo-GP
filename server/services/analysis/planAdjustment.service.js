@@ -112,6 +112,18 @@ class PlanAdjustmentService {
     }
 
     /**
+     * @description Builds the title for a new plan version: strips any previous
+     * "(V…)" suffix so repeated approvals don't stack suffixes ("Plan (V2) (V2)"),
+     * then appends the actual next version number.
+     * @param {string} title - The current plan title.
+     * @param {number} version - The next plan version number.
+     * @returns {string} e.g. "Push Day (V3)".
+     */
+    static _versionedTitle(title, version) {
+        return `${title.replace(/\s*\(V[\d.]+\)$/i, "")} (V${version})`;
+    }
+
+    /**
      * @description Approves a plan adjustment proposal inside a transaction.
      * @param {string} adjustmentId - The proposal ID.
      * @param {string} coachId - The coach ID approving the proposal.
@@ -152,6 +164,8 @@ class PlanAdjustmentService {
 
         // 5b. Apply any coach edits to the proposed suggestedValue fields before applying
         PlanAdjustmentService._applyOverrides(proposal, overrides);
+
+        const nextVersion = (activePlan.currentVersion || 1) + 1;
 
         // 6. Execute approval inside MongoDB Transaction (with Standalone deployment fallback)
         const session = await mongoose.startSession();
@@ -199,7 +213,7 @@ class PlanAdjustmentService {
                     const workoutPlanV2Array = await WorkoutPlan.create([{
                         coachId: currentWorkoutPlan.coachId,
                         customerId: currentWorkoutPlan.customerId,
-                        title: `${currentWorkoutPlan.title} (V${(proposal.workoutChanges.length > 0) ? "2" : "1.1"})`,
+                        title: PlanAdjustmentService._versionedTitle(currentWorkoutPlan.title, nextVersion),
                         description: currentWorkoutPlan.description,
                         exercises: newExercises,
                         startDate: currentWorkoutPlan.startDate,
@@ -224,7 +238,7 @@ class PlanAdjustmentService {
                     // Save NutritionPlan V2
                     const nutritionPlanV2Array = await NutritionPlan.create([{
                         ...clonedNutritionData,
-                        title: `${currentNutritionPlan.title} (V${(proposal.nutritionChanges.length > 0) ? "2" : "1.1"})`,
+                        title: PlanAdjustmentService._versionedTitle(currentNutritionPlan.title, nextVersion),
                         status: "active"
                     }], { session });
                     const nutritionPlanV2 = nutritionPlanV2Array[0];
@@ -238,7 +252,7 @@ class PlanAdjustmentService {
 
                     activePlan.workoutPlanId = workoutPlanV2._id;
                     activePlan.nutritionPlanId = nutritionPlanV2._id;
-                    activePlan.currentVersion = (activePlan.currentVersion || 1) + 1;
+                    activePlan.currentVersion = nextVersion;
                     await activePlan.save({ session });
 
                     // D. Update proposal status to approved
@@ -297,7 +311,7 @@ class PlanAdjustmentService {
                 const workoutPlanV2Array = await WorkoutPlan.create([{
                     coachId: currentWorkoutPlan.coachId,
                     customerId: currentWorkoutPlan.customerId,
-                    title: `${currentWorkoutPlan.title} (V${(proposal.workoutChanges.length > 0) ? "2" : "1.1"})`,
+                    title: PlanAdjustmentService._versionedTitle(currentWorkoutPlan.title, nextVersion),
                     description: currentWorkoutPlan.description,
                     exercises: newExercises,
                     startDate: currentWorkoutPlan.startDate,
@@ -322,7 +336,7 @@ class PlanAdjustmentService {
                 // Save NutritionPlan V2
                 const nutritionPlanV2Array = await NutritionPlan.create([{
                     ...clonedNutritionData,
-                    title: `${currentNutritionPlan.title} (V${(proposal.nutritionChanges.length > 0) ? "2" : "1.1"})`,
+                    title: PlanAdjustmentService._versionedTitle(currentNutritionPlan.title, nextVersion),
                     status: "active"
                 }]);
                 const nutritionPlanV2 = nutritionPlanV2Array[0];
@@ -336,7 +350,7 @@ class PlanAdjustmentService {
 
                 activePlan.workoutPlanId = workoutPlanV2._id;
                 activePlan.nutritionPlanId = nutritionPlanV2._id;
-                activePlan.currentVersion = (activePlan.currentVersion || 1) + 1;
+                activePlan.currentVersion = nextVersion;
                 await activePlan.save();
 
                 // D. Update proposal status to approved
