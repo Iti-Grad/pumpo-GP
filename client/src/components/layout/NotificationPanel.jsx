@@ -54,7 +54,6 @@ export default function NotificationPanel({ iconBtnSx }) {
                 color: '#0A0A0A',
                 fontWeight: 800,
                 fontSize: '0.65rem',
-                fontFamily: '"Barlow Condensed", sans-serif',
                 boxShadow: '0 0 6px rgba(198,241,53,0.8)',
               },
             }}
@@ -88,7 +87,7 @@ export default function NotificationPanel({ iconBtnSx }) {
         <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography
             variant="subtitle2"
-            sx={{ fontWeight: 800, fontFamily: '"Barlow Condensed", sans-serif', letterSpacing: 1, textTransform: 'uppercase' }}
+            sx={{ fontWeight: 800, letterSpacing: 1, textTransform: 'uppercase' }}
           >
             {t('navbar.tooltips.notifications')}
           </Typography>
@@ -101,7 +100,6 @@ export default function NotificationPanel({ iconBtnSx }) {
                 color: 'primary.main',
                 fontWeight: 700,
                 cursor: 'pointer',
-                fontFamily: '"Barlow Condensed", sans-serif',
                 textTransform: 'uppercase',
                 '&:hover': { textDecoration: 'underline' },
               }}
@@ -161,7 +159,7 @@ function StateMessage({ color, text }) {
     <Box sx={{ p: 3, textAlign: 'center' }}>
       <Typography
         variant="caption"
-        sx={{ color, fontFamily: '"Cairo", "Barlow Condensed", sans-serif', fontWeight: 600 }}
+        sx={{ color, fontWeight: 600 }}
       >
         {text}
       </Typography>
@@ -231,7 +229,6 @@ function NotifItem({ notif, onClick, connectionActions, t }) {
           color: '#0A0A0A',
           fontSize: '0.8rem',
           fontWeight: 800,
-          fontFamily: '"Barlow Condensed", sans-serif',
           flexShrink: 0,
         }}
       >
@@ -246,7 +243,6 @@ function NotifItem({ notif, onClick, connectionActions, t }) {
             fontWeight: isUnread ? 700 : 500,
             color: 'inherit',
             lineHeight: 1.3,
-            fontFamily: '"Cairo", sans-serif',
           }}
         >
           {notif.title ? `${notif.title}: ${notif.message}` : notif.message}

@@ -19,7 +19,8 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getGlowStripe, getLimeAlpha, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 import useCheckinsStore from '../../store/coach/checkins/checkinsStore';
@@ -33,14 +34,14 @@ const StatCard = ({ label, value, sub, color, isDark }) => (
     bgcolor: 'background.paper', transition: 'border-color 0.2s',
     '&:hover': { borderColor: color ? `${color}40` : getLimeAlpha(isDark, 0.2) },
   }}>
-    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
+    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
       {label}
     </Typography>
-    <Typography variant="h5" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1, color: color || 'text.primary' }}>
+    <Typography variant="h5" sx={{ fontWeight: 900, lineHeight: 1, color: color || 'text.primary' }}>
       {value}
     </Typography>
     {sub && (
-      <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT, mt: 0.5, display: 'block' }}>
+      <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', mt: 0.5, display: 'block' }}>
         {sub}
       </Typography>
     )}
@@ -64,7 +65,7 @@ const SectionCard = ({ icon, iconColor, title, action, children, isDark }) => (
 
 const EmptyState = ({ label }) => (
   <Box sx={{ py: 3, textAlign: 'center' }}>
-    <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, fontSize: '0.7rem' }}>
+    <Typography variant="caption" sx={{ color: 'text.disabled', letterSpacing: 1, fontSize: '0.7rem' }}>
       {label}
     </Typography>
   </Box>
@@ -183,7 +184,7 @@ const ClientProfile = () => {
       size="small"
       onClick={() => navigate(to, state ? { state } : undefined)}
       sx={{
-        fontFamily: FONT, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.62rem',
+        fontWeight: 800, letterSpacing: 1.5, fontSize: '0.62rem',
         color: accent, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, borderRadius: 1.5,
         '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06), borderColor: getLimeAlpha(isDark, 0.4) },
       }}
@@ -200,7 +201,7 @@ const ClientProfile = () => {
         endIcon={isRTL ? <BackIcon sx={{ fontSize: 16, transform: 'scaleX(-1)' }} /> : null}
         onClick={() => navigate('/coach/dashboard/clients')}
         sx={{
-          mb: 3, fontFamily: FONT, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.68rem',
+          mb: 3, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.68rem',
           color: 'text.disabled', p: 0,
           '&:hover': { color: accent, bgcolor: 'transparent' },
         }}
@@ -224,22 +225,21 @@ const ClientProfile = () => {
               <Avatar sx={{
                 width: 80, height: 80,
                 bgcolor: getLimeAlpha(isDark, 0.12), color: accent,
-                fontSize: '1.8rem', fontWeight: 900, fontFamily: FONT,
-                border: `2px solid ${getLimeAlpha(isDark, 0.25)}`,
+                fontSize: '1.8rem', fontWeight: 900, border: `2px solid ${getLimeAlpha(isDark, 0.25)}`,
                 boxShadow: `0 0 24px ${getLimeAlpha(isDark, 0.15)}`,
               }}>
                 {(client?.profile?.fullName || client?.username || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
               </Avatar>
               <Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-                  <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
+                  <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
                     {client?.profile?.fullName || client?.username || 'Client Profile'}
                   </Typography>
                   <Chip
                     label={!client?.isRestricted ? 'ACTIVE' : 'INACTIVE'}
                     size="small"
                     sx={{
-                      fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 1,
+                      fontSize: '0.58rem', fontWeight: 800, letterSpacing: 1,
                       borderRadius: 1, height: 18,
                       bgcolor: !client?.isRestricted ? getLimeAlpha(isDark, 0.12) : 'rgba(255,255,255,0.05)',
                       color: !client?.isRestricted ? accent : 'text.disabled',
@@ -250,7 +250,7 @@ const ClientProfile = () => {
                   {client?.email && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <EmailIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
-                      <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.68rem' }}>
+                      <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.68rem' }}>
                         {client.email}
                       </Typography>
                     </Box>
@@ -258,7 +258,7 @@ const ClientProfile = () => {
                   {client?.profile?.phoneNumber && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <PhoneIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
-                      <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.68rem' }}>
+                      <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.68rem' }}>
                         {client.profile.phoneNumber}
                       </Typography>
                     </Box>
@@ -266,7 +266,7 @@ const ClientProfile = () => {
                   {client?.createdAt && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <CalendarIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
-                      <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.68rem' }}>
+                      <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.68rem' }}>
                         Joined {new Date(client.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                       </Typography>
                     </Box>
@@ -281,7 +281,7 @@ const ClientProfile = () => {
                 onClick={() => navigate('/coach/dashboard/check-ins')}
                 sx={{
                   bgcolor: accent, color: isDark ? '#0A0A0A' : 'white',
-                  fontFamily: FONT, fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem',
+                  fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem',
                   borderRadius: 1.5, boxShadow: `0 8px 20px ${getLimeAlpha(isDark, 0.25)}`,
                   '&:hover': { bgcolor: accent, boxShadow: `0 8px 28px ${getLimeAlpha(isDark, 0.4)}` },
                 }}
@@ -315,7 +315,7 @@ const ClientProfile = () => {
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
             {/* Primary goal */}
             <Box>
-              <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1 }}>
+              <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1 }}>
                 Fitness Goal
               </Typography>
               {goalTags.length > 0 ? (
@@ -325,7 +325,7 @@ const ClientProfile = () => {
                       key={i}
                       label={g}
                       sx={{
-                        fontFamily: FONT, fontWeight: 800, fontSize: '0.72rem', letterSpacing: 0.5,
+                        fontWeight: 800, fontSize: '0.72rem', letterSpacing: 0.5,
                         bgcolor: getLimeAlpha(isDark, 0.08), color: accent,
                         border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, borderRadius: 1.5,
                       }}
@@ -333,7 +333,7 @@ const ClientProfile = () => {
                   ))}
                 </Box>
               ) : (
-                <Typography variant="body2" sx={{ color: 'text.disabled', fontFamily: FONT, fontStyle: 'italic' }}>
+                <Typography variant="body2" sx={{ color: 'text.disabled', fontStyle: 'italic' }}>
                   No goal set
                 </Typography>
               )}
@@ -343,10 +343,10 @@ const ClientProfile = () => {
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1.5 }}>
               {bodyStats.map((stat, i) => (
                 <Box key={i} sx={{ p: 1.5, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', display: 'block', mb: 0.5, fontSize: '0.58rem', letterSpacing: 1.5, fontFamily: FONT, textTransform: 'uppercase' }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', display: 'block', mb: 0.5, fontSize: '0.58rem', letterSpacing: 1.5, textTransform: 'uppercase' }}>
                     {stat.label}
                   </Typography>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1, fontSize: '0.8rem' }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 900, lineHeight: 1, fontSize: '0.8rem' }}>
                     {stat.value}
                   </Typography>
                 </Box>
@@ -359,22 +359,22 @@ const ClientProfile = () => {
         {scores?.length > 1 && (
           <>
             <Divider sx={{ my: 2.5, borderColor: 'divider' }} />
-            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
               Adherence History
             </Typography>
             <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 0.5 }}>
               {scores.slice(0, 8).map((s, i) => (
                 <Box key={i} sx={{ minWidth: 120, p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)', flexShrink: 0 }}>
-                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.58rem', fontFamily: FONT, display: 'block', mb: 1 }}>
+                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.58rem', display: 'block', mb: 1 }}>
                     {s.weekStartDate ? new Date(s.weekStartDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : `Week ${i + 1}`}
                   </Typography>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                    <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>Workout</Typography>
-                    <Typography variant="caption" sx={{ color: accent, fontWeight: 800, fontFamily: FONT, fontSize: '0.65rem' }}>{s.workoutAdherence ?? '—'}%</Typography>
+                    <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>Workout</Typography>
+                    <Typography variant="caption" sx={{ color: accent, fontWeight: 800, fontSize: '0.65rem' }}>{s.workoutAdherence ?? '—'}%</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>Nutrition</Typography>
-                    <Typography variant="caption" sx={{ color: '#3b82f6', fontWeight: 800, fontFamily: FONT, fontSize: '0.65rem' }}>{s.nutritionAdherence ?? '—'}%</Typography>
+                    <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>Nutrition</Typography>
+                    <Typography variant="caption" sx={{ color: '#3b82f6', fontWeight: 800, fontSize: '0.65rem' }}>{s.nutritionAdherence ?? '—'}%</Typography>
                   </Box>
                 </Box>
               ))}
@@ -407,14 +407,14 @@ const ClientProfile = () => {
                       '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
                     }}>
                       <Box>
-                        <Typography variant="caption" sx={{ color: accent, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, display: 'block' }}>
+                        <Typography variant="caption" sx={{ color: accent, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.6rem', display: 'block' }}>
                           {log.date ? new Date(log.date).toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase() : '—'}
                         </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem', lineHeight: 1.3, mt: 0.3 }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.85rem', lineHeight: 1.3, mt: 0.3 }}>
                           {log.summary || log.workoutName || 'Workout Session'}
                         </Typography>
                         {log.exercises?.length > 0 && (
-                          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT }}>
+                          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem' }}>
                             {log.exercises.length} exercise{log.exercises.length > 1 ? 's' : ''}
                           </Typography>
                         )}
@@ -424,13 +424,12 @@ const ClientProfile = () => {
                           label={log.status || 'logged'}
                           size="small"
                           sx={{
-                            height: 18, fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT,
-                            letterSpacing: 0.8, borderRadius: 1,
+                            height: 18, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.8, borderRadius: 1,
                             bgcolor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
                             color: log.status === 'reviewed' ? accent : 'text.disabled',
                           }}
                         />
-                        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>
                           {log.date ? new Date(log.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}
                         </Typography>
                       </Box>
@@ -477,15 +476,15 @@ const ClientProfile = () => {
                   },
                 ].map((item, i) => (
                   <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1.2, borderBottom: i === 0 ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontFamily: FONT, fontSize: '0.7rem', fontWeight: 700 }}>
+                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.7rem', fontWeight: 700 }}>
                       {item.label}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Typography variant="caption" sx={{ color: 'white', fontFamily: FONT, fontWeight: 900, fontSize: '0.8rem' }}>
+                      <Typography variant="caption" sx={{ color: 'white', fontWeight: 900, fontSize: '0.8rem' }}>
                         {item.value}
                       </Typography>
                       {item.change && (
-                        <Typography variant="caption" sx={{ color: item.positive ? accent : '#ef4444', fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem' }}>
+                        <Typography variant="caption" sx={{ color: item.positive ? accent : '#ef4444', fontWeight: 800, fontSize: '0.65rem' }}>
                           {item.change}
                         </Typography>
                       )}
@@ -493,7 +492,7 @@ const ClientProfile = () => {
                   </Box>
                 ))
               : (
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontFamily: FONT, letterSpacing: 1 }}>
+                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', letterSpacing: 1 }}>
                   No progress data yet
                 </Typography>
               )
@@ -503,16 +502,16 @@ const ClientProfile = () => {
             {clientProgress?.length > 1 && (
               <>
                 <Divider sx={{ my: 2, borderColor: 'rgba(255,255,255,0.07)' }} />
-                <Typography variant="caption" sx={{ fontWeight: 800, color: 'rgba(255,255,255,0.4)', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, display: 'block', mb: 1.5 }}>
+                <Typography variant="caption" sx={{ fontWeight: 800, color: 'rgba(255,255,255,0.4)', letterSpacing: 1.5, fontSize: '0.6rem', display: 'block', mb: 1.5 }}>
                   WEIGHT TREND
                 </Typography>
                 {clientProgress.slice(-6).map((p, i) => (
                   <Box key={i} sx={{ mb: 1 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontFamily: FONT, fontSize: '0.6rem' }}>
+                      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.6rem' }}>
                         {p.weekLabel || `Wk ${i + 1}`}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: 'white', fontFamily: FONT, fontWeight: 800, fontSize: '0.62rem' }}>
+                      <Typography variant="caption" sx={{ color: 'white', fontWeight: 800, fontSize: '0.62rem' }}>
                         {p.avgWeight ? `${p.avgWeight} kg` : '—'}
                       </Typography>
                     </Box>
@@ -553,22 +552,22 @@ const ClientProfile = () => {
                     }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <Box>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.82rem', lineHeight: 1.2 }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.82rem', lineHeight: 1.2 }}>
                             {plan.name || plan.title || 'Unnamed Plan'}
                           </Typography>
                           <Box sx={{ display: 'flex', gap: 1.5, mt: 0.5 }}>
                             {plan.durationWeeks && (
-                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 0.4 }}>
+                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', display: 'flex', alignItems: 'center', gap: 0.4 }}>
                                 <ClockIcon sx={{ fontSize: 11 }} /> {plan.durationWeeks}w
                               </Typography>
                             )}
                             {plan.days?.length > 0 && (
-                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT }}>
+                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem' }}>
                                 {plan.days.length} day{plan.days.length > 1 ? 's' : ''}
                               </Typography>
                             )}
                             {plan.exercises?.length > 0 && (
-                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', fontFamily: FONT }}>
+                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem' }}>
                                 {plan.exercises.length} exercises
                               </Typography>
                             )}
@@ -578,8 +577,7 @@ const ClientProfile = () => {
                           label={plan.isActive ? 'ACTIVE' : 'DRAFT'}
                           size="small"
                           sx={{
-                            height: 18, fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT,
-                            letterSpacing: 0.8, borderRadius: 1,
+                            height: 18, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.8, borderRadius: 1,
                             bgcolor: plan.isActive ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
                             color: plan.isActive ? accent : 'text.disabled',
                           }}
@@ -615,11 +613,11 @@ const ClientProfile = () => {
                     }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <Box sx={{ flex: 1 }}>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.82rem', lineHeight: 1.2 }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.82rem', lineHeight: 1.2 }}>
                             {plan.name || plan.title || 'Unnamed Plan'}
                           </Typography>
                           {plan.targetCalories && (
-                            <Typography variant="caption" sx={{ color: '#f59e0b', fontWeight: 800, fontFamily: FONT, fontSize: '0.65rem' }}>
+                            <Typography variant="caption" sx={{ color: '#f59e0b', fontWeight: 800, fontSize: '0.65rem' }}>
                               {plan.targetCalories.toLocaleString()} kcal target
                             </Typography>
                           )}
@@ -629,7 +627,7 @@ const ClientProfile = () => {
                               { label: 'C', value: plan.targetCarbs, color: '#f59e0b' },
                               { label: 'F', value: plan.targetFat, color: '#a855f7' },
                             ].filter((m) => m.value).map((m, j) => (
-                              <Typography key={j} variant="caption" sx={{ color: m.color, fontSize: '0.6rem', fontFamily: FONT, fontWeight: 700 }}>
+                              <Typography key={j} variant="caption" sx={{ color: m.color, fontSize: '0.6rem', fontWeight: 700 }}>
                                 {m.label}: {m.value}g
                               </Typography>
                             ))}
@@ -639,8 +637,7 @@ const ClientProfile = () => {
                           label={plan.isActive ? 'ACTIVE' : 'DRAFT'}
                           size="small"
                           sx={{
-                            height: 18, fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT,
-                            letterSpacing: 0.8, borderRadius: 1,
+                            height: 18, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.8, borderRadius: 1,
                             bgcolor: plan.isActive ? 'rgba(245,158,11,0.1)' : 'rgba(255,255,255,0.05)',
                             color: plan.isActive ? '#f59e0b' : 'text.disabled',
                           }}
@@ -678,10 +675,10 @@ const ClientProfile = () => {
                       '&:hover': { borderColor: 'rgba(245,158,11,0.2)' },
                     }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                        <Typography variant="caption" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.68rem', letterSpacing: 0.5 }}>
+                        <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.68rem', letterSpacing: 0.5 }}>
                           {log.date ? new Date(log.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'Log Entry'}
                         </Typography>
-                        <Typography variant="caption" sx={{ fontWeight: 900, fontFamily: FONT, color: '#f59e0b', fontSize: '0.75rem' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 900, color: '#f59e0b', fontSize: '0.75rem' }}>
                           {m.calories > 0 ? `${m.calories.toLocaleString()} kcal` : '—'}
                         </Typography>
                       </Box>
@@ -693,8 +690,8 @@ const ClientProfile = () => {
                         ].map((macro, j) => (
                           <Box key={j}>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
-                              <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.6rem' }}>{macro.label}</Typography>
-                              <Typography variant="caption" sx={{ fontWeight: 800, fontFamily: FONT, color: macro.color, fontSize: '0.62rem' }}>
+                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>{macro.label}</Typography>
+                              <Typography variant="caption" sx={{ fontWeight: 800, color: macro.color, fontSize: '0.62rem' }}>
                                 {macro.value > 0 ? `${macro.value}${macro.unit}` : '—'}
                               </Typography>
                             </Box>

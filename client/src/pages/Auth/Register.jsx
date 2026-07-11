@@ -16,8 +16,6 @@ import { useRegister }     from '../../hooks/auth/useRegister.js';
 import LanguageSwitcher    from '../../components/ui/LanguageSwitcher.jsx';
 import ThemeSwitcher       from '../../components/ui/ThemeSwitcher.jsx';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
 export default function Register() {
   const { t, isRTL } = useLanguage();
   const { control, handleSubmit, errors, onSubmit } = useRegister();
@@ -105,7 +103,6 @@ export default function Register() {
                 size="small"
                 sx={{
                   '& .MuiToggleButton-root': {
-                    fontFamily: FONT,
                     fontWeight: 700,
                     fontSize: '0.75rem',
                     letterSpacing: 1.5,

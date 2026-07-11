@@ -1,5 +1,6 @@
 import { Box, Typography } from '@mui/material';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../../theme/glowStripe';
+
 
 const OverviewQuickStats = ({
   todayNutrition,
@@ -51,13 +52,13 @@ const OverviewQuickStats = ({
             transition: 'border-color 0.3s',
           }}
         >
-          <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.8rem', color: stat.accent ? accent : 'text.primary', lineHeight: 1, mb: 0.3 }}>
+          <Typography sx={{ fontWeight: 900, fontSize: '1.8rem', color: stat.accent ? accent : 'text.primary', lineHeight: 1, mb: 0.3 }}>
             {stat.value}
           </Typography>
-          <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mb: 0.5 }}>
+          <Typography sx={{ fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mb: 0.5 }}>
             {stat.label}
           </Typography>
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.72rem', color: 'text.secondary' }}>
+          <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
             {stat.sub}
           </Typography>
         </Box>

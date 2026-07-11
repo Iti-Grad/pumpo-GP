@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 const Unauthorized = () => {
   const navigate = useNavigate();
@@ -28,7 +27,6 @@ const Unauthorized = () => {
         sx={{
           fontSize: { xs: '6rem', md: '10rem' },
           fontWeight: 900,
-          fontFamily: FONT,
           letterSpacing: -4,
           lineHeight: 1,
           color: getLimeAlpha(isDark, 0.08),
@@ -52,13 +50,13 @@ const Unauthorized = () => {
       <Box sx={{ textAlign: 'center', maxWidth: 420 }}>
         <Typography
           variant="h5"
-          sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 1, mb: 1.5 }}
+          sx={{ fontWeight: 900, letterSpacing: 1, mb: 1.5 }}
         >
           ACCESS DENIED
         </Typography>
         <Typography
           variant="body2"
-          sx={{ color: 'text.disabled', lineHeight: 1.8, fontFamily: FONT, letterSpacing: 0.3 }}
+          sx={{ color: 'text.disabled', lineHeight: 1.8, letterSpacing: 0.3 }}
         >
           You don't have permission to view this page.
           Contact your administrator if you think this is a mistake.
@@ -70,7 +68,7 @@ const Unauthorized = () => {
           variant="outlined"
           onClick={() => navigate(-1)}
           sx={{
-            fontFamily: FONT, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.72rem',
+            fontWeight: 800, letterSpacing: 1.5, fontSize: '0.72rem',
             borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary',
             '&:hover': { borderColor: getAccentColor(isDark), color: getAccentColor(isDark), bgcolor: getLimeAlpha(isDark, 0.06) },
           }}
@@ -82,7 +80,7 @@ const Unauthorized = () => {
           onClick={() => navigate('/login')}
           sx={{
             bgcolor: getAccentColor(isDark), color: isDark ? '#0A0A0A' : 'white',
-            fontFamily: FONT, fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem',
+            fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem',
             borderRadius: 1.5, boxShadow: `0 8px 20px ${getLimeAlpha(isDark, 0.25)}`,
             '&:hover': { bgcolor: getAccentColor(isDark), boxShadow: `0 8px 28px ${getLimeAlpha(isDark, 0.4)}` },
           }}

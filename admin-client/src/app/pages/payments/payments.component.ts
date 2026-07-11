@@ -2,12 +2,14 @@ import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@a
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { PageEvent } from '@angular/material/paginator';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { AdminApiService } from '../../core/services/admin-api.service';
-import { PaymentsResult, PaymentStatus } from '../../core/models/admin.models';
+import { Payment, PaymentsResult, PaymentStatus } from '../../core/models/admin.models';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { ErrorAlertComponent } from '../../shared/components/error-alert/error-alert.component';
 import { PaymentFiltersComponent } from './components/payment-filters/payment-filters.component';
 import { PaymentsTableComponent } from './components/payments-table/payments-table.component';
+import { PaymentDetailDialogComponent } from './components/payment-detail-dialog/payment-detail-dialog.component';
 
 interface PaymentsVm {
   data:    PaymentsResult | null;
@@ -24,12 +26,14 @@ interface PaymentsVm {
     ErrorAlertComponent,
     PaymentFiltersComponent,
     PaymentsTableComponent,
+    MatDialogModule,
   ],
   templateUrl: './payments.component.html',
   styleUrl:    './payments.component.scss'
 })
 export class PaymentsComponent {
   private api = inject(AdminApiService);
+  private dialog = inject(MatDialog);
 
   readonly params  = signal({ page: 1, limit: 10, status: '' as PaymentStatus | '' });
   private readonly refresh = signal(0);
@@ -57,5 +61,16 @@ export class PaymentsComponent {
 
   onPage(e: PageEvent) {
     this.params.update(p => ({ ...p, page: e.pageIndex + 1, limit: e.pageSize }));
+  }
+
+  onViewPayment(payment: Payment) {
+    document.body.classList.add('dialog-open');
+    this.dialog.open(PaymentDetailDialogComponent, {
+      data: { paymentId: payment._id },
+      panelClass:    'pumpo-dialog',
+      backdropClass: 'pumpo-backdrop',
+    }).afterClosed().subscribe(() => {
+      document.body.classList.remove('dialog-open');
+    });
   }
 }

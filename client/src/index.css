@@ -20,7 +20,8 @@ html, body, #root {
 body {
   background-color: var(--bg-dark);
   color: var(--text-main);
-  font-family: 'Rajdhani', sans-serif;
+  /* font-family is set globally via the MUI theme (typography.fontFamily in
+     darkTheme.js/lightTheme.js) and applied to <body> by CssBaseline. */
 }
 
 ::-webkit-scrollbar {

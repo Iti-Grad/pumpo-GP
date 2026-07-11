@@ -1,9 +1,8 @@
 import { Box, Typography, Chip, Skeleton } from '@mui/material';
 import { TrendingDown, TrendingUp } from '@mui/icons-material';
 import { getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
-import { useLanguage } from '../../../context/LanguageContext';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+import { useLanguage } from '../../../context/LanguageContext';
 
 /**
  * Props:
@@ -31,10 +30,10 @@ const WeightChart = ({ weightData, weightTrend, fromCheckIns, isLoading, isDark,
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Box>
-          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
+          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
             {t('coach.checkins.weight_updates')}
           </Typography>
-          <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.6rem', letterSpacing: 1 }}>
+          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', letterSpacing: 1 }}>
             {fromCheckIns ? 'From check-in submissions' : t('coach.checkins.last_7_days')}
           </Typography>
         </Box>
@@ -49,7 +48,7 @@ const WeightChart = ({ weightData, weightTrend, fromCheckIns, isLoading, isDark,
             sx={{
               bgcolor: Number(weightTrend) <= 0 ? 'rgba(5,150,105,0.1)' : 'rgba(239,68,68,0.1)',
               color: Number(weightTrend) <= 0 ? '#059669' : '#ef4444',
-              fontWeight: 800, fontSize: '0.6rem', fontFamily: FONT, borderRadius: 1, height: 20,
+              fontWeight: 800, fontSize: '0.6rem', borderRadius: 1, height: 20,
             }}
           />
         )}
@@ -76,13 +75,13 @@ const WeightChart = ({ weightData, weightTrend, fromCheckIns, isLoading, isDark,
                       <Box sx={{
                         position: 'absolute', top: -22, left: '50%', transform: 'translateX(-50%)',
                         bgcolor: accent, color: isDark ? '#0A0A0A' : 'white',
-                        px: 0.8, py: 0.2, borderRadius: 0.5, fontSize: '0.55rem', fontWeight: 900, fontFamily: FONT, whiteSpace: 'nowrap',
+                        px: 0.8, py: 0.2, borderRadius: 0.5, fontSize: '0.55rem', fontWeight: 900, whiteSpace: 'nowrap',
                       }}>
                         {d.val} kg
                       </Box>
                     )}
                   </Box>
-                  <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, color: d.active ? accent : 'text.disabled', fontFamily: FONT }}>
+                  <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, color: d.active ? accent : 'text.disabled' }}>
                     {d.day}
                   </Typography>
                 </Box>
@@ -91,7 +90,7 @@ const WeightChart = ({ weightData, weightTrend, fromCheckIns, isLoading, isDark,
           )
           : (
             <Box sx={{ height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1 }}>
+              <Typography variant="caption" sx={{ color: 'text.disabled', letterSpacing: 1 }}>
                 No weight data available
               </Typography>
             </Box>

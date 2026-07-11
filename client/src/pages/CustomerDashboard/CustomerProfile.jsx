@@ -41,7 +41,8 @@ import {
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import API from '../../services/auth.service';
@@ -58,14 +59,12 @@ const GENDERS = ['Male', 'Female'];
 
 const inputSx = (isDark) => ({
   '& .MuiOutlinedInput-root': {
-    fontFamily: FONT,
     fontSize: '0.9rem',
     '& fieldset': { borderColor: 'divider' },
     '&:hover fieldset': { borderColor: getLimeAlpha(isDark, 0.3) },
     '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
   },
   '& .MuiInputLabel-root': {
-    fontFamily: FONT,
     fontSize: '0.8rem',
     letterSpacing: 1,
     '&.Mui-focused': { color: getAccentColor(isDark) },
@@ -191,7 +190,7 @@ const CustomerProfile = () => {
   });
 
   const accentBtnSx = (extra = {}) => ({
-    fontFamily: FONT, fontWeight: 700, letterSpacing: 1.5,
+    fontWeight: 700, letterSpacing: 1.5,
     bgcolor: accent, color: contrastText, borderRadius: 1.5,
     '&:hover': { bgcolor: accent, opacity: 0.9 },
     ...extra,
@@ -220,16 +219,16 @@ const CustomerProfile = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
           <SectionLabel>My Dashboard</SectionLabel>
-          <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
             PROFILE
           </Typography>
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
+          <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
             Your personal info and coach
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
-          <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>Live</Typography>
+          <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, textTransform: 'uppercase' }}>Live</Typography>
         </Box>
       </Box>
 
@@ -257,8 +256,7 @@ const CustomerProfile = () => {
                     border: '2px solid', borderColor: accent,
                     boxShadow: `0 0 20px ${getLimeAlpha(isDark, 0.3)}`,
                     bgcolor: getLimeAlpha(isDark, 0.12),
-                    color: accent, fontWeight: 900, fontSize: '2rem', fontFamily: FONT,
-                  }}
+                    color: accent, fontWeight: 900, fontSize: '2rem', }}
                 >
                   {!avatarSrc && avatarLetter}
                 </Avatar>
@@ -280,13 +278,13 @@ const CustomerProfile = () => {
 
             <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFileChange} />
 
-            <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.3rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.primary', textAlign: 'center' }}>
+            <Typography sx={{ fontWeight: 900, fontSize: '1.3rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.primary', textAlign: 'center' }}>
               {profile?.fullName || '—'}
             </Typography>
             <Chip
               label={profile?.role || 'Customer'}
               size="small"
-              sx={{ mt: 1, bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
+              sx={{ mt: 1, bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
             />
           </Box>
         )}
@@ -308,7 +306,7 @@ const CustomerProfile = () => {
                   onClick={handleEdit}
                   size="small"
                   sx={{
-                    fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5,
+                    fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5,
                     color: accent, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2),
                     borderRadius: 1.5, px: 1.5,
                     '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.05) },
@@ -320,7 +318,7 @@ const CustomerProfile = () => {
                 <Box sx={{ display: 'flex', gap: 1 }}>
                   <Button
                     startIcon={<CloseIcon />} onClick={handleCancel} size="small" disabled={isSaving}
-                    sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, px: 1.5 }}
+                    sx={{ fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, px: 1.5 }}
                   >
                     CANCEL
                   </Button>
@@ -341,7 +339,7 @@ const CustomerProfile = () => {
                 <TextField label="Phone Number" {...field('phoneNumber')} fullWidth size="small" sx={inputSx(isDark)} />
                 <Box sx={{ display: 'flex', gap: 2 }}>
                   <TextField label="Age" type="number" {...field('age')} fullWidth size="small" sx={inputSx(isDark)}
-                    slotProps={{ input: { endAdornment: <InputAdornment position="end"><Typography sx={{ fontFamily: FONT, fontSize: '0.75rem', color: 'text.disabled' }}>yrs</Typography></InputAdornment> } }}
+                    slotProps={{ input: { endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.75rem', color: 'text.disabled' }}>yrs</Typography></InputAdornment> } }}
                   />
                   <FormControl fullWidth size="small" sx={inputSx(isDark)}>
                     <InputLabel>Gender</InputLabel>
@@ -353,10 +351,10 @@ const CustomerProfile = () => {
                 </Box>
                 <Box sx={{ display: 'flex', gap: 2 }}>
                   <TextField label="Height" type="number" {...field('height')} fullWidth size="small" sx={inputSx(isDark)}
-                    slotProps={{ input: { endAdornment: <InputAdornment position="end"><Typography sx={{ fontFamily: FONT, fontSize: '0.75rem', color: 'text.disabled' }}>cm</Typography></InputAdornment> } }}
+                    slotProps={{ input: { endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.75rem', color: 'text.disabled' }}>cm</Typography></InputAdornment> } }}
                   />
                   <TextField label="Weight" type="number" {...field('weight')} fullWidth size="small" sx={inputSx(isDark)}
-                    slotProps={{ input: { endAdornment: <InputAdornment position="end"><Typography sx={{ fontFamily: FONT, fontSize: '0.75rem', color: 'text.disabled' }}>kg</Typography></InputAdornment> } }}
+                    slotProps={{ input: { endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.75rem', color: 'text.disabled' }}>kg</Typography></InputAdornment> } }}
                   />
                 </Box>
                 <TextField label="Fitness Goal"       {...field('fitnessGoal')}       fullWidth size="small" sx={inputSx(isDark)} />
@@ -374,10 +372,10 @@ const CustomerProfile = () => {
                       {row.icon}
                     </Box>
                     <Box sx={{ flex: 1 }}>
-                      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
                         {row.label}
                       </Typography>
-                      <Typography sx={{ fontFamily: FONT, fontWeight: 600, fontSize: '0.9rem', color: 'text.primary', mt: 0.2 }}>
+                      <Typography sx={{ fontWeight: 600, fontSize: '0.9rem', color: 'text.primary', mt: 0.2 }}>
                         {row.value}
                       </Typography>
                     </Box>
@@ -390,14 +388,14 @@ const CustomerProfile = () => {
                       <BioIcon sx={{ fontSize: '1rem' }} />
                     </Box>
                     <Box>
-                      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mb: 0.5 }}>Bio</Typography>
-                      <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', lineHeight: 1.7 }}>{profile.bio}</Typography>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.6rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mb: 0.5 }}>Bio</Typography>
+                      <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', lineHeight: 1.7 }}>{profile.bio}</Typography>
                     </Box>
                   </Box>
                 )}
 
                 {infoRows.length === 0 && !profile?.bio && (
-                  <Typography sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.disabled', py: 2, textAlign: 'center' }}>
+                  <Typography sx={{ fontSize: '0.8rem', color: 'text.disabled', py: 2, textAlign: 'center' }}>
                     No info yet — click EDIT to fill in your profile
                   </Typography>
                 )}
@@ -417,13 +415,13 @@ const CustomerProfile = () => {
                 <Chip
                   label={t('customer.profile.active')}
                   size="small"
-                  sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
+                  sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
                 />
               ) : profile?.subscriptionPlan && (
                 <Chip
                   label={t('customer.profile.inactive')}
                   size="small"
-                  sx={{ bgcolor: 'action.disabledBackground', color: 'text.disabled', fontFamily: FONT, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: 'divider' }}
+                  sx={{ bgcolor: 'action.disabledBackground', color: 'text.disabled', fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: 'divider' }}
                 />
               )}
             </Box>
@@ -434,7 +432,7 @@ const CustomerProfile = () => {
                   <Box sx={iconBadgeSx(accent, 0.08)}>
                     <PlanIcon sx={{ fontSize: '1.4rem' }} />
                   </Box>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
+                  <Typography sx={{ fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
                     {profile.subscriptionPlan}
                   </Typography>
                 </Box>
@@ -453,10 +451,10 @@ const CustomerProfile = () => {
                   <NoPlanIcon sx={{ fontSize: '1.4rem' }} />
                 </Box>
                 <Box sx={{ flex: 1 }}>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
+                  <Typography sx={{ fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
                     {profile?.subscriptionPlan || t('customer.profile.no_plan')}
                   </Typography>
-                  <Typography sx={{ fontFamily: FONT, fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
+                  <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
                     Subscribe to a coach's package to get connected and receive a personalized plan
                   </Typography>
                 </Box>
@@ -464,7 +462,7 @@ const CustomerProfile = () => {
                   startIcon={<ExploreIcon />}
                   onClick={() => navigate('/coaches')}
                   size="small"
-                  sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+                  sx={{ fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
                 >
                   BROWSE COACHES
                 </Button>
@@ -484,7 +482,7 @@ const CustomerProfile = () => {
                 <Chip
                   label="LINKED"
                   size="small"
-                  sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
+                  sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
                 />
               )}
             </Box>
@@ -496,10 +494,10 @@ const CustomerProfile = () => {
                   <NoCoachIcon sx={{ fontSize: '1.4rem' }} />
                 </Box>
                 <Box sx={{ flex: 1 }}>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
+                  <Typography sx={{ fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
                     No Coach Assigned
                   </Typography>
-                  <Typography sx={{ fontFamily: FONT, fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
+                  <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
                     Browse our coaches and subscribe to get a personalized training plan
                   </Typography>
                 </Box>
@@ -525,22 +523,22 @@ const CustomerProfile = () => {
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
                   <Avatar
                     src={coachDetails?.avatar || undefined}
-                    sx={{ width: 56, height: 56, bgcolor: getLimeAlpha(isDark, 0.12), color: accent, fontWeight: 900, fontSize: '1.4rem', fontFamily: FONT, border: '2px solid', borderColor: getLimeAlpha(isDark, 0.3), flexShrink: 0 }}
+                    sx={{ width: 56, height: 56, bgcolor: getLimeAlpha(isDark, 0.12), color: accent, fontWeight: 900, fontSize: '1.4rem', border: '2px solid', borderColor: getLimeAlpha(isDark, 0.3), flexShrink: 0 }}
                   >
                     {!coachDetails?.avatar && (coachDetails?.fullName?.charAt(0).toUpperCase() || 'C')}
                   </Avatar>
 
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', letterSpacing: 0.5, color: 'text.primary', textTransform: 'uppercase' }}>
+                    <Typography sx={{ fontWeight: 900, fontSize: '1.1rem', letterSpacing: 0.5, color: 'text.primary', textTransform: 'uppercase' }}>
                       {coachDetails?.fullName || '—'}
                     </Typography>
                     {coachDetails?.fitnessGoal && (
-                      <Typography sx={{ fontFamily: FONT, fontSize: '0.78rem', color: 'text.secondary', mt: 0.2, lineHeight: 1.4 }}>
+                      <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', mt: 0.2, lineHeight: 1.4 }}>
                         {coachDetails.fitnessGoal}
                       </Typography>
                     )}
                     {coachDetails?.experience != null && (
-                      <Typography sx={{ fontFamily: FONT, fontSize: '0.72rem', color: 'text.disabled', mt: 0.3, letterSpacing: 0.5 }}>
+                      <Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', mt: 0.3, letterSpacing: 0.5 }}>
                         {coachDetails.experience}+ yrs experience
                       </Typography>
                     )}
@@ -558,7 +556,7 @@ const CustomerProfile = () => {
                 </Box>
 
                 {coachDetails?.bio && (
-                  <Typography sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.secondary', mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider', lineHeight: 1.7 }}>
+                  <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider', lineHeight: 1.7 }}>
                     {coachDetails.bio}
                   </Typography>
                 )}
@@ -566,7 +564,7 @@ const CustomerProfile = () => {
                 {coachDetails?.specializations?.length > 0 && (
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mt: 1.5 }}>
                     {coachDetails.specializations.map((s) => (
-                      <Chip key={s} label={s} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.18) }} />
+                      <Chip key={s} label={s} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.18) }} />
                     ))}
                   </Box>
                 )}

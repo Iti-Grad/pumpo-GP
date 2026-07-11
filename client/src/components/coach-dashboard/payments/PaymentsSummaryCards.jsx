@@ -1,7 +1,6 @@
 import { Box, Skeleton, Typography } from '@mui/material';
 import { getLimeAlpha, getGlowStripe } from '../../../theme/glowStripe';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 const SummaryCard = ({ icon, label, value, color, isDark }) => (
   <Box
@@ -17,10 +16,10 @@ const SummaryCard = ({ icon, label, value, color, isDark }) => (
       {icon}
     </Box>
     <Box>
-      <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.58rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block' }}>
+      <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.58rem', textTransform: 'uppercase', display: 'block' }}>
         {label}
       </Typography>
-      <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1, letterSpacing: -1 }}>
+      <Typography variant="h4" sx={{ fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>
         {value}
       </Typography>
     </Box>

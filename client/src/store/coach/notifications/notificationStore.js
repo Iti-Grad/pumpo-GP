@@ -124,7 +124,6 @@ const useNotificationStore = create((set, get) => ({
           background: '#141414',
           color: '#C6F135',
           border: '1px solid rgba(198, 241, 53, 0.2)',
-          fontFamily: '"Barlow Condensed", sans-serif',
           fontWeight: 600,
           textTransform: 'uppercase',
         }

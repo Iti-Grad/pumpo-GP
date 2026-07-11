@@ -61,7 +61,6 @@ export default function StatsSection() {
                 color: 'white',
                 lineHeight: 1,
                 letterSpacing: '-2px',
-                fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
                 textShadow: '0 0 40px rgba(198, 241, 53, 0.3)',
                 transition: 'text-shadow 0.3s, color 0.3s',
                 '&:hover': { textShadow: '0 0 60px rgba(198, 241, 53, 0.6)', color: 'primary.main' }

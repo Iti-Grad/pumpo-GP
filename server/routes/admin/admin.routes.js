@@ -6,6 +6,7 @@ import {
     updateUserStatus,
     hardDeleteUser,
     getAllPayments,
+    getPaymentById,
     getAllCoaches,
     getCoachById,
     updateCoachStatus,
@@ -64,6 +65,7 @@ router.get("/analyses/:id", getAnalysisById);
 
 // Payments
 router.get("/payments", getAllPayments);
+router.get("/payments/:id", getPaymentById);
 
 // Community — posts & comments
 router.get("/posts", adminGetAllPosts);

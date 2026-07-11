@@ -5,7 +5,8 @@ import {
   InputAdornment,
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
-import { getGlowStripe, getLimeAlpha, FONT } from '../../../theme/glowStripe';
+import { getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
+
 
 const emptyForm = { title: '', description: '', price: '', durationDays: '30', isActive: true };
 
@@ -54,7 +55,7 @@ export default function PackageFormModal({ open, onClose, onSubmit, editingPacka
       PaperProps={{ sx: { ...getGlowStripe(isDark), bgcolor: 'background.paper', border: '1px solid', borderColor: getLimeAlpha(isDark, 0.15), borderRadius: 3 } }}
     >
       <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
-        <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', letterSpacing: 2, textTransform: 'uppercase' }}>
+        <Typography sx={{ fontWeight: 900, fontSize: '1.1rem', letterSpacing: 2, textTransform: 'uppercase' }}>
           {editingPackage ? t('coach.packages.edit_title') : t('coach.packages.new_package')}
         </Typography>
         <IconButton onClick={onClose} size="small" sx={{ color: 'text.disabled' }}>
@@ -89,13 +90,13 @@ export default function PackageFormModal({ open, onClose, onSubmit, editingPacka
       <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
         <Button
           onClick={onClose} disabled={isSaving}
-          sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, px: 2 }}
+          sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, px: 2 }}
         >
           {t('coach.packages.cancel')}
         </Button>
         <Button
           onClick={handleSubmit} disabled={isSaving || !isValid}
-          sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}
+          sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}
         >
           {isSaving ? t('coach.packages.saving') : t('coach.packages.save')}
         </Button>

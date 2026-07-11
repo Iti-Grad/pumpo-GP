@@ -12,7 +12,8 @@ import {
 } from '@mui/icons-material';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
-import { getAccentColor, getLimeAlpha, FONT } from '../../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha } from '../../../theme/glowStripe';
+
 import EmptyState from '../../ui/EmptyState';
 
 const ROWS_PER_PAGE = 5;
@@ -28,7 +29,7 @@ const DeleteDialog = ({ open, clientName, onConfirm, onCancel, isDark }) => (
       },
     }}
   >
-    <DialogTitle sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', letterSpacing: 0.5, pb: 1 }}>
+    <DialogTitle sx={{ fontWeight: 900, fontSize: '1rem', letterSpacing: 0.5, pb: 1 }}>
       Remove Client
     </DialogTitle>
     <DialogContent>
@@ -42,7 +43,7 @@ const DeleteDialog = ({ open, clientName, onConfirm, onCancel, isDark }) => (
       <Button
         onClick={onCancel}
         sx={{
-          fontFamily: FONT, fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1.5,
+          fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1.5,
           color: 'text.secondary', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 1.5,
           '&:hover': { borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.04) },
         }}
@@ -53,7 +54,7 @@ const DeleteDialog = ({ open, clientName, onConfirm, onCancel, isDark }) => (
         onClick={onConfirm}
         variant="contained"
         sx={{
-          fontFamily: FONT, fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5,
+          fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5,
           bgcolor: 'error.main', color: '#fff', borderRadius: 1.5,
           '&:hover': { bgcolor: 'error.dark' },
         }}
@@ -121,8 +122,7 @@ const ClientTable = ({
             <TableRow sx={{
               '& th': {
                 color: 'text.disabled', fontSize: '0.62rem', fontWeight: 800,
-                py: 1.5, letterSpacing: isRTL ? 0 : 2, fontFamily: FONT,
-                textTransform: 'uppercase', borderBottom: '1px solid', borderColor: 'divider',
+                py: 1.5, letterSpacing: isRTL ? 0 : 2, textTransform: 'uppercase', borderBottom: '1px solid', borderColor: 'divider',
               },
             }}>
               <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('coach.clients.client_name')}</TableCell>
@@ -158,13 +158,13 @@ const ClientTable = ({
                         sx={{
                           bgcolor: getLimeAlpha(isDark, 0.1), color: accent,
                           fontWeight: 800, fontSize: '0.65rem', width: 36, height: 36,
-                          fontFamily: FONT, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`,
+                          border: `1px solid ${getLimeAlpha(isDark, 0.2)}`,
                         }}
                       >
                         {(row.profile?.fullName || row.username || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
                       </Avatar>
                       <Box>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.82rem' }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 800, fontSize: '0.82rem' }}>
                           {row.profile?.fullName || row.username || '—'}
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.65rem' }}>
@@ -180,8 +180,7 @@ const ClientTable = ({
                       label={!row.isRestricted ? t('coach.clients.status_active') : t('coach.clients.status_inactive')}
                       size="small"
                       sx={{
-                        fontSize: '0.6rem', fontWeight: 800, fontFamily: FONT,
-                        letterSpacing: 1, borderRadius: 1, height: 18,
+                        fontSize: '0.6rem', fontWeight: 800, letterSpacing: 1, borderRadius: 1, height: 18,
                         bgcolor: !row.isRestricted ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
                         color: !row.isRestricted ? accent : 'text.disabled',
                       }}
@@ -190,7 +189,7 @@ const ClientTable = ({
 
                   {/* Joined At */}
                   <TableCell sx={{ textAlign: isRTL ? 'right' : 'left' }}>
-                    <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', fontFamily: FONT, color: 'text.secondary' }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'text.secondary' }}>
                       {row.createdAt
                         ? new Date(row.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
                         : '—'}
@@ -232,7 +231,7 @@ const ClientTable = ({
       {/* Pagination */}
       {totalPagesCount > 1 && (
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2, py: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
-          <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 1 }}>
+          <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 700, fontSize: '0.62rem', letterSpacing: 1 }}>
             {fromCount}–{toCount}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1 }}>

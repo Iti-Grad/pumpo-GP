@@ -58,10 +58,13 @@ export interface Coach extends User {
 
 export interface Payment {
   _id: string;
-  userId?: { _id: string; fullName: string; email: string };
-  coachId?: { _id: string; fullName: string; email: string };
+  userId?: { _id: string; fullName: string; email: string; username?: string };
+  coachId?: { _id: string; fullName: string; email: string; username?: string };
   amount: number;
   status: PaymentStatus;
+  paymentMethod?: string;
+  transactionId?: string;
+  subscriptionId?: { _id: string; title?: string } | string;
   createdAt: string;
 }
 

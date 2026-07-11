@@ -8,6 +8,7 @@ import {
 import { arrayMove } from '@dnd-kit/sortable';
 import { useLanguage } from '../../context/LanguageContext';
 import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
+
 import useWorkoutsStore from '../../store/coach/workouts/workoutsStore';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 
@@ -24,7 +25,6 @@ const dndCollision = (args) => {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const EXERCISE_CATEGORIES = [
@@ -446,13 +446,13 @@ const Workouts = () => {
         {/* ── Header ── */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
           <Box>
-            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
               Coach Dashboard
             </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
+            <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
               {t('coach.workouts.periodization')}
             </Typography>
-            <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5, fontFamily: FONT, letterSpacing: 0.5 }}>
+            <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5, letterSpacing: 0.5 }}>
               {t('coach.workouts.macro_cycle')}
             </Typography>
           </Box>
@@ -464,13 +464,13 @@ const Workouts = () => {
               startIcon={
                 <Avatar
                   src={activeClient?.profile?.avatar}
-                  sx={{ width: 28, height: 28, fontSize: '0.68rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: accent }}
+                  sx={{ width: 28, height: 28, fontSize: '0.68rem', fontWeight: 900, bgcolor: getLimeAlpha(isDark, 0.15), color: accent }}
                 >
                   {(activeClient?.profile?.fullName || activeClient?.username || '?').split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()}
                 </Avatar>
               }
               endIcon={<ArrowDropDown sx={{ fontSize: '1rem' }} />}
-              sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.8rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.primary', bgcolor: getLimeAlpha(isDark, 0.04), '&:hover': { borderColor: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.08) }, px: 1.5, gap: 1, textTransform: 'none' }}
+              sx={{ fontWeight: 800, fontSize: '0.8rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.primary', bgcolor: getLimeAlpha(isDark, 0.04), '&:hover': { borderColor: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.08) }, px: 1.5, gap: 1, textTransform: 'none' }}
             >
               {activeClient?.profile?.fullName || activeClient?.username || 'Select Client'}
             </Button>
@@ -483,7 +483,7 @@ const Workouts = () => {
               anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
             >
               {clients.length === 0 ? (
-                <MenuItem disabled sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.disabled' }}>{t('common.empty.no_clients')}</MenuItem>
+                <MenuItem disabled sx={{ fontSize: '0.8rem', color: 'text.disabled' }}>{t('common.empty.no_clients')}</MenuItem>
               ) : (
                 clients.map((client) => {
                   const name = client.profile?.fullName || client.username || 'Unknown';
@@ -496,12 +496,12 @@ const Workouts = () => {
                       selected={isSelected}
                       sx={{ gap: 1.5, py: 1.2, px: 2, '&.Mui-selected': { bgcolor: getLimeAlpha(isDark, 0.1) }, '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06) } }}
                     >
-                      <Avatar src={client.profile?.avatar} sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: isSelected ? accent : 'text.secondary' }}>
+                      <Avatar src={client.profile?.avatar} sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, bgcolor: getLimeAlpha(isDark, 0.15), color: isSelected ? accent : 'text.secondary' }}>
                         {initials}
                       </Avatar>
                       <Box>
-                        <Typography sx={{ fontWeight: 700, fontSize: '0.83rem', fontFamily: FONT, color: isSelected ? accent : 'text.primary' }}>{name}</Typography>
-                        <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>{client.email}</Typography>
+                        <Typography sx={{ fontWeight: 700, fontSize: '0.83rem', color: isSelected ? accent : 'text.primary' }}>{name}</Typography>
+                        <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>{client.email}</Typography>
                       </Box>
                       {isSelected && <CheckIcon sx={{ ml: 'auto', fontSize: '1rem', color: accent }} />}
                     </MenuItem>
@@ -520,7 +520,7 @@ const Workouts = () => {
                 const clientName = activeClient?.profile?.fullName || activeClient?.username || 'Client';
                 printPlanAsPdf(sessions, clientName);
               }}
-              sx={{ fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
+              sx={{ fontWeight: 800, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
             >
               PRINT PDF
             </Button>
@@ -530,7 +530,7 @@ const Workouts = () => {
               onClick={() => handleSendToClient(activeClient)}
               disabled={isSending || sessions.length === 0 || !activeClient}
               startIcon={isSending ? <CircularProgress size={14} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <SaveIcon />}
-              sx={{ bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)', '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' }, '&.Mui-disabled': { opacity: 0.6 } }}
+              sx={{ bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)', '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' }, '&.Mui-disabled': { opacity: 0.6 } }}
             >
               {isSending ? 'SAVING…' : 'SAVE PLAN'}
             </Button>
@@ -569,7 +569,7 @@ const Workouts = () => {
         {activeDragItem?.type === 'library-exercise' && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, borderRadius: 2, border: '1px solid', borderColor: accent, bgcolor: 'background.paper', boxShadow: `0 8px 24px ${getLimeAlpha(isDark, 0.2)}`, cursor: 'grabbing' }}>
             <Box component="img" src={activeDragItem.exercise.img} sx={{ width: 44, height: 44, borderRadius: 1.5, objectFit: 'cover' }} />
-            <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.78rem' }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 800, fontSize: '0.78rem' }}>
               {activeDragItem.exercise.name}
             </Typography>
           </Box>

@@ -4,14 +4,13 @@ import { Save as SaveIcon, Print as PrintIcon, ArrowDropDown, CheckCircle as Che
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import useNutritionStore from '../../store/coach/nutrition/nutritionStore';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 
 import MacroPanel from '../../components/coach-dashboard/nutrition/MacroPanel';
 import MealBuilder from '../../components/coach-dashboard/nutrition/MealBuilder';
 import NutritionalNotes from '../../components/coach-dashboard/nutrition/NutritionalNotes';
-
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 // Converts a nutrition plan's meals array into editable display shape
 const buildMealsFromPlan = (planMeals) =>
@@ -328,13 +327,13 @@ const Nutrition = () => {
       {/* ── Header ── */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Box>
-          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
+          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
             Coach Dashboard
           </Typography>
-          <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
             {t('coach.nutrition.meal_plan_structure')}
           </Typography>
-          <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5, fontFamily: FONT, letterSpacing: 0.5 }}>
+          <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5, letterSpacing: 0.5 }}>
             {activePlan ? activePlan.title : t('coach.nutrition.defining_physiological_demand')}
           </Typography>
         </Box>
@@ -346,13 +345,13 @@ const Nutrition = () => {
             startIcon={
               <Avatar
                 src={activeClient?.profile?.avatar}
-                sx={{ width: 28, height: 28, fontSize: '0.68rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: accent }}
+                sx={{ width: 28, height: 28, fontSize: '0.68rem', fontWeight: 900, bgcolor: getLimeAlpha(isDark, 0.15), color: accent }}
               >
                 {(activeClient?.profile?.fullName || activeClient?.username || '?').split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()}
               </Avatar>
             }
             endIcon={<ArrowDropDown sx={{ fontSize: '1rem' }} />}
-            sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.8rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.primary', bgcolor: getLimeAlpha(isDark, 0.04), '&:hover': { borderColor: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.08) }, px: 1.5, gap: 1, textTransform: 'none' }}
+            sx={{ fontWeight: 800, fontSize: '0.8rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.primary', bgcolor: getLimeAlpha(isDark, 0.04), '&:hover': { borderColor: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.08) }, px: 1.5, gap: 1, textTransform: 'none' }}
           >
             {activeClient?.profile?.fullName || activeClient?.username || 'Select Client'}
           </Button>
@@ -365,7 +364,7 @@ const Nutrition = () => {
             anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
           >
             {clients.length === 0 ? (
-              <MenuItem disabled sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.disabled' }}>{t('common.empty.no_clients')}</MenuItem>
+              <MenuItem disabled sx={{ fontSize: '0.8rem', color: 'text.disabled' }}>{t('common.empty.no_clients')}</MenuItem>
             ) : (
               clients.map((client) => {
                 const name = client.profile?.fullName || client.username || 'Unknown';
@@ -378,12 +377,12 @@ const Nutrition = () => {
                     selected={isSelected}
                     sx={{ gap: 1.5, py: 1.2, px: 2, '&.Mui-selected': { bgcolor: getLimeAlpha(isDark, 0.1) }, '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06) } }}
                   >
-                    <Avatar src={client.profile?.avatar} sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: isSelected ? accent : 'text.secondary' }}>
+                    <Avatar src={client.profile?.avatar} sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, bgcolor: getLimeAlpha(isDark, 0.15), color: isSelected ? accent : 'text.secondary' }}>
                       {initials}
                     </Avatar>
                     <Box>
-                      <Typography sx={{ fontWeight: 700, fontSize: '0.83rem', fontFamily: FONT, color: isSelected ? accent : 'text.primary' }}>{name}</Typography>
-                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>{client.email}</Typography>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.83rem', color: isSelected ? accent : 'text.primary' }}>{name}</Typography>
+                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>{client.email}</Typography>
                     </Box>
                     {isSelected && <CheckIcon sx={{ ml: 'auto', fontSize: '1rem', color: accent }} />}
                   </MenuItem>
@@ -399,7 +398,7 @@ const Nutrition = () => {
             startIcon={<PrintIcon />}
             disabled={editableMeals.length === 0}
             onClick={printNutritionPlanAsPdf}
-            sx={{ fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
+            sx={{ fontWeight: 800, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
           >
             PRINT PDF
           </Button>
@@ -408,7 +407,7 @@ const Nutrition = () => {
             startIcon={<SaveIcon />}
             onClick={handleDeployPlan}
             disabled={!activeClient}
-            sx={{ bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)', '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' }, '&.Mui-disabled': { opacity: 0.6 } }}
+            sx={{ bgcolor: 'primary.main', color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem', borderRadius: 1.5, boxShadow: '0 8px 20px rgba(198,241,53,0.25)', '&:hover': { bgcolor: 'primary.main', boxShadow: '0 8px 28px rgba(198,241,53,0.4)' }, '&.Mui-disabled': { opacity: 0.6 } }}
           >
             SAVE PLAN
           </Button>

@@ -5,8 +5,6 @@ import {
   CancelOutlined as FailedIcon,
 } from '@mui/icons-material';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
 const STATUS_META = {
   completed: { labelKey: 'customer.payments.status_completed', color: '#22c55e', icon: <CompletedIcon sx={{ fontSize: 12 }} /> },
   pending:   { labelKey: 'customer.payments.status_pending',   color: '#f59e0b', icon: <PendingIcon   sx={{ fontSize: 12 }} /> },
@@ -29,7 +27,7 @@ export default function PaymentsFilterChips({ activeFilter, onFilterChange, acce
             onClick={() => onFilterChange(f)}
             size="small"
             sx={{
-              fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem', letterSpacing: 1,
+              fontWeight: 800, fontSize: '0.65rem', letterSpacing: 1,
               textTransform: 'uppercase', height: 26, borderRadius: 1.5,
               bgcolor: isActive ? (meta ? `${meta.color}20` : `${accent}20`) : 'transparent',
               color:   isActive ? (meta ? meta.color    : accent)           : 'text.disabled',

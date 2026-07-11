@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
   AdminSummary, User, Coach, PaginatedResult,
-  PaymentsResult, UpdateStatusPayload, RevenueDataPoint,
+  PaymentsResult, Payment, UpdateStatusPayload, RevenueDataPoint,
   GrowthDataPoint, StatPeriod, Post, PostComment,
   Subscription, SubscriptionPackage, AssignSubscriptionPayload
 } from '../models/admin.models';
@@ -66,6 +66,11 @@ export class AdminApiService {
   getPayments(params: { page?: number; limit?: number; status?: string } = {}): Observable<PaymentsResult> {
     const p = this.buildParams(params);
     return this.http.get<ApiResponse<PaymentsResult>>(`${this.base}/payments`, { params: p })
+      .pipe(map(r => r.data));
+  }
+
+  getPaymentById(id: string): Observable<Payment> {
+    return this.http.get<ApiResponse<Payment>>(`${this.base}/payments/${id}`)
       .pipe(map(r => r.data));
   }
 

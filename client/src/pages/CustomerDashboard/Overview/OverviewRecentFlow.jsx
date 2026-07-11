@@ -1,6 +1,7 @@
 import { Box, Typography, Skeleton } from '@mui/material';
 import { FitnessCenter as FitnessCenterIcon, Restaurant as RestaurantIcon } from '@mui/icons-material';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../../theme/glowStripe';
+
 import SectionLabel from '../../../components/ui/SectionLabel';
 import EmptyState from '../../../components/ui/EmptyState';
 import { useLanguage } from '../../../context/LanguageContext';
@@ -39,10 +40,10 @@ const OverviewRecentFlow = ({ workoutLogs, nutritionLogs, isLoading, isDark }) =
                 {item.icon}
               </Box>
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.8rem', letterSpacing: 0.5, color: 'text.primary', textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', letterSpacing: 0.5, color: 'text.primary', textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {item.label}
                 </Typography>
-                <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
+                <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>
                   {item.sub}
                 </Typography>
               </Box>

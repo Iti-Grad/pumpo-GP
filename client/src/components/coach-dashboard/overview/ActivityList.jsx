@@ -3,8 +3,6 @@ import { ChevronRight, ChevronLeft } from '@mui/icons-material';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
 const LOGS_TYPES = new Set(['workout', 'nutrition', 'log', 'checkin']);
 
 const ActivityList = ({ activities }) => {
@@ -61,7 +59,6 @@ const ActivityList = ({ activities }) => {
               color: item.color || theme.palette.primary.main,
               fontSize: '0.65rem',
               fontWeight: 800,
-              fontFamily: FONT,
               border: `1px solid ${item.color || theme.palette.primary.main}30`,
             }}
           >
@@ -74,7 +71,6 @@ const ActivityList = ({ activities }) => {
               sx={{
                 fontWeight: 700,
                 fontSize: '0.78rem',
-                fontFamily: FONT,
                 lineHeight: 1.2,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -84,11 +80,11 @@ const ActivityList = ({ activities }) => {
               {item.name}
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, mt: 0.3, flexDirection: isRTL ? 'row-reverse' : 'row' }}>
-              <Typography sx={{ color: item.color || 'text.secondary', fontSize: '0.6rem', fontWeight: 800, fontFamily: FONT, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+              <Typography sx={{ color: item.color || 'text.secondary', fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                 {item.detail}
               </Typography>
               <Box sx={{ width: 2, height: 2, borderRadius: '50%', bgcolor: 'text.disabled', flexShrink: 0 }} />
-              <Typography sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>
+              <Typography sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>
                 {item.time}
               </Typography>
             </Box>

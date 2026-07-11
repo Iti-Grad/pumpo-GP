@@ -13,7 +13,8 @@ import {
 import DashboardSection from '../../components/coach-dashboard/DashboardSection';
 import ClientTable from '../../components/coach-dashboard/clients/ClientTable';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getLimeAlpha, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
+
 import useClientsStore from '../../store/coach/clients/clientsStore';
 import SectionLabel from '../../components/ui/SectionLabel';
 
@@ -97,10 +98,10 @@ const Clients = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
           <SectionLabel>Coach Dashboard</SectionLabel>
-          <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
             {t('coach.clients.management')}
           </Typography>
-          <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5, fontFamily: FONT, letterSpacing: 0.5 }}>
+          <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5, letterSpacing: 0.5 }}>
             {pagination?.totalDocs
               ? `${pagination.totalDocs} athletes in your roster`
               : t('coach.clients.subtitle')}
@@ -119,7 +120,7 @@ const Clients = () => {
                 value={tab}
                 onChange={(e, v) => { setTab(v); setPage(1); setSearchQuery(''); setActiveFilter('ALL'); }}
                 sx={{
-                  '& .MuiTab-root': { fontWeight: 800, fontSize: '0.7rem', fontFamily: FONT, letterSpacing: 1.5, minWidth: 90, color: 'text.disabled' },
+                  '& .MuiTab-root': { fontWeight: 800, fontSize: '0.7rem', letterSpacing: 1.5, minWidth: 90, color: 'text.disabled' },
                   '& .Mui-selected': { color: 'primary.main !important' },
                   '& .MuiTabs-indicator': { height: 2, borderRadius: '2px 2px 0 0', bgcolor: 'primary.main', boxShadow: '0 0 8px rgba(198,241,53,0.6)' },
                 }}
@@ -155,7 +156,7 @@ const Clients = () => {
                     sx={{
                       width: 180,
                       '& .MuiOutlinedInput-root': {
-                        fontFamily: FONT, fontSize: '0.75rem', height: 32,
+                        fontSize: '0.75rem', height: 32,
                         '& fieldset': { borderColor: getAccentColor(isDark) },
                         '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
                       },
@@ -193,7 +194,7 @@ const Clients = () => {
                       selected={activeFilter === f}
                       onClick={() => { setActiveFilter(f); setFilterAnchor(null); }}
                       sx={{
-                        fontFamily: FONT, fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1,
+                        fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1,
                         color: activeFilter === f ? getAccentColor(isDark) : 'text.secondary',
                         '&.Mui-selected': { bgcolor: getLimeAlpha(isDark, 0.06) },
                       }}

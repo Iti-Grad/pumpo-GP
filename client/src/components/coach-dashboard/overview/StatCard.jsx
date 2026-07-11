@@ -3,8 +3,6 @@ import { Box, Typography, Card, CardContent, useTheme } from '@mui/material';
 import { TrendingUp, TrendingDown } from '@mui/icons-material';
 import { useLanguage } from '../../../context/LanguageContext';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
 const StatCard = ({ title, value, trend, progress, color, icon }) => {
   const theme = useTheme();
   const { isRTL } = useLanguage();
@@ -71,7 +69,6 @@ const StatCard = ({ title, value, trend, progress, color, icon }) => {
               letterSpacing: 1.5,
               textTransform: 'uppercase',
               fontSize: '0.58rem',
-              fontFamily: FONT,
               lineHeight: 1,
             }}
           >
@@ -103,7 +100,6 @@ const StatCard = ({ title, value, trend, progress, color, icon }) => {
           variant="h3"
           sx={{
             fontWeight: 900,
-            fontFamily: FONT,
             lineHeight: 1,
             letterSpacing: -1,
             mb: hasTrend ? 1.5 : 0,
@@ -136,7 +132,6 @@ const StatCard = ({ title, value, trend, progress, color, icon }) => {
                 color: trendColor,
                 letterSpacing: 0.8,
                 textTransform: 'uppercase',
-                fontFamily: FONT,
                 lineHeight: 1,
               }}
             >

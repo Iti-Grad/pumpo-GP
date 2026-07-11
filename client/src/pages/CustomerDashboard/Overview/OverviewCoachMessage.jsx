@@ -1,6 +1,7 @@
 import { Box, Skeleton } from '@mui/material';
 import { Typography } from '@mui/material';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../../theme/glowStripe';
+
 import SectionLabel from '../../../components/ui/SectionLabel';
 import EmptyState from '../../../components/ui/EmptyState';
 import { useLanguage } from '../../../context/LanguageContext';
@@ -18,10 +19,10 @@ const OverviewCoachMessage = ({ latestScore, isLoading, isDark }) => {
       <SectionLabel>Coach Feedback</SectionLabel>
       {latestScore?.feedback ? (
         <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.95rem', color: 'text.primary', fontStyle: 'italic', lineHeight: 1.7, mb: 1.5 }}>
+          <Typography sx={{ fontSize: '0.95rem', color: 'text.primary', fontStyle: 'italic', lineHeight: 1.7, mb: 1.5 }}>
             "{latestScore.feedback}"
           </Typography>
-          <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: accent }}>
+          <Typography sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: accent }}>
             — {t('customer.overview.your_coach') || 'Your Coach'}
           </Typography>
         </Box>

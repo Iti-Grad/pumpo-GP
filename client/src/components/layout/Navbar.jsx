@@ -179,7 +179,6 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
                 color: '#0A0A0A',
                 fontSize: '0.7rem',
                 fontWeight: 800,
-                fontFamily: '"Barlow Condensed", sans-serif',
               }}
             >
               {(user?.profile?.fullName || user?.fullName || user?.username)?.charAt(0).toUpperCase() || 'U'}
@@ -195,7 +194,6 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
                   color: 'text.primary',
                   letterSpacing: 1,
                   fontSize: '0.65rem',
-                  fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
                   textTransform: 'uppercase',
                 }}
               >
@@ -209,7 +207,6 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
                   fontWeight: 700,
                   letterSpacing: 1.5,
                   textTransform: 'uppercase',
-                  fontFamily: '"Barlow Condensed", sans-serif',
                 }}
               >
                 {user?.role || 'Guest'}
@@ -236,7 +233,6 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   letterSpacing: 1,
-                  fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
                   textTransform: 'uppercase',
                   py: 1,
                   '&:hover': {

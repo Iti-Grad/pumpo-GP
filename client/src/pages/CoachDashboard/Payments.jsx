@@ -7,7 +7,8 @@ import {
   HourglassEmpty as PendingIcon,
 } from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, FONT } from '../../theme/glowStripe';
+import { getAccentColor } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import usePaymentsStore from '../../store/coach/payments/paymentsStore';
 import PaymentsSummaryCards from '../../components/coach-dashboard/payments/PaymentsSummaryCards';
@@ -46,7 +47,7 @@ export default function Payments() {
       {/* Header */}
       <Box sx={{ mb: 4 }}>
         <SectionLabel>{t('coach.dashboard')}</SectionLabel>
-        <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
+        <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
           {t('sidebar.payments')}
         </Typography>
       </Box>

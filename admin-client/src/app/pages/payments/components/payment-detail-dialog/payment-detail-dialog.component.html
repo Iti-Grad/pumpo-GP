@@ -1,0 +1,77 @@
+@if (loading()) {
+  <div class="dialog-loading"><mat-spinner diameter="32"></mat-spinner></div>
+} @else {
+  @if (error()) {
+    <div class="dialog-inner">
+      <p class="dialog-error">{{ error() }}</p>
+      <div class="dialog-actions"><button mat-button (click)="ref.close()">{{ 'payments.details.close' | transloco }}</button></div>
+    </div>
+  }
+
+  @if (payment(); as p) {
+    <div class="dialog-inner">
+
+      <div class="dialog-header">
+        <span class="dialog-title">{{ 'payments.details.title' | transloco }}</span>
+        <button mat-icon-button (click)="ref.close()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="parties">
+        <div class="party-row">
+          <app-user-avatar [name]="p.userId?.fullName || '?'" type="user" />
+          <div class="party-info">
+            <span class="party-role">{{ 'payments.details.customer' | transloco }}</span>
+            <span class="party-name">{{ p.userId?.fullName || '—' }}</span>
+            <span class="party-email">{{ p.userId?.email }}</span>
+          </div>
+        </div>
+        <div class="party-row">
+          <app-user-avatar [name]="p.coachId?.fullName || '?'" type="coach" />
+          <div class="party-info">
+            <span class="party-role">{{ 'payments.details.coach' | transloco }}</span>
+            <span class="party-name">{{ p.coachId?.fullName || '—' }}</span>
+            <span class="party-email">{{ p.coachId?.email }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="amount-row">
+        <span class="amount-value">{{ p.amount | currency:'USD':'symbol':'1.0-2' }}</span>
+        <span class="status-badge" [class]="'badge-' + p.status">
+          {{ 'paymentStatus.' + p.status | transloco }}
+        </span>
+      </div>
+
+      <div class="detail-list">
+        @if (p.transactionId) {
+          <div class="detail-row">
+            <span class="detail-label">{{ 'payments.details.transactionId' | transloco }}</span>
+            <span class="detail-value">{{ p.transactionId }}</span>
+          </div>
+        }
+        @if (p.paymentMethod) {
+          <div class="detail-row">
+            <span class="detail-label">{{ 'payments.details.method' | transloco }}</span>
+            <span class="detail-value">{{ p.paymentMethod }}</span>
+          </div>
+        }
+        <div class="detail-row">
+          <span class="detail-label">{{ 'payments.details.date' | transloco }}</span>
+          <span class="detail-value">{{ p.createdAt | date:'MMM d, y, h:mm a' }}</span>
+        </div>
+        @if (subscriptionLabel(p)) {
+          <div class="detail-row">
+            <span class="detail-label">{{ 'payments.details.subscription' | transloco }}</span>
+            <span class="detail-value">{{ subscriptionLabel(p) }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="dialog-actions">
+        <button mat-button (click)="ref.close()">{{ 'payments.details.close' | transloco }}</button>
+      </div>
+    </div>
+  }
+}

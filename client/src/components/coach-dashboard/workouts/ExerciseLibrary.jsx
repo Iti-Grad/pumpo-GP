@@ -4,7 +4,6 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import { getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 const DraggableExercise = ({ exercise, isDark, accent }) => {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useSortable({
@@ -29,10 +28,10 @@ const DraggableExercise = ({ exercise, isDark, accent }) => {
       <DragIcon sx={{ fontSize: 14, color: 'text.disabled', flexShrink: 0 }} />
       <Box component="img" src={exercise.img} sx={{ width: 44, height: 44, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }} />
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.78rem', lineHeight: 1.2 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 800, fontSize: '0.78rem', lineHeight: 1.2 }}>
           {exercise.name}
         </Typography>
-        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>
+        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>
           {exercise.target}
         </Typography>
       </Box>
@@ -52,7 +51,7 @@ const DraggableExercise = ({ exercise, isDark, accent }) => {
 const ExerciseLibrary = ({ exercises, activeFilter, categories, onFilterChange, onOpenAdd, isDark, accent, isRTL }) => (
   <Box sx={{ ...getGlowStripe(isDark), borderRight: isRTL ? 'none' : '1px solid', borderLeft: isRTL ? '1px solid' : 'none', borderColor: 'divider', p: 3, bgcolor: 'background.paper', display: 'flex', flexDirection: 'column' }}>
     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
-      <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase' }}>
+      <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', textTransform: 'uppercase' }}>
         Exercise Library
       </Typography>
       <Tooltip title="Add custom exercise">
@@ -72,7 +71,7 @@ const ExerciseLibrary = ({ exercises, activeFilter, categories, onFilterChange, 
             size="small"
             onClick={() => onFilterChange(cat.key)}
             sx={{
-              fontWeight: 800, fontSize: '0.6rem', fontFamily: FONT, letterSpacing: 1,
+              fontWeight: 800, fontSize: '0.6rem', letterSpacing: 1,
               borderRadius: 1, cursor: 'pointer',
               bgcolor: active ? accent : 'rgba(255,255,255,0.05)',
               color: active ? '#0A0A0A' : 'text.secondary',
@@ -86,7 +85,7 @@ const ExerciseLibrary = ({ exercises, activeFilter, categories, onFilterChange, 
     <SortableContext items={exercises.map((ex) => `library-${ex.id}`)} strategy={verticalListSortingStrategy}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1, overflowY: 'auto' }}>
         {exercises.length === 0 ? (
-          <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, textAlign: 'center', py: 3 }}>
+          <Typography variant="caption" sx={{ color: 'text.disabled', textAlign: 'center', py: 3 }}>
             No exercises in this category
           </Typography>
         ) : (

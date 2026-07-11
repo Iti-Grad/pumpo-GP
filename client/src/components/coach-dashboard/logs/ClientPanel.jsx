@@ -1,9 +1,8 @@
 import { Avatar, Box, Divider, InputBase, Skeleton, Typography } from '@mui/material';
 import { Search as SearchIcon } from '@mui/icons-material';
 import { getLimeAlpha } from '../../../theme/glowStripe';
-import EmptyState from '../../ui/EmptyState';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+import EmptyState from '../../ui/EmptyState';
 
 export default function ClientPanel({ clients, isLoading = false, selectedClient, onSelect, search, onSearch, isDark, accent, isRTL, t }) {
   const filtered = clients.filter((c) => {
@@ -27,7 +26,7 @@ export default function ClientPanel({ clients, isLoading = false, selectedClient
     >
       {/* Header + search */}
       <Box sx={{ px: 2, pt: 2.5, pb: 1.5, textAlign: isRTL ? 'right' : 'left' }}>
-        <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1 }}>
+        <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1 }}>
           {t('coach.logs.all_clients')}
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.5, py: 0.8, borderRadius: 1.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', flexDirection: isRTL ? 'row-reverse' : 'row' }}>
@@ -36,7 +35,7 @@ export default function ClientPanel({ clients, isLoading = false, selectedClient
             value={search}
             onChange={(e) => onSearch(e.target.value)}
             placeholder={t('coach.clients.search')}
-            sx={{ fontSize: '0.72rem', fontFamily: FONT, flex: 1, direction: isRTL ? 'rtl' : 'ltr' }}
+            sx={{ fontSize: '0.72rem', flex: 1, direction: isRTL ? 'rtl' : 'ltr' }}
           />
         </Box>
       </Box>
@@ -92,18 +91,17 @@ export default function ClientPanel({ clients, isLoading = false, selectedClient
                       width: 32, height: 32, flexShrink: 0,
                       bgcolor: active ? `${accent}20` : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'),
                       color: active ? accent : 'text.secondary',
-                      fontSize: '0.65rem', fontWeight: 800, fontFamily: FONT,
-                      border: active ? `1.5px solid ${accent}` : '1.5px solid transparent',
+                      fontSize: '0.65rem', fontWeight: 800, border: active ? `1.5px solid ${accent}` : '1.5px solid transparent',
                       transition: 'all 0.15s',
                     }}
                   >
                     {initials}
                   </Avatar>
                   <Box sx={{ flex: 1, minWidth: 0, textAlign: isRTL ? 'right' : 'left' }}>
-                    <Typography sx={{ fontWeight: active ? 800 : 600, fontSize: '0.76rem', fontFamily: FONT, color: active ? accent : 'text.primary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <Typography sx={{ fontWeight: active ? 800 : 600, fontSize: '0.76rem', color: active ? accent : 'text.primary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {name}
                     </Typography>
-                    <Typography sx={{ fontSize: '0.6rem', color: 'text.disabled', fontFamily: FONT }}>
+                    <Typography sx={{ fontSize: '0.6rem', color: 'text.disabled' }}>
                       {c.isRestricted ? t('coach.clients.status_inactive') : t('coach.clients.status_active')}
                     </Typography>
                   </Box>

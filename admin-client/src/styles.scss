@@ -29,8 +29,8 @@
   --chart-grid: rgba(255, 255, 255, 0.08);
 
   /* Typography */
-  --font-primary: "Barlow Condensed", "Oswald", sans-serif;
-  --font-body: "Barlow Condensed", "Oswald", sans-serif;
+  --font-primary: "Inter", "Cairo", sans-serif;
+  --font-body: "Inter", "Cairo", sans-serif;
   --font-arabic: "Cairo", sans-serif;
 
   /* Spacing */
@@ -302,11 +302,10 @@ app-root {
 }
 
 /* ── RTL / Arabic ─────────────────────────────────────────── */
+/* No font override needed here — the global --font-primary stack
+   ("Inter", "Cairo", sans-serif) already falls back to Cairo per-glyph
+   for Arabic text, and Inter for Latin text, within the same element. */
 [dir="rtl"] {
-  /* Switch to Cairo for all text in RTL mode */
-  --font-primary: "Cairo", sans-serif;
-  --font-body:    "Cairo", sans-serif;
-
   /* Flip sidebar border from right to left */
   .shell-sidebar aside {
     border-right: none;

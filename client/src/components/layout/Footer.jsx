@@ -51,7 +51,6 @@ export default function Footer() {
               fontWeight: 700,
               letterSpacing: 1.5,
               fontSize: '0.65rem',
-              fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
               textTransform: 'uppercase',
               textAlign: isRTL ? 'right' : 'left',
             }}
@@ -88,7 +87,6 @@ export default function Footer() {
                   fontWeight: 700,
                   fontSize: '0.65rem',
                   letterSpacing: 1.5,
-                  fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
                   textTransform: 'uppercase',
                   transition: 'color 0.2s ease',
                   '&:hover': {

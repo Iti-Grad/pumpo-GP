@@ -24,7 +24,8 @@ import {
   MenuBook as MenuBookIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -41,14 +42,12 @@ import {
 
 const inputSx = (isDark) => ({
   '& .MuiOutlinedInput-root': {
-    fontFamily: FONT,
     fontSize: '0.9rem',
     '& fieldset': { borderColor: 'divider' },
     '&:hover fieldset': { borderColor: getLimeAlpha(isDark, 0.3) },
     '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
   },
   '& .MuiInputLabel-root': {
-    fontFamily: FONT,
     fontSize: '0.8rem',
     letterSpacing: 1,
     '&.Mui-focused': { color: getAccentColor(isDark) },
@@ -60,14 +59,14 @@ const MacroCell = ({ label, current, goal, color, isDark }) => {
   return (
     <Box sx={{ flex: 1, ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 2, '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) }, transition: 'border-color 0.3s' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-        <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
+        <Typography sx={{ fontWeight: 800, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
           {label}
         </Typography>
-        <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', color: 'text.secondary' }}>
+        <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.secondary' }}>
           {current}g / {goal}g
         </Typography>
       </Box>
-      <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.8rem', color: 'text.primary', lineHeight: 1, mb: 1 }}>
+      <Typography sx={{ fontWeight: 900, fontSize: '1.8rem', color: 'text.primary', lineHeight: 1, mb: 1 }}>
         {Math.round(percent)}
         <Typography component="span" sx={{ fontSize: '0.9rem', color: 'text.disabled', ml: 0.5 }}>%</Typography>
       </Typography>
@@ -92,9 +91,9 @@ const CaloriesRing = ({ consumed, goal, isDark }) => {
         <circle cx="70" cy="70" r={normalizedRadius} fill="none" stroke={accent} strokeWidth={stroke} strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} strokeLinecap="round" transform="rotate(-90 70 70)" style={{ transition: 'stroke-dashoffset 0.6s ease' }} />
       </svg>
       <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.6rem', color: 'text.primary', lineHeight: 1 }}>{consumed}</Typography>
-        <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', color: 'text.disabled', letterSpacing: 1.5, textTransform: 'uppercase' }}>kcal</Typography>
-        <Typography sx={{ fontFamily: FONT, fontSize: '0.6rem', color: 'text.disabled', mt: 0.5 }}>/ {goal}</Typography>
+        <Typography sx={{ fontWeight: 900, fontSize: '1.6rem', color: 'text.primary', lineHeight: 1 }}>{consumed}</Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: '0.6rem', color: 'text.disabled', letterSpacing: 1.5, textTransform: 'uppercase' }}>kcal</Typography>
+        <Typography sx={{ fontSize: '0.6rem', color: 'text.disabled', mt: 0.5 }}>/ {goal}</Typography>
       </Box>
     </Box>
   );
@@ -262,22 +261,22 @@ const CustomerNutrition = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
           <SectionLabel>My Dashboard</SectionLabel>
-          <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
             NUTRITION HUB
           </Typography>
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
+          <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
             Track your fuel
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
-            <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>Live</Typography>
+            <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, textTransform: 'uppercase' }}>Live</Typography>
           </Box>
           <Button
             startIcon={<AddIcon />}
             onClick={handleOpen}
-            sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+            sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
           >
             LOG MEAL
           </Button>
@@ -298,7 +297,7 @@ const CustomerNutrition = () => {
                 <Chip
                   label={nutritionPlan.status?.toUpperCase() || 'ACTIVE'}
                   size="small"
-                  sx={{ ml: 'auto', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
+                  sx={{ ml: 'auto', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
                 />
               )}
             </Box>
@@ -306,11 +305,11 @@ const CustomerNutrition = () => {
             {nutritionPlan ? (
               <Box>
                 <Box sx={{ mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
+                  <Typography sx={{ fontWeight: 900, fontSize: '1.1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
                     {nutritionPlan.title}
                   </Typography>
                   {nutritionPlan.description && (
-                    <Typography sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
                       {nutritionPlan.description}
                     </Typography>
                   )}
@@ -318,14 +317,14 @@ const CustomerNutrition = () => {
 
                 {/* Calorie target — featured */}
                 <Box sx={{ mb: 2, p: 2, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.04), border: `1px solid ${getLimeAlpha(isDark, 0.12)}` }}>
-                  <Typography sx={{ fontSize: '0.6rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 2, textTransform: 'uppercase', fontFamily: FONT, mb: 0.5 }}>
+                  <Typography sx={{ fontSize: '0.6rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 2, textTransform: 'uppercase', mb: 0.5 }}>
                     Daily Calorie Target
                   </Typography>
                   <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-                    <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '2.2rem', color: 'text.primary', lineHeight: 1 }}>
+                    <Typography sx={{ fontWeight: 900, fontSize: '2.2rem', color: 'text.primary', lineHeight: 1 }}>
                       {caloriesGoal}
                     </Typography>
-                    <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', color: 'text.disabled' }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.disabled' }}>
                       kcal / day
                     </Typography>
                   </Box>
@@ -344,16 +343,16 @@ const CustomerNutrition = () => {
                       <Box key={label} sx={{ flex: 1, p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02) }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 1 }}>
                           <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color, flexShrink: 0 }} />
-                          <Typography sx={{ fontSize: '0.6rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, textTransform: 'uppercase', fontFamily: FONT }}>
+                          <Typography sx={{ fontSize: '0.6rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, textTransform: 'uppercase' }}>
                             {label}
                           </Typography>
                         </Box>
-                        <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.5rem', color: 'text.primary', lineHeight: 1, mb: 0.8 }}>
+                        <Typography sx={{ fontWeight: 900, fontSize: '1.5rem', color: 'text.primary', lineHeight: 1, mb: 0.8 }}>
                           {val}
                           <Typography component="span" sx={{ fontSize: '0.65rem', color: 'text.disabled', ml: 0.3, fontWeight: 700 }}>g</Typography>
                         </Typography>
                         <LinearProgress variant="determinate" value={pct} sx={{ height: 3, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), mb: 0.5, '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 2 } }} />
-                        <Typography sx={{ fontSize: '0.6rem', color: 'text.disabled', fontFamily: FONT }}>
+                        <Typography sx={{ fontSize: '0.6rem', color: 'text.disabled' }}>
                           {pct}% of calories
                         </Typography>
                       </Box>
@@ -364,10 +363,10 @@ const CustomerNutrition = () => {
                 {/* Hydration target */}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.2, borderRadius: 1.5, bgcolor: 'rgba(56,189,248,0.05)', border: '1px solid', borderColor: 'rgba(56,189,248,0.15)', mb: nutritionPlan.meals?.length > 0 ? 2.5 : 0 }}>
                   <WaterDropIcon sx={{ fontSize: '0.9rem', color: '#38bdf8' }} />
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', color: 'text.primary' }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.primary' }}>
                     Hydration target
                   </Typography>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.9rem', color: '#38bdf8', ml: 'auto' }}>
+                  <Typography sx={{ fontWeight: 900, fontSize: '0.9rem', color: '#38bdf8', ml: 'auto' }}>
                     {waterGoal}L / day
                   </Typography>
                 </Box>
@@ -375,7 +374,7 @@ const CustomerNutrition = () => {
                 {/* Meal schedule */}
                 {nutritionPlan.meals?.length > 0 && (
                   <Box>
-                    <Typography sx={{ fontSize: '0.6rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 2, textTransform: 'uppercase', fontFamily: FONT, mb: 1 }}>
+                    <Typography sx={{ fontSize: '0.6rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 2, textTransform: 'uppercase', mb: 1 }}>
                       Meal Schedule
                     </Typography>
                     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 1 }}>
@@ -385,16 +384,16 @@ const CustomerNutrition = () => {
                           sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02), '&:hover': { borderColor: getLimeAlpha(isDark, 0.18) }, transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column', gap: 0.5 }}
                         >
                           <RestaurantIcon sx={{ fontSize: '1rem', color: accent }} />
-                          <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.82rem', color: 'text.primary', textTransform: 'uppercase', letterSpacing: 0.5, lineHeight: 1.2 }}>
+                          <Typography sx={{ fontWeight: 800, fontSize: '0.82rem', color: 'text.primary', textTransform: 'uppercase', letterSpacing: 0.5, lineHeight: 1.2 }}>
                             {meal.mealName}
                           </Typography>
                           {meal.time && (
-                            <Typography sx={{ fontSize: '0.68rem', color: 'text.disabled', fontFamily: FONT }}>
+                            <Typography sx={{ fontSize: '0.68rem', color: 'text.disabled' }}>
                               {meal.time}
                             </Typography>
                           )}
                           {meal.calories > 0 && (
-                            <Chip label={`${meal.calories} kcal`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20, alignSelf: 'flex-start', mt: 'auto' }} />
+                            <Chip label={`${meal.calories} kcal`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.6rem', height: 20, alignSelf: 'flex-start', mt: 'auto' }} />
                           )}
                         </Box>
                       ))}
@@ -405,7 +404,7 @@ const CustomerNutrition = () => {
             ) : (
               <Box sx={{ textAlign: 'center', py: 4 }}>
                 <MenuBookIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-                <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
                   No nutrition plan assigned yet
                 </Typography>
                 <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.5 }}>
@@ -425,11 +424,11 @@ const CustomerNutrition = () => {
             <CaloriesRing consumed={caloriesConsumed} goal={caloriesGoal} isDark={isDark} />
             <Box sx={{ display: 'flex', gap: 3, mt: 2 }}>
               <Box sx={{ textAlign: 'center' }}>
-                <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', color: 'text.primary' }}>{caloriesConsumed}</Typography>
+                <Typography sx={{ fontWeight: 900, fontSize: '1.1rem', color: 'text.primary' }}>{caloriesConsumed}</Typography>
                 <Typography sx={{ fontSize: '0.6rem', color: 'text.disabled', letterSpacing: 1, textTransform: 'uppercase' }}>Consumed</Typography>
               </Box>
               <Box sx={{ textAlign: 'center' }}>
-                <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', color: accent }}>{Math.max(caloriesGoal - caloriesConsumed, 0)}</Typography>
+                <Typography sx={{ fontWeight: 900, fontSize: '1.1rem', color: accent }}>{Math.max(caloriesGoal - caloriesConsumed, 0)}</Typography>
                 <Typography sx={{ fontSize: '0.6rem', color: 'text.disabled', letterSpacing: 1, textTransform: 'uppercase' }}>Remaining</Typography>
               </Box>
             </Box>
@@ -456,10 +455,10 @@ const CustomerNutrition = () => {
                 <SectionLabel>Hydration</SectionLabel>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5 }}>
-                <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', color: '#38bdf8' }}>
+                <Typography sx={{ fontWeight: 900, fontSize: '1rem', color: '#38bdf8' }}>
                   {waterConsumed.toFixed(2).replace(/\.?0+$/, '')}L
                 </Typography>
-                <Typography sx={{ fontFamily: FONT, fontWeight: 600, fontSize: '0.72rem', color: 'text.disabled' }}>
+                <Typography sx={{ fontWeight: 600, fontSize: '0.72rem', color: 'text.disabled' }}>
                   / {waterGoal}L
                 </Typography>
               </Box>
@@ -480,7 +479,7 @@ const CustomerNutrition = () => {
                   disabled={addingWater}
                   size="small"
                   startIcon={<WaterDropIcon sx={{ fontSize: '0.7rem !important' }} />}
-                  sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1, color: '#38bdf8', border: '1px solid', borderColor: 'rgba(56,189,248,0.25)', borderRadius: 1.5, px: 1.2, py: 0.4, '&:hover': { bgcolor: 'rgba(56,189,248,0.08)', borderColor: '#38bdf8' }, '&.Mui-disabled': { opacity: 0.4 } }}
+                  sx={{ fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1, color: '#38bdf8', border: '1px solid', borderColor: 'rgba(56,189,248,0.25)', borderRadius: 1.5, px: 1.2, py: 0.4, '&:hover': { bgcolor: 'rgba(56,189,248,0.08)', borderColor: '#38bdf8' }, '&.Mui-disabled': { opacity: 0.4 } }}
                 >
                   +{amount < 1 ? `${amount * 1000}ml` : `${amount}L`}
                 </Button>
@@ -495,14 +494,14 @@ const CustomerNutrition = () => {
                   type="number"
                   size="small"
                   inputProps={{ min: 0.05, step: 0.05 }}
-                  InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.65rem', color: 'text.disabled', fontFamily: FONT }}>L</Typography></InputAdornment> }}
-                  sx={{ width: 90, '& .MuiOutlinedInput-root': { fontFamily: FONT, fontSize: '0.78rem', height: 30, '& fieldset': { borderColor: 'rgba(56,189,248,0.2)' }, '&:hover fieldset': { borderColor: '#38bdf8' }, '&.Mui-focused fieldset': { borderColor: '#38bdf8' } } }}
+                  InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.65rem', color: 'text.disabled' }}>L</Typography></InputAdornment> }}
+                  sx={{ width: 90, '& .MuiOutlinedInput-root': { fontSize: '0.78rem', height: 30, '& fieldset': { borderColor: 'rgba(56,189,248,0.2)' }, '&:hover fieldset': { borderColor: '#38bdf8' }, '&.Mui-focused fieldset': { borderColor: '#38bdf8' } } }}
                 />
                 <Button
                   onClick={() => { const v = parseFloat(customWater); if (v > 0) handleAddWater(v); }}
                   disabled={!customWater || parseFloat(customWater) <= 0 || addingWater}
                   size="small"
-                  sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, color: isDark ? '#0A0A0A' : 'white', bgcolor: '#38bdf8', borderRadius: 1.5, px: 1.2, py: 0.4, minWidth: 0, '&:hover': { bgcolor: '#38bdf8', opacity: 0.85 }, '&.Mui-disabled': { opacity: 0.4 } }}
+                  sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, color: isDark ? '#0A0A0A' : 'white', bgcolor: '#38bdf8', borderRadius: 1.5, px: 1.2, py: 0.4, minWidth: 0, '&:hover': { bgcolor: '#38bdf8', opacity: 0.85 }, '&.Mui-disabled': { opacity: 0.4 } }}
                 >
                   ADD
                 </Button>
@@ -528,14 +527,14 @@ const CustomerNutrition = () => {
                 <Box key={dayKey} sx={cardSx}>
                   {/* Day header */}
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-                    <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.75rem', letterSpacing: 2, textTransform: 'uppercase', color: accent }}>
+                    <Typography sx={{ fontWeight: 900, fontSize: '0.75rem', letterSpacing: 2, textTransform: 'uppercase', color: accent }}>
                       {formatDayLabel(raw)}
                     </Typography>
                     <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.85rem', color: accent }}>
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.85rem', color: accent }}>
                         {dayCalories}
                       </Typography>
-                      <Typography sx={{ fontSize: '0.65rem', color: 'text.disabled', fontFamily: FONT }}>
+                      <Typography sx={{ fontSize: '0.65rem', color: 'text.disabled' }}>
                         kcal total
                       </Typography>
                     </Box>
@@ -554,7 +553,7 @@ const CustomerNutrition = () => {
                           sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02), '&:hover': { borderColor: getLimeAlpha(isDark, 0.15) }, transition: 'border-color 0.2s' }}
                         >
                           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: hasMacros ? 1 : 0 }}>
-                            <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
+                            <Typography sx={{ fontWeight: 800, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
                               {log.meals?.[0]?.mealName || 'Meal'}
                               {log.meals?.length > 1 && (
                                 <Typography component="span" sx={{ fontSize: '0.75rem', color: 'text.disabled', ml: 1, fontWeight: 600 }}>
@@ -563,7 +562,7 @@ const CustomerNutrition = () => {
                               )}
                             </Typography>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                              <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.9rem', color: accent, flexShrink: 0 }}>
+                              <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', color: accent, flexShrink: 0 }}>
                                 {log.totalDailyCalories ?? 0} kcal
                               </Typography>
                               <IconButton
@@ -579,9 +578,9 @@ const CustomerNutrition = () => {
 
                           {hasMacros && (
                             <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
-                              {logProtein > 0 && <Chip label={`${logProtein}g protein`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
-                              {logCarbs > 0 && <Chip label={`${logCarbs}g carbs`} size="small" sx={{ bgcolor: 'rgba(56,189,248,0.1)', color: '#38bdf8', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
-                              {logFat > 0 && <Chip label={`${logFat}g fat`} size="small" sx={{ bgcolor: 'rgba(245,158,11,0.1)', color: '#f59e0b', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
+                              {logProtein > 0 && <Chip label={`${logProtein}g protein`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
+                              {logCarbs > 0 && <Chip label={`${logCarbs}g carbs`} size="small" sx={{ bgcolor: 'rgba(56,189,248,0.1)', color: '#38bdf8', fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
+                              {logFat > 0 && <Chip label={`${logFat}g fat`} size="small" sx={{ bgcolor: 'rgba(245,158,11,0.1)', color: '#f59e0b', fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
                             </Box>
                           )}
                         </Box>
@@ -596,13 +595,13 @@ const CustomerNutrition = () => {
           <Box sx={{ ...cardSx, textAlign: 'center', py: 6 }}>
             <SectionLabel>Daily Logbook</SectionLabel>
             <RestaurantIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1, mt: 2 }} />
-            <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mb: 2 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mb: 2 }}>
               No meals logged yet
             </Typography>
             <Button
               startIcon={<AddIcon />}
               onClick={handleOpen}
-              sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+              sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
             >
               LOG YOUR FIRST MEAL
             </Button>
@@ -619,7 +618,7 @@ const CustomerNutrition = () => {
         PaperProps={{ sx: { ...getGlowStripe(isDark), bgcolor: 'background.paper', border: '1px solid', borderColor: getLimeAlpha(isDark, 0.15), borderRadius: 3 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
-          <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.2rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary' }}>
+          <Typography sx={{ fontWeight: 900, fontSize: '1.2rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary' }}>
             {editingLogId ? 'Edit Meal' : 'Log Meal'}
           </Typography>
           <IconButton onClick={handleClose} size="small" sx={{ color: 'text.disabled' }}>
@@ -639,26 +638,26 @@ const CustomerNutrition = () => {
             label="Total Calories" type="number" value={form.totalCalories}
             onChange={handleChange('totalCalories')} fullWidth size="small" sx={inputSx(isDark)}
             inputProps={{ min: 0, step: 1 }}
-            InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', fontFamily: FONT }}>kcal</Typography></InputAdornment> }}
+            InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled' }}>kcal</Typography></InputAdornment> }}
           />
           <Box sx={{ display: 'flex', gap: 2 }}>
             <TextField
               label="Protein" type="number" value={form.protein}
               onChange={handleChange('protein')} fullWidth size="small" sx={inputSx(isDark)}
               inputProps={{ min: 0, step: 1 }}
-              InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', fontFamily: FONT }}>g</Typography></InputAdornment> }}
+              InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled' }}>g</Typography></InputAdornment> }}
             />
             <TextField
               label="Carbs" type="number" value={form.carbs}
               onChange={handleChange('carbs')} fullWidth size="small" sx={inputSx(isDark)}
               inputProps={{ min: 0, step: 1 }}
-              InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', fontFamily: FONT }}>g</Typography></InputAdornment> }}
+              InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled' }}>g</Typography></InputAdornment> }}
             />
             <TextField
               label="Fats" type="number" value={form.fats}
               onChange={handleChange('fats')} fullWidth size="small" sx={inputSx(isDark)}
               inputProps={{ min: 0, step: 1 }}
-              InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', fontFamily: FONT }}>g</Typography></InputAdornment> }}
+              InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled' }}>g</Typography></InputAdornment> }}
             />
           </Box>
         </DialogContent>
@@ -667,14 +666,14 @@ const CustomerNutrition = () => {
           <Button
             onClick={handleClose}
             disabled={isSaving}
-            sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, px: 2 }}
+            sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, px: 2 }}
           >
             CANCEL
           </Button>
           <Button
             onClick={handleSave}
             disabled={isSaving}
-            sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}
+            sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}
           >
             {isSaving ? 'SAVING...' : 'SAVE MEAL'}
           </Button>

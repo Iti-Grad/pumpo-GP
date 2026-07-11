@@ -43,6 +43,11 @@
   &.badge-failed    { background: rgba(244,67,54,0.15);  color: #f44336; }
   &.badge-refunded  { background: rgba(33,150,243,0.15); color: #2196f3; }
 }
+.actions {
+  display: flex; gap: 4px; justify-content: flex-end;
+  button { opacity: 0.6; transition: opacity 0.2s; &:hover { opacity: 1; } }
+  .view-btn ::ng-deep mat-icon { color: var(--accent); }
+}
 .no-data {
   text-align: center; padding: 48px !important;
   color: var(--text-disabled); font-size: 0.85rem; font-weight: 600;
