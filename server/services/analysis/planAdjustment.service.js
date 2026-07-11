@@ -229,7 +229,13 @@ class PlanAdjustmentService {
                     }], { session });
                     const nutritionPlanV2 = nutritionPlanV2Array[0];
 
-                    // C. Update active Plan references & currentVersion
+                    // C. Retire superseded V1 plans so only the V2 clones remain active,
+                    // then update active Plan references & currentVersion
+                    currentWorkoutPlan.status = "completed";
+                    await currentWorkoutPlan.save({ session });
+                    currentNutritionPlan.status = "completed";
+                    await currentNutritionPlan.save({ session });
+
                     activePlan.workoutPlanId = workoutPlanV2._id;
                     activePlan.nutritionPlanId = nutritionPlanV2._id;
                     activePlan.currentVersion = (activePlan.currentVersion || 1) + 1;
@@ -321,7 +327,13 @@ class PlanAdjustmentService {
                 }]);
                 const nutritionPlanV2 = nutritionPlanV2Array[0];
 
-                // C. Update active Plan references & currentVersion
+                // C. Retire superseded V1 plans so only the V2 clones remain active,
+                // then update active Plan references & currentVersion
+                currentWorkoutPlan.status = "completed";
+                await currentWorkoutPlan.save();
+                currentNutritionPlan.status = "completed";
+                await currentNutritionPlan.save();
+
                 activePlan.workoutPlanId = workoutPlanV2._id;
                 activePlan.nutritionPlanId = nutritionPlanV2._id;
                 activePlan.currentVersion = (activePlan.currentVersion || 1) + 1;

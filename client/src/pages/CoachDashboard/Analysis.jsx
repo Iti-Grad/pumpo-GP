@@ -12,6 +12,10 @@ import {
   Edit as EditIcon,
   FitnessCenter as WorkoutIcon,
   Restaurant as NutritionIcon,
+  SelfImprovement as RecoveryIcon,
+  WaterDrop as HydrationIcon,
+  Spa as LifestyleIcon,
+  TrendingUp as ProgressIcon,
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
@@ -36,6 +40,25 @@ import {
 
 const RISK_COLOR = { low: '#22c55e', medium: '#f59e0b', high: '#ef4444' };
 const PRIORITY_COLOR = { high: '#ef4444', medium: '#f59e0b', low: '#3b82f6' };
+
+// mirrors the recommendation category enum on the server (AIAnalysis.model.js)
+const RECOMMENDATION_CATEGORIES = {
+  workout: { label: 'Workout', color: '#22c55e', Icon: WorkoutIcon },
+  nutrition: { label: 'Nutrition', color: '#f59e0b', Icon: NutritionIcon },
+  recovery: { label: 'Recovery', color: '#3b82f6', Icon: RecoveryIcon },
+  hydration: { label: 'Hydration', color: '#06b6d4', Icon: HydrationIcon },
+  lifestyle: { label: 'Lifestyle', color: '#a855f7', Icon: LifestyleIcon },
+  progress: { label: 'Progress', color: '#ec4899', Icon: ProgressIcon },
+};
+const OTHER_CATEGORY = { label: 'Other', color: '#94a3b8', Icon: BoltIcon };
+
+// plans use `status`, not `isActive`; prefer the newest active one since an
+// approved AI adjustment clones the plan into a new active version
+const pickActivePlan = (plans) => {
+  const active = plans.filter((p) => p.status === 'active');
+  const pool = active.length > 0 ? active : plans;
+  return [...pool].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+};
 
 export default function Analysis() {
   const theme = useTheme();
@@ -105,8 +128,17 @@ export default function Analysis() {
     }
   }, [activeClient?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const activeWorkoutPlan = workoutPlans.find((p) => p.isActive) || workoutPlans?.[0];
-  const activeNutritionPlan = nutritionPlans.find((p) => p.isActive) || nutritionPlans?.[0];
+  const activeWorkoutPlan = pickActivePlan(workoutPlans);
+  const activeNutritionPlan = pickActivePlan(nutritionPlans);
+
+  const groupedRecommendations = [...Object.keys(RECOMMENDATION_CATEGORIES), 'other']
+    .map((category) => [
+      category,
+      (analysis?.recommendations || []).filter(
+        (r) => (RECOMMENDATION_CATEGORIES[r.category] ? r.category : 'other') === category,
+      ),
+    ])
+    .filter(([, recs]) => recs.length > 0);
 
   // reset edit state whenever a new/different proposal loads
   useEffect(() => {
@@ -155,6 +187,11 @@ export default function Analysis() {
       await approvePlanAdjustment(planAdjustment._id, undefined, overrides);
       toast.success('Plan adjustment approved and applied');
       setIsEditingProposal(false);
+      // reload the plans so the newly applied version shows up everywhere
+      if (activeClient?._id) {
+        fetchWorkoutPlans({ userId: activeClient._id });
+        fetchNutritionPlans({ userId: activeClient._id });
+      }
     } catch (err) {
       toast.error(err.message || 'Failed to approve plan adjustment');
     }
@@ -364,21 +401,42 @@ export default function Analysis() {
                   <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
                     Recommendations
                   </Typography>
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                    {analysis.recommendations.map((r, i) => (
-                      <Box key={i} sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                          <Typography sx={{ fontWeight: 900, fontSize: '0.82rem' }}>{r.title}</Typography>
-                          <Chip
-                            label={r.priority?.toUpperCase()}
-                            size="small"
-                            sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, bgcolor: `${PRIORITY_COLOR[r.priority] || PRIORITY_COLOR.medium}18`, color: PRIORITY_COLOR[r.priority] || PRIORITY_COLOR.medium, borderRadius: 1 }}
-                          />
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                    {groupedRecommendations.map(([category, recs]) => {
+                      const meta = RECOMMENDATION_CATEGORIES[category] || OTHER_CATEGORY;
+                      const CategoryIcon = meta.Icon;
+                      return (
+                        <Box key={category}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
+                            <CategoryIcon sx={{ fontSize: 15, color: meta.color }} />
+                            <Typography variant="caption" sx={{ fontWeight: 800, color: meta.color, letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase' }}>
+                              {meta.label}
+                            </Typography>
+                            <Chip
+                              label={recs.length}
+                              size="small"
+                              sx={{ height: 16, fontSize: '0.55rem', fontWeight: 800, bgcolor: `${meta.color}18`, color: meta.color, borderRadius: 1 }}
+                            />
+                          </Box>
+                          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                            {recs.map((r, i) => (
+                              <Box key={i} sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', borderInlineStartColor: `${meta.color}60`, borderInlineStartWidth: 3, bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}>
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+                                  <Typography sx={{ fontWeight: 900, fontSize: '0.82rem' }}>{r.title}</Typography>
+                                  <Chip
+                                    label={r.priority?.toUpperCase()}
+                                    size="small"
+                                    sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, bgcolor: `${PRIORITY_COLOR[r.priority] || PRIORITY_COLOR.medium}18`, color: PRIORITY_COLOR[r.priority] || PRIORITY_COLOR.medium, borderRadius: 1 }}
+                                  />
+                                </Box>
+                                <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mb: 0.5 }}>{r.reason}</Typography>
+                                <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600 }}>{r.action}</Typography>
+                              </Box>
+                            ))}
+                          </Box>
                         </Box>
-                        <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mb: 0.5 }}>{r.reason}</Typography>
-                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600 }}>{r.action}</Typography>
-                      </Box>
-                    ))}
+                      );
+                    })}
                   </Box>
                 </Box>
               )}
