@@ -42,7 +42,8 @@ export default function AuthSuccess() {
         const path = getRedirectPath(payload.role);
         setTimeout(() => {
           if (!path) {
-            window.location.href = import.meta.env.VITE_ADMIN_URL || 'http://localhost:4200';
+            const adminUrl = import.meta.env.VITE_ADMIN_URL || 'http://localhost:4200';
+            window.location.href = `${adminUrl}?token=${accessToken}`;
           } else {
             navigate(path);
           }

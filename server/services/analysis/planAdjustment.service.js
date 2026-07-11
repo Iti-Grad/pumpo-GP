@@ -30,17 +30,50 @@ class PlanAdjustmentService {
             throw new ApiError(400, "Recommendations must be generated before plan adjustment.");
         }
 
-        // 4. Fetch the active Plan populating workout and nutrition plans
-        const activePlan = await Plan.findOne({ customerId, isActive: true })
+        // 4. Fetch the active Plan populating workout and nutrition plans (falling back to the latest past plan if none is active)
+        let activePlan = await Plan.findOne({ customerId, isActive: true })
             .populate("workoutPlanId")
             .populate("nutritionPlanId");
 
         if (!activePlan) {
-            throw new ApiError(404, "Active plan not found for the client.");
+            activePlan = await Plan.findOne({ customerId })
+                .sort({ createdAt: -1 })
+                .populate("workoutPlanId")
+                .populate("nutritionPlanId");
+        }
+
+        // Auto-link: If no overarching Plan exists, but they have assigned workout and nutrition plans, dynamically link them
+        if (!activePlan) {
+            const workoutPlan = await WorkoutPlan.findOne({ customerId }).sort({ createdAt: -1 });
+            const nutritionPlan = await NutritionPlan.findOne({ customerId }).sort({ createdAt: -1 });
+
+            if (workoutPlan && nutritionPlan) {
+                const newPlan = await Plan.create({
+                    coachId: workoutPlan.coachId,
+                    customerId,
+                    workoutPlanId: workoutPlan._id,
+                    nutritionPlanId: nutritionPlan._id,
+                    title: workoutPlan.title || "My Fitness Plan",
+                    goal: workoutPlan.description || "General Fitness",
+                    plannedSessions: (workoutPlan.exercises && workoutPlan.exercises.length) ? workoutPlan.exercises.length : 12,
+                    startDate: workoutPlan.startDate || new Date(),
+                    endDate: workoutPlan.endDate || new Date(new Date().setDate(new Date().getDate() + 30)),
+                    status: "active",
+                    isActive: true
+                });
+                
+                activePlan = await Plan.findById(newPlan._id)
+                    .populate("workoutPlanId")
+                    .populate("nutritionPlanId");
+            }
+        }
+
+        if (!activePlan) {
+            throw new ApiError(404, "No fitness plan (active or past) found for the client.");
         }
 
         if (!activePlan.workoutPlanId || !activePlan.nutritionPlanId) {
-            throw new ApiError(404, "Active WorkoutPlan or NutritionPlan references are missing.");
+            throw new ApiError(404, "WorkoutPlan or NutritionPlan references are missing from the client's plan.");
         }
 
         // 5. Generate prompt
@@ -351,6 +384,8 @@ class PlanAdjustmentService {
                 activePlan.workoutPlanId = workoutPlanV2._id;
                 activePlan.nutritionPlanId = nutritionPlanV2._id;
                 activePlan.currentVersion = nextVersion;
+                activePlan.status = "active";
+                activePlan.isActive = true;
                 await activePlan.save();
 
                 // D. Update proposal status to approved

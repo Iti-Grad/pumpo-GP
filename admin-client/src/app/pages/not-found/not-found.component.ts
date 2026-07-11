@@ -219,7 +219,9 @@ import { MatIconModule } from '@angular/material/icon';
   `],
 })
 export class NotFoundComponent {
-  private reactAppUrl = 'http://localhost:5173';
+  private reactAppUrl = (window.location.port === '' || window.location.port === '80')
+    ? window.location.origin
+    : 'http://localhost:5173';
 
   goBack() { window.history.back(); }
   goHome() { window.location.href = `${this.reactAppUrl}/landing`; }
