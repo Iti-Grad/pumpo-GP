@@ -574,12 +574,12 @@ const ClientProfile = () => {
                           </Box>
                         </Box>
                         <Chip
-                          label={plan.isActive ? 'ACTIVE' : 'DRAFT'}
+                          label={(plan.status || 'active').toUpperCase()}
                           size="small"
                           sx={{
                             height: 18, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.8, borderRadius: 1,
-                            bgcolor: plan.isActive ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
-                            color: plan.isActive ? accent : 'text.disabled',
+                            bgcolor: plan.status === 'active' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
+                            color: plan.status === 'active' ? accent : 'text.disabled',
                           }}
                         />
                       </Box>
@@ -634,12 +634,12 @@ const ClientProfile = () => {
                           </Box>
                         </Box>
                         <Chip
-                          label={plan.isActive ? 'ACTIVE' : 'DRAFT'}
+                          label={(plan.status || 'active').toUpperCase()}
                           size="small"
                           sx={{
                             height: 18, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.8, borderRadius: 1,
-                            bgcolor: plan.isActive ? 'rgba(245,158,11,0.1)' : 'rgba(255,255,255,0.05)',
-                            color: plan.isActive ? '#f59e0b' : 'text.disabled',
+                            bgcolor: plan.status === 'active' ? 'rgba(245,158,11,0.1)' : 'rgba(255,255,255,0.05)',
+                            color: plan.status === 'active' ? '#f59e0b' : 'text.disabled',
                           }}
                         />
                       </Box>
