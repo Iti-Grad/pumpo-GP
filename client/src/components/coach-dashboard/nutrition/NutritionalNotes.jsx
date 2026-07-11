@@ -6,7 +6,6 @@ import {
 } from '@mui/icons-material';
 import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../../theme/glowStripe';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 const PLACEHOLDERS = {
   metabolicStrategy: 'Describe the metabolic strategy for this phase (e.g. glycogen supercompensation, caloric cycling…)',
@@ -35,7 +34,7 @@ const NutritionalNotes = ({ notes, onUpdateNotes, isDark, t, isRTL }) => {
 
   const textFieldSx = {
     '& .MuiOutlinedInput-root': {
-      fontFamily: FONT, fontSize: '0.85rem', fontWeight: 600,
+      fontSize: '0.85rem', fontWeight: 600,
       '& fieldset': { borderColor: 'divider' },
       '&:hover fieldset': { borderColor: getLimeAlpha(isDark, 0.25) },
       '&.Mui-focused fieldset': { borderColor: accent },
@@ -48,7 +47,7 @@ const NutritionalNotes = ({ notes, onUpdateNotes, isDark, t, isRTL }) => {
       {/* Toolbar */}
       <Box sx={{ p: 1.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, flexDirection: isRTL ? 'row-reverse' : 'row' }}>
         <EditIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
-        <Typography variant="subtitle2" sx={{ fontWeight: 900, flex: 1, fontFamily: FONT, letterSpacing: 0.5, fontSize: '0.82rem' }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 900, flex: 1, letterSpacing: 0.5, fontSize: '0.82rem' }}>
           {t('coach.nutrition.coach_nutritional_notes')}
         </Typography>
         <Box sx={{ display: 'flex', gap: 0.5 }}>
@@ -66,7 +65,7 @@ const NutritionalNotes = ({ notes, onUpdateNotes, isDark, t, isRTL }) => {
           <Box key={field}>
             <Typography
               variant="caption"
-              sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 0.8 }}
+              sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.62rem', textTransform: 'uppercase', display: 'block', mb: 0.8 }}
             >
               {t(NOTE_LABEL_KEYS[field])}
             </Typography>

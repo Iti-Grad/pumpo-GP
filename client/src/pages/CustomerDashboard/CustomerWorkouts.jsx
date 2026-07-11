@@ -26,7 +26,8 @@ import {
   EventNote as EventNoteIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -57,10 +58,10 @@ const formatDayLabel = (dateStr) => {
 
 const PlanStatBlock = ({ label, val }) => (
   <Box sx={{ p: 0.8, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
-    <Typography sx={{ fontSize: '0.55rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 1, fontFamily: FONT, display: 'block' }}>
+    <Typography sx={{ fontSize: '0.55rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 1, display: 'block' }}>
       {label}
     </Typography>
-    <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem', color: 'text.primary' }}>
+    <Typography sx={{ fontWeight: 900, fontSize: '0.85rem', color: 'text.primary' }}>
       {val}
     </Typography>
   </Box>
@@ -68,7 +69,7 @@ const PlanStatBlock = ({ label, val }) => (
 
 const PlanExerciseCard = ({ ex, isDark }) => (
   <Box sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02) }}>
-    <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.85rem', color: 'text.primary', textTransform: 'uppercase', mb: 1 }}>
+    <Typography sx={{ fontWeight: 800, fontSize: '0.85rem', color: 'text.primary', textTransform: 'uppercase', mb: 1 }}>
       {ex.exerciseName}
     </Typography>
     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 0.8 }}>
@@ -86,14 +87,12 @@ const PlanExerciseCard = ({ ex, isDark }) => (
 
 const inputSx = (isDark) => ({
   '& .MuiOutlinedInput-root': {
-    fontFamily: FONT,
     fontSize: '0.85rem',
     '& fieldset': { borderColor: 'divider' },
     '&:hover fieldset': { borderColor: getLimeAlpha(isDark, 0.3) },
     '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
   },
   '& .MuiInputLabel-root': {
-    fontFamily: FONT,
     fontSize: '0.78rem',
     letterSpacing: 1,
     '&.Mui-focused': { color: getAccentColor(isDark) },
@@ -287,22 +286,22 @@ const CustomerWorkouts = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
           <SectionLabel>My Dashboard</SectionLabel>
-          <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
             WORKOUT HUB
           </Typography>
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
+          <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
             Your plan + personal session log
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
-            <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>Live</Typography>
+            <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, textTransform: 'uppercase' }}>Live</Typography>
           </Box>
           <Button
             startIcon={<AddIcon />}
             onClick={handleOpen}
-            sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+            sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
           >
             LOG SESSION
           </Button>
@@ -323,7 +322,7 @@ const CustomerWorkouts = () => {
                 <Chip
                   label={workoutPlan.status?.toUpperCase() || 'ACTIVE'}
                   size="small"
-                  sx={{ ml: 'auto', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
+                  sx={{ ml: 'auto', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
                 />
               )}
             </Box>
@@ -331,22 +330,22 @@ const CustomerWorkouts = () => {
             {workoutPlan ? (
               <Box>
                 <Box sx={{ mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
+                  <Typography sx={{ fontWeight: 900, fontSize: '1.1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
                     {workoutPlan.title}
                   </Typography>
                   {workoutPlan.description && (
-                    <Typography sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
                       {workoutPlan.description}
                     </Typography>
                   )}
                   <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
                     {workoutPlan.startDate && (
-                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
+                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>
                         Start: {new Date(workoutPlan.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </Typography>
                     )}
                     {workoutPlan.endDate && (
-                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
+                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>
                         End: {new Date(workoutPlan.endDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </Typography>
                     )}
@@ -357,7 +356,7 @@ const CustomerWorkouts = () => {
                   <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 2 }}>
                     {sessionsByDay.map(({ day, exercises: dayExercises }) => (
                       <Box key={day} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2, bgcolor: getLimeAlpha(isDark, 0.015) }}>
-                        <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.72rem', letterSpacing: 2, textTransform: 'uppercase', color: accent, mb: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+                        <Typography sx={{ fontWeight: 900, fontSize: '0.72rem', letterSpacing: 2, textTransform: 'uppercase', color: accent, mb: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
                           {day}
                           <Typography component="span" sx={{ color: 'text.disabled', fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, ml: 0.8 }}>
                             · {dayExercises.length}
@@ -382,7 +381,7 @@ const CustomerWorkouts = () => {
             ) : (
               <Box sx={{ textAlign: 'center', py: 4 }}>
                 <EventNoteIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-                <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
                   No plan assigned yet
                 </Typography>
                 <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.5 }}>
@@ -408,10 +407,10 @@ const CustomerWorkouts = () => {
               <Box key={dayKey} sx={cardSx}>
                 {/* Day header */}
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.75rem', letterSpacing: 2, textTransform: 'uppercase', color: accent }}>
+                  <Typography sx={{ fontWeight: 900, fontSize: '0.75rem', letterSpacing: 2, textTransform: 'uppercase', color: accent }}>
                     {formatDayLabel(raw)}
                   </Typography>
-                  <Typography sx={{ ml: 'auto', fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>
+                  <Typography sx={{ ml: 'auto', fontSize: '0.7rem', color: 'text.disabled' }}>
                     {dayLogs.length} session{dayLogs.length > 1 ? 's' : ''}
                   </Typography>
                 </Box>
@@ -424,7 +423,7 @@ const CustomerWorkouts = () => {
                       sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02), '&:hover': { borderColor: getLimeAlpha(isDark, 0.15) }, transition: 'border-color 0.2s' }}
                     >
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: log.exercises?.length > 0 ? 1.5 : 0 }}>
-                        <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
                           {log.exercises?.[0]?.exerciseName || 'Workout Session'}
                           {log.exercises?.length > 1 && (
                             <Typography component="span" sx={{ fontSize: '0.75rem', color: 'text.disabled', ml: 1, fontWeight: 600 }}>
@@ -436,7 +435,7 @@ const CustomerWorkouts = () => {
                           <Chip
                             label={log.status === 'reviewed' ? 'REVIEWED' : 'PENDING'}
                             size="small"
-                            sx={{ bgcolor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.04)', color: log.status === 'reviewed' ? accent : 'text.disabled', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.2) : 'divider' }}
+                            sx={{ bgcolor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.04)', color: log.status === 'reviewed' ? accent : 'text.disabled', fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.2) : 'divider' }}
                           />
                           <IconButton
                             onClick={() => handleDelete(log._id)}
@@ -454,13 +453,13 @@ const CustomerWorkouts = () => {
                           {log.exercises.map((ex, i) => (
                             <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.8, px: 1.2, borderRadius: 1.5, bgcolor: getLimeAlpha(isDark, 0.03), border: '1px solid', borderColor: 'divider' }}>
                               <FitnessCenterIcon sx={{ fontSize: '0.9rem', color: accent, flexShrink: 0 }} />
-                              <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.82rem', color: 'text.primary', flex: 1 }}>
+                              <Typography sx={{ fontWeight: 700, fontSize: '0.82rem', color: 'text.primary', flex: 1 }}>
                                 {ex.exerciseName}
                               </Typography>
                               <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
-                                {ex.sets   && <Chip label={`${ex.sets}×`}       size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
-                                {ex.reps   && <Chip label={`${ex.reps} reps`}   size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: 'text.secondary', fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
-                                {ex.weight && <Chip icon={<BoltIcon sx={{ fontSize: '0.65rem !important' }} />} label={`${ex.weight}kg`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
+                                {ex.sets   && <Chip label={`${ex.sets}×`}       size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: 'text.secondary', fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
+                                {ex.reps   && <Chip label={`${ex.reps} reps`}   size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: 'text.secondary', fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
+                                {ex.weight && <Chip icon={<BoltIcon sx={{ fontSize: '0.65rem !important' }} />} label={`${ex.weight}kg`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.6rem', height: 20 }} />}
                               </Box>
                             </Box>
                           ))}
@@ -482,13 +481,13 @@ const CustomerWorkouts = () => {
           <Box sx={{ ...cardSx, textAlign: 'center', py: 6 }}>
             <SectionLabel>My Session Logs</SectionLabel>
             <FitnessCenterIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1, mt: 2 }} />
-            <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mb: 2 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mb: 2 }}>
               No sessions logged yet
             </Typography>
             <Button
               startIcon={<AddIcon />}
               onClick={handleOpen}
-              sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+              sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
             >
               LOG YOUR FIRST SESSION
             </Button>
@@ -505,7 +504,7 @@ const CustomerWorkouts = () => {
         PaperProps={{ sx: { ...getGlowStripe(isDark), bgcolor: 'background.paper', border: '1px solid', borderColor: getLimeAlpha(isDark, 0.15), borderRadius: 3 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
-          <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.2rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary' }}>
+          <Typography sx={{ fontWeight: 900, fontSize: '1.2rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary' }}>
             {editingLogId ? 'Edit Session' : 'Log Session'}
           </Typography>
           <IconButton onClick={handleClose} size="small" sx={{ color: 'text.disabled' }}>
@@ -531,7 +530,7 @@ const CustomerWorkouts = () => {
                 sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.1), bgcolor: getLimeAlpha(isDark, 0.02) }}
               >
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.7rem', letterSpacing: 2, textTransform: 'uppercase', color: accent }}>
+                  <Typography sx={{ fontWeight: 800, fontSize: '0.7rem', letterSpacing: 2, textTransform: 'uppercase', color: accent }}>
                     Exercise {index + 1}
                   </Typography>
                   {exercises.length > 1 && (
@@ -547,21 +546,21 @@ const CustomerWorkouts = () => {
                     onChange={handleExerciseChange(index, 'sets')}
                     size="small" sx={inputSx(isDark)}
                     inputProps={{ min: 1, step: 1 }}
-                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', fontFamily: FONT }}>×</Typography></InputAdornment> }}
+                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled' }}>×</Typography></InputAdornment> }}
                   />
                   <TextField
                     label="Reps" type="number" value={ex.reps}
                     onChange={handleExerciseChange(index, 'reps')}
                     size="small" sx={inputSx(isDark)}
                     inputProps={{ min: 1, step: 1 }}
-                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', fontFamily: FONT }}>reps</Typography></InputAdornment> }}
+                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled' }}>reps</Typography></InputAdornment> }}
                   />
                   <TextField
                     label="Weight" type="number" value={ex.weight}
                     onChange={handleExerciseChange(index, 'weight')}
                     size="small" sx={inputSx(isDark)}
                     inputProps={{ min: 0, step: 0.5 }}
-                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', fontFamily: FONT }}>kg</Typography></InputAdornment> }}
+                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.72rem', color: 'text.disabled' }}>kg</Typography></InputAdornment> }}
                   />
                 </Box>
                 <TextField label="Notes (optional)" value={ex.notes} onChange={handleExerciseChange(index, 'notes')} fullWidth size="small" sx={inputSx(isDark)} />
@@ -572,7 +571,7 @@ const CustomerWorkouts = () => {
           <Button
             startIcon={<AddExerciseIcon />}
             onClick={handleAddExercise}
-            sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.72rem', letterSpacing: 1.5, color: accent, border: '1px dashed', borderColor: getLimeAlpha(isDark, 0.2), borderRadius: 2, px: 2, py: 1, width: '100%', mb: 2, '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.04) } }}
+            sx={{ fontWeight: 700, fontSize: '0.72rem', letterSpacing: 1.5, color: accent, border: '1px dashed', borderColor: getLimeAlpha(isDark, 0.2), borderRadius: 2, px: 2, py: 1, width: '100%', mb: 2, '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.04) } }}
           >
             ADD ANOTHER EXERCISE
           </Button>
@@ -591,10 +590,10 @@ const CustomerWorkouts = () => {
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
-          <Button onClick={handleClose} disabled={isSaving} sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, px: 2 }}>
+          <Button onClick={handleClose} disabled={isSaving} sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, color: 'text.disabled', border: '1px solid', borderColor: 'divider', borderRadius: 1.5, px: 2 }}>
             CANCEL
           </Button>
-          <Button onClick={handleSave} disabled={isSaving} sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}>
+          <Button onClick={handleSave} disabled={isSaving} sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 } }}>
             {isSaving ? 'SAVING...' : editingLogId ? 'UPDATE SESSION' : 'SAVE SESSION'}
           </Button>
         </DialogActions>

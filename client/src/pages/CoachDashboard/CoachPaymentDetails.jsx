@@ -3,7 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Box, Typography, Chip, Button, Skeleton, Avatar } from '@mui/material';
 import { ArrowBack as BackIcon, Print as PrintIcon } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import EmptyState from '../../components/ui/EmptyState';
 import usePaymentsStore from '../../store/coach/payments/paymentsStore';
@@ -31,8 +32,8 @@ export default function CoachPaymentDetails() {
 
   const row = (label, value) => (
     <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 1.2, borderBottom: '1px solid', borderColor: 'divider', '&:last-child': { borderBottom: 'none' } }}>
-      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>{label}</Typography>
-      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', color: 'text.primary' }}>{value ?? '—'}</Typography>
+      <Typography sx={{ fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>{label}</Typography>
+      <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: 'text.primary' }}>{value ?? '—'}</Typography>
     </Box>
   );
 
@@ -52,14 +53,14 @@ export default function CoachPaymentDetails() {
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 4 }}>
-        <Button startIcon={<BackIcon />} onClick={() => navigate('/coach/dashboard/payments')} sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.72rem', letterSpacing: 1.5, color: 'text.disabled' }}>
+        <Button startIcon={<BackIcon />} onClick={() => navigate('/coach/dashboard/payments')} sx={{ fontWeight: 700, fontSize: '0.72rem', letterSpacing: 1.5, color: 'text.disabled' }}>
           BACK
         </Button>
       </Box>
 
       <Box sx={{ mb: 4 }}>
         <SectionLabel>Coach Dashboard</SectionLabel>
-        <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
+        <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
           PAYMENT DETAILS
         </Typography>
       </Box>
@@ -77,24 +78,24 @@ export default function CoachPaymentDetails() {
                 sx={{
                   bgcolor: `${STATUS_COLORS[payment.status] || '#f59e0b'}18`,
                   color: STATUS_COLORS[payment.status] || '#f59e0b',
-                  fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem', letterSpacing: 1,
+                  fontWeight: 800, fontSize: '0.65rem', letterSpacing: 1,
                 }}
               />
             </Box>
 
-            <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '2rem', color: '#22c55e', mb: 3 }}>
+            <Typography sx={{ fontWeight: 900, fontSize: '2rem', color: '#22c55e', mb: 3 }}>
               ${Number(payment.amount || 0).toFixed(2)}
             </Typography>
 
             {/* Client row with avatar for a bit more context since name may be missing */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1.2, borderBottom: '1px solid', borderColor: 'divider' }}>
-              <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', flex: 1 }}>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', flex: 1 }}>
                 Client
               </Typography>
-              <Avatar sx={{ width: 24, height: 24, bgcolor: getLimeAlpha(isDark, 0.12), color: accent, fontSize: '0.65rem', fontWeight: 800, fontFamily: FONT }}>
+              <Avatar sx={{ width: 24, height: 24, bgcolor: getLimeAlpha(isDark, 0.12), color: accent, fontSize: '0.65rem', fontWeight: 800 }}>
                 {clientAvatarLetter}
               </Avatar>
-              <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', color: 'text.primary' }}>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: 'text.primary' }}>
                 {clientDisplayName}
               </Typography>
             </Box>
@@ -109,7 +110,7 @@ export default function CoachPaymentDetails() {
             startIcon={<PrintIcon />}
             onClick={() => window.print()}
             sx={{
-              alignSelf: 'flex-start', fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5,
+              alignSelf: 'flex-start', fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5,
               color: accent, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2), borderRadius: 1.5, px: 2, py: 1,
               '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.05) },
             }}

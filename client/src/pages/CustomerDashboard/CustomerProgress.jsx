@@ -17,7 +17,8 @@ import {
   CloudUpload as UploadIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -50,8 +51,8 @@ const ScoreRing = ({ value, isDark }) => {
         <circle cx="60" cy="60" r={normalizedRadius} fill="none" stroke={accent} strokeWidth={stroke} strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} strokeLinecap="round" transform="rotate(-90 60 60)" style={{ transition: 'stroke-dashoffset 0.6s ease' }} />
       </svg>
       <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.6rem', color: 'text.primary', lineHeight: 1 }}>{value}</Typography>
-        <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.55rem', color: 'text.disabled', letterSpacing: 1.5, textTransform: 'uppercase' }}>/ 100</Typography>
+        <Typography sx={{ fontWeight: 900, fontSize: '1.6rem', color: 'text.primary', lineHeight: 1 }}>{value}</Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: '0.55rem', color: 'text.disabled', letterSpacing: 1.5, textTransform: 'uppercase' }}>/ 100</Typography>
       </Box>
     </Box>
   );
@@ -161,16 +162,16 @@ const CustomerProgress = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
           <SectionLabel>My Dashboard</SectionLabel>
-          <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
             PROGRESS
           </Typography>
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
+          <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
             Track your performance scores and body transformation
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
-          <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>Live</Typography>
+          <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, textTransform: 'uppercase' }}>Live</Typography>
         </Box>
       </Box>
 
@@ -185,7 +186,7 @@ const CustomerProgress = () => {
               {latestScore ? (
                 <>
                   <ScoreRing value={latestScore.adherenceScore ?? 0} isDark={isDark} />
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mt: 2 }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mt: 2 }}>
                     Adherence Score
                   </Typography>
                   {latestScore.createdAt && (
@@ -197,7 +198,7 @@ const CustomerProgress = () => {
               ) : (
                 <Box sx={{ textAlign: 'center', py: 2 }}>
                   <ShowChartIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.8rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
                     No scores yet
                   </Typography>
                 </Box>
@@ -219,7 +220,7 @@ const CustomerProgress = () => {
                       sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 1.2, borderBottom: '1px solid', borderColor: 'divider', '&:last-child': { borderBottom: 'none' } }}
                     >
                       <Box sx={{ width: 44, height: 44, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.08), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.15) }}>
-                        <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', color: accent }}>
+                        <Typography sx={{ fontWeight: 900, fontSize: '1rem', color: accent }}>
                           {score.adherenceScore ?? '—'}
                         </Typography>
                       </Box>
@@ -233,14 +234,14 @@ const CustomerProgress = () => {
                           {score.createdAt ? new Date(score.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                         </Typography>
                       </Box>
-                      <Chip label={`${score.adherenceScore ?? 0}/100`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, flexShrink: 0 }} />
+                      <Chip label={`${score.adherenceScore ?? 0}/100`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, flexShrink: 0 }} />
                     </Box>
                   ))}
                 </Box>
               ) : (
                 <Box sx={{ textAlign: 'center', py: 4 }}>
                   <ShowChartIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
                     No progress scores yet
                   </Typography>
                 </Box>
@@ -296,10 +297,10 @@ const CustomerProgress = () => {
                     ) : (
                       <>
                         <AddPhotoIcon sx={{ fontSize: '2rem', color: 'text.disabled', mb: 1 }} />
-                        <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                        <Typography sx={{ fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
                           {slot}
                         </Typography>
-                        <Typography sx={{ fontFamily: FONT, fontSize: '0.65rem', color: 'text.disabled', mt: 0.5 }}>
+                        <Typography sx={{ fontSize: '0.65rem', color: 'text.disabled', mt: 0.5 }}>
                           Click to upload
                         </Typography>
                       </>
@@ -315,7 +316,6 @@ const CustomerProgress = () => {
                 onClick={handleSubmit}
                 disabled={!allSelected || isUploading}
                 sx={{
-                  fontFamily: FONT,
                   fontWeight: 700,
                   fontSize: '0.75rem',
                   letterSpacing: 1.5,
@@ -347,7 +347,7 @@ const CustomerProgress = () => {
                     sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02) }}
                   >
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.7rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
                         {entry.createdAt ? new Date(entry.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                       </Typography>
                       <IconButton
@@ -369,7 +369,7 @@ const CustomerProgress = () => {
                               alt={key}
                               sx={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}
                             />
-                            <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.disabled', mt: 0.5, textAlign: 'center' }}>
+                            <Typography sx={{ fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.disabled', mt: 0.5, textAlign: 'center' }}>
                               {key.replace('Image', '')}
                             </Typography>
                           </Grid>
@@ -385,7 +385,7 @@ const CustomerProgress = () => {
               <SectionLabel>Photo History</SectionLabel>
               <Box sx={{ textAlign: 'center', py: 4 }}>
                 <AddPhotoIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-                <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
                   No progress photos yet
                 </Typography>
               </Box>

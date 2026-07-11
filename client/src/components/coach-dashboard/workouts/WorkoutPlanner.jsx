@@ -14,7 +14,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../../theme/glowStripe';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+
 const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 // ── Confirm Delete Dialog ─────────────────────────────────────────────────────
@@ -28,18 +28,18 @@ const ConfirmDeleteModal = ({ open, title, message, onConfirm, onCancel, isDark 
   >
     <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 1 }}>
       <WarningIcon sx={{ color: 'error.main', fontSize: 20 }} />
-      <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.95rem', letterSpacing: 0.5 }}>{title}</Typography>
+      <Typography sx={{ fontWeight: 900, fontSize: '0.95rem', letterSpacing: 0.5 }}>{title}</Typography>
     </DialogTitle>
     <DialogContent>
-      <Typography variant="body2" sx={{ color: 'text.secondary', fontFamily: FONT, fontSize: '0.85rem' }}>{message}</Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.85rem' }}>{message}</Typography>
     </DialogContent>
     <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
-      <Button onClick={onCancel} sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1, color: 'text.secondary' }}>CANCEL</Button>
+      <Button onClick={onCancel} sx={{ fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1, color: 'text.secondary' }}>CANCEL</Button>
       <Button
         onClick={onConfirm}
         variant="contained"
         color="error"
-        sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5, borderRadius: 1.5, px: 3 }}
+        sx={{ fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5, borderRadius: 1.5, px: 3 }}
       >
         DELETE
       </Button>
@@ -86,7 +86,7 @@ const SortableWorkoutItem = ({ workout, sessionId, onRequestDelete, onEdit, isDa
           <Box {...attributes} {...listeners} sx={{ cursor: 'grab', color: 'text.disabled', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
             <DragIcon sx={{ fontSize: 14 }} />
           </Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {workout.name}
           </Typography>
         </Box>
@@ -105,7 +105,7 @@ const SortableWorkoutItem = ({ workout, sessionId, onRequestDelete, onEdit, isDa
       </Box>
 
       {workout.technique && (
-        <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mb: 1.5, fontFamily: FONT, fontSize: '0.62rem', letterSpacing: 0.5 }}>
+        <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mb: 1.5, fontSize: '0.62rem', letterSpacing: 0.5 }}>
           {t('coach.workouts.technique')}: {workout.technique}
         </Typography>
       )}
@@ -113,8 +113,8 @@ const SortableWorkoutItem = ({ workout, sessionId, onRequestDelete, onEdit, isDa
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 1 }}>
         {(workout.stats || []).map((stat, k) => (
           <Box key={k} sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
-            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1, fontFamily: FONT }}>{stat.label.toUpperCase()}</Typography>
-            <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT }}>{stat.val || '—'}</Typography>
+            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1 }}>{stat.label.toUpperCase()}</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 900 }}>{stat.val || '—'}</Typography>
           </Box>
         ))}
       </Box>
@@ -138,10 +138,10 @@ const DayCard = ({ session, isDark, t, onDayChange, onRequestDelete, onOpenEdit 
             value={session.day}
             onChange={(e) => onDayChange(session.id, e.target.value)}
             disableUnderline
-            sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '1rem', letterSpacing: 0.5, '& .MuiSelect-select': { p: 0 }, '& .MuiSvgIcon-root': { color: 'text.disabled' } }}
+            sx={{ fontWeight: 900, fontSize: '1rem', letterSpacing: 0.5, '& .MuiSelect-select': { p: 0 }, '& .MuiSvgIcon-root': { color: 'text.disabled' } }}
           >
             {DAYS_OF_WEEK.map((day) => (
-              <MenuItem key={day} value={day} sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem' }}>{day.toUpperCase()}</MenuItem>
+              <MenuItem key={day} value={day} sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{day.toUpperCase()}</MenuItem>
             ))}
           </Select>
         </FormControl>
@@ -161,7 +161,7 @@ const DayCard = ({ session, isDark, t, onDayChange, onRequestDelete, onOpenEdit 
               {session.workouts.map((w) => (
                 <SortableWorkoutItem key={w.uid} workout={w} sessionId={session.id} isDark={isDark} t={t} onRequestDelete={onRequestDelete} onEdit={onOpenEdit} />
               ))}
-              <Typography variant="caption" sx={{ textAlign: 'center', color: 'text.disabled', fontFamily: FONT, fontSize: '0.6rem', letterSpacing: 1, py: 1, opacity: 0.5 }}>
+              <Typography variant="caption" sx={{ textAlign: 'center', color: 'text.disabled', fontSize: '0.6rem', letterSpacing: 1, py: 1, opacity: 0.5 }}>
                 {t('coach.workouts.drop_exercise')}
               </Typography>
             </Box>
@@ -169,7 +169,7 @@ const DayCard = ({ session, isDark, t, onDayChange, onRequestDelete, onOpenEdit 
         ) : (
           <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 2, py: 4 }}>
             <FitnessCenter sx={{ fontSize: 36, opacity: 0.08 }} />
-            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, fontSize: '0.65rem' }}>
+            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1, fontSize: '0.65rem' }}>
               {t('coach.workouts.no_exercises')}
             </Typography>
           </Box>
@@ -246,7 +246,7 @@ const WorkoutPlanner = ({ sessions, isLoading, isDark, t, isRTL, onDayChange, on
                 }}
               >
                 <AddIcon sx={{ fontSize: 32, color: 'text.disabled', opacity: 0.4 }} />
-                <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.65rem' }}>ADD DAY</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.65rem' }}>ADD DAY</Typography>
               </Paper>
             )}
           </Box>

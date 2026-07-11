@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { Box, Chip, InputBase, Typography } from '@mui/material';
 import { Add as AddIcon } from '@mui/icons-material';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
 export default function ChipInput({ label, value = [], onChange, placeholder, accent, isDark, isRTL }) {
   const [input, setInput] = useState('');
 
@@ -23,7 +21,7 @@ export default function ChipInput({ label, value = [], onChange, placeholder, ac
 
   return (
     <Box>
-      <Typography sx={{ fontSize: '0.62rem', fontWeight: 800, color: 'text.disabled', fontFamily: FONT, letterSpacing: 1.5, textTransform: 'uppercase', mb: 0.8 }}>
+      <Typography sx={{ fontSize: '0.62rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, textTransform: 'uppercase', mb: 0.8 }}>
         {label}
       </Typography>
 
@@ -45,8 +43,7 @@ export default function ChipInput({ label, value = [], onChange, placeholder, ac
             onDelete={() => handleDelete(chip)}
             size="small"
             sx={{
-              height: 22, fontSize: '0.62rem', fontWeight: 700, fontFamily: FONT,
-              bgcolor: `${accent}15`, color: accent, borderRadius: 1,
+              height: 22, fontSize: '0.62rem', fontWeight: 700, bgcolor: `${accent}15`, color: accent, borderRadius: 1,
               '& .MuiChip-deleteIcon': { color: accent, fontSize: 13, opacity: 0.6, '&:hover': { opacity: 1 } },
             }}
           />
@@ -58,11 +55,11 @@ export default function ChipInput({ label, value = [], onChange, placeholder, ac
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            sx={{ fontSize: '0.75rem', fontFamily: FONT, flex: 1, direction: isRTL ? 'rtl' : 'ltr' }}
+            sx={{ fontSize: '0.75rem', flex: 1, direction: isRTL ? 'rtl' : 'ltr' }}
           />
         </Box>
       </Box>
-      <Typography sx={{ fontSize: '0.58rem', color: 'text.disabled', fontFamily: FONT, mt: 0.5 }}>
+      <Typography sx={{ fontSize: '0.58rem', color: 'text.disabled', mt: 0.5 }}>
         Press Enter to add
       </Typography>
     </Box>

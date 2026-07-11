@@ -1,8 +1,6 @@
 import { Avatar, Box, Chip, Tab, Tabs, Typography } from '@mui/material';
 import { FitnessCenter as WorkoutIcon, Restaurant as NutritionIcon } from '@mui/icons-material';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
 const STATUS_FILTER_META = {
   pending:  { color: '#f59e0b' },
   reviewed: { color: '#22c55e' },
@@ -17,14 +15,14 @@ export default function LogsHeader({ selectedClient, total, tab, onTabChange, st
       {/* Client info row + status filters */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexDirection: isRTL ? 'row-reverse' : 'row', mb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexDirection: isRTL ? 'row-reverse' : 'row' }}>
-          <Avatar sx={{ width: 36, height: 36, bgcolor: `${accent}18`, color: accent, fontSize: '0.7rem', fontWeight: 900, fontFamily: FONT, border: `1.5px solid ${accent}30` }}>
+          <Avatar sx={{ width: 36, height: 36, bgcolor: `${accent}18`, color: accent, fontSize: '0.7rem', fontWeight: 900, border: `1.5px solid ${accent}30` }}>
             {initials}
           </Avatar>
           <Box sx={{ textAlign: isRTL ? 'right' : 'left' }}>
-            <Typography sx={{ fontWeight: 900, fontSize: '1rem', fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.3, lineHeight: 1 }}>
+            <Typography sx={{ fontWeight: 900, fontSize: '1rem', letterSpacing: isRTL ? 0 : -0.3, lineHeight: 1 }}>
               {name}
             </Typography>
-            <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled', fontFamily: FONT }}>
+            <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled' }}>
               {total} {tab === 'workout' ? t('coach.logs.tab_workouts') : t('coach.logs.tab_nutrition')} {t('coach.logs.logs_found')}
             </Typography>
           </Box>
@@ -42,7 +40,7 @@ export default function LogsHeader({ selectedClient, total, tab, onTabChange, st
                 size="small"
                 onClick={() => onStatusChange(s)}
                 sx={{
-                  fontFamily: FONT, fontWeight: 800, fontSize: '0.6rem', letterSpacing: 0.8,
+                  fontWeight: 800, fontSize: '0.6rem', letterSpacing: 0.8,
                   textTransform: 'uppercase', height: 24, borderRadius: 1.5,
                   bgcolor: active ? (meta ? `${meta.color}20` : `${accent}20`) : 'transparent',
                   color: active ? (meta ? meta.color : accent) : 'text.disabled',
@@ -62,7 +60,7 @@ export default function LogsHeader({ selectedClient, total, tab, onTabChange, st
         onChange={(_, v) => onTabChange(v)}
         sx={{
           minHeight: 34, borderBottom: '1px solid', borderColor: 'divider',
-          '& .MuiTab-root': { fontFamily: FONT, fontWeight: 800, fontSize: '0.68rem', letterSpacing: 1.5, minHeight: 34, py: 0, textTransform: 'uppercase' },
+          '& .MuiTab-root': { fontWeight: 800, fontSize: '0.68rem', letterSpacing: 1.5, minHeight: 34, py: 0, textTransform: 'uppercase' },
           '& .MuiTabs-indicator': { bgcolor: accent },
           '& .Mui-selected': { color: `${accent} !important` },
         }}

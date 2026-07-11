@@ -4,13 +4,12 @@ import { Save as SaveIcon } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import useCoachProfileStore from '../../store/coach/profile/coachProfileStore';
 import ProfileAvatarSection from '../../components/coach-dashboard/profile/ProfileAvatarSection';
 import ProfileBasicInfo     from '../../components/coach-dashboard/profile/ProfileBasicInfo';
 import ProfileExpertise     from '../../components/coach-dashboard/profile/ProfileExpertise';
 import ProfileSocialLinks   from '../../components/coach-dashboard/profile/ProfileSocialLinks';
-
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 const EMPTY = {
   fullName: '', bio: '', fitnessGoal: '', gender: '', age: '', phoneNumber: '',
@@ -71,13 +70,13 @@ export default function CoachProfile() {
       {/* Header */}
       <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexDirection: isRTL ? 'row-reverse' : 'row', mb: 4 }}>
         <Box sx={{ textAlign: isRTL ? 'right' : 'left' }}>
-          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
+          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
             {t('coach.dashboard')}
           </Typography>
-          <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
             {t('coach.profile.title')}
           </Typography>
-          <Typography sx={{ color: 'text.disabled', fontSize: '0.78rem', fontFamily: FONT, mt: 0.5 }}>
+          <Typography sx={{ color: 'text.disabled', fontSize: '0.78rem', mt: 0.5 }}>
             {t('coach.profile.subtitle')}
           </Typography>
         </Box>
@@ -88,7 +87,7 @@ export default function CoachProfile() {
           onClick={handleSave}
           disabled={isSaving}
           sx={{
-            fontFamily: FONT, fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5,
+            fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5,
             textTransform: 'uppercase', borderRadius: 2, px: 3, py: 1.2,
             bgcolor: accent, color: isDark ? '#0A0A0A' : 'white',
             boxShadow: `0 0 16px ${accent}40`,
@@ -130,32 +129,32 @@ export default function CoachProfile() {
                   bgcolor: isDark ? `${accent}05` : `${accent}03`,
                 }}
               >
-                <Typography sx={{ fontWeight: 900, fontSize: '0.6rem', color: accent, fontFamily: FONT, letterSpacing: 2.5, textTransform: 'uppercase', mb: 1.5 }}>
+                <Typography sx={{ fontWeight: 900, fontSize: '0.6rem', color: accent, letterSpacing: 2.5, textTransform: 'uppercase', mb: 1.5 }}>
                   {t('coach.profile.preview_label')}
                 </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', fontFamily: FONT, lineHeight: 1 }}>
+                <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', lineHeight: 1 }}>
                   {form.fullName || '—'}
                 </Typography>
                 {form.fitnessGoal && (
-                  <Typography sx={{ fontSize: '0.68rem', color: accent, fontFamily: FONT, fontWeight: 700, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: '0.68rem', color: accent, fontWeight: 700, mt: 0.5 }}>
                     {form.fitnessGoal}
                   </Typography>
                 )}
                 {form.bio && (
-                  <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary', fontFamily: FONT, mt: 1, lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                  <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary', mt: 1, lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                     {form.bio}
                   </Typography>
                 )}
                 {form.specializations?.length > 0 && (
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1 }}>
                     {form.specializations.slice(0, 3).map((s) => (
-                      <Box key={s} sx={{ px: 1, py: 0.3, bgcolor: `${accent}12`, borderRadius: 1, fontSize: '0.58rem', fontFamily: FONT, fontWeight: 700, color: accent }}>
+                      <Box key={s} sx={{ px: 1, py: 0.3, bgcolor: `${accent}12`, borderRadius: 1, fontSize: '0.58rem', fontWeight: 700, color: accent }}>
                         {s}
                       </Box>
                     ))}
                   </Box>
                 )}
-                <Typography sx={{ fontSize: '0.58rem', color: 'text.disabled', fontFamily: FONT, mt: 1.5 }}>
+                <Typography sx={{ fontSize: '0.58rem', color: 'text.disabled', mt: 1.5 }}>
                   {t('coach.profile.preview_hint')}
                 </Typography>
               </Box>

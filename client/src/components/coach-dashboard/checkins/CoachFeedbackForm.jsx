@@ -1,9 +1,8 @@
 import { Box, Typography, Button, IconButton, TextField } from '@mui/material';
 import { Send, AttachFile, Mic } from '@mui/icons-material';
 import { getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
-import { useLanguage } from '../../../context/LanguageContext';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+import { useLanguage } from '../../../context/LanguageContext';
 
 /**
  * Props:
@@ -39,7 +38,7 @@ const CoachFeedbackForm = ({ clientName, feedback, onFeedbackChange, isSubmittin
         <Box sx={{ p: 0.7, bgcolor: accent, borderRadius: 1.5, display: 'flex' }}>
           <Send sx={{ fontSize: 14, color: isDark ? '#0A0A0A' : 'white', transform: 'rotate(-45deg)' }} />
         </Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 1, fontSize: '0.82rem' }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 900, letterSpacing: 1, fontSize: '0.82rem' }}>
           {t('coach.checkins.feedback_response')} — {clientName}
         </Typography>
       </Box>
@@ -74,7 +73,7 @@ const CoachFeedbackForm = ({ clientName, feedback, onFeedbackChange, isSubmittin
             onClick={onSubmit}
             sx={{
               bgcolor: accent, color: isDark ? '#0A0A0A' : 'white',
-              fontWeight: 900, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.72rem',
+              fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem',
               borderRadius: 1.5, px: 3,
               boxShadow: `0 8px 20px ${getLimeAlpha(isDark, 0.25)}`,
               '&:hover': { bgcolor: accent, boxShadow: `0 8px 28px ${getLimeAlpha(isDark, 0.4)}` },

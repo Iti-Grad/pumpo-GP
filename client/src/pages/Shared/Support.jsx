@@ -19,7 +19,6 @@ import {
 import { useThemeMode } from '../../context/ThemeContext';
 import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 const FAQ_ITEMS = [
   {
@@ -99,7 +98,6 @@ export default function Support() {
             color: 'text.disabled',
             letterSpacing: 3,
             fontSize: '0.65rem',
-            fontFamily: FONT,
             textTransform: 'uppercase',
             display: 'block',
             mb: 1,
@@ -111,7 +109,6 @@ export default function Support() {
           variant="h4"
           sx={{
             fontWeight: 900,
-            fontFamily: FONT,
             letterSpacing: 2,
             textTransform: 'uppercase',
             color: 'text.primary',
@@ -128,7 +125,6 @@ export default function Support() {
           sx={{
             mt: 1.5,
             color: 'text.secondary',
-            fontFamily: FONT,
             letterSpacing: 0.5,
             maxWidth: 480,
           }}
@@ -172,7 +168,6 @@ export default function Support() {
                   variant="subtitle2"
                   sx={{
                     fontWeight: 800,
-                    fontFamily: FONT,
                     letterSpacing: 2,
                     textTransform: 'uppercase',
                     fontSize: '0.75rem',
@@ -214,7 +209,6 @@ export default function Support() {
                       sx={{
                         fontSize: '0.8rem',
                         fontWeight: 700,
-                        fontFamily: FONT,
                         letterSpacing: 0.5,
                         color: 'text.primary',
                       }}
@@ -227,7 +221,6 @@ export default function Support() {
                       sx={{
                         fontSize: '0.78rem',
                         color: 'text.secondary',
-                        fontFamily: FONT,
                         lineHeight: 1.7,
                         letterSpacing: 0.3,
                       }}
@@ -281,7 +274,6 @@ export default function Support() {
               variant="subtitle2"
               sx={{
                 fontWeight: 800,
-                fontFamily: FONT,
                 letterSpacing: 1.5,
                 textTransform: 'uppercase',
                 fontSize: '0.75rem',
@@ -294,7 +286,6 @@ export default function Support() {
               variant="caption"
               sx={{
                 color: 'text.secondary',
-                fontFamily: FONT,
                 letterSpacing: 0.3,
               }}
             >
@@ -313,7 +304,6 @@ export default function Support() {
             bgcolor: accent,
             color: isDark ? '#0A0A0A' : 'white',
             fontWeight: 800,
-            fontFamily: FONT,
             letterSpacing: 1,
             textTransform: 'uppercase',
             fontSize: '0.7rem',

@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
-import { FONT } from '../../theme/glowStripe';
+
 
 /**
  * Shared empty-state placeholder for API-backed lists and panels.
@@ -29,7 +29,6 @@ const EmptyState = ({ icon, title, subtitle, action, loading = false, compact = 
       {IconComp}
       <Typography
         sx={{
-          fontFamily: FONT,
           fontWeight: 700,
           letterSpacing: 1,
           fontSize: compact ? '0.8rem' : '0.95rem',

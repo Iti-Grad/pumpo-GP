@@ -8,8 +8,6 @@ import {
   Repeat as RepsIcon,
 } from '@mui/icons-material';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
 export default function WorkoutCard({ log, accent, isDark, isRTL, t, onMarkReviewed }) {
   const [loading, setLoading] = useState(false);
   const isPending = log.status === 'pending';
@@ -50,10 +48,10 @@ export default function WorkoutCard({ log, accent, isDark, isRTL, t, onMarkRevie
             <WorkoutIcon sx={{ fontSize: 14, color: accent }} />
           </Box>
           <Box sx={{ textAlign: isRTL ? 'right' : 'left' }}>
-            <Typography sx={{ fontWeight: 800, fontSize: '0.8rem', fontFamily: FONT, lineHeight: 1 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: '0.8rem', lineHeight: 1 }}>
               {t('coach.logs.tab_workouts')}
             </Typography>
-            <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled', fontFamily: FONT }}>
+            <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled' }}>
               {logDate ? new Date(logDate).toLocaleDateString(isRTL ? 'ar-SA' : 'en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
             </Typography>
           </Box>
@@ -63,7 +61,7 @@ export default function WorkoutCard({ log, accent, isDark, isRTL, t, onMarkRevie
           <Chip
             label={`${log.exercises?.length ?? 0} ${t('coach.logs.exercises')}`}
             size="small"
-            sx={{ height: 18, fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT, bgcolor: `${accent}12`, color: accent, borderRadius: 1 }}
+            sx={{ height: 18, fontSize: '0.58rem', fontWeight: 800, bgcolor: `${accent}12`, color: accent, borderRadius: 1 }}
           />
 
           {/* Status toggle */}
@@ -78,7 +76,7 @@ export default function WorkoutCard({ log, accent, isDark, isRTL, t, onMarkRevie
             size="small"
             onClick={handleToggle}
             sx={{
-              height: 20, fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 0.5,
+              height: 20, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.5,
               bgcolor: `${statusColor}15`, color: statusColor, borderRadius: 1,
               cursor: isPending ? 'pointer' : 'default',
               border: '1px solid transparent',
@@ -106,14 +104,14 @@ export default function WorkoutCard({ log, accent, isDark, isRTL, t, onMarkRevie
                   borderColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)',
                 }}
               >
-                <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', fontFamily: FONT, textAlign: isRTL ? 'right' : 'left' }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', textAlign: isRTL ? 'right' : 'left' }}>
                   {ex.exerciseName}
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 1.5, flexDirection: isRTL ? 'row-reverse' : 'row', flexShrink: 0 }}>
                   {ex.sets != null && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
                       <RepsIcon sx={{ fontSize: 11, color: 'text.disabled' }} />
-                      <Typography sx={{ fontSize: '0.68rem', fontFamily: FONT, color: 'text.secondary', fontWeight: 600 }}>
+                      <Typography sx={{ fontSize: '0.68rem', color: 'text.secondary', fontWeight: 600 }}>
                         {ex.sets} × {ex.reps ?? '—'}
                       </Typography>
                     </Box>
@@ -121,7 +119,7 @@ export default function WorkoutCard({ log, accent, isDark, isRTL, t, onMarkRevie
                   {ex.weight != null && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
                       <WeightIcon sx={{ fontSize: 11, color: 'text.disabled' }} />
-                      <Typography sx={{ fontSize: '0.68rem', fontFamily: FONT, color: accent, fontWeight: 800 }}>
+                      <Typography sx={{ fontSize: '0.68rem', color: accent, fontWeight: 800 }}>
                         {ex.weight} kg
                       </Typography>
                     </Box>
@@ -130,7 +128,7 @@ export default function WorkoutCard({ log, accent, isDark, isRTL, t, onMarkRevie
               </Box>
             ))
           : (
-            <Typography sx={{ fontSize: '0.73rem', color: 'text.disabled', fontFamily: FONT }}>
+            <Typography sx={{ fontSize: '0.73rem', color: 'text.disabled' }}>
               {t('coach.logs.no_exercises')}
             </Typography>
           )

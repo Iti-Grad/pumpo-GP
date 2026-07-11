@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { useTheme } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
+
 import useCheckinsStore from '../../store/coach/checkins/checkinsStore';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 
@@ -14,8 +15,6 @@ import WeightChart from '../../components/coach-dashboard/checkins/WeightChart';
 import ProgressPhotos from '../../components/coach-dashboard/checkins/ProgressPhotos';
 import CoachFeedbackForm from '../../components/coach-dashboard/checkins/CoachFeedbackForm';
 import EmptyState from '../../components/ui/EmptyState';
-
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 const CheckIns = () => {
   const { clientId } = useParams();
@@ -174,7 +173,7 @@ const CheckIns = () => {
       {/* clients exist, but none selected yet */}
       {!activeClient && clients.length > 0 && (
         <Box sx={{ p: 6, textAlign: 'center' }}>
-          <Typography variant="body2" sx={{ color: 'text.disabled', fontFamily: FONT }}>
+          <Typography variant="body2" sx={{ color: 'text.disabled' }}>
             Select a client above to view their check-ins.
           </Typography>
         </Box>

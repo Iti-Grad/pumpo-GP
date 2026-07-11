@@ -1,5 +1,6 @@
 import { Box, Typography, Chip, LinearProgress, Skeleton } from '@mui/material';
-import {FONT, getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
+import { getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
+
 import SectionLabel from '../../ui/SectionLabel';
 import { useLanguage } from '../../../context/LanguageContext';
 
@@ -35,7 +36,7 @@ const WeeklyFeedback = ({ feedbackItems, latestCheckIn, latestScore, clientLogs,
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
         <SectionLabel sx={{ mb: 0 }}>{t('coach.checkins.weekly_feedback')}</SectionLabel>
-        <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 700, fontFamily: FONT, fontSize: '0.6rem' }}>
+        <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 700, fontSize: '0.6rem' }}>
           {dateLabel}
         </Typography>
       </Box>
@@ -51,10 +52,10 @@ const WeeklyFeedback = ({ feedbackItems, latestCheckIn, latestScore, clientLogs,
         : feedbackItems.map((item, i) => (
             <Box key={i} sx={{ mb: i === 0 ? 3 : 0 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT, letterSpacing: 1 }}>
+                <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', fontSize: '0.6rem', letterSpacing: 1 }}>
                   {item.label}
                 </Typography>
-                <Typography variant="caption" sx={{ fontWeight: 900, fontFamily: FONT, color: accent }}>
+                <Typography variant="caption" sx={{ fontWeight: 900, color: accent }}>
                   {item.value}
                 </Typography>
               </Box>
@@ -76,14 +77,14 @@ const WeeklyFeedback = ({ feedbackItems, latestCheckIn, latestScore, clientLogs,
             <Chip
               label={`Mood: ${latestCheckIn.mood}`}
               size="small"
-              sx={{ height: 20, fontSize: '0.6rem', fontWeight: 700, fontFamily: FONT, borderRadius: 1, bgcolor: getLimeAlpha(isDark, 0.06), color: accent }}
+              sx={{ height: 20, fontSize: '0.6rem', fontWeight: 700, borderRadius: 1, bgcolor: getLimeAlpha(isDark, 0.06), color: accent }}
             />
           )}
           {latestCheckIn.energyLevel != null && (
             <Chip
               label={`Energy: ${latestCheckIn.energyLevel}/10`}
               size="small"
-              sx={{ height: 20, fontSize: '0.6rem', fontWeight: 700, fontFamily: FONT, borderRadius: 1, bgcolor: 'rgba(59,130,246,0.08)', color: '#3b82f6' }}
+              sx={{ height: 20, fontSize: '0.6rem', fontWeight: 700, borderRadius: 1, bgcolor: 'rgba(59,130,246,0.08)', color: '#3b82f6' }}
             />
           )}
         </Box>

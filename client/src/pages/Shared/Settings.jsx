@@ -19,7 +19,8 @@ import {
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 
@@ -41,11 +42,11 @@ const SettingRow = ({ icon, title, description, control, isLast }) => (
         {icon}
       </Box>
       <Box>
-        <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 0.5, color: 'text.primary' }}>
+        <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 0.5, color: 'text.primary' }}>
           {title}
         </Typography>
         {description && (
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.72rem', color: 'text.disabled', mt: 0.2, letterSpacing: 0.3 }}>
+          <Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', mt: 0.2, letterSpacing: 0.3 }}>
             {description}
           </Typography>
         )}
@@ -118,7 +119,6 @@ export default function Settings() {
 
   const toggleGroupSx = {
     '& .MuiToggleButton-root': {
-      fontFamily: FONT,
       fontWeight: 700,
       fontSize: '0.65rem',
       letterSpacing: 1.5,
@@ -147,14 +147,12 @@ export default function Settings() {
 
   const inputSx = {
     '& .MuiOutlinedInput-root': {
-      fontFamily: FONT,
       fontSize: '0.85rem',
       '& fieldset': { borderColor: 'divider' },
       '&:hover fieldset': { borderColor: getLimeAlpha(isDark, 0.3) },
       '&.Mui-focused fieldset': { borderColor: accent },
     },
     '& .MuiInputLabel-root': {
-      fontFamily: FONT,
       fontSize: '0.8rem',
       letterSpacing: 0.5,
       '&.Mui-focused': { color: accent },
@@ -180,7 +178,6 @@ export default function Settings() {
             color: 'text.disabled',
             letterSpacing: 3,
             fontSize: '0.65rem',
-            fontFamily: FONT,
             textTransform: 'uppercase',
             display: 'block',
             mb: 1,
@@ -192,7 +189,6 @@ export default function Settings() {
           variant="h4"
           sx={{
             fontWeight: 900,
-            fontFamily: FONT,
             letterSpacing: 2,
             textTransform: 'uppercase',
             color: 'text.primary',
@@ -278,7 +274,7 @@ export default function Settings() {
           <SectionLabel>{t('settings.security')}</SectionLabel>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
             <LockIcon sx={{ color: accent, fontSize: '1.1rem' }} />
-            <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', color: 'text.primary' }}>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: 'text.primary' }}>
               {t('settings.change_password')}
             </Typography>
           </Box>
@@ -310,7 +306,6 @@ export default function Settings() {
                 onClick={handlePasswordSave}
                 disabled={isSavingPassword}
                 sx={{
-                  fontFamily: FONT,
                   fontWeight: 700,
                   fontSize: '0.7rem',
                   letterSpacing: 1.5,

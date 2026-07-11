@@ -14,7 +14,8 @@ import {
   Payment as PaymentIcon,
 } from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import EmptyState from '../../components/ui/EmptyState';
 import {
@@ -63,11 +64,11 @@ const SummaryCard = ({ icon, label, value, color, isDark }) => (
     <Box>
       <Typography
         variant="caption"
-        sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.58rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block' }}
+        sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.58rem', textTransform: 'uppercase', display: 'block' }}
       >
         {label}
       </Typography>
-      <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, lineHeight: 1, letterSpacing: -1 }}>
+      <Typography variant="h4" sx={{ fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>
         {value ?? '—'}
       </Typography>
     </Box>
@@ -111,7 +112,6 @@ export default function Reports() {
   ];
 
   const cellSx = {
-    fontFamily: FONT,
     fontSize: '0.8rem',
     fontWeight: 600,
     borderColor: 'divider',
@@ -142,10 +142,10 @@ export default function Reports() {
       >
         <Box sx={{ textAlign: isRTL ? 'right' : 'left' }}>
           <SectionLabel>{t('coach.dashboard')}</SectionLabel>
-          <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
             {t('coach.overview.generate_report')}
           </Typography>
-          <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 0.5 }}>
+          <Typography variant="caption" sx={{ color: 'text.disabled', letterSpacing: 0.5 }}>
             {new Date().toLocaleDateString(isRTL ? 'ar-SA' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </Typography>
         </Box>
@@ -154,7 +154,6 @@ export default function Reports() {
           startIcon={<PrintIcon />}
           onClick={() => window.print()}
           sx={{
-            fontFamily: FONT,
             fontWeight: 800,
             fontSize: '0.72rem',
             letterSpacing: 1.5,
@@ -230,10 +229,10 @@ export default function Reports() {
                           {meta.icon}
                         </Box>
                         <Box sx={{ flex: 1, textAlign: isRTL ? 'right' : 'left' }}>
-                          <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', fontFamily: FONT, lineHeight: 1.2 }}>
+                          <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', lineHeight: 1.2 }}>
                             {a.userName || '—'}
                           </Typography>
-                          <Typography sx={{ color: 'text.disabled', fontSize: '0.68rem', fontFamily: FONT }}>
+                          <Typography sx={{ color: 'text.disabled', fontSize: '0.68rem' }}>
                             {a.content || ''}
                           </Typography>
                         </Box>
@@ -241,9 +240,9 @@ export default function Reports() {
                           <Chip
                             label={meta.label}
                             size="small"
-                            sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, fontFamily: FONT, bgcolor: `${color}15`, color, borderRadius: 1, letterSpacing: 0.5 }}
+                            sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, bgcolor: `${color}15`, color, borderRadius: 1, letterSpacing: 0.5 }}
                           />
-                          <Typography sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>
+                          <Typography sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>
                             {a.timestamp ? new Date(a.timestamp).toLocaleDateString(isRTL ? 'ar-SA' : 'en-US', { month: 'short', day: 'numeric' }) : ''}
                           </Typography>
                         </Box>
@@ -301,7 +300,6 @@ export default function Reports() {
                                 height: 18,
                                 fontSize: '0.55rem',
                                 fontWeight: 800,
-                                fontFamily: FONT,
                                 letterSpacing: 0.5,
                                 bgcolor: active ? `${accent}18` : 'error.dark',
                                 color: active ? accent : 'error.light',
@@ -328,7 +326,7 @@ export default function Reports() {
 
       {/* ── Footer note ── */}
       <Divider sx={{ my: 4, borderColor: 'divider' }} />
-      <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, display: 'block', textAlign: isRTL ? 'right' : 'left' }}>
+      <Typography variant="caption" sx={{ color: 'text.disabled', letterSpacing: 1, display: 'block', textAlign: isRTL ? 'right' : 'left' }}>
         {t('coach.overview.ai_intelligence')} · {new Date().getFullYear()}
       </Typography>
     </Box>

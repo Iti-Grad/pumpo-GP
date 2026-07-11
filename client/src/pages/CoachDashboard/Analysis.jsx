@@ -15,7 +15,8 @@ import {
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 import useWorkoutsStore from '../../store/coach/workouts/workoutsStore';
@@ -193,10 +194,10 @@ export default function Analysis() {
       >
         <Box sx={{ textAlign: isRTL ? 'right' : 'left' }}>
           <SectionLabel>{t('coach.dashboard')}</SectionLabel>
-          <Typography variant="h4" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
             {t('coach.overview.ai_intelligence')}
           </Typography>
-          <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 0.5 }}>
+          <Typography variant="caption" sx={{ color: 'text.disabled', letterSpacing: 0.5 }}>
             Monthly analysis, recommendations, and AI-proposed plan adjustments
           </Typography>
         </Box>
@@ -208,13 +209,13 @@ export default function Analysis() {
             startIcon={
               <Avatar
                 src={activeClient?.profile?.avatar}
-                sx={{ width: 28, height: 28, fontSize: '0.68rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: accent }}
+                sx={{ width: 28, height: 28, fontSize: '0.68rem', fontWeight: 900, bgcolor: getLimeAlpha(isDark, 0.15), color: accent }}
               >
                 {(activeClient?.profile?.fullName || activeClient?.username || '?').split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()}
               </Avatar>
             }
             endIcon={<ArrowDropDown sx={{ fontSize: '1rem' }} />}
-            sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.8rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.primary', bgcolor: getLimeAlpha(isDark, 0.04), '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.08) }, px: 1.5, gap: 1, textTransform: 'none' }}
+            sx={{ fontWeight: 800, fontSize: '0.8rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.primary', bgcolor: getLimeAlpha(isDark, 0.04), '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.08) }, px: 1.5, gap: 1, textTransform: 'none' }}
           >
             {activeClient?.profile?.fullName || activeClient?.username || 'Select Client'}
           </Button>
@@ -227,7 +228,7 @@ export default function Analysis() {
             anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
           >
             {clients.length === 0 ? (
-              <MenuItem disabled sx={{ fontFamily: FONT, fontSize: '0.8rem', color: 'text.disabled' }}>No active clients</MenuItem>
+              <MenuItem disabled sx={{ fontSize: '0.8rem', color: 'text.disabled' }}>No active clients</MenuItem>
             ) : (
               clients.map((client) => {
                 const name = client.profile?.fullName || client.username || 'Unknown';
@@ -240,12 +241,12 @@ export default function Analysis() {
                     selected={isSelected}
                     sx={{ gap: 1.5, py: 1.2, px: 2, '&.Mui-selected': { bgcolor: getLimeAlpha(isDark, 0.1) }, '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06) } }}
                   >
-                    <Avatar src={client.profile?.avatar} sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.15), color: isSelected ? accent : 'text.secondary' }}>
+                    <Avatar src={client.profile?.avatar} sx={{ width: 32, height: 32, fontSize: '0.72rem', fontWeight: 900, bgcolor: getLimeAlpha(isDark, 0.15), color: isSelected ? accent : 'text.secondary' }}>
                       {initials}
                     </Avatar>
                     <Box>
-                      <Typography sx={{ fontWeight: 700, fontSize: '0.83rem', fontFamily: FONT, color: isSelected ? accent : 'text.primary' }}>{name}</Typography>
-                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT }}>{client.email}</Typography>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.83rem', color: isSelected ? accent : 'text.primary' }}>{name}</Typography>
+                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>{client.email}</Typography>
                     </Box>
                     {isSelected && <CheckIcon sx={{ ml: 'auto', fontSize: '1rem', color: accent }} />}
                   </MenuItem>
@@ -267,7 +268,7 @@ export default function Analysis() {
               startIcon={isGeneratingAnalysis ? <CircularProgress size={14} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <AiIcon sx={{ fontSize: 16 }} />}
               onClick={handleGenerateAnalysis}
               disabled={isGeneratingAnalysis || !activeClient}
-              sx={{ bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontFamily: FONT, letterSpacing: 1.2, fontSize: '0.7rem', borderRadius: 1.5, '&:hover': { bgcolor: accent }, '&.Mui-disabled': { opacity: 0.5 } }}
+              sx={{ bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, letterSpacing: 1.2, fontSize: '0.7rem', borderRadius: 1.5, '&:hover': { bgcolor: accent }, '&.Mui-disabled': { opacity: 0.5 } }}
             >
               {isGeneratingAnalysis ? 'ANALYZING…' : 'GENERATE ANALYSIS'}
             </Button>
@@ -276,7 +277,7 @@ export default function Analysis() {
               startIcon={isGeneratingRecommendations ? <CircularProgress size={14} /> : <BoltIcon sx={{ fontSize: 16 }} />}
               onClick={handleGenerateRecommendations}
               disabled={isGeneratingRecommendations || !analysis}
-              sx={{ fontWeight: 800, fontFamily: FONT, letterSpacing: 1.2, fontSize: '0.7rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.secondary', '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
+              sx={{ fontWeight: 800, letterSpacing: 1.2, fontSize: '0.7rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.secondary', '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
             >
               {isGeneratingRecommendations ? 'GENERATING…' : 'GENERATE RECOMMENDATIONS'}
             </Button>
@@ -285,7 +286,7 @@ export default function Analysis() {
               startIcon={isGeneratingPlanAdjustment ? <CircularProgress size={14} /> : <AiIcon sx={{ fontSize: 16 }} />}
               onClick={handleGeneratePlanAdjustment}
               disabled={isGeneratingPlanAdjustment || !analysis?.recommendations?.length}
-              sx={{ fontWeight: 800, fontFamily: FONT, letterSpacing: 1.2, fontSize: '0.7rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.secondary', '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
+              sx={{ fontWeight: 800, letterSpacing: 1.2, fontSize: '0.7rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.secondary', '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
             >
               {isGeneratingPlanAdjustment ? 'GENERATING…' : 'GENERATE PLAN ADJUSTMENT'}
             </Button>
@@ -296,7 +297,7 @@ export default function Analysis() {
               {[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={40} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />)}
             </Box>
           ) : !analysis ? (
-            <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 0.5 }}>
+            <Typography variant="caption" sx={{ color: 'text.disabled', letterSpacing: 0.5 }}>
               No analysis generated yet for {activeClient?.profile?.fullName || activeClient?.username || 'this client'}. Click &ldquo;Generate Analysis&rdquo; to run the AI monthly review.
             </Typography>
           ) : (
@@ -305,22 +306,22 @@ export default function Analysis() {
               {/* summary + scores */}
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' }, gap: 2.5 }}>
                 <Box>
-                  <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
                     Summary
                   </Typography>
-                  <Typography variant="body2" sx={{ fontFamily: FONT, lineHeight: 1.5 }}>
+                  <Typography variant="body2" sx={{ lineHeight: 1.5 }}>
                     {analysis.summary}
                   </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', justifyContent: { md: 'flex-end' } }}>
                   <Chip
                     label={`Adherence ${analysis.adherenceScore ?? '—'}%`}
-                    sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.68rem', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, borderRadius: 1.5 }}
+                    sx={{ fontWeight: 800, fontSize: '0.68rem', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, borderRadius: 1.5 }}
                   />
                   <Chip
                     label={`${(analysis.riskLevel || 'low').toUpperCase()} RISK`}
                     sx={{
-                      fontWeight: 800, fontFamily: FONT, fontSize: '0.68rem', borderRadius: 1.5,
+                      fontWeight: 800, fontSize: '0.68rem', borderRadius: 1.5,
                       bgcolor: `${RISK_COLOR[analysis.riskLevel] || RISK_COLOR.low}18`,
                       color: RISK_COLOR[analysis.riskLevel] || RISK_COLOR.low,
                     }}
@@ -331,28 +332,28 @@ export default function Analysis() {
               {/* strengths / weaknesses */}
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5 }}>
                 <Box>
-                  <Typography variant="caption" sx={{ fontWeight: 800, color: accent, letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: accent, letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1 }}>
                     Strengths
                   </Typography>
                   {analysis.strengths?.length > 0 ? (
                     <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                       {analysis.strengths.map((s, i) => (
-                        <Typography key={i} component="li" variant="body2" sx={{ fontFamily: FONT, fontSize: '0.8rem' }}>{s}</Typography>
+                        <Typography key={i} component="li" variant="body2" sx={{ fontSize: '0.8rem' }}>{s}</Typography>
                       ))}
                     </Box>
-                  ) : <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>None noted</Typography>}
+                  ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>None noted</Typography>}
                 </Box>
                 <Box>
-                  <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.error.main, letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.error.main, letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1 }}>
                     Weaknesses
                   </Typography>
                   {analysis.weaknesses?.length > 0 ? (
                     <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                       {analysis.weaknesses.map((w, i) => (
-                        <Typography key={i} component="li" variant="body2" sx={{ fontFamily: FONT, fontSize: '0.8rem' }}>{w}</Typography>
+                        <Typography key={i} component="li" variant="body2" sx={{ fontSize: '0.8rem' }}>{w}</Typography>
                       ))}
                     </Box>
-                  ) : <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>None noted</Typography>}
+                  ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>None noted</Typography>}
                 </Box>
               </Box>
 
@@ -360,22 +361,22 @@ export default function Analysis() {
               {analysis.recommendations?.length > 0 && (
                 <Box>
                   <Divider sx={{ mb: 2, borderColor: 'divider' }} />
-                  <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
                     Recommendations
                   </Typography>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                     {analysis.recommendations.map((r, i) => (
                       <Box key={i} sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                          <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.82rem' }}>{r.title}</Typography>
+                          <Typography sx={{ fontWeight: 900, fontSize: '0.82rem' }}>{r.title}</Typography>
                           <Chip
                             label={r.priority?.toUpperCase()}
                             size="small"
-                            sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, fontFamily: FONT, bgcolor: `${PRIORITY_COLOR[r.priority] || PRIORITY_COLOR.medium}18`, color: PRIORITY_COLOR[r.priority] || PRIORITY_COLOR.medium, borderRadius: 1 }}
+                            sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, bgcolor: `${PRIORITY_COLOR[r.priority] || PRIORITY_COLOR.medium}18`, color: PRIORITY_COLOR[r.priority] || PRIORITY_COLOR.medium, borderRadius: 1 }}
                           />
                         </Box>
-                        <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, display: 'block', mb: 0.5 }}>{r.reason}</Typography>
-                        <Typography variant="body2" sx={{ fontFamily: FONT, fontSize: '0.8rem', fontWeight: 600 }}>{r.action}</Typography>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mb: 0.5 }}>{r.reason}</Typography>
+                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600 }}>{r.action}</Typography>
                       </Box>
                     ))}
                   </Box>
@@ -395,7 +396,7 @@ export default function Analysis() {
           <Box sx={{ ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <WorkoutIcon sx={{ fontSize: 17, color: accent }} />
-              <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem' }}>
+              <Typography sx={{ fontWeight: 900, fontSize: '0.85rem' }}>
                 {activeWorkoutPlan?.title || 'Workout Plan'}
               </Typography>
             </Box>
@@ -404,15 +405,15 @@ export default function Analysis() {
                 {[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={72} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />)}
               </Box>
             ) : !activeWorkoutPlan || activeWorkoutPlan.exercises?.length === 0 ? (
-              <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>No active workout plan for this client</Typography>
+              <Typography variant="caption" sx={{ color: 'text.disabled' }}>No active workout plan for this client</Typography>
             ) : (
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, maxHeight: 420, overflowY: 'auto', pr: 0.5 }}>
                 {activeWorkoutPlan.exercises.map((ex, i) => (
                   <Box key={i} sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.8rem' }}>{ex.exerciseName}</Typography>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.8rem' }}>{ex.exerciseName}</Typography>
                       {ex.day && (
-                        <Chip label={ex.day} size="small" sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, fontFamily: FONT, bgcolor: getLimeAlpha(isDark, 0.1), color: accent, borderRadius: 1 }} />
+                        <Chip label={ex.day} size="small" sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, bgcolor: getLimeAlpha(isDark, 0.1), color: accent, borderRadius: 1 }} />
                       )}
                     </Box>
                     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 1, mt: 1 }}>
@@ -422,13 +423,13 @@ export default function Analysis() {
                         { label: 'Weight', val: ex.targetWeight != null ? `${ex.targetWeight}kg` : null },
                       ].map((stat, j) => (
                         <Box key={j} sx={{ p: 0.75, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
-                          <Typography variant="caption" sx={{ fontSize: '0.52rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1, fontFamily: FONT }}>{stat.label.toUpperCase()}</Typography>
-                          <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.78rem' }}>{stat.val ?? '—'}</Typography>
+                          <Typography variant="caption" sx={{ fontSize: '0.52rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1 }}>{stat.label.toUpperCase()}</Typography>
+                          <Typography variant="body2" sx={{ fontWeight: 900, fontSize: '0.78rem' }}>{stat.val ?? '—'}</Typography>
                         </Box>
                       ))}
                     </Box>
                     {ex.notes && (
-                      <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.65rem', display: 'block', mt: 0.75 }}>{ex.notes}</Typography>
+                      <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.65rem', display: 'block', mt: 0.75 }}>{ex.notes}</Typography>
                     )}
                   </Box>
                 ))}
@@ -440,7 +441,7 @@ export default function Analysis() {
           <Box sx={{ ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <NutritionIcon sx={{ fontSize: 17, color: '#f59e0b' }} />
-              <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem' }}>
+              <Typography sx={{ fontWeight: 900, fontSize: '0.85rem' }}>
                 {activeNutritionPlan?.title || 'Nutrition Plan'}
               </Typography>
             </Box>
@@ -449,7 +450,7 @@ export default function Analysis() {
                 {[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={72} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />)}
               </Box>
             ) : !activeNutritionPlan ? (
-              <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>No active nutrition plan for this client</Typography>
+              <Typography variant="caption" sx={{ color: 'text.disabled' }}>No active nutrition plan for this client</Typography>
             ) : (
               <>
                 <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 1, mb: 2 }}>
@@ -460,8 +461,8 @@ export default function Analysis() {
                     { label: 'Fats', val: activeNutritionPlan.targetFats, unit: 'g', color: '#a855f7' },
                   ].map((m, i) => (
                     <Box key={i} sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
-                      <Typography variant="caption" sx={{ fontSize: '0.52rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1, fontFamily: FONT }}>{m.label.toUpperCase()}</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.78rem', color: m.color }}>{m.val != null ? `${m.val}${m.unit}` : '—'}</Typography>
+                      <Typography variant="caption" sx={{ fontSize: '0.52rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1 }}>{m.label.toUpperCase()}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 900, fontSize: '0.78rem', color: m.color }}>{m.val != null ? `${m.val}${m.unit}` : '—'}</Typography>
                     </Box>
                   ))}
                 </Box>
@@ -470,16 +471,16 @@ export default function Analysis() {
                     {activeNutritionPlan.meals.map((meal, i) => (
                       <Box key={i} sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.8rem' }}>{meal.mealName}</Typography>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.8rem' }}>{meal.mealName}</Typography>
                           {meal.calories != null && (
-                            <Typography variant="caption" sx={{ fontWeight: 800, fontFamily: FONT, color: '#f59e0b', fontSize: '0.7rem' }}>{meal.calories} kcal</Typography>
+                            <Typography variant="caption" sx={{ fontWeight: 800, color: '#f59e0b', fontSize: '0.7rem' }}>{meal.calories} kcal</Typography>
                           )}
                         </Box>
                         {meal.time && (
-                          <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.62rem' }}>{meal.time}</Typography>
+                          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem' }}>{meal.time}</Typography>
                         )}
                         {meal.foods?.length > 0 && (
-                          <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: FONT, fontSize: '0.68rem', display: 'block', mt: 0.5 }}>
+                          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block', mt: 0.5 }}>
                             {meal.foods.join(', ')}
                           </Typography>
                         )}
@@ -487,7 +488,7 @@ export default function Analysis() {
                     ))}
                   </Box>
                 ) : (
-                  <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>No meals defined yet</Typography>
+                  <Typography variant="caption" sx={{ color: 'text.disabled' }}>No meals defined yet</Typography>
                 )}
               </>
             )}
@@ -503,7 +504,7 @@ export default function Analysis() {
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <AiIcon sx={{ fontSize: 18, color: accent }} />
-                <Typography sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.85rem' }}>Proposed Changes</Typography>
+                <Typography sx={{ fontWeight: 900, fontSize: '0.85rem' }}>Proposed Changes</Typography>
               </Box>
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <Button
@@ -512,7 +513,7 @@ export default function Analysis() {
                   onClick={() => setIsEditingProposal((prev) => !prev)}
                   disabled={isApprovingPlanAdjustment || isRejectingPlanAdjustment}
                   sx={{
-                    fontWeight: 800, fontFamily: FONT, fontSize: '0.65rem', letterSpacing: 1, borderRadius: 1.5,
+                    fontWeight: 800, fontSize: '0.65rem', letterSpacing: 1, borderRadius: 1.5,
                     color: isEditingProposal ? accent : 'text.secondary',
                     border: `1px solid ${isEditingProposal ? accent : getLimeAlpha(isDark, 0.2)}`,
                     bgcolor: isEditingProposal ? getLimeAlpha(isDark, 0.08) : 'transparent',
@@ -525,7 +526,7 @@ export default function Analysis() {
                   startIcon={isRejectingPlanAdjustment ? <CircularProgress size={12} /> : <CloseIcon sx={{ fontSize: 14 }} />}
                   onClick={handleRejectPlanAdjustment}
                   disabled={isApprovingPlanAdjustment || isRejectingPlanAdjustment}
-                  sx={{ fontWeight: 800, fontFamily: FONT, fontSize: '0.65rem', letterSpacing: 1, color: theme.palette.error.main, border: `1px solid ${theme.palette.error.main}40`, borderRadius: 1.5 }}
+                  sx={{ fontWeight: 800, fontSize: '0.65rem', letterSpacing: 1, color: theme.palette.error.main, border: `1px solid ${theme.palette.error.main}40`, borderRadius: 1.5 }}
                 >
                   REJECT
                 </Button>
@@ -535,19 +536,19 @@ export default function Analysis() {
                   startIcon={isApprovingPlanAdjustment ? <CircularProgress size={12} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <CheckIcon sx={{ fontSize: 14 }} />}
                   onClick={handleApprovePlanAdjustment}
                   disabled={isApprovingPlanAdjustment || isRejectingPlanAdjustment}
-                  sx={{ bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontFamily: FONT, fontSize: '0.65rem', letterSpacing: 1, borderRadius: 1.5, '&:hover': { bgcolor: accent } }}
+                  sx={{ bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontSize: '0.65rem', letterSpacing: 1, borderRadius: 1.5, '&:hover': { bgcolor: accent } }}
                 >
                   APPROVE
                 </Button>
               </Box>
             </Box>
 
-            <Typography variant="body2" sx={{ fontFamily: FONT, color: 'text.secondary', mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
               {planAdjustment.summary}
             </Typography>
 
             {isEditingProposal && (
-              <Typography variant="caption" sx={{ display: 'block', mb: 2, color: accent, fontFamily: FONT, fontWeight: 700, letterSpacing: 0.5 }}>
+              <Typography variant="caption" sx={{ display: 'block', mb: 2, color: accent, fontWeight: 700, letterSpacing: 0.5 }}>
                 Editing suggested values — click Approve to apply your edits to the client's plan.
               </Typography>
             )}
@@ -557,7 +558,7 @@ export default function Analysis() {
               <Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
                   <WorkoutIcon sx={{ fontSize: 15, color: accent }} />
-                  <Typography variant="caption" sx={{ fontWeight: 800, color: accent, letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase' }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: accent, letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase' }}>
                     Workout Changes
                   </Typography>
                 </Box>
@@ -572,45 +573,45 @@ export default function Analysis() {
                           '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
                         }}
                       >
-                        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, fontSize: '0.82rem', mb: 0.3 }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.82rem', mb: 0.3 }}>
                           {c.exercise}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.62rem', letterSpacing: 0.5, display: 'block', mb: 1.2 }}>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', letterSpacing: 0.5, display: 'block', mb: 1.2 }}>
                           {c.changeType?.toUpperCase()}
                         </Typography>
                         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 1 }}>
                           <Box sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
-                            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1, fontFamily: FONT }}>CURRENT</Typography>
-                            <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT }}>{String(c.currentValue ?? '—')}</Typography>
+                            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1 }}>CURRENT</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 900 }}>{String(c.currentValue ?? '—')}</Typography>
                           </Box>
                           <Box sx={{ p: 1, bgcolor: getLimeAlpha(isDark, 0.06), borderRadius: 1.5, textAlign: 'center' }}>
-                            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: accent, letterSpacing: 1, fontFamily: FONT }}>SUGGESTED</Typography>
+                            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: accent, letterSpacing: 1 }}>SUGGESTED</Typography>
                             {isEditingProposal ? (
                               <TextField
                                 value={editedWorkoutValues[i] ?? ''}
                                 onChange={(e) => handleUpdateWorkoutValue(i, e.target.value)}
                                 size="small"
                                 variant="standard"
-                                inputProps={{ style: { textAlign: 'center', fontFamily: FONT, fontWeight: 900 } }}
+                                inputProps={{ style: { textAlign: 'center', fontWeight: 900 } }}
                                 sx={{ width: '100%' }}
                               />
                             ) : (
-                              <Typography variant="body2" sx={{ fontWeight: 900, fontFamily: FONT, color: accent }}>{String(c.suggestedValue ?? '—')}</Typography>
+                              <Typography variant="body2" sx={{ fontWeight: 900, color: accent }}>{String(c.suggestedValue ?? '—')}</Typography>
                             )}
                           </Box>
                         </Box>
-                        <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, display: 'block', mt: 1 }}>{c.reason}</Typography>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mt: 1 }}>{c.reason}</Typography>
                       </Box>
                     ))}
                   </Box>
-                ) : <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>No workout changes proposed</Typography>}
+                ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>No workout changes proposed</Typography>}
               </Box>
 
               {/* nutrition changes — styled like the nutrition-plan macro rows */}
               <Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
                   <NutritionIcon sx={{ fontSize: 15, color: '#f59e0b' }} />
-                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#f59e0b', letterSpacing: 1.5, fontSize: '0.6rem', fontFamily: FONT, textTransform: 'uppercase' }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#f59e0b', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase' }}>
                     Nutrition Changes
                   </Typography>
                 </Box>
@@ -629,13 +630,13 @@ export default function Analysis() {
                       >
                         <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#f59e0b', boxShadow: '0 0 6px #f59e0b80', flexShrink: 0 }} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
-                          <Typography variant="caption" sx={{ fontWeight: 900, fontSize: '0.72rem', fontFamily: FONT, letterSpacing: 0.5, display: 'block', lineHeight: 1.2 }}>
+                          <Typography variant="caption" sx={{ fontWeight: 900, fontSize: '0.72rem', letterSpacing: 0.5, display: 'block', lineHeight: 1.2 }}>
                             {c.field}
                           </Typography>
-                          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem', fontFamily: FONT }}>{c.reason}</Typography>
+                          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>{c.reason}</Typography>
                         </Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
-                          <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, fontSize: '0.72rem', textDecoration: 'line-through' }}>
+                          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.72rem', textDecoration: 'line-through' }}>
                             {String(c.currentValue ?? '—')}
                           </Typography>
                           {isEditingProposal ? (
@@ -644,10 +645,10 @@ export default function Analysis() {
                               onChange={(e) => handleUpdateNutritionValue(i, e.target.value)}
                               size="small"
                               variant="standard"
-                              inputProps={{ style: { textAlign: 'center', fontFamily: FONT, fontWeight: 900, width: 56 } }}
+                              inputProps={{ style: { textAlign: 'center', fontWeight: 900, width: 56 } }}
                             />
                           ) : (
-                            <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, color: '#f59e0b' }}>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 900, color: '#f59e0b' }}>
                               {String(c.suggestedValue ?? '—')}
                             </Typography>
                           )}
@@ -655,7 +656,7 @@ export default function Analysis() {
                       </Box>
                     ))}
                   </Box>
-                ) : <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT }}>No nutrition changes proposed</Typography>}
+                ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>No nutrition changes proposed</Typography>}
               </Box>
             </Box>
           </Box>

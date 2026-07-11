@@ -27,7 +27,8 @@ import QuickActions from '../../components/coach-dashboard/overview/QuickActions
 import DashboardSection from '../../components/coach-dashboard/DashboardSection';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import EmptyState from '../../components/ui/EmptyState';
 import {
@@ -130,7 +131,7 @@ const Overview = () => {
           <SectionLabel>Coach Dashboard</SectionLabel>
           <Typography
             variant="h4"
-            sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1, textAlign: isRTL ? 'right' : 'left' }}
+            sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1, textAlign: isRTL ? 'right' : 'left' }}
           >
             {t('sidebar.overview')}
           </Typography>
@@ -154,7 +155,7 @@ const Overview = () => {
           />
           <Typography
             variant="caption"
-            sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: getAccentColor(isDark), fontFamily: FONT, textTransform: 'uppercase' }}
+            sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: getAccentColor(isDark), textTransform: 'uppercase' }}
           >
             Live
           </Typography>
@@ -228,17 +229,17 @@ const Overview = () => {
                   borderBottom: i < topAthletes.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none',
                 }}
               >
-                <Avatar sx={{ width: 30, height: 30, bgcolor: `${a.color}18`, color: a.color, fontSize: '0.65rem', fontWeight: 800, border: `1px solid ${a.color}30`, fontFamily: FONT }}>
+                <Avatar sx={{ width: 30, height: 30, bgcolor: `${a.color}18`, color: a.color, fontSize: '0.65rem', fontWeight: 800, border: `1px solid ${a.color}30` }}>
                   {a.initials}
                 </Avatar>
                 <Box sx={{ flex: 1 }}>
-                  <Typography variant="caption" sx={{ fontWeight: 800, display: 'block', fontFamily: FONT, letterSpacing: 0.3 }}>{a.name}</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 800, display: 'block', letterSpacing: 0.3 }}>{a.name}</Typography>
                   <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>{a.metric}</Typography>
                 </Box>
                 <Chip
                   label={`#${i + 1}`}
                   size="small"
-                  sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800, fontFamily: FONT, bgcolor: `${a.color}15`, color: a.color, borderRadius: 1 }}
+                  sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800, bgcolor: `${a.color}15`, color: a.color, borderRadius: 1 }}
                 />
               </Box>
             ))}

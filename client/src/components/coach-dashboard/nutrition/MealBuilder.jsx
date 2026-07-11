@@ -6,7 +6,6 @@ import {
 import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../../theme/glowStripe';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 // ── Inline editable cell ──────────────────────────────────────────────────────
 // When `children` is provided they are shown in view mode (for custom styling).
@@ -40,11 +39,11 @@ const EditableCell = ({ value, onChange, placeholder = 'Click to edit', isDark, 
         fullWidth
         sx={{
           '& .MuiOutlinedInput-root': {
-            fontFamily: FONT, p: 0,
+            p: 0,
             '& fieldset': { borderColor: getLimeAlpha(isDark, 0.25) },
             '&.Mui-focused fieldset': { borderColor: accent },
           },
-          '& input, & textarea': { p: '4px 8px', fontFamily: FONT },
+          '& input, & textarea': { p: '4px 8px' },
         }}
       />
     );
@@ -84,7 +83,7 @@ const SourceRow = ({ source, mealIndex, srcIndex, isDark, onUpdateSource, onDele
       isDark={isDark}
       wrapSx={{ mb: 0.5 }}
     >
-      <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, color: 'text.disabled', display: 'block', letterSpacing: 1, fontFamily: FONT }}>
+      <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, color: 'text.disabled', display: 'block', letterSpacing: 1 }}>
         {source.label}
       </Typography>
     </EditableCell>
@@ -96,7 +95,7 @@ const SourceRow = ({ source, mealIndex, srcIndex, isDark, onUpdateSource, onDele
       placeholder="Enter value…"
       isDark={isDark}
     >
-      <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.82rem', fontFamily: FONT }}>{source.val || '—'}</Typography>
+      <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.82rem' }}>{source.val || '—'}</Typography>
     </EditableCell>
 
     {/* Delete source */}
@@ -124,7 +123,7 @@ const MealCard = ({ meal, mealIndex, isDark, isRTL, onDeleteMeal, onUpdateMeal, 
           bgcolor: mealIndex === 0 ? accent : 'rgba(255,255,255,0.04)',
           color: mealIndex === 0 ? '#0A0A0A' : 'text.secondary',
           border: '1px solid', borderColor: mealIndex === 0 ? accent : 'divider',
-          fontWeight: 900, fontFamily: FONT, width: 40, height: 40, fontSize: '1rem', flexShrink: 0,
+          fontWeight: 900, width: 40, height: 40, fontSize: '1rem', flexShrink: 0,
         }}
       >
         {meal.num}
@@ -141,7 +140,7 @@ const MealCard = ({ meal, mealIndex, isDark, isRTL, onDeleteMeal, onUpdateMeal, 
               placeholder="Meal name…"
               isDark={isDark}
             >
-              <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.3, lineHeight: 1 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 900, letterSpacing: 0.3, lineHeight: 1 }}>
                 {meal.name}
               </Typography>
             </EditableCell>
@@ -154,7 +153,7 @@ const MealCard = ({ meal, mealIndex, isDark, isRTL, onDeleteMeal, onUpdateMeal, 
                 placeholder="HH:MM AM"
                 isDark={isDark}
               >
-                <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 700, fontFamily: FONT, fontSize: '0.62rem' }}>
+                <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 700, fontSize: '0.62rem' }}>
                   {meal.time}
                 </Typography>
               </EditableCell>
@@ -169,7 +168,7 @@ const MealCard = ({ meal, mealIndex, isDark, isRTL, onDeleteMeal, onUpdateMeal, 
                 <Chip
                   label={meal.tag}
                   size="small"
-                  sx={{ height: 16, fontSize: '0.55rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 0.5, borderRadius: 1, bgcolor: 'rgba(59,130,246,0.1)', color: '#3b82f6', pointerEvents: 'none' }}
+                  sx={{ height: 16, fontSize: '0.55rem', fontWeight: 800, letterSpacing: 0.5, borderRadius: 1, bgcolor: 'rgba(59,130,246,0.1)', color: '#3b82f6', pointerEvents: 'none' }}
                 />
               </EditableCell>
             </Box>
@@ -210,7 +209,7 @@ const MealCard = ({ meal, mealIndex, isDark, isRTL, onDeleteMeal, onUpdateMeal, 
           startIcon={<AddIcon sx={{ fontSize: 12 }} />}
           onClick={() => onAddSource(mealIndex)}
           sx={{
-            color: 'text.disabled', fontWeight: 800, fontFamily: FONT, letterSpacing: 1, fontSize: '0.62rem',
+            color: 'text.disabled', fontWeight: 800, letterSpacing: 1, fontSize: '0.62rem',
             border: `1px dashed ${getLimeAlpha(isDark, 0.15)}`, borderRadius: 1.5, px: 1.5, py: 0.4,
             '&:hover': { color: getAccentColor(isDark), borderColor: getLimeAlpha(isDark, 0.4), bgcolor: getLimeAlpha(isDark, 0.04) },
           }}
@@ -234,14 +233,14 @@ const MealBuilder = ({
     <Paper sx={{ ...getGlowStripe(isDark), p: 0, borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflow: 'hidden', mb: 3 }}>
       {/* Header */}
       <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontFamily: FONT, letterSpacing: 0.5 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 900, letterSpacing: 0.5 }}>
           {t('coach.nutrition.builder')}
         </Typography>
         <Button
           size="small"
           startIcon={<AddIcon />}
           onClick={onAddMeal}
-          sx={{ color: accent, fontWeight: 800, fontFamily: FONT, letterSpacing: 1.5, fontSize: '0.65rem', border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, borderRadius: 1.5, '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06), borderColor: getLimeAlpha(isDark, 0.4) } }}
+          sx={{ color: accent, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.65rem', border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, borderRadius: 1.5, '&:hover': { bgcolor: getLimeAlpha(isDark, 0.06), borderColor: getLimeAlpha(isDark, 0.4) } }}
         >
           {t('coach.nutrition.add_meal')}
         </Button>
@@ -261,7 +260,7 @@ const MealBuilder = ({
           ))
         ) : meals.length === 0 ? (
           <Box sx={{ py: 4, textAlign: 'center' }}>
-            <Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, fontSize: '0.7rem' }}>
+            <Typography variant="caption" sx={{ color: 'text.disabled', letterSpacing: 1, fontSize: '0.7rem' }}>
               No meals yet — click ADD MEAL to start
             </Typography>
           </Box>

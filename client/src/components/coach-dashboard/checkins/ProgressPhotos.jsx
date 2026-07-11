@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { Box, Typography, Button } from '@mui/material';
 import { HideImageOutlined as NoImageIcon } from '@mui/icons-material';
 import { getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
-import { useLanguage } from '../../../context/LanguageContext';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
+import { useLanguage } from '../../../context/LanguageContext';
 
 /**
  * Props:
@@ -35,7 +34,7 @@ const ProgressPhotos = ({ progressPhotos, clientName, isDark, accent }) => {
     }}>
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', fontFamily: FONT, textTransform: 'uppercase' }}>
+        <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 2.5, fontSize: '0.62rem', textTransform: 'uppercase' }}>
           {t('coach.checkins.photos')}
         </Typography>
         <Box sx={{ display: 'flex', bgcolor: 'rgba(255,255,255,0.04)', borderRadius: 1.5, p: 0.5, gap: 0.5 }}>
@@ -45,7 +44,7 @@ const ProgressPhotos = ({ progressPhotos, clientName, isDark, accent }) => {
               size="small"
               onClick={() => setPhotoView(key)}
               sx={{
-                fontSize: '0.6rem', fontWeight: 900, fontFamily: FONT, letterSpacing: 1, minWidth: 50,
+                fontSize: '0.6rem', fontWeight: 900, letterSpacing: 1, minWidth: 50,
                 color: photoView === key ? accent : 'text.disabled',
                 bgcolor: photoView === key ? getLimeAlpha(isDark, 0.08) : 'transparent',
                 borderRadius: 1,
@@ -84,10 +83,10 @@ const ProgressPhotos = ({ progressPhotos, clientName, isDark, accent }) => {
           <NoImageIcon sx={{ fontSize: '4rem', color: getLimeAlpha(isDark, 0.18), position: 'relative' }} />
 
           <Box sx={{ textAlign: 'center', position: 'relative' }}>
-            <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '0.9rem', letterSpacing: 2.5, textTransform: 'uppercase', color: 'text.secondary', display: 'block' }}>
+            <Typography sx={{ fontWeight: 900, fontSize: '0.9rem', letterSpacing: 2.5, textTransform: 'uppercase', color: 'text.secondary', display: 'block' }}>
               No Photo Added
             </Typography>
-            <Typography sx={{ fontFamily: FONT, fontSize: '0.68rem', color: 'text.disabled', mt: 0.5, letterSpacing: 0.5 }}>
+            <Typography sx={{ fontSize: '0.68rem', color: 'text.disabled', mt: 0.5, letterSpacing: 0.5 }}>
               {clientName && clientName !== '—' ? clientName : 'This client'} hasn't submitted photos yet
             </Typography>
           </Box>

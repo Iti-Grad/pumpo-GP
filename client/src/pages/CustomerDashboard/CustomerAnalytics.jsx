@@ -4,7 +4,8 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 import { useThemeMode } from '../../context/ThemeContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import {
   useWorkoutAnalytics,
@@ -20,8 +21,8 @@ const CustomTooltip = ({ active, payload, label, isDark, unit }) => {
   if (!active || !payload?.length) return null;
   return (
     <Box sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2), borderRadius: 2, px: 1.5, py: 1 }}>
-      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.7rem', color: 'text.disabled', letterSpacing: 1 }}>{label}</Typography>
-      <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1rem', color: getAccentColor(isDark) }}>
+      <Typography sx={{ fontWeight: 700, fontSize: '0.7rem', color: 'text.disabled', letterSpacing: 1 }}>{label}</Typography>
+      <Typography sx={{ fontWeight: 900, fontSize: '1rem', color: getAccentColor(isDark) }}>
         {payload[0].value.toLocaleString()} {unit}
       </Typography>
     </Box>
@@ -69,17 +70,17 @@ const CustomerAnalytics = () => {
     '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) }, transition: 'border-color 0.3s',
   };
   const skeletonSx = { bgcolor: getLimeAlpha(isDark, 0.05), borderRadius: 3 };
-  const axisStyle = { fontFamily: FONT, fontSize: 11, fill: isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.4)', fontWeight: 700, letterSpacing: 1 };
+  const axisStyle = { fontSize: 11, fill: isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.4)', fontWeight: 700, letterSpacing: 1 };
 
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
           <SectionLabel>My Dashboard</SectionLabel>
-          <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
             ANALYTICS
           </Typography>
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
+          <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
             Volume, consistency, and nutrition trends
           </Typography>
         </Box>
@@ -88,7 +89,7 @@ const CustomerAnalytics = () => {
             <ToggleButton
               key={r} value={r}
               sx={{
-                fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, px: 1.5, py: 0.3,
+                fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, px: 1.5, py: 0.3,
                 color: 'text.disabled', border: '1px solid', borderColor: 'divider',
                 '&.Mui-selected': { bgcolor: getLimeAlpha(isDark, 0.1), color: accent, borderColor: getLimeAlpha(isDark, 0.3) },
                 '&:hover': { bgcolor: getLimeAlpha(isDark, 0.05) },
@@ -136,8 +137,8 @@ const CustomerAnalytics = () => {
             ].map((stat) => (
               <Grid item xs={6} key={stat.label}>
                 <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.04), border: '1px solid', borderColor: 'divider' }}>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.6rem', color: accent, lineHeight: 1 }}>{stat.value}</Typography>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mt: 0.5 }}>{stat.label}</Typography>
+                  <Typography sx={{ fontWeight: 900, fontSize: '1.6rem', color: accent, lineHeight: 1 }}>{stat.value}</Typography>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mt: 0.5 }}>{stat.label}</Typography>
                 </Box>
               </Grid>
             ))}
@@ -163,10 +164,10 @@ const CustomerAnalytics = () => {
               ].map((stat) => (
                 <Grid item xs={6} sm={3} key={stat.label}>
                   <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.04), border: '1px solid', borderColor: 'divider' }}>
-                    <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.2rem', color: stat.color, lineHeight: 1 }}>
+                    <Typography sx={{ fontWeight: 900, fontSize: '1.2rem', color: stat.color, lineHeight: 1 }}>
                       {stat.value}{stat.value !== '—' ? ` ${stat.unit}` : ''}
                     </Typography>
-                    <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.58rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mt: 0.5 }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.58rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mt: 0.5 }}>
                       {stat.label}
                     </Typography>
                   </Box>

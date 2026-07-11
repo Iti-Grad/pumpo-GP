@@ -108,7 +108,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
             fontStyle: 'italic',
             letterSpacing: 2,
             fontSize: '1.25rem',
-            fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
             textShadow: '0 0 20px rgba(198,241,53,0.35)',
             cursor: 'pointer',
             userSelect: 'none',
@@ -134,7 +133,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
             color: 'text.disabled',
             letterSpacing: 2.5,
             fontSize: '0.65rem',
-            fontFamily: '"Barlow Condensed", "Oswald", sans-serif',
           }}
         >
           {t('sidebar.performance_analytics')}
@@ -193,7 +191,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
                         fontSize: '0.72rem',
                         fontWeight: active ? 800 : 600,
                         letterSpacing: isRTL ? 0 : 1.5,
-                        fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
                         textTransform: 'uppercase',
                         textAlign: isRTL ? 'right' : 'left',
                       }
@@ -234,7 +231,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
                     fontSize: '0.7rem',
                     fontWeight: 600,
                     letterSpacing: isRTL ? 0 : 1,
-                    fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
                     textTransform: 'uppercase',
                     textAlign: isRTL ? 'right' : 'left',
                   }
@@ -274,7 +270,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
             color: 'primary.main',
             fontWeight: 800,
             fontSize: '0.8rem',
-            fontFamily: '"Barlow Condensed", sans-serif',
           }}
         >
           {(user?.profile?.fullName || user?.fullName || user?.username)?.charAt(0).toUpperCase() || 'U'}
@@ -287,7 +282,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
               display: 'block',
               lineHeight: 1.2,
               color: 'text.primary',
-              fontFamily: '"Barlow Condensed", "Oswald", "Cairo", sans-serif',
               letterSpacing: 0.5,
             }}
           >
@@ -301,7 +295,6 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
               fontWeight: 700,
               letterSpacing: 1.5,
               textTransform: 'uppercase',
-              fontFamily: '"Barlow Condensed", sans-serif',
             }}
           >
             {user?.role || 'Guest'}

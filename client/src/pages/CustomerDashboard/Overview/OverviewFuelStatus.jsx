@@ -1,5 +1,6 @@
 import { Box, Typography, Skeleton } from '@mui/material';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../../theme/glowStripe';
+
 import SectionLabel from '../../../components/ui/SectionLabel';
 
 const CaloriesRing = ({ consumed, goal, isDark }) => {
@@ -22,10 +23,10 @@ const CaloriesRing = ({ consumed, goal, isDark }) => {
         />
       </svg>
       <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.4rem', color: 'text.primary', lineHeight: 1 }}>
+        <Typography sx={{ fontWeight: 900, fontSize: '1.4rem', color: 'text.primary', lineHeight: 1 }}>
           {consumed}
         </Typography>
-        <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.6rem', color: 'text.disabled', letterSpacing: 1.5, textTransform: 'uppercase' }}>
+        <Typography sx={{ fontWeight: 700, fontSize: '0.6rem', color: 'text.disabled', letterSpacing: 1.5, textTransform: 'uppercase' }}>
           kcal
         </Typography>
       </Box>
@@ -36,10 +37,10 @@ const CaloriesRing = ({ consumed, goal, isDark }) => {
 const MacroBar = ({ label, current, goal, color, isDark }) => (
   <Box sx={{ mb: 1.5 }}>
     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
+      <Typography sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
         {label}
       </Typography>
-      <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', color: 'text.secondary' }}>
+      <Typography sx={{ fontWeight: 700, fontSize: '0.65rem', color: 'text.secondary' }}>
         {current}g / {goal}g
       </Typography>
     </Box>
@@ -72,7 +73,7 @@ const OverviewFuelStatus = ({ todayNutrition, isLoading, isDark }) => {
           <MacroBar label="Protein" current={protein.current} goal={protein.goal} color={accent} isDark={isDark} />
           <MacroBar label="Carbs"   current={carbs.current}   goal={carbs.goal}   color="#38bdf8" isDark={isDark} />
           <MacroBar label="Fats"    current={fats.current}    goal={fats.goal}    color="rgba(255,255,255,0.4)" isDark={isDark} />
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.65rem', color: 'text.disabled', letterSpacing: 1, mt: 1 }}>
+          <Typography sx={{ fontSize: '0.65rem', color: 'text.disabled', letterSpacing: 1, mt: 1 }}>
             DAILY GOAL — {caloriesGoal} KCAL
           </Typography>
         </Box>

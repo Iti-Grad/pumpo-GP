@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 const RunnerSVG = ({ accent, glow }) => (
   <svg viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
@@ -87,7 +86,6 @@ export default function NotFound() {
           justifyContent: 'center',
           fontSize: '9rem',
           fontWeight: 900,
-          fontFamily: FONT,
           letterSpacing: -4,
           lineHeight: 1,
           color: getLimeAlpha(isDark, 0.06),
@@ -112,13 +110,13 @@ export default function NotFound() {
 
       <Box sx={{ textAlign: 'center', maxWidth: 400 }}>
         <Typography variant="h5" sx={{
-          fontWeight: 900, fontFamily: FONT, letterSpacing: 2, mb: 1.5,
+          fontWeight: 900, letterSpacing: 2, mb: 1.5,
           textTransform: 'uppercase',
         }}>
           Page Not Found
         </Typography>
         <Typography variant="body2" sx={{
-          color: 'text.disabled', lineHeight: 1.8, fontFamily: FONT, letterSpacing: 0.3,
+          color: 'text.disabled', lineHeight: 1.8, letterSpacing: 0.3,
         }}>
           Looks like this page went off-track.
           The URL doesn't exist or has been moved.
@@ -130,7 +128,7 @@ export default function NotFound() {
           variant="outlined"
           onClick={() => navigate(-1)}
           sx={{
-            fontFamily: FONT, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.72rem',
+            fontWeight: 800, letterSpacing: 1.5, fontSize: '0.72rem',
             borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.07)', color: 'text.secondary',
             '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) },
           }}
@@ -142,7 +140,7 @@ export default function NotFound() {
           onClick={() => navigate('/landing')}
           sx={{
             bgcolor: accent, color: isDark ? '#0A0A0A' : '#fff',
-            fontFamily: FONT, fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem',
+            fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem',
             borderRadius: 1.5, boxShadow: `0 8px 20px ${getLimeAlpha(isDark, 0.25)}`,
             '&:hover': { bgcolor: accent, boxShadow: `0 8px 28px ${getLimeAlpha(isDark, 0.4)}` },
           }}

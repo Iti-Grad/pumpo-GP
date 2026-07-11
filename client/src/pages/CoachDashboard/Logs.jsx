@@ -4,14 +4,13 @@ import { Box, Skeleton, TablePagination, Typography } from '@mui/material';
 import { useTheme } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
+
 import useLogsStore from '../../store/coach/logs/logsStore';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 import ClientPanel  from '../../components/coach-dashboard/logs/ClientPanel';
 import LogsHeader   from '../../components/coach-dashboard/logs/LogsHeader';
 import WorkoutCard  from '../../components/coach-dashboard/logs/WorkoutCard';
 import NutritionCard from '../../components/coach-dashboard/logs/NutritionCard';
-
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 export default function Logs() {
   const theme = useTheme();
@@ -101,7 +100,7 @@ export default function Logs() {
           {!selectedClient
             ? (
               <Box sx={{ py: 8, textAlign: 'center' }}>
-                <Typography sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, fontSize: '0.8rem' }}>
+                <Typography sx={{ color: 'text.disabled', letterSpacing: 1, fontSize: '0.8rem' }}>
                   {t('coach.logs.select_client')}
                 </Typography>
               </Box>
@@ -113,7 +112,7 @@ export default function Logs() {
               : logs.length === 0
                 ? (
                   <Box sx={{ py: 8, textAlign: 'center' }}>
-                    <Typography sx={{ color: 'text.disabled', fontFamily: FONT, letterSpacing: 1, fontSize: '0.8rem' }}>
+                    <Typography sx={{ color: 'text.disabled', letterSpacing: 1, fontSize: '0.8rem' }}>
                       {t('coach.logs.empty')}
                     </Typography>
                   </Box>
@@ -138,8 +137,8 @@ export default function Logs() {
               onRowsPerPageChange={(e) => { setRows(parseInt(e.target.value, 10)); resetPage(); }}
               rowsPerPageOptions={[10, 20, 50]}
               sx={{
-                fontFamily: FONT, color: 'text.secondary',
-                '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': { fontFamily: FONT, fontSize: '0.72rem' },
+                color: 'text.secondary',
+                '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': { fontSize: '0.72rem' },
               }}
             />
           </Box>

@@ -19,7 +19,8 @@ import {
   Close as CloseIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
+
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -37,14 +38,12 @@ import {
 
 const inputSx = (isDark) => ({
   '& .MuiOutlinedInput-root': {
-    fontFamily: FONT,
     fontSize: '0.9rem',
     '& fieldset': { borderColor: 'divider' },
     '&:hover fieldset': { borderColor: getLimeAlpha(isDark, 0.3) },
     '&.Mui-focused fieldset': { borderColor: getAccentColor(isDark) },
   },
   '& .MuiInputLabel-root': {
-    fontFamily: FONT,
     fontSize: '0.8rem',
     letterSpacing: 1,
     '&.Mui-focused': { color: getAccentColor(isDark) },
@@ -64,7 +63,6 @@ const sliderSx = (isDark) => ({
   '& .MuiSlider-rail': { bgcolor: getLimeAlpha(isDark, 0.15) },
   '& .MuiSlider-mark': { bgcolor: getLimeAlpha(isDark, 0.3) },
   '& .MuiSlider-markLabel': {
-    fontFamily: FONT,
     fontSize: '0.65rem',
     fontWeight: 700,
     color: 'text.disabled',
@@ -204,16 +202,16 @@ const CustomerCheckIn = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
         <Box>
           <SectionLabel>My Dashboard</SectionLabel>
-          <Typography variant="h4" sx={{ fontFamily: FONT, fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -0.5, lineHeight: 1, color: 'text.primary' }}>
             WEEKLY CHECK-IN
           </Typography>
-          <Typography sx={{ fontFamily: FONT, fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
+          <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', mt: 0.5 }}>
             Report your progress to your coach every week
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
-          <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>Live</Typography>
+          <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, textTransform: 'uppercase' }}>Live</Typography>
         </Box>
       </Box>
 
@@ -224,7 +222,7 @@ const CustomerCheckIn = () => {
           {submitted ? (
             <Box sx={{ textAlign: 'center', py: 6 }}>
               <CheckCircleIcon sx={{ fontSize: '3rem', color: accent, mb: 2, filter: `drop-shadow(0 0 12px ${getLimeAlpha(isDark, 0.5)})` }} />
-              <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.3rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary', mb: 1 }}>
+              <Typography sx={{ fontWeight: 900, fontSize: '1.3rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary', mb: 1 }}>
                 Check-in Submitted!
               </Typography>
               <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', mb: 3 }}>
@@ -232,7 +230,7 @@ const CustomerCheckIn = () => {
               </Typography>
               <Button
                 onClick={() => setSubmitted(false)}
-                sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, color: accent, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2), borderRadius: 1.5, px: 2, '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.05) } }}
+                sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, color: accent, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2), borderRadius: 1.5, px: 2, '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.05) } }}
               >
                 SUBMIT ANOTHER
               </Button>
@@ -242,7 +240,7 @@ const CustomerCheckIn = () => {
               <Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                   <WeightIcon sx={{ fontSize: '1rem', color: accent }} />
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
                     Current Weight (kg) *
                   </Typography>
                 </Box>
@@ -253,17 +251,17 @@ const CustomerCheckIn = () => {
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <EnergyIcon sx={{ fontSize: '1rem', color: accent }} />
-                    <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>
                       Energy Level
                     </Typography>
                   </Box>
-                  <Chip label={`${form.energyLevel}/10 — ${energyLabels[form.energyLevel] || ''}`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1 }} />
+                  <Chip label={`${form.energyLevel}/10 — ${energyLabels[form.energyLevel] || ''}`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1 }} />
                 </Box>
                 <Slider value={form.energyLevel} onChange={handleSlider('energyLevel')} min={1} max={10} step={1} marks={[{ value: 1, label: '1' }, { value: 5, label: '5' }, { value: 10, label: '10' }]} sx={sliderSx(isDark)} />
               </Box>
 
               <Box>
-                <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary', mb: 1.5 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary', mb: 1.5 }}>
                   Progress Photos (optional — upload all 3 to attach them)
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 1.5 }}>
@@ -291,8 +289,8 @@ const CustomerCheckIn = () => {
                         ) : (
                           <>
                             <AddPhotoIcon sx={{ fontSize: '2rem', color: getLimeAlpha(isDark, 0.25), mb: 0.8 }} />
-                            <Typography sx={{ fontFamily: FONT, fontWeight: 800, fontSize: '0.65rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>{slot}</Typography>
-                            <Typography sx={{ fontFamily: FONT, fontSize: '0.6rem', letterSpacing: 0.5, color: 'text.disabled', mt: 0.3 }}>No photo added</Typography>
+                            <Typography sx={{ fontWeight: 800, fontSize: '0.65rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary' }}>{slot}</Typography>
+                            <Typography sx={{ fontSize: '0.6rem', letterSpacing: 0.5, color: 'text.disabled', mt: 0.3 }}>No photo added</Typography>
                           </>
                         )}
                       </Box>
@@ -302,7 +300,7 @@ const CustomerCheckIn = () => {
               </Box>
 
               <Box>
-                <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary', mb: 1.5 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.secondary', mb: 1.5 }}>
                   Notes to Coach
                 </Typography>
                 <TextField multiline rows={4} placeholder="How did you feel this week? Any injuries, challenges, or wins to share?" value={form.notes} onChange={handleChange('notes')} fullWidth sx={inputSx(isDark)} />
@@ -314,7 +312,7 @@ const CustomerCheckIn = () => {
                 disabled={isBusy}
                 fullWidth
                 sx={{
-                  fontFamily: FONT, fontWeight: 900, fontSize: '0.85rem', letterSpacing: 2,
+                  fontWeight: 900, fontSize: '0.85rem', letterSpacing: 2,
                   bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, py: 1.5,
                   boxShadow: `0 4px 20px ${getLimeAlpha(isDark, 0.3)}`,
                   '&:hover': { bgcolor: accent, opacity: 0.9 }, '&.Mui-disabled': { opacity: 0.5 },
@@ -336,7 +334,7 @@ const CustomerCheckIn = () => {
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {checkins.map((checkin) => (
                 <Box key={checkin._id} sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02), '&:hover': { borderColor: getLimeAlpha(isDark, 0.15) }, transition: 'border-color 0.2s' }}>
-                  <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled' }}>
                     {checkin.weekStartDate
                       ? `Week of ${new Date(checkin.weekStartDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
                       : checkin.createdAt
@@ -349,7 +347,7 @@ const CustomerCheckIn = () => {
           ) : (
             <Box sx={{ textAlign: 'center', py: 6 }}>
               <CheckCircleIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-              <Typography sx={{ fontFamily: FONT, fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
                 No feedback yet
               </Typography>
               <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.5 }}>

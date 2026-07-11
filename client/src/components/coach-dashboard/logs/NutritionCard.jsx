@@ -7,7 +7,6 @@ import {
   LocalFireDepartment as CalIcon,
 } from '@mui/icons-material';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 const KCAL_COLOR = '#f59e0b';
 
 export default function NutritionCard({ log, isDark, isRTL, t, onMarkReviewed }) {
@@ -50,10 +49,10 @@ export default function NutritionCard({ log, isDark, isRTL, t, onMarkReviewed })
             <NutritionIcon sx={{ fontSize: 14, color: KCAL_COLOR }} />
           </Box>
           <Box sx={{ textAlign: isRTL ? 'right' : 'left' }}>
-            <Typography sx={{ fontWeight: 800, fontSize: '0.8rem', fontFamily: FONT, lineHeight: 1 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: '0.8rem', lineHeight: 1 }}>
               {t('coach.logs.tab_nutrition')}
             </Typography>
-            <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled', fontFamily: FONT }}>
+            <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled' }}>
               {logDate ? new Date(logDate).toLocaleDateString(isRTL ? 'ar-SA' : 'en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
             </Typography>
           </Box>
@@ -63,7 +62,7 @@ export default function NutritionCard({ log, isDark, isRTL, t, onMarkReviewed })
           {log.totalDailyCalories != null && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
               <CalIcon sx={{ fontSize: 14, color: KCAL_COLOR }} />
-              <Typography sx={{ fontWeight: 900, fontSize: '0.82rem', fontFamily: FONT, color: KCAL_COLOR }}>
+              <Typography sx={{ fontWeight: 900, fontSize: '0.82rem', color: KCAL_COLOR }}>
                 {log.totalDailyCalories} kcal
               </Typography>
             </Box>
@@ -81,7 +80,7 @@ export default function NutritionCard({ log, isDark, isRTL, t, onMarkReviewed })
             size="small"
             onClick={handleToggle}
             sx={{
-              height: 20, fontSize: '0.58rem', fontWeight: 800, fontFamily: FONT, letterSpacing: 0.5,
+              height: 20, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.5,
               bgcolor: `${statusColor}15`, color: statusColor, borderRadius: 1,
               cursor: isPending ? 'pointer' : 'default',
               border: '1px solid transparent',
@@ -101,21 +100,21 @@ export default function NutritionCard({ log, isDark, isRTL, t, onMarkReviewed })
           ? log.meals.map((meal, i) => (
               <Box key={i}>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexDirection: isRTL ? 'row-reverse' : 'row', mb: 0.5 }}>
-                  <Typography sx={{ fontWeight: 800, fontSize: '0.75rem', fontFamily: FONT, color: KCAL_COLOR, textAlign: isRTL ? 'right' : 'left' }}>
+                  <Typography sx={{ fontWeight: 800, fontSize: '0.75rem', color: KCAL_COLOR, textAlign: isRTL ? 'right' : 'left' }}>
                     {meal.mealName || `${t('coach.logs.meals')} ${i + 1}`}
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 1, flexDirection: isRTL ? 'row-reverse' : 'row' }}>
                     {meal.calories != null && (
-                      <Typography sx={{ fontSize: '0.65rem', fontFamily: FONT, color: KCAL_COLOR, fontWeight: 800 }}>{meal.calories} kcal</Typography>
+                      <Typography sx={{ fontSize: '0.65rem', color: KCAL_COLOR, fontWeight: 800 }}>{meal.calories} kcal</Typography>
                     )}
                     {meal.protein != null && (
-                      <Typography sx={{ fontSize: '0.65rem', fontFamily: FONT, color: '#3b82f6', fontWeight: 700 }}>P {meal.protein}g</Typography>
+                      <Typography sx={{ fontSize: '0.65rem', color: '#3b82f6', fontWeight: 700 }}>P {meal.protein}g</Typography>
                     )}
                     {meal.carbs != null && (
-                      <Typography sx={{ fontSize: '0.65rem', fontFamily: FONT, color: '#a855f7', fontWeight: 700 }}>C {meal.carbs}g</Typography>
+                      <Typography sx={{ fontSize: '0.65rem', color: '#a855f7', fontWeight: 700 }}>C {meal.carbs}g</Typography>
                     )}
                     {meal.fat != null && (
-                      <Typography sx={{ fontSize: '0.65rem', fontFamily: FONT, color: '#ef4444', fontWeight: 700 }}>F {meal.fat}g</Typography>
+                      <Typography sx={{ fontSize: '0.65rem', color: '#ef4444', fontWeight: 700 }}>F {meal.fat}g</Typography>
                     )}
                   </Box>
                 </Box>
@@ -126,7 +125,7 @@ export default function NutritionCard({ log, isDark, isRTL, t, onMarkReviewed })
                         key={fi}
                         label={food}
                         size="small"
-                        sx={{ height: 18, fontSize: '0.58rem', fontWeight: 600, fontFamily: FONT, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 1 }}
+                        sx={{ height: 18, fontSize: '0.58rem', fontWeight: 600, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 1 }}
                       />
                     ))}
                   </Box>
@@ -134,7 +133,7 @@ export default function NutritionCard({ log, isDark, isRTL, t, onMarkReviewed })
               </Box>
             ))
           : (
-            <Typography sx={{ fontSize: '0.73rem', color: 'text.disabled', fontFamily: FONT }}>
+            <Typography sx={{ fontSize: '0.73rem', color: 'text.disabled' }}>
               {t('coach.logs.no_meals')}
             </Typography>
           )

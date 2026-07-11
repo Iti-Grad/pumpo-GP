@@ -1,6 +1,7 @@
 import { Box, Typography, Skeleton, Chip } from '@mui/material';
 import { FitnessCenter as FitnessCenterIcon } from '@mui/icons-material';
-import { getAccentColor, getLimeAlpha, getGlowStripe, FONT } from '../../../theme/glowStripe';
+import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../../theme/glowStripe';
+
 import SectionLabel from '../../../components/ui/SectionLabel';
 import EmptyState from '../../../components/ui/EmptyState';
 import { useLanguage } from '../../../context/LanguageContext';
@@ -18,14 +19,14 @@ const OverviewTodayWorkout = ({ todayWorkout, isLoading, isDark }) => {
       <SectionLabel>Scheduled Today</SectionLabel>
       {todayWorkout ? (
         <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <Typography sx={{ fontFamily: FONT, fontWeight: 900, fontSize: '1.5rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary', lineHeight: 1.1, mb: 1.5 }}>
+          <Typography sx={{ fontWeight: 900, fontSize: '1.5rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary', lineHeight: 1.1, mb: 1.5 }}>
             {todayWorkout.exercises?.[0]?.exerciseName || 'Workout Session'}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <Chip
               label={`${todayWorkout.exercises?.length ?? 0} EXERCISES`}
               size="small"
-              sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontFamily: FONT, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1 }}
+              sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1 }}
             />
           </Box>
         </Box>

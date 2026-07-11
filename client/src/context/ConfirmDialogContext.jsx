@@ -3,6 +3,7 @@ import { Dialog, DialogContent, Box, Typography, Button } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { getAccentColor, getLimeAlpha } from '../theme/glowStripe';
 
+
 const ConfirmDialogContext = createContext(null);
 
 const TYPE_COLORS = {
@@ -11,8 +12,6 @@ const TYPE_COLORS = {
 };
 
 const DEFAULT_ICON = { danger: 'warning_amber', warning: 'report_problem', info: 'help_outline' };
-
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 const MatIcon = ({ name, size = '1.5rem', color }) => (
   <span className="material-icons" style={{ fontSize: size, color, lineHeight: 1, display: 'block' }}>
@@ -88,7 +87,7 @@ export function ConfirmDialogProvider({ children }) {
           </Box>
 
           <Typography sx={{
-            fontFamily: FONT, fontWeight: 800, fontSize: '1rem',
+            fontWeight: 800, fontSize: '1rem',
             letterSpacing: '2px', textTransform: 'uppercase', mb: 1.25,
             color: 'text.primary',
           }}>
@@ -96,7 +95,7 @@ export function ConfirmDialogProvider({ children }) {
           </Typography>
 
           <Typography sx={{
-            fontFamily: FONT, fontSize: '0.82rem', color: 'text.secondary',
+            fontSize: '0.82rem', color: 'text.secondary',
             lineHeight: 1.7, fontWeight: 500, mb: 3.5,
           }}>
             {state.message}
@@ -107,7 +106,7 @@ export function ConfirmDialogProvider({ children }) {
               variant="outlined"
               onClick={() => close(false)}
               sx={{
-                fontFamily: FONT, fontWeight: 700, fontSize: '0.72rem',
+                fontWeight: 700, fontSize: '0.72rem',
                 letterSpacing: '1px', borderRadius: 1, textTransform: 'uppercase',
                 color: 'text.secondary', borderColor: 'divider',
                 '&:hover': { borderColor: 'text.secondary', color: 'text.primary', bgcolor: 'rgba(255,255,255,0.04)' },
@@ -121,7 +120,7 @@ export function ConfirmDialogProvider({ children }) {
               onClick={() => close(true)}
               startIcon={<MatIcon name={iconName} size="0.95rem" color={typeColor.textColor} />}
               sx={{
-                fontFamily: FONT, fontWeight: 700, fontSize: '0.72rem',
+                fontWeight: 700, fontSize: '0.72rem',
                 letterSpacing: '1px', borderRadius: 1, textTransform: 'uppercase',
                 bgcolor: typeColor.color, color: typeColor.textColor,
                 boxShadow: 'none',

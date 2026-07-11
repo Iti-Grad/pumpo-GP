@@ -7,7 +7,6 @@ import {
 } from '@mui/icons-material';
 import { getGlowStripe } from '../../../theme/glowStripe';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
 
 const LINKS = [
   { key: 'instagram', label: 'Instagram', icon: <InstagramIcon sx={{ fontSize: 18, color: '#e1306c' }} />, placeholder: 'instagram.com/yourhandle' },
@@ -18,11 +17,11 @@ const LINKS = [
 
 const fieldSx = (accent) => ({
   '& .MuiOutlinedInput-root': {
-    fontFamily: FONT, fontSize: '0.82rem', borderRadius: 2,
+    fontSize: '0.82rem', borderRadius: 2,
     '&:hover fieldset': { borderColor: `${accent}60` },
     '&.Mui-focused fieldset': { borderColor: accent },
   },
-  '& .MuiInputLabel-root': { fontFamily: FONT, fontSize: '0.78rem' },
+  '& .MuiInputLabel-root': { fontSize: '0.78rem' },
   '& .MuiInputLabel-root.Mui-focused': { color: accent },
 });
 
@@ -31,7 +30,7 @@ export default function ProfileSocialLinks({ data = {}, onChange, accent, isDark
 
   return (
     <Box sx={{ ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, p: 3, bgcolor: 'background.paper' }}>
-      <Typography sx={{ fontWeight: 900, fontSize: '0.7rem', color: 'text.disabled', fontFamily: FONT, letterSpacing: 2.5, textTransform: 'uppercase', mb: 2 }}>
+      <Typography sx={{ fontWeight: 900, fontSize: '0.7rem', color: 'text.disabled', letterSpacing: 2.5, textTransform: 'uppercase', mb: 2 }}>
         {t('coach.profile.section_social')}
       </Typography>
 

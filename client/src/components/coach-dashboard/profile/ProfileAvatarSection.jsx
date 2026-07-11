@@ -2,8 +2,6 @@ import { useRef } from 'react';
 import { Avatar, Box, CircularProgress, IconButton, Typography } from '@mui/material';
 import { CameraAlt as CameraIcon } from '@mui/icons-material';
 
-const FONT = '"Barlow Condensed", "Oswald", "Cairo", sans-serif';
-
 export default function ProfileAvatarSection({ profile, accent, isDark, isSaving, onUpload, t }) {
   const fileRef = useRef(null);
 
@@ -23,8 +21,7 @@ export default function ProfileAvatarSection({ profile, accent, isDark, isSaving
             color: accent,
             fontSize: '1.8rem',
             fontWeight: 900,
-            fontFamily: FONT,
-          }}
+            }}
         >
           {!profile?.avatar && initials}
         </Avatar>
@@ -58,10 +55,10 @@ export default function ProfileAvatarSection({ profile, accent, isDark, isSaving
       </Box>
 
       <Box sx={{ textAlign: 'center' }}>
-        <Typography sx={{ fontWeight: 900, fontSize: '1rem', fontFamily: FONT, lineHeight: 1 }}>
+        <Typography sx={{ fontWeight: 900, fontSize: '1rem', lineHeight: 1 }}>
           {name}
         </Typography>
-        <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled', fontFamily: FONT, mt: 0.3 }}>
+        <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled', mt: 0.3 }}>
           {t('coach.profile.avatar_hint')}
         </Typography>
       </Box>

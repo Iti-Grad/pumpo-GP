@@ -1,5 +1,6 @@
 import { Box, Typography } from '@mui/material';
-import { getAccentColor, FONT } from '../../theme/glowStripe';
+import { getAccentColor } from '../../theme/glowStripe';
+
 
 const LiveDot = ({ isDark }) => {
   const accent = getAccentColor(isDark);
@@ -11,7 +12,7 @@ const LiveDot = ({ isDark }) => {
         animation: 'pulse 2s infinite',
         '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } },
       }} />
-      <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, fontFamily: FONT, textTransform: 'uppercase' }}>
+      <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, textTransform: 'uppercase' }}>
         Live
       </Typography>
     </Box>
