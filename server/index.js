@@ -74,7 +74,17 @@ const startServer = async () => {
     .filter(Boolean);
 
   app.use(cors({
-    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : (allowedOrigins.length > 1 ? allowedOrigins : '*'),
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl, postman)
+      if (!origin) return callback(null, true);
+
+      // If allowedOrigins contains '*' or includes the request origin, allow it
+      if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
   }));
   app.use(helmet()); // Security headers

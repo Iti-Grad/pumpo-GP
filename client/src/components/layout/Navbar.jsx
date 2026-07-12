@@ -84,11 +84,12 @@ export default function Navbar({ mode, onToggleMode, lang, onToggleLang, onMenuC
 
     try {
       await logoutService();
+    } catch (error) {
+      console.error('Logout request failed:', error);
+    } finally {
       clearAuth();
       toast.success('Logged out successfully');
       navigate('/login');
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Logout failed');
     }
   };
 
