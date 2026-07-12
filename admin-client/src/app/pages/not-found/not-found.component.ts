@@ -62,10 +62,9 @@ import { MatIconModule } from '@angular/material/icon';
 
         <div class="divider"></div>
 
-        <h1 class="title">PAGE NOT FOUND</h1>
+        <h1 class="title">ACCESS DENIED / NOT FOUND</h1>
         <p class="message">
-          Looks like this page went off-track.<br>
-          The URL doesn't exist or has been moved.
+          You might not have permission to view this page, or the URL does not exist.
         </p>
 
         <div class="actions">
@@ -75,7 +74,11 @@ import { MatIconModule } from '@angular/material/icon';
           </button>
           <button mat-flat-button class="home-btn" (click)="goHome()">
             <mat-icon>home</mat-icon>
-            Go Home
+            Client Home
+          </button>
+          <button mat-flat-button class="login-btn" (click)="goLogin()">
+            <mat-icon>login</mat-icon>
+            Login as Admin
           </button>
         </div>
 
@@ -151,10 +154,10 @@ import { MatIconModule } from '@angular/material/icon';
     }
 
     .title {
-      font-size: 1.4rem;
+      font-size: 1.2rem;
       font-weight: 900;
       font-family: var(--font-primary);
-      letter-spacing: 3px;
+      letter-spacing: 2px;
       color: var(--text-primary);
       margin: 0;
       text-transform: uppercase;
@@ -173,6 +176,8 @@ import { MatIconModule } from '@angular/material/icon';
     /* ── Buttons ── */
     .actions {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 12px;
       margin-top: 8px;
     }
@@ -215,6 +220,25 @@ import { MatIconModule } from '@angular/material/icon';
       }
     }
 
+    .login-btn {
+      font-size: 0.72rem !important;
+      font-weight: 900 !important;
+      letter-spacing: 1.5px !important;
+      font-family: var(--font-primary) !important;
+      border-radius: 6px !important;
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      gap: 4px;
+
+      mat-icon { font-size: 1rem; width: 1rem; height: 1rem; }
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        border-color: rgba(255, 255, 255, 0.3) !important;
+      }
+    }
+
     [data-theme="light"] .home-btn { color: #fff !important; }
   `],
 })
@@ -226,4 +250,8 @@ export class NotFoundComponent {
 
   goBack() { window.history.back(); }
   goHome() { window.location.href = `${this.reactAppUrl}/landing`; }
+  goLogin() {
+    localStorage.removeItem('pumpo_admin_auth');
+    window.location.href = `${this.reactAppUrl}/login`;
+  }
 }
