@@ -3,6 +3,7 @@ dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 import express from 'express';
 import { createServer } from 'http';
+import compression from 'compression';
 import { initSocket } from './config/socket.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -66,12 +67,19 @@ const startServer = async () => {
   await connectDB();
 
   // 1. Global Middleware
+  // Support multiple origins: CLIENT_URL may be comma-separated for Railway multi-service setup
+  const allowedOrigins = (process.env.CLIENT_URL || '')
+    .split(',')
+    .map(o => o.trim())
+    .filter(Boolean);
+
   app.use(cors({
-    origin: process.env.CLIENT_URL,
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
     credentials: true,
   }));
   app.use(helmet()); // Security headers
-  app.use(morgan('dev')); // Logging
+  app.use(compression()); // Gzip responses
+  app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev')); // Logging
 
 
   app.use(express.urlencoded({ extended: true, limit: '16kb' }));
@@ -160,8 +168,30 @@ const startServer = async () => {
   httpServer.listen(PORT, () => {
     console.log(`🚀 Server ready at http://localhost:${PORT}`);
   });
+
+  // Graceful shutdown — Railway sends SIGTERM before stopping the container
+  const shutdown = async (signal) => {
+    console.log(`\n${signal} received. Shutting down gracefully...`);
+    httpServer.close(async () => {
+      console.log('HTTP server closed.');
+      try {
+        const mongoose = (await import('mongoose')).default;
+        await mongoose.connection.close();
+        console.log('MongoDB connection closed.');
+      } catch (e) {
+        console.error('Error closing MongoDB:', e.message);
+      }
+      process.exit(0);
+    });
+    // Force exit after 10 seconds if graceful shutdown stalls
+    setTimeout(() => process.exit(1), 10_000);
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT',  () => shutdown('SIGINT'));
 };
 
 startServer().catch((err) => {
   console.error('Failed to start server:', err);
+  process.exit(1);
 });

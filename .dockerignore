@@ -1,8 +1,56 @@
+# Dependencies — never include node_modules in image context
 node_modules/
 **/node_modules/
+
+# Version control
 .git
 .gitignore
+
+# Logs
 *.log
+npm-debug.log*
+
+# Environment files — secrets must come from Railway env vars, not baked into image
 .env
 **/.env
+.env.*
+**/.env.*
+
+# Docker-related (no need to copy these into the image build context)
 Docker/
+
+# Development / IDE files
+.vscode/
+.idea/
+.angular/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+testsprite_tests/
+coverage/
+**/__tests__/
+
+# Build outputs (rebuilt inside Docker)
+dist/
+build/
+client/dist/
+admin-client/dist/
+
+# Documentation / planning files (not needed in runtime)
+docs/
+_bmad/
+_bmad-output/
+*.md
+analysis_workflow.json
+pumpo_fitness_flow.json
+api_reference.md
+project-context.md
+project_map.md
+question_bank.md
+top_200_questions.md
+implementation_plan.md
+RAILWAY_DEPLOY_STEPS.md
+scripts/
