@@ -10,8 +10,17 @@ COPY client/package.json ./client/
 COPY admin-client/package.json ./admin-client/
 COPY Shared/ ./shared/
 COPY Shared/ ./Shared/
-# Install workspace dependencies and Linux native bindings explicitly
-RUN npm ci && npm install --no-save @rolldown/binding-linux-x64-gnu @esbuild/linux-x64 lightningcss-linux-x64-gnu
+
+# Step 1: Install all workspace dependencies
+RUN npm ci
+
+# Step 2: Force-install Linux x64 native bindings for Vite 8 / rolldown / esbuild / lightningcss
+# These are optional platform deps that npm ci skips on non-Linux hosts; we must install them
+# explicitly inside the Linux container so the build tools have their native .node files.
+RUN npm install --no-save \
+    @rolldown/binding-linux-x64-gnu \
+    @esbuild/linux-x64 \
+    lightningcss-linux-x64-gnu
 
 # Copy client source code
 COPY client/ ./client/
