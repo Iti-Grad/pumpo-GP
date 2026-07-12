@@ -45,13 +45,14 @@ export default function AuthSuccess() {
 
         const res = await API.get('/auth/current-user');
         const { accessToken, user } = res.data.data;
+        const finalToken = accessToken || urlToken;
 
-        const payload = decodeJwtPayload(accessToken);
+        const payload = decodeJwtPayload(finalToken);
         if (!payload) {
           throw new Error('Invalid token');
         }
 
-        setAuth(accessToken, user || payload);
+        setAuth(finalToken, user || payload);
         toast.success(t('auth.welcome'));
 
         const path = getRedirectPath(payload.role);

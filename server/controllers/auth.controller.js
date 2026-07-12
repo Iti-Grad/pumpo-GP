@@ -130,7 +130,7 @@ const resetPassword = asyncHandler(async (req, res) => {
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
-    const accessToken = req.cookies.accessToken;
+    const accessToken = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
     return res.status(200).json(
         new ApiResponse(200, { user: req.user, accessToken }, "Session retrieved successfully")
     );
