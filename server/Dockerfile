@@ -15,7 +15,7 @@ COPY package.json package-lock.json ./
 COPY server/package.json ./server/
 COPY client/package.json ./client/
 COPY admin-client/package.json ./admin-client/
-COPY Shared/ ./shared/
+COPY shared/ ./shared/
 
 # Install workspaces dependencies from root
 RUN npm ci --omit=dev
@@ -35,7 +35,7 @@ COPY --chown=node:node package.json ./
 
 # Copy server and shared source code
 COPY --chown=node:node server/ ./server/
-COPY --chown=node:node Shared/ ./shared/
+COPY --chown=node:node shared/ ./shared/
 
 # Copy installed node_modules from builder with correct ownership
 COPY --chown=node:node --from=builder /usr/src/app/node_modules ./node_modules

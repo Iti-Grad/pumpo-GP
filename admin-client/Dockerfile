@@ -8,8 +8,8 @@ COPY package.json package-lock.json ./
 COPY server/package.json ./server/
 COPY client/package.json ./client/
 COPY admin-client/package.json ./admin-client/
-COPY Shared/ ./shared/
-COPY Shared/ ./Shared/
+COPY shared/ ./shared/
+COPY shared/ ./Shared/
 
 # Install workspace dependencies and Linux native bindings explicitly
 RUN npm ci && npm install --no-save @esbuild/linux-x64

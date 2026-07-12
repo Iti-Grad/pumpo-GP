@@ -8,8 +8,8 @@ COPY package.json package-lock.json ./
 COPY server/package.json ./server/
 COPY client/package.json ./client/
 COPY admin-client/package.json ./admin-client/
-COPY Shared/ ./shared/
-COPY Shared/ ./Shared/
+COPY shared/ ./shared/
+COPY shared/ ./Shared/
 
 # Step 1: Install all workspace dependencies
 RUN npm ci
