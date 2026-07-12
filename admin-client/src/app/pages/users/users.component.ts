@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, debounceTime, delay, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatDialog, MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -295,7 +295,8 @@ export class UsersComponent {
           startWith(  { data: null, loading: true,  error: null } satisfies UsersVm),
           catchError(() => of({ data: null, loading: false, error: 'Failed to load users' } satisfies UsersVm))
         )
-      )
+      ),
+      delay(0)
     )
   );
 

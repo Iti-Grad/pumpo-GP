@@ -163,7 +163,8 @@ export class CoachesComponent {
           startWith(  { data: null, loading: true,  error: null } satisfies CoachesVm),
           catchError(() => of({ data: null, loading: false, error: 'Failed to load coaches' } satisfies CoachesVm))
         )
-      )
+      ),
+      delay(0)
     )
   );
 

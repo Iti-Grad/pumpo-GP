@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, delay, map, of, startWith, switchMap } from 'rxjs';
 import { PageEvent } from '@angular/material/paginator';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { AdminApiService } from '../../core/services/admin-api.service';
@@ -48,7 +48,8 @@ export class PaymentsComponent {
           startWith(  { data: null, loading: true,  error: null } satisfies PaymentsVm),
           catchError(() => of({ data: null, loading: false, error: 'Failed to load payments' } satisfies PaymentsVm))
         )
-      )
+      ),
+      delay(0)
     )
   );
 

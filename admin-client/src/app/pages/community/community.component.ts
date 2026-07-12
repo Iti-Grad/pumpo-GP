@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, debounceTime, delay, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { TranslocoService } from '@jsverse/transloco';
@@ -77,7 +77,8 @@ export class CommunityComponent {
           startWith(  { data: null, loading: true,  error: null } satisfies CommunityVm),
           catchError(() => of({ data: null, loading: false, error: 'Failed to load posts' } satisfies CommunityVm))
         )
-      )
+      ),
+      delay(0)
     )
   );
 

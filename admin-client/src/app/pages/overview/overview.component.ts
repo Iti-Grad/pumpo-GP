@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, delay, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { AdminSummary, RevenueDataPoint, GrowthDataPoint, StatPeriod } from '../../core/models/admin.models';
@@ -55,7 +55,8 @@ export class OverviewComponent {
         error: err.status === 401
           ? 'Unauthorized — Admin credentials required.'
           : 'Failed to connect to the backend.',
-      } satisfies SummaryVm))
+      } satisfies SummaryVm)),
+      delay(0)
     )
   );
 
@@ -90,7 +91,8 @@ export class OverviewComponent {
           startWith({ revenue: [], growth: [], loading: true } satisfies ChartsVm),
           catchError(() => of({ revenue: [], growth: [], loading: false } satisfies ChartsVm))
         )
-      )
+      ),
+      delay(0)
     ),
     { initialValue: { revenue: [], growth: [], loading: true } satisfies ChartsVm }
   );
