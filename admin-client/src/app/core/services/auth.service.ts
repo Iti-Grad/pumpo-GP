@@ -6,8 +6,9 @@ import { AuthStateService } from './auth-state.service';
 export class AuthService {
   private http      = inject(HttpClient);
   private authState = inject(AuthStateService);
-  private reactAppUrl = (window as any).__PUMPO_CLIENT_URL__
-    || ((window.location.port === '' || window.location.port === '80')
+  private reactAppUrl = (window as any).__PUMPO_CLIENT_URL__ && (window as any).__PUMPO_CLIENT_URL__ !== 'PUMPO_CLIENT_URL_PLACEHOLDER'
+    ? (window as any).__PUMPO_CLIENT_URL__
+    : ((window.location.port === '' || window.location.port === '80')
       ? window.location.origin
       : 'http://localhost:5173');
 

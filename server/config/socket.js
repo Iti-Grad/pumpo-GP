@@ -12,7 +12,7 @@ export const initSocket = (httpServer) => {
 
     io = new Server(httpServer, {
         cors: {
-            origin: allowedOrigins.length === 1 ? allowedOrigins[0] : (allowedOrigins.length > 1 ? allowedOrigins : "*"),
+            origin: allowedOrigins.includes('*') ? true : allowedOrigins,
             methods: ["GET", "POST", "PATCH", "DELETE"],
             credentials: true
         }

@@ -8,7 +8,13 @@ export const authGuard: CanActivateFn = () => {
 
   if (!authState.isAuthenticated() || !authState.isAdmin()) {
     // Redirect unauthenticated/unauthorized users to the client login page
-    window.location.href = 'https://client-production-eaeb.up.railway.app/login';
+    let reactAppUrl = (window as any).__PUMPO_CLIENT_URL__;
+    if (!reactAppUrl || reactAppUrl === 'PUMPO_CLIENT_URL_PLACEHOLDER') {
+      reactAppUrl = (window.location.port === '' || window.location.port === '80')
+        ? window.location.origin
+        : 'http://localhost:5173';
+    }
+    window.location.href = `${reactAppUrl}/login`;
     return false;
   }
 
