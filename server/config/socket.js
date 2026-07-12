@@ -5,9 +5,14 @@ import { User } from "../models/User.model.js";
 let io = null;
 
 export const initSocket = (httpServer) => {
+    const allowedOrigins = (process.env.CORS_ORIGIN || process.env.CLIENT_URL || '')
+        .split(',')
+        .map(o => o.trim())
+        .filter(Boolean);
+
     io = new Server(httpServer, {
         cors: {
-            origin: process.env.CLIENT_URL || "*",
+            origin: allowedOrigins.length === 1 ? allowedOrigins[0] : (allowedOrigins.length > 1 ? allowedOrigins : "*"),
             methods: ["GET", "POST", "PATCH", "DELETE"],
             credentials: true
         }

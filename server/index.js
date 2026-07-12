@@ -67,14 +67,14 @@ const startServer = async () => {
   await connectDB();
 
   // 1. Global Middleware
-  // Support multiple origins: CLIENT_URL may be comma-separated for Railway multi-service setup
-  const allowedOrigins = (process.env.CLIENT_URL || '')
+  // Support multiple origins: CORS_ORIGIN or CLIENT_URL may be comma-separated
+  const allowedOrigins = (process.env.CORS_ORIGIN || process.env.CLIENT_URL || '')
     .split(',')
     .map(o => o.trim())
     .filter(Boolean);
 
   app.use(cors({
-    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : (allowedOrigins.length > 1 ? allowedOrigins : '*'),
     credentials: true,
   }));
   app.use(helmet()); // Security headers
