@@ -7,7 +7,9 @@ export const authGuard: CanActivateFn = () => {
   const authState = inject(AuthStateService);
 
   if (!authState.isAuthenticated() || !authState.isAdmin()) {
-    return router.createUrlTree(['/not-found']);
+    // Redirect unauthenticated/unauthorized users to the client login page
+    window.location.href = 'https://client-production-eaeb.up.railway.app/login';
+    return false;
   }
 
   return true;

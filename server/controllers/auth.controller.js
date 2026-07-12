@@ -110,7 +110,7 @@ const googleAuthSuccess = asyncHandler(async (req, res) => {
     return res
         .cookie("accessToken", accessToken, options)
         .cookie("refreshToken", refreshToken, options)
-        .redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/auth-success`);
+        .redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/auth-success?token=${accessToken}`);
 });
 
 const forgotPassword = asyncHandler(async (req, res) => {
