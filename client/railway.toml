@@ -1,0 +1,17 @@
+# railway.toml — Client (React/Vite) Service Configuration
+# Railway reads this from the client/ directory when that service's Root Directory = "client/"
+# NOTE: The Dockerfile still needs the full repo build context, so set Root Directory = "/"
+# and Dockerfile Path = "client/Dockerfile" in the Railway dashboard instead.
+#
+# If Root Directory IS set to "/" for this service, the root railway.toml is read instead.
+# This file is here as documentation for the intended configuration.
+
+[build]
+  builder        = "DOCKERFILE"
+  dockerfilePath = "client/Dockerfile"
+
+[deploy]
+  healthcheckPath    = "/"
+  healthcheckTimeout = 10
+  restartPolicyType  = "ON_FAILURE"
+  restartPolicyMaxRetries = 3

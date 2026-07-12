@@ -1,81 +1,17 @@
-# railway.toml — Pumpo-GP Monorepo Railway Configuration
-# Railway documentation: https://docs.railway.com/reference/config-as-code
+# railway.toml — Backend Service Configuration
+# Railway reads this file from the service's Root Directory.
+# Backend service must have Root Directory = "/" (repo root) in Railway dashboard.
+# Dockerfile Path in Railway dashboard = server/Dockerfile
 #
-# This file defines all services in the monorepo.
-# Each [[services]] block corresponds to one Railway service.
-# Build args, start commands, health checks, and restart policies are set here.
-#
-# IMPORTANT: After importing this project to Railway, set the environment variables
-# listed in the deployment report for each service.
+# This file configures the backend service build & deploy settings.
+# See: https://docs.railway.com/reference/config-as-code
 
 [build]
-  builder = "DOCKERFILE"
+  builder        = "DOCKERFILE"
+  dockerfilePath = "server/Dockerfile"
 
-# ─────────────────────────────────────────────
-# SERVICE 1: Backend (Node.js + Express + Socket.IO)
-# ─────────────────────────────────────────────
-[[services]]
-  name = "backend"
-
-  [services.build]
-    builder      = "DOCKERFILE"
-    dockerfilePath = "server/Dockerfile"
-    # Build context is the monorepo root (needed for workspace deps)
-    buildContext = "."
-
-  [services.deploy]
-    startCommand  = "node index.js"
-    healthcheckPath    = "/health"
-    healthcheckTimeout = 30
-    restartPolicyType  = "ON_FAILURE"
-    restartPolicyMaxRetries = 3
-
-# ─────────────────────────────────────────────
-# SERVICE 2: Client Frontend (React + Vite → Nginx)
-# ─────────────────────────────────────────────
-[[services]]
-  name = "client"
-
-  [services.build]
-    builder        = "DOCKERFILE"
-    dockerfilePath = "client/Dockerfile"
-    buildContext   = "."
-
-  [services.deploy]
-    healthcheckPath    = "/"
-    healthcheckTimeout = 10
-    restartPolicyType  = "ON_FAILURE"
-    restartPolicyMaxRetries = 3
-
-# ─────────────────────────────────────────────
-# SERVICE 3: Admin Dashboard (Angular → Nginx)
-# ─────────────────────────────────────────────
-[[services]]
-  name = "admin-client"
-
-  [services.build]
-    builder        = "DOCKERFILE"
-    dockerfilePath = "admin-client/Dockerfile"
-    buildContext   = "."
-
-  [services.deploy]
-    healthcheckPath    = "/"
-    healthcheckTimeout = 10
-    restartPolicyType  = "ON_FAILURE"
-    restartPolicyMaxRetries = 3
-
-# ─────────────────────────────────────────────
-# SERVICE 4: Langflow AI (Official Docker Image)
-# ─────────────────────────────────────────────
-[[services]]
-  name = "langflow"
-
-  [services.build]
-    builder = "IMAGE"
-    image   = "langflowai/langflow:latest"
-
-  [services.deploy]
-    healthcheckPath    = "/health"
-    healthcheckTimeout = 60
-    restartPolicyType  = "ON_FAILURE"
-    restartPolicyMaxRetries = 3
+[deploy]
+  healthcheckPath    = "/health"
+  healthcheckTimeout = 30
+  restartPolicyType  = "ON_FAILURE"
+  restartPolicyMaxRetries = 3
