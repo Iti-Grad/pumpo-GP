@@ -6,7 +6,10 @@
     "dev": "nodemon index.js",
     "start": "node index.js",
     "seed": "node seeders/seed.js",
-    "seed:append": "node seeders/seed.js --append"
+    "seed:append": "node seeders/seed.js --append",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -45,6 +48,8 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^10.4.0",
-    "nodemon": "^3.0.3"
+    "nodemon": "^3.0.3",
+    "supertest": "^7.2.2",
+    "vitest": "^4.1.10"
   }
 }
