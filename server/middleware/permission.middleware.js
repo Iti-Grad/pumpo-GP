@@ -2,6 +2,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
+import { Plan } from "../models/Plan.model.js";
 import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
 import { NutritionPlan } from "../models/NutritionPlan.model.js";
 import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
@@ -29,6 +30,7 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
     let resource;
     if (modelName === "WorkoutLog") resource = await WorkoutLog.findById(resourceId);
     if (modelName === "NutritionLog") resource = await NutritionLog.findById(resourceId);
+    if (modelName === "Plan") resource = await Plan.findById(resourceId);
     if (modelName === "WorkoutPlan") resource = await WorkoutPlan.findById(resourceId);
     if (modelName === "NutritionPlan") resource = await NutritionPlan.findById(resourceId);
     if (modelName === "ProgressPhoto") resource = await ProgressPhoto.findById(resourceId);
@@ -48,7 +50,7 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
     let ownerUserId;
     if (modelName === "User") {
         ownerUserId = resource._id;
-    } else if (modelName === "WorkoutPlan" || modelName === "NutritionPlan") {
+    } else if (modelName === "Plan" || modelName === "WorkoutPlan" || modelName === "NutritionPlan") {
         ownerUserId = resource.customerId;
     } else if (modelName === "ProgressPhoto" || modelName === "CheckIn") {
         ownerUserId = resource.userId;

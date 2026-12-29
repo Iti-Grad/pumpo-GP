@@ -73,7 +73,9 @@ const getPlanById = asyncHandler(async (req, res) => {
 });
 
 const updatePlan = asyncHandler(async (req, res) => {
-    const plan = await PlanService.updatePlan(req.params.id, req.body);
+    // A plan stays with its customer; otherwise a coach could move it to someone else's client
+    const { customerId: _ignored, ...updates } = req.body;
+    const plan = await PlanService.updatePlan(req.params.id, updates);
 
     await NotificationService.sendNotification(
         plan.customerId,
