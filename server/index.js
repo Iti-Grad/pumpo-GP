@@ -47,6 +47,12 @@ dotenv.config();
 
 const startServer = async () => {
   const app = express();
+
+  // Behind a hosting proxy, req.ip is the proxy's address unless we trust it, which
+  // makes all visitors share one rate limit. Set too high, clients can fake their IP.
+  const defaultProxyHops = process.env.NODE_ENV === 'production' ? 1 : 0;
+  app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || defaultProxyHops));
+
   // Global Middleware - Must be early to capture raw body for Stripe
   app.use(express.json({
     limit: '16kb',
