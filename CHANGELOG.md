@@ -27,6 +27,9 @@
 ### Fixed
 - Password login on a Google-only account is refused properly instead of causing a server error.
 - Creating a combined plan no longer saves it and then reports an error.
+- A failed login no longer starts an endless loop of token refresh requests (from `login-refresh-loop`).
+- Logging out always clears the session in the browser, even if the server does not answer (from `login-refresh-loop`).
+- The API accepts browser requests only from the addresses in `CORS_ORIGIN` or `CLIENT_URL` (from `login-refresh-loop`).
 
 ### Before updating a running server
 - Set `NODE_ENV=production`.

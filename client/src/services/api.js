@@ -46,11 +46,16 @@ API.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// A 401 from these endpoints means bad credentials or a dead session, so
+// refreshing cannot help. Retrying them would loop until the rate limit is hit.
+const NO_REFRESH_URLS = ['/auth/login', '/auth/refresh-token'];
+
 API.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const canRefresh = !NO_REFRESH_URLS.includes(originalRequest?.url);
+    if (error.response?.status === 401 && canRefresh && !originalRequest._retry) {
       originalRequest._retry = true;
       try {
         await API.post('/auth/refresh-token');

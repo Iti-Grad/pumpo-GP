@@ -243,8 +243,9 @@ import { MatIconModule } from '@angular/material/icon';
   `],
 })
 export class NotFoundComponent {
-  private reactAppUrl = (window as any).__PUMPO_CLIENT_URL__
-    || ((window.location.port === '' || window.location.port === '80')
+  private reactAppUrl = (window as any).__PUMPO_CLIENT_URL__ && (window as any).__PUMPO_CLIENT_URL__ !== 'PUMPO_CLIENT_URL_PLACEHOLDER'
+    ? (window as any).__PUMPO_CLIENT_URL__
+    : ((window.location.port === '' || window.location.port === '80')
       ? window.location.origin
       : 'http://localhost:5173');
 

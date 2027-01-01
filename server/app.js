@@ -44,11 +44,12 @@ dotenv.config();
  */
 export const createApp = () => {
   const app = express();
-  // The hosting proxy hides the visitor's address. Trusting it lets the request limits
-  // count each visitor separately. Set TRUST_PROXY_HOPS if there is more than one proxy.
-  if (process.env.NODE_ENV === 'production') {
-    app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
-  }
+
+  // Behind a hosting proxy, req.ip is the proxy's address unless we trust it, which
+  // makes all visitors share one rate limit. Set too high, clients can fake their IP.
+  const defaultProxyHops = process.env.NODE_ENV === 'production' ? 1 : 0;
+  app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || defaultProxyHops));
+
   // Global Middleware - Must be early to capture raw body for Stripe
   app.use(express.json({
     limit: '16kb',
@@ -71,7 +72,7 @@ export const createApp = () => {
     .filter(Boolean);
 
   app.use(cors({
-    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : (allowedOrigins.length > 1 ? allowedOrigins : '*'),
+    origin: allowedOrigins.includes('*') ? true : allowedOrigins,
     credentials: true,
   }));
   app.use(helmet()); // Security headers
