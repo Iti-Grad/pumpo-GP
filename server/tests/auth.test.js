@@ -111,7 +111,7 @@ describe("Google sign-in", () => {
             });
             assert.equal(refresh.status, 401, "the old refresh token must stop working");
         }
-        const fresh = await AuthService.generateAccessAndRefreshTokens(owner._id);
+        const fresh = await AuthService.startSession(owner);
         assert.equal((await request("GET", "/users/profile", { token: fresh.accessToken })).status, 200);
         assert.equal((await User.findById(owner._id)).isEmailVerified, true);
     });

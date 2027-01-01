@@ -9,6 +9,16 @@ const authRateLimiter = rateLimit({
     legacyHeaders: false,
 });
 
+// Requests that send an email: keeps strangers from filling someone's inbox
+// or using up the daily email allowance
+const emailRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5,
+    message: "Too many requests from this IP, please try again after 15 minutes",
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
 // General API rate limiter
 const apiRateLimiter = rateLimit({
     windowMs: 60 * 1000, // 1 minute
@@ -41,6 +51,7 @@ const sanitizeMiddleware = (req, res, next) => {
 
 export {
     authRateLimiter,
+    emailRateLimiter,
     apiRateLimiter,
     sanitizeMiddleware
 };

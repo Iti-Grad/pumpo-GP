@@ -1,31 +1,50 @@
 import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
+import { Session } from "../models/Session.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { NotificationService } from "./notification.service.js";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import crypto from "crypto";
 import { sendEmail } from "./email.service.js";
+import { disconnectUser } from "../config/socket.js";
+
+// Two tabs, or a retry on a slow phone, can send the same refresh token at once.
+// The one that arrives second is still accepted for this long.
+const ROTATION_GRACE_MS = 30 * 1000;
+
+const sha256 = (value) => crypto.createHash("sha256").update(value).digest("hex");
+const expiryOf = (token) => new Date(jwt.decode(token).exp * 1000);
 
 /**
  * @description Business logic for Authentication
  */
 class AuthService {
     /**
-     * @description Generate Access and Refresh Tokens
+     * @description Sign a user in on one device. Other devices stay signed in.
      */
-    static async generateAccessAndRefreshTokens(userId) {
-        try {
-            const user = await User.findById(userId);
-            const accessToken = user.generateAccessToken();
-            const refreshToken = user.generateRefreshToken();
+    static async startSession(user) {
+        const sessionId = new mongoose.Types.ObjectId();
+        const refreshToken = user.generateRefreshToken(sessionId);
+        const refreshExpiresAt = expiryOf(refreshToken);
+        await Session.create({
+            _id: sessionId,
+            userId: user._id,
+            tokenHash: sha256(refreshToken),
+            expiresAt: refreshExpiresAt
+        });
+        return { accessToken: user.generateAccessToken(), refreshToken, refreshExpiresAt };
+    }
 
-            user.refreshToken = refreshToken;
-            await user.save({ validateBeforeSave: false });
-
-            return { accessToken, refreshToken };
-        } catch (error) {
-            throw new ApiError(500, "Something went wrong while generating tokens");
-        }
+    /**
+     * @description Save the user and sign them out on every device. Sessions end after the save, so
+     * nobody can sign in with the old password in between.
+     */
+    static async signOutEverywhere(user) {
+        user.revokeTokens();
+        await user.save({ validateBeforeSave: false });
+        await Session.deleteMany({ userId: user._id });
+        disconnectUser(user._id);
     }
 
     /**
@@ -40,17 +59,11 @@ class AuthService {
             throw new ApiError(409, "User with email or username already exists");
         }
 
-        // Generate email verification token
-        const verificationToken = crypto.randomBytes(32).toString("hex");
-        const hashedToken = crypto.createHash("sha256").update(verificationToken).digest("hex");
-
         const user = await User.create({
             email,
             username,
             password,
             role: "Customer",
-            emailVerificationToken: hashedToken,
-            emailVerificationExpiry: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
         });
 
         await Profile.create({
@@ -77,7 +90,30 @@ class AuthService {
             { userId: user._id, role: user.role }
         );
 
-        // Send verification email
+        await this.sendVerificationEmail(user, displayName);
+
+        return {
+            _id: createdUser._id,
+            username: createdUser.username,
+            email: createdUser.email,
+            fullName: displayName,
+            phoneNumber: createdUser.profile?.phoneNumber,
+            role: createdUser.role,
+            isEmailVerified: createdUser.isEmailVerified,
+            createdAt: createdUser.createdAt,
+        };
+    }
+
+    /**
+     * @description Email a new verification link. A failed email never fails the request:
+     * the user can ask for another one.
+     */
+    static async sendVerificationEmail(user, displayName = user.username) {
+        const verificationToken = crypto.randomBytes(32).toString("hex");
+        await User.updateOne({ _id: user._id }, {
+            emailVerificationToken: sha256(verificationToken),
+            emailVerificationExpiry: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
+        });
         const verificationUrl = `${process.env.CLIENT_URL || 'http://localhost:5173'}/verify-email?token=${verificationToken}`;
 
         try {
@@ -97,7 +133,7 @@ class AuthService {
             `;
 
             await sendEmail({
-                email: createdUser.email,
+                email: user.email,
                 subject: "Verify Your Email Address",
                 message: `Hi ${displayName}, please verify your email by clicking: ${verificationUrl}`,
                 html: htmlContent
@@ -105,17 +141,14 @@ class AuthService {
         } catch (error) {
             console.error("Email sending failed:", error.message);
         }
+    }
 
-        return {
-            _id: createdUser._id,
-            username: createdUser.username,
-            email: createdUser.email,
-            fullName: displayName,
-            phoneNumber: createdUser.profile?.phoneNumber,
-            role: createdUser.role,
-            isEmailVerified: createdUser.isEmailVerified,
-            createdAt: createdUser.createdAt,
-        };
+    /**
+     * @description Send the verification link again. Says nothing about whether the account exists.
+     */
+    static async resendVerification(email) {
+        const user = await User.findOne({ email: email.toLowerCase(), isDeleted: { $ne: true } });
+        if (user && !user.isEmailVerified) await this.sendVerificationEmail(user);
     }
 
     /**
@@ -128,7 +161,7 @@ class AuthService {
 
         // Trim token to avoid issues with copy-pasting whitespace
         const cleanToken = token.trim();
-        const hashedToken = crypto.createHash("sha256").update(cleanToken).digest("hex");
+        const hashedToken = sha256(cleanToken);
 
         const user = await User.findOne({
             emailVerificationToken: hashedToken,
@@ -179,11 +212,15 @@ class AuthService {
             throw new ApiError(403, `This account is restricted. Reason: ${user.restrictionReason || "Violation of Terms"}`);
         }
 
-        const { accessToken, refreshToken } = await this.generateAccessAndRefreshTokens(user._id);
+        // Checked after the password, so only the account's owner learns about it
+        if (!user.isEmailVerified) {
+            throw new ApiError(403, "Please verify your email address before logging in", [{ code: "EMAIL_NOT_VERIFIED" }]);
+        }
 
-        const loggedInUser = await User.findById(user._id).select("-password -refreshToken").populate("profile");
+        const session = await this.startSession(user);
+        const loggedInUser = await User.findById(user._id).populate("profile");
 
-        return { user: loggedInUser, accessToken, refreshToken };
+        return { user: loggedInUser, ...session };
     }
 
     /**
@@ -201,7 +238,7 @@ class AuthService {
         const avatar = googleProfile.photos?.[0]?.value;
 
         const user = await User.findOne({ email: email.toLowerCase() })
-            .select("+password +refreshToken +emailVerificationToken +emailVerificationExpiry +passwordResetToken +passwordResetExpiry");
+            .select("+password +emailVerificationToken +emailVerificationExpiry +passwordResetToken +passwordResetExpiry");
 
         if (user) {
             if (!user.isEmailVerified) {
@@ -212,7 +249,7 @@ class AuthService {
                 user.emailVerificationExpiry = undefined;
                 user.passwordResetToken = undefined;
                 user.passwordResetExpiry = undefined;
-                user.revokeTokens();
+                await this.signOutEverywhere(user);
                 user.isEmailVerified = true;
             }
             user.googleId = googleProfile.id;
@@ -240,70 +277,98 @@ class AuthService {
     }
 
     /**
-     * @description Logout user
+     * @description Sign out the device that holds this refresh token. Other devices stay signed in.
      */
-    static async logoutUser(userId) {
-        await User.findByIdAndUpdate(
-            userId,
-            {
-                $unset: {
-                    refreshToken: 1 // remove refresh token from db
-                }
-            },
-            {
-                new: true
-            }
-        );
+    static async logout(refreshToken) {
+        try {
+            const { _id, sid } = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
+            if (sid) await Session.deleteOne({ _id: sid, userId: _id });
+        } catch (error) {
+            if (!(error instanceof jwt.JsonWebTokenError)) throw error;
+            // A missing, invalid or expired token has no session left to end
+        }
     }
 
     /**
-     * @description Refresh Access Token
+     * @description Exchange a refresh token for a new access token and a new refresh token
      */
     static async refreshAccessToken(oldRefreshToken) {
+        let decodedToken;
         try {
-            const decodedToken = jwt.verify(
-                oldRefreshToken,
-                process.env.REFRESH_TOKEN_SECRET
-            );
-
-            const user = await User.findById(decodedToken?._id).select("+isDeleted +refreshToken");
-
-            if (!user) {
-                throw new ApiError(401, "Invalid refresh token");
-            }
-
-            if (user.isDeleted) {
-                throw new ApiError(403, "This account has been deactivated");
-            }
-
-            if (user.isRestricted) {
-                throw new ApiError(403, `This account is restricted. Reason: ${user.restrictionReason || "Violation of Terms"}`);
-            }
-
-            if (oldRefreshToken !== user?.refreshToken) {
-                throw new ApiError(401, "Refresh token is expired or used");
-            }
-
-            const { accessToken, refreshToken: newRefreshToken } = await this.generateAccessAndRefreshTokens(user._id);
-
-            return { accessToken, refreshToken: newRefreshToken };
-        } catch (error) {
-            throw new ApiError(401, error?.message || "Invalid refresh token");
+            decodedToken = jwt.verify(oldRefreshToken, process.env.REFRESH_TOKEN_SECRET);
+        } catch {
+            throw new ApiError(401, "Invalid refresh token");
         }
+
+        const user = await User.findById(decodedToken._id).select("+isDeleted");
+        if (!user || !decodedToken.sid) {
+            throw new ApiError(401, "Invalid refresh token");
+        }
+        if (user.isDeleted) {
+            throw new ApiError(403, "This account has been deactivated");
+        }
+        if (user.isRestricted) {
+            throw new ApiError(403, `This account is restricted. Reason: ${user.restrictionReason || "Violation of Terms"}`);
+        }
+
+        const oldHash = sha256(oldRefreshToken);
+        const owned = { _id: decodedToken.sid, userId: user._id };
+        const refreshToken = user.generateRefreshToken(decodedToken.sid);
+        const refreshExpiresAt = expiryOf(refreshToken);
+
+        // One atomic step, so only one of several simultaneous requests replaces the token
+        const rotated = await Session.findOneAndUpdate(
+            { ...owned, tokenHash: oldHash },
+            { tokenHash: sha256(refreshToken), previousTokenHash: oldHash, rotatedAt: new Date(), expiresAt: refreshExpiresAt }
+        );
+        if (rotated) {
+            return { accessToken: user.generateAccessToken(), refreshToken, refreshExpiresAt };
+        }
+
+        const session = await Session.findOne(owned);
+        if (session?.previousTokenHash === oldHash && Date.now() - session.rotatedAt < ROTATION_GRACE_MS) {
+            // Another request already received the new refresh token; the browser has it
+            return { accessToken: user.generateAccessToken() };
+        }
+
+        // An old token came back: it may have been copied, so this session is no longer trusted
+        await Session.deleteOne(owned);
+        throw new ApiError(401, "Refresh token is expired or used");
+    }
+
+    /**
+     * @description Change the password, sign out every device, and sign this one in again
+     */
+    static async changePassword(userId, currentPassword, newPassword) {
+        const user = await User.findById(userId).select("+password");
+        if (!user.password) {
+            throw new ApiError(400, "This account signs in with Google. Use \"Forgot password\" to set a password.");
+        }
+        // 400, not 401: the login itself is fine, so the browser must not try to refresh it
+        if (!await user.isPasswordCorrect(currentPassword)) {
+            throw new ApiError(400, "Current password is incorrect");
+        }
+        if (currentPassword === newPassword) {
+            throw new ApiError(400, "The new password must be different from the current one");
+        }
+
+        user.password = newPassword;
+        await this.signOutEverywhere(user);
+        return await this.startSession(user);
     }
 
     /**
      * @description Generate reset token and email password reset link
      */
     static async forgotPassword(email) {
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email: email.toLowerCase() });
         if (!user) {
             // Return true to avoid user enumeration
             return true;
         }
 
         const resetToken = crypto.randomBytes(32).toString("hex");
-        const hashedToken = crypto.createHash("sha256").update(resetToken).digest("hex");
+        const hashedToken = sha256(resetToken);
 
         user.passwordResetToken = hashedToken;
         user.passwordResetExpiry = Date.now() + 1 * 60 * 60 * 1000; // 1 hour
@@ -324,12 +389,17 @@ class AuthService {
             </div>
         `;
 
-        await sendEmail({
-            email: user.email,
-            subject: "Password Reset Request",
-            message: `Hi, reset your password by clicking: ${resetUrl}`,
-            html: htmlContent
-        });
+        try {
+            await sendEmail({
+                email: user.email,
+                subject: "Password Reset Request",
+                message: `Hi, reset your password by clicking: ${resetUrl}`,
+                html: htmlContent
+            });
+        } catch (error) {
+            // Failing here would tell a stranger that this account exists
+            console.error("Email sending failed:", error.message);
+        }
         
         return true;
     }
@@ -342,12 +412,12 @@ class AuthService {
             throw new ApiError(400, "Reset token is required");
         }
 
-        const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+        const hashedToken = sha256(token);
 
         const user = await User.findOne({
             passwordResetToken: hashedToken,
             passwordResetExpiry: { $gt: new Date() }
-        }).select("+password +refreshToken +passwordResetToken +passwordResetExpiry");
+        }).select("+password +passwordResetToken +passwordResetExpiry");
 
         if (!user) {
             throw new ApiError(400, "Invalid or expired reset token");
@@ -356,9 +426,8 @@ class AuthService {
         user.password = newPassword;
         user.passwordResetToken = undefined;
         user.passwordResetExpiry = undefined;
-        user.revokeTokens();
-
-        await user.save();
+        user.isEmailVerified = true; // the link was sent to this address, which proves who owns it
+        await this.signOutEverywhere(user);
         return true;
     }
 }

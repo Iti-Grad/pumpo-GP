@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.0: Reliable login
+
+**When you install this version:** everyone has to log in once more, and accounts with an unverified email must open the emailed link first. Sending email must work before real clients register.
+
+### Added
+- Several devices can be signed in at the same time. Logging out ends only the device in use.
+- The password form in Settings now really changes the password, keeps this device signed in and signs out the others.
+- "Send again" on the login page for a lost verification email.
+- Without an email account, a development server prints emailed links in the terminal.
+
+### Changed
+- An email address must be verified before the first password login. Resetting a password by email also verifies it.
+- The login survives closing the browser, for as long as `REFRESH_TOKEN_EXPIRY`.
+- Requests that send an email are limited to 5 per visitor every 15 minutes.
+
+### Fixed
+- Pages load again after the login token expires: it is renewed once, and the failed requests are repeated.
+- A sleeping server or a lost connection no longer logs the user out.
+- Tabs of one browser share a renewed login, and follow a logout or a change of account.
+- The password reset page no longer fails, or shows that an account exists, when the email cannot be sent.
+- The verification page no longer reports a failure after succeeding in development.
+
+### Security
+- Refresh tokens are stored as hashes, and using an old one ends that session.
+
 ## 1.1.0: Safety and tests
 
 ### Added

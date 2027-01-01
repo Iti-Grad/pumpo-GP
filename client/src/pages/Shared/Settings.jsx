@@ -23,6 +23,8 @@ import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStr
 
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
+import { changePasswordService } from '../../services/auth.service';
+import useAuthStore from '../../store/auth/authStore';
 
 
 const SettingRow = ({ icon, title, description, control, isLast }) => (
@@ -62,6 +64,8 @@ export default function Settings() {
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
 
+  const setToken = useAuthStore((state) => state.setToken);
+
   const [notifPrefs, setNotifPrefs] = useState({
     workoutReminders:   true,
     nutritionReminders: true,
@@ -95,12 +99,15 @@ export default function Settings() {
     }
     setIsSavingPassword(true);
     try {
-      // TODO: connect to PATCH /api/v1/users/change-password when backend is ready
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      const res = await changePasswordService({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
+      setToken(res.data.data.accessToken); // the old one no longer works
       toast.success(t('settings.password_updated'));
       setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (err) {
-      toast.error(err.message || t('settings.password_fill_all'));
+      toast.error(err.response?.data?.message || t('settings.password_change_failed'));
     } finally {
       setIsSavingPassword(false);
     }
@@ -282,6 +289,7 @@ export default function Settings() {
             <TextField
               label={t('settings.current_password')}
               type="password"
+              autoComplete="current-password"
               value={passwordForm.currentPassword}
               onChange={(e) => setPasswordForm((p) => ({ ...p, currentPassword: e.target.value }))}
               fullWidth size="small" sx={inputSx}
@@ -289,6 +297,7 @@ export default function Settings() {
             <TextField
               label={t('settings.new_password')}
               type="password"
+              autoComplete="new-password"
               value={passwordForm.newPassword}
               onChange={(e) => setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))}
               fullWidth size="small" sx={inputSx}
@@ -296,6 +305,7 @@ export default function Settings() {
             <TextField
               label={t('settings.confirm_new_password')}
               type="password"
+              autoComplete="new-password"
               value={passwordForm.confirmPassword}
               onChange={(e) => setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))}
               fullWidth size="small" sx={inputSx}

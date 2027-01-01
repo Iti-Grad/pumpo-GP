@@ -1,6 +1,12 @@
 import nodemailer from "nodemailer";
 
 const sendEmail = async (options) => {
+    // Without an email account, developers can still open the links from the terminal
+    if (!process.env.EMAIL_USER && process.env.NODE_ENV !== "production") {
+        console.log(`[Email not configured] To: ${options.email} | ${options.subject}\n${options.message}`);
+        return null;
+    }
+
     const transporter = nodemailer.createTransport({
         host: process.env.EMAIL_HOST,
         port: process.env.EMAIL_PORT,

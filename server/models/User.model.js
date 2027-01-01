@@ -2,6 +2,7 @@ import mongoose, { Schema } from "mongoose";
 import mongoosePaginate from "mongoose-paginate-v2";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
 const userSchema = new Schema(
@@ -37,10 +38,6 @@ const userSchema = new Schema(
             type: String,
             enum: ["Customer", "Coach", "Admin"],
             default: "Customer"
-        },
-        refreshToken: {
-            type: String,
-            select: false
         },
         // Access tokens issued before this moment are refused (see isTokenRevoked)
         tokensValidFrom: {
@@ -109,9 +106,8 @@ userSchema.methods.isPasswordCorrect = async function (password) {
     return await bcrypt.compare(password, this.password);
 };
 
-/** Signs the user out everywhere: existing access and refresh tokens stop working. */
+/** Makes existing access tokens stop working. Use AuthService.signOutEverywhere to end sessions too. */
 userSchema.methods.revokeTokens = function () {
-    this.refreshToken = undefined;
     this.tokensValidFrom = new Date();
 };
 
@@ -135,10 +131,12 @@ userSchema.methods.generateAccessToken = function () {
     );
 };
 
-userSchema.methods.generateRefreshToken = function () {
+userSchema.methods.generateRefreshToken = function (sessionId) {
     return jwt.sign(
         {
-            _id: this._id
+            _id: this._id,
+            sid: sessionId,
+            jti: crypto.randomUUID() // two tokens made in the same second must differ
         },
         process.env.REFRESH_TOKEN_SECRET,
         {

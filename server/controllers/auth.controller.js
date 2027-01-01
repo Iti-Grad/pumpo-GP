@@ -41,6 +41,13 @@ const getCookieOptions = () => {
     };
 };
 
+/** Stores the login in cookies. The refresh cookie lasts as long as its token, even after the browser closes. */
+const setLoginCookies = (res, { accessToken, refreshToken, refreshExpiresAt }) => {
+    const options = getCookieOptions();
+    res.cookie("accessToken", accessToken, options);
+    if (refreshToken) res.cookie("refreshToken", refreshToken, { ...options, expires: refreshExpiresAt });
+};
+
 const registerUser = asyncHandler(async (req, res) => {
     const user = await AuthService.registerUser(req.body);
     return res.status(201).json(
@@ -56,22 +63,25 @@ const verifyEmail = asyncHandler(async (req, res) => {
     );
 });
 
-const loginUser = asyncHandler(async (req, res) => {
-    const { user, accessToken, refreshToken } = await AuthService.loginUser(req.body);
-
-    const options = getCookieOptions();
-
-    return res
-        .status(200)
-        .cookie("accessToken", accessToken, options)
-        .cookie("refreshToken", refreshToken, options)
-        .json(
-            new ApiResponse(200, { user, accessToken, refreshToken }, "User logged in successfully")
-        );
+const resendVerification = asyncHandler(async (req, res) => {
+    await AuthService.resendVerification(req.body.email);
+    return res.status(200).json(
+        new ApiResponse(200, {}, "If this account still needs verification, a new link has been sent")
+    );
 });
 
+const loginUser = asyncHandler(async (req, res) => {
+    const { user, ...session } = await AuthService.loginUser(req.body);
+    setLoginCookies(res, session);
+    const { accessToken, refreshToken } = session;
+    return res.status(200).json(
+        new ApiResponse(200, { user, accessToken, refreshToken }, "User logged in successfully")
+    );
+});
+
+// No access token needed: signing out must work even after it has expired
 const logoutUser = asyncHandler(async (req, res) => {
-    await AuthService.logoutUser(req.user._id);
+    await AuthService.logout(req.cookies?.refreshToken || req.body?.refreshToken);
 
     const options = getCookieOptions();
 
@@ -83,34 +93,33 @@ const logoutUser = asyncHandler(async (req, res) => {
 });
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
-    const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken;
+    const incomingRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
 
     if (!incomingRefreshToken) {
         throw new ApiError(401, "Unauthorized request");
     }
 
-    const { accessToken, refreshToken } = await AuthService.refreshAccessToken(incomingRefreshToken);
+    const session = await AuthService.refreshAccessToken(incomingRefreshToken);
+    setLoginCookies(res, session);
+    const { accessToken, refreshToken } = session;
+    return res.status(200).json(
+        new ApiResponse(200, { accessToken, refreshToken }, "Access token refreshed")
+    );
+});
 
-    const options = getCookieOptions();
-
-    return res
-        .status(200)
-        .cookie("accessToken", accessToken, options)
-        .cookie("refreshToken", refreshToken, options)
-        .json(
-            new ApiResponse(200, { accessToken, refreshToken }, "Access token refreshed")
-        );
+const changePassword = asyncHandler(async (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+    const session = await AuthService.changePassword(req.user._id, currentPassword, newPassword);
+    setLoginCookies(res, session);
+    return res.status(200).json(
+        new ApiResponse(200, { accessToken: session.accessToken }, "Password changed. Other devices have been signed out.")
+    );
 });
 
 const googleAuthSuccess = asyncHandler(async (req, res) => {
-    const { accessToken, refreshToken } = await AuthService.generateAccessAndRefreshTokens(req.user._id);
-
-    const options = getCookieOptions();
-
-    return res
-        .cookie("accessToken", accessToken, options)
-        .cookie("refreshToken", refreshToken, options)
-        .redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/auth-success?token=${accessToken}`);
+    const session = await AuthService.startSession(req.user);
+    setLoginCookies(res, session);
+    return res.redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/auth-success?token=${session.accessToken}`);
 });
 
 const forgotPassword = asyncHandler(async (req, res) => {
@@ -130,7 +139,8 @@ const resetPassword = asyncHandler(async (req, res) => {
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
-    const accessToken = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
+    // Same order as verifyJWT, so the token always belongs to the returned user
+    const accessToken = req.header("Authorization")?.replace("Bearer ", "") || req.cookies?.accessToken;
     return res.status(200).json(
         new ApiResponse(200, { user: req.user, accessToken }, "Session retrieved successfully")
     );
@@ -139,6 +149,8 @@ const getCurrentUser = asyncHandler(async (req, res) => {
 export {
     registerUser,
     verifyEmail,
+    resendVerification,
+    changePassword,
     loginUser,
     logoutUser,
     refreshAccessToken,

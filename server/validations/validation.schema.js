@@ -52,8 +52,12 @@ const schemas = {
         verifyEmail: Joi.object({
             token: Joi.string().required()
         }),
-        refreshToken: Joi.object({
-            refreshToken: Joi.string().required()
+        resendVerification: Joi.object({
+            email: Joi.string().required().email()
+        }),
+        changePassword: Joi.object({
+            currentPassword: Joi.string().required(),
+            newPassword: Joi.string().required().min(8)
         }),
         forgotPassword: Joi.object({
             email: Joi.string().required().email()

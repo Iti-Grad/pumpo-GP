@@ -1,5 +1,7 @@
 import axios from 'axios';
 import useAuthStore from '../store/auth/authStore';
+import { decodeJwtPayload } from '../utils/jwt';
+import { addTokenRefresh } from './tokenRefresh';
 
 export const getApiBaseUrl = () => {
   const url = import.meta.env.VITE_API_URL || 'http://localhost:8000';
@@ -35,38 +37,19 @@ const API = axios.create({
   withCredentials: true,
 });
 
-API.interceptors.request.use(
-  (config) => {
-    const token = useAuthStore.getState().token;
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
+addTokenRefresh(API, {
+  getToken: () => useAuthStore.getState().token,
+  acceptToken: (token) => {
+    const { user, setToken } = useAuthStore.getState();
+    // The refresh cookie is shared by all tabs, so it can belong to another account by now
+    if (user?._id && decodeJwtPayload(token)?._id !== user._id) return false;
+    setToken(token);
+    return true;
   },
-  (error) => Promise.reject(error)
-);
-
-// A 401 from these endpoints means bad credentials or a dead session, so
-// refreshing cannot help. Retrying them would loop until the rate limit is hit.
-const NO_REFRESH_URLS = ['/auth/login', '/auth/refresh-token'];
-
-API.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-    const canRefresh = !NO_REFRESH_URLS.includes(originalRequest?.url);
-    if (error.response?.status === 401 && canRefresh && !originalRequest._retry) {
-      originalRequest._retry = true;
-      try {
-        await API.post('/auth/refresh-token');
-        return API(originalRequest);
-      } catch {
-        useAuthStore.getState().clearAuth();
-        window.location.href = '/login';
-      }
-    }
-    return Promise.reject(error);
-  }
-);
+  onSessionEnded: () => {
+    useAuthStore.getState().clearAuth();
+    window.location.href = '/login';
+  },
+});
 
 export default API;

@@ -6,8 +6,8 @@ Pumpo-GP is becoming a platform for one coach and their clients. Each version wo
 |---|---|---|
 | **1.0** | Original multi-coach platform | Done |
 | **1.1** | Automated tests and security fixes | Done |
-| **1.2** | Reliable login: several devices, real password change, required email verification | Next |
-| **1.3** | One coach: new access rules, and client states (waiting, active, expired) | Planned |
+| **1.2** | Reliable login: several devices, real password change, required email verification | Done |
+| **1.3** | One coach: new access rules, and client states (waiting, active, expired) | Next |
 | **1.4** | Packages, WhatsApp button, activation by the coach, renewals, prices in EGP | Planned |
 | **1.5** | Exercise library, plan drafts, publishing and plan history | Planned |
 | **1.6** | Private progress photos, correct adherence scores, progress charts | Planned |

@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { getLoginSchema } from '../../../../shared/validations/login.schema.js';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { loginService } from '../../services/auth.service';
+import { loginService, resendVerificationService } from '../../services/auth.service';
 import { useAuthActions } from '../../store/auth/authSelectors';
 import toast from 'react-hot-toast';
 
@@ -12,6 +12,10 @@ export function useLogin() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const { setAuth } = useAuthActions();
+
+  // Set when the password was right but the email is not verified yet
+  const [unverifiedEmail, setUnverifiedEmail] = useState(null);
+  const [isResending, setIsResending] = useState(false);
 
   const loginSchema = useMemo(() => getLoginSchema(t), [t]);
 
@@ -31,7 +35,20 @@ export function useLogin() {
   });
 
 
+  const resendVerification = async () => {
+    setIsResending(true);
+    try {
+      await resendVerificationService(unverifiedEmail);
+      toast.success(t('auth.verification_sent'));
+    } catch (error) {
+      toast.error(error.response?.status === 429 ? t('auth.verification_too_many') : t('auth.verification_failed'));
+    } finally {
+      setIsResending(false);
+    }
+  };
+
   const onSubmit = async (data) => {
+    setUnverifiedEmail(null);
     const loadingToast = toast.loading(t('toast.logging_in'));
 
     try {
@@ -56,6 +73,11 @@ export function useLogin() {
       }, 1500);
 
     } catch (error) {
+      if (error.response?.data?.errors?.[0]?.code === 'EMAIL_NOT_VERIFIED') {
+        toast.error(t('auth.email_not_verified'), { id: loadingToast });
+        setUnverifiedEmail(data.email);
+        return;
+      }
       const serverMessage = error.response?.data?.message || t('toast.login_failed');
       toast.error(serverMessage, { id: loadingToast });
 
@@ -71,5 +93,5 @@ export function useLogin() {
     }
   };
 
-  return { control, handleSubmit, errors, onSubmit };
+  return { control, handleSubmit, errors, onSubmit, unverifiedEmail, resendVerification, isResending };
 }
