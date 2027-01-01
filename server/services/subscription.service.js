@@ -6,10 +6,10 @@ import { User } from "../models/User.model.js";
 import { ClientService } from "./client.service.js";
 import { NotificationService } from "./notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
+import { TIME_ZONE } from "../utils/days.js";
 import { inTransaction } from "../utils/transaction.js";
 
 const DAY = 24 * 60 * 60 * 1000;
-const TIME_ZONE = "Africa/Cairo";
 const readable = (date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE });
 const clientName = { path: "userId", select: "username email", populate: { path: "profile", select: "fullName avatar" } };
 

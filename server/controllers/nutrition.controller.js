@@ -1,6 +1,7 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
+import { between } from "../utils/days.js";
 import { NutritionService } from "../services/nutrition.service.js";
 import { NotificationService } from "../services/notification.service.js";
 import { ClientService } from "../services/client.service.js";
@@ -53,7 +54,7 @@ const createNutritionLog = asyncHandler(async (req, res) => {
  * @route GET /api/v1/nutrition/logs
  */
 const getNutritionLogs = asyncHandler(async (req, res) => {
-    const { userId, page, limit } = req.query;
+    const { userId, page, limit, from, to } = req.query;
     let filter = {};
 
     if (req.user.role === "Customer") {
@@ -62,7 +63,7 @@ const getNutritionLogs = asyncHandler(async (req, res) => {
         filter = { userId: userId };
     }
 
-    const logs = await NutritionService.getNutritionLogs(filter, { page, limit });
+    const logs = await NutritionService.getNutritionLogs({ ...filter, ...between("date", { from, to }) }, { page, limit });
     return res.status(200).json(
         new ApiResponse(200, logs, "Nutrition logs retrieved successfully")
     );

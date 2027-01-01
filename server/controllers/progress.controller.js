@@ -1,6 +1,7 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
+import { between } from "../utils/days.js";
 import { ProgressService } from "../services/progress.service.js";
 
 /**
@@ -13,10 +14,9 @@ const createProgressPhoto = asyncHandler(async (req, res) => {
         throw new ApiError(403, "Only customers can upload progress photos");
     }
 
-    const photo = await ProgressService.createProgressPhoto({
-        userId: req.user._id,
-        ...req.body
-    });
+    const { front, side, back } = req.files ?? {};
+    if (!front || !side || !back) throw new ApiError(400, "Add all three photos: front, side and back");
+    const photo = await ProgressService.createProgressPhoto(req.user._id, { front: front[0], side: side[0], back: back[0] });
 
     return res.status(201).json(
         new ApiResponse(201, photo, "Progress photo uploaded successfully")
@@ -29,7 +29,7 @@ const createProgressPhoto = asyncHandler(async (req, res) => {
  * @access Private
  */
 const getProgressPhotos = asyncHandler(async (req, res) => {
-    const { userId, page, limit } = req.query;
+    const { userId, page, limit, from, to } = req.query;
     let filter = {};
 
     if (req.user.role === "Customer") {
@@ -38,7 +38,7 @@ const getProgressPhotos = asyncHandler(async (req, res) => {
         filter = { userId: userId };
     }
 
-    const result = await ProgressService.getProgressPhotos(filter, { page, limit });
+    const result = await ProgressService.getProgressPhotos({ ...filter, ...between("date", { from, to }) }, { page, limit });
 
     return res.status(200).json(
         new ApiResponse(200, result, "Progress photos retrieved successfully")

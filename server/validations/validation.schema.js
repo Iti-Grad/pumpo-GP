@@ -1,9 +1,20 @@
 import Joi from "joi";
 import { EXERCISE_CATEGORIES, MUSCLE_GROUPS } from "../models/Exercise.model.js";
 import { PAYMENT_METHODS } from "../models/Payment.model.js";
+import { countDays, isDay } from "../utils/days.js";
 
 const objectId = () => Joi.string().regex(/^[0-9a-fA-F]{24}$/);
 const amount = () => Joi.number().min(0).allow(null);
+const day = () => Joi.string().custom((value, helpers) => (isDay(value) ? value : helpers.error("any.invalid")))
+    .messages({ "any.invalid": "{{#label}} must be a date such as 2027-01-31" });
+const MAX_DAYS = 3 * 366;
+/** Both days or none, in the right order, and at most three years */
+const withDates = (fields) => Joi.object({ ...fields, from: day(), to: day() }).and("from", "to").custom((value, helpers) => {
+    const days = value.from ? countDays(value.from, value.to) : 1;
+    if (days < 1) return helpers.message("The start date must not be after the end date");
+    if (days > MAX_DAYS) return helpers.message("Choose at most three years");
+    return value;
+});
 const draftFields = {
     customerId: objectId().required(),
     title: Joi.string().trim().required().max(100),
@@ -172,11 +183,6 @@ const schemas = {
             userId: objectId().required(),
             weekStartDate: Joi.date().iso().required()
         }),
-        progressPhoto: Joi.object({
-            frontImage: Joi.string().required().uri(),
-            sideImage: Joi.string().required().uri(),
-            backImage: Joi.string().required().uri()
-        }),
         checkIn: Joi.object({
             weight: Joi.number().required().min(0),
             energyLevel: Joi.number().required().min(1).max(10),
@@ -222,13 +228,11 @@ const schemas = {
         voidPayment: Joi.object({
             reason: Joi.string().trim().required().min(3).max(300)
         }),
+        // The scores are calculated, never sent
         submitAdherenceScore: Joi.object({
-            userId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
-            checkInId: Joi.string().optional().regex(/^[0-9a-fA-F]{24}$/),
-            weekStartDate: Joi.date().iso().required(),
-            workoutAdherence: Joi.number().min(0).max(100).optional().default(0),
-            nutritionAdherence: Joi.number().min(0).max(100).optional().default(0),
-            aiFeedback: Joi.string().optional().allow("")
+            userId: objectId().required(),
+            checkInId: objectId(),
+            feedback: Joi.string().trim().required().max(2000)
         }),
         createExercise: Joi.object(exerciseFields).fork(["name", "muscleGroup", "category"], (field) => field.required()),
         updateExercise: Joi.object({ ...exerciseFields, isArchived: Joi.boolean() }).min(1),
@@ -247,6 +251,12 @@ const schemas = {
         })
     },
     query: {
+        dateRange: withDates({}),
+        records: withDates({
+            page: Joi.number().integer().min(1),
+            limit: Joi.number().integer().min(1).max(100),
+            userId: objectId().allow("")
+        }),
         pagination: Joi.object({
             page: Joi.number().integer().min(1).optional(),
             limit: Joi.number().integer().min(1).max(100).optional(),

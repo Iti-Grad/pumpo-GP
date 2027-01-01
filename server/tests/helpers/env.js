@@ -1,3 +1,5 @@
+import { storage } from "./storage.js";
+
 // Imported first by every test: fixed, fake settings so a developer's real .env is never used.
 Object.assign(process.env, {
     NODE_ENV: "test",
@@ -7,8 +9,9 @@ Object.assign(process.env, {
     REFRESH_TOKEN_EXPIRY: "7d",
     CLIENT_URL: "http://localhost:5173",
     CORS_ORIGIN: "http://localhost:5173",
-    SUPABASE_URL: "http://127.0.0.1:9",
+    SUPABASE_URL: storage.url,
     SUPABASE_KEY: "test",
+    SUPABASE_PROGRESS_BUCKET: "progress-photos",
     GOOGLE_CLIENT_ID: "test",
     GOOGLE_CLIENT_SECRET: "test",
     GOOGLE_CALLBACK_URL: "http://localhost/callback",

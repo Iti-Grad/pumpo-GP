@@ -5,7 +5,7 @@ import { getLimeAlpha } from '../../../theme/glowStripe';
 import ClientStatusChip from '../clients/ClientStatusChip';
 import { useLanguage } from '../../../context/LanguageContext';
 
-const ClientSelector = ({ clients, isLoading = false, clientId, activeClient, latestCheckIn, onClientChange, isDark, accent }) => {
+const ClientSelector = ({ clients, isLoading = false, clientId, activeClient, onClientChange, isDark, accent }) => {
   const { t } = useLanguage();
   return (
   <Box>
@@ -56,11 +56,6 @@ const ClientSelector = ({ clients, isLoading = false, clientId, activeClient, la
         {activeClient.email && (
           <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.65rem' }}>
             {activeClient.email}
-          </Typography>
-        )}
-        {latestCheckIn?.createdAt && (
-          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.65rem' }}>
-            Last check-in: {new Date(latestCheckIn.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </Typography>
         )}
       </Box>

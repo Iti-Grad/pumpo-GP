@@ -1,8 +1,7 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import {
-    PASSWORD, createClient, createUser, request, startTestServer, stopTestServer,
-} from "./helpers/harness.js";
+    PASSWORD, createClient, createUser, request, startTestServer, stopTestServer, uploadPhotos } from "./helpers/harness.js";
 import { ClientService } from "../services/client.service.js";
 import { CoachAccountService } from "../services/coachAccount.service.js";
 import { CheckIn } from "../models/CheckIn.model.js";
@@ -112,7 +111,8 @@ describe("what a client may do in each state", () => {
 
     test("only an active client can add records", async () => {
         for (const [path, body] of creations) {
-            assert.equal((await request("POST", path, { token: active.token, body })).status, 201, path);
+            const added = path === "/progress" ? await uploadPhotos(active) : await request("POST", path, { token: active.token, body });
+            assert.equal(added.status, 201, path);
             for (const state of ["waiting", "expired"]) {
                 const res = await request("POST", path, { token: byState()[state].token, body });
                 assert.equal(res.status, 403, `${state} ${path}`);

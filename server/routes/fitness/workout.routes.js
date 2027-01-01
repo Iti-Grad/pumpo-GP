@@ -21,7 +21,7 @@ router.use(verifyJWT);
  * Workout Logs Routes
  */
 router.post("/logs", requireActiveSubscription, validate(schemas.fitness.createWorkoutLog), createWorkoutLog);
-router.get("/logs", getWorkoutLogs);
+router.get("/logs", validate(schemas.query.records, "query"), getWorkoutLogs);
 router.get("/logs/:id", checkOwnership("WorkoutLog"), getWorkoutLogById);
 router.patch("/logs/:id", requireActiveSubscription, checkOwnership("WorkoutLog"), validate(schemas.fitness.updateWorkoutLog), updateWorkoutLog);
 router.delete("/logs/:id", requireActiveSubscription, checkOwnership("WorkoutLog"), deleteWorkoutLog);

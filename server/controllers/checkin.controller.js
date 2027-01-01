@@ -5,6 +5,7 @@ import { NotificationService } from "../services/notification.service.js";
 import { ClientService } from "../services/client.service.js";
 import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { between } from "../utils/days.js";
 
 /**
  * @description Submit customer check-in questionnaire
@@ -41,7 +42,7 @@ const submitCheckin = asyncHandler(async (req, res) => {
  * @route GET /api/v1/checkin
  */
 const getCheckins = asyncHandler(async (req, res) => {
-    const { userId, page, limit } = req.query;
+    const { userId, page, limit, from, to } = req.query;
     let filter = {};
 
     if (req.user.role === "Customer") {
@@ -50,7 +51,7 @@ const getCheckins = asyncHandler(async (req, res) => {
         filter = { userId: userId };
     }
 
-    const result = await CheckInService.getCheckins(filter, { page, limit });
+    const result = await CheckInService.getCheckins({ ...filter, ...between("createdAt", { from, to }) }, { page, limit });
     return res.status(200).json(new ApiResponse(200, result, "Check-ins retrieved successfully"));
 });
 

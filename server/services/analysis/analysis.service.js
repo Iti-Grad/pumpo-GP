@@ -42,15 +42,7 @@ class AnalysisService {
         const validatedAnalysis = validateAnalysisResponse(rawAnalysisResponse);
 
         // 6. Calculate static metrics (Adherence is still derived statically based on context metrics)
-        const workoutAdherence = context.workoutMetrics?.plannedSessions && context.workoutMetrics.plannedSessions > 0 
-            ? Math.min(100, Math.round((context.workoutMetrics.completedSessions / context.workoutMetrics.plannedSessions) * 100))
-            : 100;
-        
-        const nutritionAdherence = context.nutritionMetrics?.targetCalories && context.nutritionMetrics.targetCalories > 0
-            ? Math.min(100, Math.round((context.nutritionMetrics.avgDailyCalories / context.nutritionMetrics.targetCalories) * 100))
-            : 100;
-        
-        const adherenceScore = Math.round((workoutAdherence + nutritionAdherence) / 2);
+        const { workout: workoutAdherence, nutrition: nutritionAdherence, overall: adherenceScore } = context.adherence;
 
         // 7. Save and Return
         // NOTE: recommendations is intentionally omitted from $set so that
@@ -107,13 +99,7 @@ class AnalysisService {
         const validatedAnalysis = validateAnalysisResponse(rawAnalysisResponse);
 
         // 5. Calculate static adherence metrics from context
-        const workoutAdherence = context.workoutMetrics?.plannedSessions && context.workoutMetrics.plannedSessions > 0
-            ? Math.min(100, Math.round((context.workoutMetrics.completedSessions / context.workoutMetrics.plannedSessions) * 100))
-            : 100;
-
-        const nutritionAdherence = context.nutritionMetrics?.targetCalories && context.nutritionMetrics.targetCalories > 0
-            ? Math.min(100, Math.round((context.nutritionMetrics.avgDailyCalories / context.nutritionMetrics.targetCalories) * 100))
-            : 100;
+        const { workout: workoutAdherence, nutrition: nutritionAdherence, overall: adherenceScore } = context.adherence;
 
         // 6. Map AI output into the AIAnalysis model and store to database
         // Find latest check-in for the customer, or generate a dummy ObjectId to satisfy schema constraints
@@ -130,7 +116,7 @@ class AnalysisService {
                     userId: customerId,
                     workoutAdherence,
                     nutritionAdherence,
-                    adherenceScore: validatedAnalysis.overallScore,
+                    adherenceScore,
                     summary: validatedAnalysis.summary,
                     strengths: validatedAnalysis.strengths,
                     weaknesses: validatedAnalysis.weaknesses,

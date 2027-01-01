@@ -16,7 +16,7 @@ const router = express.Router();
 router.use(verifyJWT);
 
 router.post("/", requireActiveSubscription, validate(schemas.fitness.checkIn), submitCheckin);
-router.get("/", getCheckins);
+router.get("/", validate(schemas.query.records, "query"), getCheckins);
 router.get("/:id", checkOwnership("CheckIn"), getCheckinById);
 router.patch("/:id", requireActiveSubscription, checkOwnership("CheckIn"), validate(schemas.fitness.updateCheckIn), updateCheckin);
 router.delete("/:id", requireActiveSubscription, checkOwnership("CheckIn"), deleteCheckin);

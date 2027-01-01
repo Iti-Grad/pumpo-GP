@@ -480,14 +480,19 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 ]
 ```
 
-### 7. Get Customer Progress (Analytics)
-**Route:** `GET /customer-progress/:id` (Requires Ownership)
-**Query Params:** `period` (daily/weekly/monthly)
-**Response Data:**
+### 7. Get Customer Progress
+**Route:** `GET /customer-progress/:id`
+**Query Params:** `from` and `to` as `YYYY-MM-DD` in Cairo time, both included: send both or neither (then the last 30 days). At most three years.
+**Response Data:** calculated from the records of these days only. A score is `null` when there was no plan to follow. `points` has one entry for each day, or for each week when the period is longer than 31 days.
 ```json
-[
-  { "label": "2024-W18", "avgCalories": 2200, "avgWeight": 85 }
-]
+{
+  "from": "2026-12-03", "to": "2027-01-01", "days": 30, "unit": "day",
+  "adherence": { "workout": 89, "nutrition": 52, "overall": 71, "trained": 8, "sessions": 9, "followed": 15, "mealDays": 29, "weeks": [] },
+  "workouts": { "total": 10, "volume": 41704 },
+  "nutrition": { "days": 22, "calories": 2093, "protein": 130 },
+  "weight": { "points": [{ "day": "2026-12-06", "weight": 79.9 }], "latest": 77.5, "change": -2.4 },
+  "points": [{ "day": "2026-12-03", "workouts": 1, "volume": 3960, "calories": 1950 }]
+}
 ```
 
 ### 8. Update Customer Profile
@@ -509,19 +514,10 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 **Route:** `DELETE /unlink-customer/:id` (Requires Ownership)
 **Response Data:** `{}`
 
-### 10. Submit Adherence Score
-**Route:** `POST /adherence-score` (Requires Ownership)
-**Body:**
-```json
-{
-  "userId": "645a...",
-  "weekStartDate": "2024-05-01",
-  "workoutAdherence": 90,
-  "nutritionAdherence": 85,
-  "aiFeedback": "Great job!"
-}
-```
-**Response Data:** Created AdherenceScore object.
+### 10. Send Feedback
+**Route:** `POST /adherence-score`
+**Body:** `{ "userId": "645a...", "feedback": "Great job!", "checkInId": "optional" }`
+**Response Data:** The saved feedback with the calculated score of the last 7 days. Scores that are sent are ignored.
 
 ---
 
@@ -1113,31 +1109,13 @@ Makes the draft the active plan and archives the one before. The client must be 
 *All routes require JWT. Customers can only upload/view their own; coaches see their clients'; admins see all.*
 
 ### 1. Upload Progress Photo
-**Route:** `POST /` (Requires Customer JWT)
-**Body:**
-```json
-{
-  "frontImage": "https://supabase.co/storage/.../front.jpg",
-  "sideImage": "https://supabase.co/storage/.../side.jpg",
-  "backImage": "https://supabase.co/storage/.../back.jpg"
-}
-```
-**Response Data:**
-```json
-{
-  "_id": "...",
-  "userId": "645a...",
-  "coachId": "645b...",
-  "frontImage": "https://...",
-  "sideImage": "https://...",
-  "backImage": "https://...",
-  "createdAt": "2026-06-10T14:00:00Z"
-}
-```
+**Route:** `POST /` (Requires an active client)
+**Body:** `multipart/form-data` with the files `front`, `side` and `back`. JPEG, PNG or WebP, at most 5 MB each.
+**Response Data:** `_id`, `userId`, `date`, and `frontImage`, `sideImage`, `backImage`: links that work for one hour.
 
 ### 2. Get Progress Photos
 **Route:** `GET /`
-**Query Params:** `userId` (Optional, for Coach/Admin), `page`, `limit`
+**Query Params:** `userId` (Optional, for Coach/Admin), `page`, `limit`, and `from` with `to` (`YYYY-MM-DD`). `/workout/logs`, `/nutrition/logs` and `/checkin` accept the same days.
 **Response Data:** Paginated list of progress photo objects.
 
 ### 3. Get Progress Photo by ID

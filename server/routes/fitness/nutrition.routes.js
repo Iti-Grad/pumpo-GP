@@ -20,7 +20,7 @@ router.use(verifyJWT);
  * Nutrition Logs Routes
  */
 router.post("/logs", requireActiveSubscription, validate(schemas.fitness.createNutritionLog), createNutritionLog);
-router.get("/logs", getNutritionLogs);
+router.get("/logs", validate(schemas.query.records, "query"), getNutritionLogs);
 router.get("/logs/:id", checkOwnership("NutritionLog"), getNutritionLogById);
 router.patch("/logs/:id", requireActiveSubscription, checkOwnership("NutritionLog"), validate(schemas.fitness.updateNutritionLog), updateNutritionLog);
 router.delete("/logs/:id", requireActiveSubscription, checkOwnership("NutritionLog"), deleteNutritionLog);

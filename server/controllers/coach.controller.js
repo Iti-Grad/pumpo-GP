@@ -1,6 +1,7 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { CoachService } from "../services/coach.service.js";
+import { ClientProgressService } from "../services/clientProgress.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import { toWhatsAppNumber } from "../utils/phone.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
@@ -77,24 +78,8 @@ const getCustomerLogs = asyncHandler(async (req, res) => {
  * @access Private (Coach)
  */
 const submitAdherenceScore = asyncHandler(async (req, res) => {
-    const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = req.body;
-
-    if (!userId || !weekStartDate) {
-        throw new ApiError(400, "User ID and Week Start Date are required");
-    }
-
-    const score = await CoachService.submitAdherenceScore(req.user._id, {
-        userId,
-        checkInId,
-        weekStartDate,
-        workoutAdherence,
-        nutritionAdherence,
-        aiFeedback
-    });
-
-    return res.status(201).json(
-        new ApiResponse(201, score, "Adherence score submitted successfully")
-    );
+    const score = await CoachService.submitFeedback(req.user._id, req.body);
+    return res.status(200).json(new ApiResponse(200, score, "Feedback sent"));
 });
 
 /**
@@ -111,18 +96,13 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
 });
 
 /**
- * @description Specialized analytics route for Appsmith Charts
- * @route GET /api/v1/coach/customer-progress/:id
+ * @description The client's scores, totals and chart points between two days
+ * @route GET /api/v1/coach/customer-progress/:id?from=2027-01-01&to=2027-01-31
+ * @access Private (Coach)
  */
 const getCustomerProgress = asyncHandler(async (req, res) => {
-    const { id } = req.params;
-    const { period } = req.query;
-
-    const progress = await CoachService.getCustomerProgress(id, period);
-
-    return res.status(200).json(
-        new ApiResponse(200, progress, "Customer progress analytics fetched successfully")
-    );
+    const progress = await ClientProgressService.getProgress(req.params.id, req.query);
+    return res.status(200).json(new ApiResponse(200, progress, "Success"));
 });
 
 /**

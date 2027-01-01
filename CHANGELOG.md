@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.6.0: Progress by date range, correct scores and private photos
+
+**When you install this version:** `SUPABASE_KEY` on the server must be the "service_role" (secret) key. The server creates a private bucket named `progress-photos` by itself; `SUPABASE_PROGRESS_BUCKET` changes the name. The website no longer uses any `VITE_SUPABASE_...` setting, so remove them. If photos were uploaded with an older version, delete the old public bucket.
+
+### Added
+- The coach chooses the days to look at: the last 7 days, 30 days, 3 months or 6 months, or any start and end date. The client's page and the check-ins page use the same filter, and the page address keeps it.
+- Scores, totals, charts, workout history, food history, check-ins and photos all cover exactly those days, in Cairo time, with the first and last day included.
+- Charts of the score per week, body weight, calories and weight lifted. Each one can also be shown as a table.
+- Workout and food history have pages, so the whole period can be read.
+
+### Changed
+- The adherence score is calculated from the plans and the logs, and never typed in:
+  - Workouts: done workouts out of planned ones, week by week from Monday to Sunday. Another day of the same week counts, and extra workouts do not make up for another week.
+  - Nutrition: days with calories within 10% of the target. A day without a food log does not count as followed.
+  - Every day is compared with the plan of that day. Days without a plan or a subscription are left out, and today is not missed until it is over.
+  - No plan shows a dash, not 0%.
+- The coach's feedback is saved with the calculated score of the last 7 days.
+- AI reports use the same score. Before, they assumed 4 workouts a week.
+- Progress photos go through the server to private storage. The client and the coach get links that stop working after an hour. Photos are made smaller before sending, which also removes the place where they were taken.
+
+### Fixed
+- Every feedback message created a new score, copied from the last one or 0.
+- "Avg Weight" always showed 0 kg, and "Workout Sessions" never showed more than 10.
+- Progress photos could be opened by anyone who had the address, and deleting one left its files in storage.
+- Charts were empty, because the chart library did not support this version of React.
+- On a computer, the hidden phone menu made every page unreadable for screen readers.
+
 ## 1.5.0: Exercise library, drafts, publishing and plan history
 
 **When you install this version:** start from an empty database, or run `npm run seed` again on a test database. Old test plans have other states, and the database refuses two active plans for one client. After installing, the coach opens Workouts and adds the common exercises to their library with one button.

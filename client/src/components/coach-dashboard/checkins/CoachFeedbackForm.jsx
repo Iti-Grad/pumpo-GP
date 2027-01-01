@@ -1,5 +1,5 @@
-import { Box, Typography, Button, IconButton, TextField } from '@mui/material';
-import { Send, AttachFile, Mic } from '@mui/icons-material';
+import { Box, Typography, Button, TextField } from '@mui/material';
+import { Send } from '@mui/icons-material';
 import { getGlowStripe, getLimeAlpha } from '../../../theme/glowStripe';
 
 import { useLanguage } from '../../../context/LanguageContext';
@@ -15,15 +15,6 @@ import { useLanguage } from '../../../context/LanguageContext';
  */
 const CoachFeedbackForm = ({ clientName, feedback, onFeedbackChange, isSubmitting, onSubmit, isDark, accent }) => {
   const { t } = useLanguage();
-
-  const iconBtnSx = {
-    border: '1px solid',
-    borderColor: 'rgba(255,255,255,0.07)',
-    borderRadius: 1.5,
-    color: 'text.secondary',
-    transition: 'all 0.2s',
-    '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) },
-  };
 
   return (
     <Box sx={{
@@ -50,7 +41,7 @@ const CoachFeedbackForm = ({ clientName, feedback, onFeedbackChange, isSubmittin
           rows={4}
           value={feedback}
           onChange={(e) => onFeedbackChange(e.target.value)}
-          placeholder={`Write feedback for ${clientName}…`}
+          placeholder={t('progress.feedback_placeholder')}
           variant="outlined"
           sx={{
             '& .MuiOutlinedInput-root': {
@@ -64,9 +55,8 @@ const CoachFeedbackForm = ({ clientName, feedback, onFeedbackChange, isSubmittin
           }}
         />
 
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mt: 2 }}>
+          <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{t('progress.feedback_note')}</Typography>
           <Button
             variant="contained"
             disabled={isSubmitting || !feedback.trim()}

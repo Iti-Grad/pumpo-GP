@@ -6,6 +6,8 @@ import { generateNutritionMetrics } from "../aggregations/nutrition.aggregation.
 import { generateBodyMetrics } from "../aggregations/biometrics.aggregation.js";
 import { generateCheckInMetrics } from "../aggregations/checkin.aggregation.js";
 import { generateLoggingConsistency } from "../aggregations/consistency.aggregation.js";
+import { ClientProgressService } from "../clientProgress.service.js";
+import { dayOf } from "../../utils/days.js";
 import { ContextValidatorService } from "./contextValidator.service.js";
 
 class ContextBuilderService {
@@ -25,13 +27,10 @@ class ContextBuilderService {
 
         const fitnessGoal = profile?.fitnessGoal || "General Fitness";
 
-        // Determine expected workout frequency (plannedSessions) from WorkoutPlan active dates
-        let plannedSessions = 16;
-        if (activeWorkoutPlan) {
-            const planDays = Math.ceil((new Date(activeWorkoutPlan.endDate) - new Date(activeWorkoutPlan.startDate)) / (1000 * 60 * 60 * 24));
-            const weeks = Math.max(1, Math.ceil(planDays / 7));
-            plannedSessions = weeks * 4; // Expected 4 sessions per week split
-        }
+        const from = dayOf(start);
+        const lastDay = dayOf(new Date(end - 1));
+        const to = lastDay < from ? from : lastDay;
+        const { adherence } = await ClientProgressService.getProgress(userId, { from, to });
 
         // 2. Fetch parallel database aggregation metrics
         const [workoutAgg, nutritionAgg, bodyAgg, checkInMetrics, loggingConsistency] = await Promise.all([
@@ -44,7 +43,7 @@ class ContextBuilderService {
 
         // 3. Map final Workout Metrics with planned vs completed details
         const workoutMetrics = {
-            plannedSessions,
+            plannedSessions: adherence.sessions,
             completedSessions: workoutAgg?.completedSessions || 0,
             totalVolumeKg: workoutAgg?.totalVolumeKg || 0,
             averageVolumePerSession: workoutAgg?.averageVolumePerSession || 0,
@@ -77,6 +76,7 @@ class ContextBuilderService {
                 age: profile?.age || null,
                 gender: profile?.gender || null
             },
+            adherence,
             bodyMetrics,
             workoutMetrics,
             nutritionMetrics,

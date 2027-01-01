@@ -310,7 +310,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
       <Drawer
         variant="temporary"
         anchor={isRTL ? 'right' : 'left'}
-        open={isOpen}
+        open={isMobile && isOpen}
         onClose={onClose}
         ModalProps={{ keepMounted: true }}
         sx={{

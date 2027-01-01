@@ -12,7 +12,6 @@ import { Comment } from "../models/Comment.model.js";
 import { Connection } from "../models/Connection.model.js";
 import { Notification } from "../models/Notification.model.js";
 import { CheckIn } from "../models/CheckIn.model.js";
-import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
 import { AIAnalysis } from "../models/AIAnalysis.model.js";
 import { PlanAdjustment } from "../models/PlanAdjustment.model.js";
 import { Session } from "../models/Session.model.js";
@@ -22,6 +21,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { NotificationService } from "./notification.service.js";
 import { disconnectUser } from "../config/socket.js";
 import { Subscription } from "../models/Subscription.model.js";
+import { ProgressService } from "./progress.service.js";
 
 class AdminService {
     /**
@@ -224,6 +224,7 @@ class AdminService {
 
         const uid = new mongoose.Types.ObjectId(userId);
 
+        await ProgressService.deleteAllOf(uid); // first, because the files must really be gone
         await Promise.all([
             Profile.deleteOne({ userId: uid }),
             Payment.deleteMany({ userId: uid }),
@@ -235,7 +236,6 @@ class AdminService {
             CheckIn.deleteMany({ userId: uid }),
             NutritionLog.deleteMany({ userId: uid }),
             NutritionPlan.deleteMany({ customerId: uid }),
-            ProgressPhoto.deleteMany({ userId: uid }),
             WorkoutLog.deleteMany({ userId: uid }),
             WorkoutPlan.deleteMany({ customerId: uid }),
             AdherenceScore.deleteMany({ userId: uid }),

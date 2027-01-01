@@ -11,6 +11,8 @@ import mongoose from "mongoose";
 import { AuthService } from "./auth.service.js";
 import { CLIENT_STATES, ClientService } from "./client.service.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
+import { ClientProgressService } from "./clientProgress.service.js";
+import { addDays, today } from "../utils/days.js";
 
 class CoachService {
     static async getCoachName(coachId) {
@@ -147,36 +149,29 @@ class CoachService {
     }
 
     /**
-     * @description Submit or update a weekly adherence score
+     * @description Send the coach's feedback, with the client's score for the last 7 days
      */
-    static async submitAdherenceScore(coachId, data) {
-        const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = data;
-
+    static async submitFeedback(coachId, { userId, checkInId, feedback }) {
         await ClientService.assertClient(userId);
+        const from = addDays(today(), -6);
+        const { adherence } = await ClientProgressService.getProgress(userId, { from, to: today() });
 
-        const adherenceScore = Math.round((workoutAdherence + nutritionAdherence) / 2);
+        const score = await AdherenceScore.create({
+            userId,
+            checkInId,
+            weekStartDate: from,
+            workoutAdherence: adherence.workout,
+            nutritionAdherence: adherence.nutrition,
+            adherenceScore: adherence.overall,
+            feedback
+        });
 
-        const score = await AdherenceScore.findOneAndUpdate(
-            { userId, weekStartDate },
-            {
-                $set: {
-                    checkInId,
-                    workoutAdherence,
-                    nutritionAdherence,
-                    adherenceScore,
-                    feedback: aiFeedback
-                }
-            },
-            { upsert: true, new: true, runValidators: true }
-        );
-
-        // Notify Customer
         await NotificationService.sendNotification(
             userId,
             coachId,
             'ADHERENCE_SCORE_SUBMITTED',
-            'Adherence Score Submitted',
-            'Your weekly adherence score is now available.',
+            'Feedback from your coach',
+            'Your coach sent you feedback on your week.',
             { scoreId: score._id }
         );
 
@@ -280,15 +275,12 @@ class CoachService {
             {
                 $group: {
                     _id: null,
-                    avgWorkout: { $avg: "$workoutAdherence" },
-                    avgNutrition: { $avg: "$nutritionAdherence" }
+                    average: { $avg: "$adherenceScore" }
                 }
             }
         ]);
 
-        const averageAdherence = adherenceStats.length > 0
-            ? parseFloat(((adherenceStats[0].avgWorkout + adherenceStats[0].avgNutrition) / 2).toFixed(2))
-            : 0;
+        const averageAdherence = Math.round(adherenceStats[0]?.average ?? 0);
 
         // 6. Unread Notifications Count
         const unreadNotificationsCount = await Notification.countDocuments({
@@ -308,65 +300,6 @@ class CoachService {
             averageAdherence,
             unreadNotificationsCount
         };
-    }
-
-    /**
-     * @description Specialized analytics route for Appsmith Charts
-     */
-    static async getCustomerProgress(customerId, period = "weekly") {
-        const customerObjectId = new mongoose.Types.ObjectId(customerId);
-
-        let groupFormat;
-        switch (period) {
-            case "daily":
-                groupFormat = "%Y-%m-%d";
-                break;
-            case "monthly":
-                groupFormat = "%Y-%m";
-                break;
-            case "weekly":
-            default:
-                groupFormat = "%Y-W%U"; // Year and Week number
-                break;
-        }
-
-        const nutritionStats = await NutritionLog.aggregate([
-            { $match: { userId: customerObjectId } },
-            {
-                $group: {
-                    _id: { $dateToString: { format: groupFormat, date: "$date" } },
-                    avgCalories: { $avg: "$totalDailyCalories" },
-                    avgProtein: { $avg: "$meals.protein" },
-                }
-            },
-            { $sort: { "_id": 1 } }
-        ]);
-
-        const workoutStats = await WorkoutLog.aggregate([
-            { $match: { userId: customerObjectId } },
-            {
-                $group: {
-                    _id: { $dateToString: { format: groupFormat, date: "$date" } },
-                    avgWeight: { $avg: "$exercises.weight" }
-                }
-            },
-            { $sort: { "_id": 1 } }
-        ]);
-
-        // Merge results for Appsmith friendly output
-        const labels = Array.from(new Set([...nutritionStats.map(s => s._id), ...workoutStats.map(s => s._id)])).sort();
-
-        const mergedData = labels.map(label => {
-            const n = nutritionStats.find(s => s._id === label) || {};
-            const w = workoutStats.find(s => s._id === label) || {};
-            return {
-                label,
-                avgCalories: Math.round(n.avgCalories || 0),
-                avgWeight: Math.round(w.avgWeight || 0)
-            };
-        });
-
-        return mergedData;
     }
 
     /**

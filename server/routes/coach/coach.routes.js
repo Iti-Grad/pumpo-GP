@@ -70,7 +70,7 @@ router.patch("/logs/:type/:id/status", updateLogStatus);
 // Routes about one client
 router.get("/customer-details/:id", validate(schemas.params.objectId, "params"), checkCoachCustomerAccess("id"), getCustomerDetails);
 router.get("/customer-logs/:id", validate(schemas.params.objectId, "params"), checkCoachCustomerAccess("id"), getCustomerLogs);
-router.get("/customer-progress/:id", validate(schemas.params.objectId, "params"), checkCoachCustomerAccess("id"), getCustomerProgress);
+router.get("/customer-progress/:id", validate(schemas.params.objectId, "params"), checkCoachCustomerAccess("id"), validate(schemas.query.dateRange, "query"), getCustomerProgress);
 router.patch("/customer-profile/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.updateCustomerProfile), checkCoachCustomerAccess("id"), updateCustomerProfile);
 router.post("/adherence-score", validate(schemas.coach.submitAdherenceScore), submitAdherenceScore);
 

@@ -187,7 +187,7 @@ const CustomerProgress = () => {
               <SectionLabel>Latest Score</SectionLabel>
               {latestScore ? (
                 <>
-                  <ScoreRing value={latestScore.adherenceScore ?? 0} isDark={isDark} />
+                  <ScoreRing value={latestScore.adherenceScore ?? '—'} isDark={isDark} />
                   <Typography sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mt: 2 }}>
                     Adherence Score
                   </Typography>
@@ -236,7 +236,7 @@ const CustomerProgress = () => {
                           {score.createdAt ? new Date(score.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                         </Typography>
                       </Box>
-                      <Chip label={`${score.adherenceScore ?? 0}/100`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, flexShrink: 0 }} />
+                      <Chip label={`${score.adherenceScore ?? '—'}/100`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, flexShrink: 0 }} />
                     </Box>
                   ))}
                 </Box>

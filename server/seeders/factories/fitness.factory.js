@@ -20,10 +20,10 @@ export const createWorkoutLogFactory = (userId, date = new Date()) => {
 };
 
 export const createNutritionLogFactory = (userId, date = new Date()) => {
-    const meals = Array.from({ length: getRandomNumber(3, 5) }).map(() => ({
+    const meals = Array.from({ length: 4 }).map(() => ({
         mealName: faker.helpers.arrayElement(["Breakfast", "Lunch", "Dinner", "Snack"]),
         foods: [faker.food.ingredient(), faker.food.ingredient()],
-        calories: getRandomNumber(300, 800),
+        calories: getRandomNumber(430, 560),
         protein: getRandomNumber(20, 50),
         carbs: getRandomNumber(30, 100),
         fat: getRandomNumber(10, 30)
@@ -98,6 +98,7 @@ export const createCheckInFactory = (userId, progressPhotoId = null, weekStartDa
     return {
         userId,
         weekStartDate,
+        createdAt: weekStartDate,
         weight: faker.number.float({ min: 60, max: 120, multipleOf: 0.1 }),
         energyLevel: faker.number.int({ min: 5, max: 10 }),
         mood: faker.helpers.arrayElement(["Energetic", "Tired", "Motivated", "Stressed", "Happy"]),

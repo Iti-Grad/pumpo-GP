@@ -81,3 +81,15 @@ export const subscribe = (client, endsInDays, overrides = {}) => Subscription.fi
     { startDate: new Date(Date.now() - 30 * DAY), endDate: new Date(Date.now() + endsInDays * DAY), packageTitle: "Test package", ...overrides },
     { upsert: true, new: true }
 );
+
+/** Uploads three small photos. Pass front, side or back to send another file there, or null to leave it out. */
+export const uploadPhotos = async (user, files = {}) => {
+    const form = new FormData();
+    for (const side of ["front", "side", "back"]) {
+        const file = files[side] === undefined ? new Blob([`${side} image`], { type: "image/jpeg" }) : files[side];
+        if (file) form.append(side, file, `${side}.jpg`);
+    }
+    const res = await fetch(`${baseUrl}/progress`, { method: "POST", headers: { Authorization: `Bearer ${user.token}` }, body: form });
+    const text = await res.text();
+    return { status: res.status, body: JSON.parse(text), text };
+};

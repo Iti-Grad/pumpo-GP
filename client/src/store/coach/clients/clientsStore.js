@@ -9,7 +9,6 @@ const useClientsStore = create((set) => ({
   clientCounts: null,
   pagination: null,
   selectedClient: null,
-  clientProgress: null,
   isLoadingClients: false,
   isLoadingDetails: false,
   error: null,
@@ -61,18 +60,6 @@ const useClientsStore = create((set) => ({
     }
   },
 
-  // GET /api/v1/coach/customer-progress/:id
-  fetchClientProgress: async (id, period) => {
-    try {
-      const res = await API.get(`/coach/customer-progress/${id}`, {
-        params: { period },
-      });
-      set({ clientProgress: res.data.data });
-    } catch (err) {
-      set({ error: err.response?.data?.message || 'Failed to fetch client progress' });
-    }
-  },
-
   // PATCH /api/v1/coach/customer-profile/:id
   updateClientProfile: async (id, data) => {
     try {
@@ -85,7 +72,7 @@ const useClientsStore = create((set) => ({
         throw new Error(message, { cause: err });    }
   },
 
-  clearSelectedClient: () => set({ selectedClient: null, clientProgress: null }),
+  clearSelectedClient: () => set({ selectedClient: null }),
   clearError: () => set({ error: null }),
 }));
 

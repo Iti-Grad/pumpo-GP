@@ -1,7 +1,57 @@
 import { supabase } from "../config/supabase.js";
 import { ApiError } from "../utils/ApiError.js";
 
+const LINK_SECONDS = 60 * 60;
+const checkedBuckets = new Set();
+
+/** Creates the bucket the first time. A public one is refused: anybody with a link could open its files. */
+const requirePrivateBucket = async (bucket) => {
+    if (checkedBuckets.has(bucket)) return;
+    const { data } = await supabase.storage.getBucket(bucket);
+    if (data?.public) {
+        console.error(`The storage bucket "${bucket}" is public. Make it private in Supabase.`);
+        throw new ApiError(500, "Photo storage is not set up correctly");
+    }
+    if (!data) {
+        const { error } = await supabase.storage.createBucket(bucket, { public: false });
+        if (error && !/exists/i.test(error.message)) {
+            console.error(`Could not open or create the bucket "${bucket}":`, error.message);
+            throw new ApiError(502, "Photo storage is not available now");
+        }
+    }
+    checkedBuckets.add(bucket);
+};
+
 class StorageService {
+    /** Saves a file that only signed links can open. */
+    static async uploadPrivate(bucket, path, file) {
+        await requirePrivateBucket(bucket);
+        const { error } = await supabase.storage.from(bucket).upload(path, file.buffer, { contentType: file.mimetype });
+        if (error) {
+            console.error("Private upload failed:", error.message);
+            throw new ApiError(502, "The photos could not be saved. Try again.");
+        }
+        return path;
+    }
+
+    /** Links that work for one hour, as a Map of path to link. */
+    static async signLinks(bucket, paths) {
+        if (!paths.length) return new Map();
+        const { data, error } = await supabase.storage.from(bucket).createSignedUrls(paths, LINK_SECONDS);
+        if (error) console.error("Could not create photo links:", error.message);
+        return new Map(data?.map((file) => [file.path, file.signedUrl]));
+    }
+
+    /** Fails when the files are not removed, so the record is kept and can be tried again. */
+    static async deletePrivate(bucket, paths) {
+        if (!paths.length) return;
+        const { error } = await supabase.storage.from(bucket).remove(paths);
+        if (error) {
+            console.error("Private delete failed:", error.message);
+            throw new ApiError(502, "The photos could not be deleted. Try again.");
+        }
+    }
+
     /**
      * @description Upload file to a specific Supabase Storage bucket
      * @param {string} bucketName - Name of the bucket (e.g. "avatars", "pdf-library")

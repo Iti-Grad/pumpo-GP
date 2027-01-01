@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react';
-import {
-  Box, Typography, Button, Avatar, Chip, LinearProgress,
-  Paper, Skeleton, IconButton, Tooltip, Divider,
-} from '@mui/material';
+import { Box, Typography, Button, Avatar, Chip, Paper, Skeleton } from '@mui/material';
 import {
   ArrowBack as BackIcon,
-  FitnessCenter as FitnessIcon,
   Restaurant as NutritionIcon,
   CheckCircle as CheckIcon,
-  TrendingUp as TrendIcon,
   CalendarToday as CalendarIcon,
   Email as EmailIcon,
   Phone as PhoneIcon,
@@ -18,7 +13,7 @@ import {
   Payments as PaymentsIcon,
   WhatsApp as WhatsAppIcon,
 } from '@mui/icons-material';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
@@ -29,35 +24,14 @@ import { formatDate } from '../../utils/formatDate';
 import { whatsappLink } from '../../utils/whatsapp';
 import { endSubscriptionService } from '../../services/coachPayments.service';
 import ActivateDialog from '../../components/coach-dashboard/clients/ActivateDialog';
+import ClientProgress from '../../components/progress/ClientProgress';
 import ClientPayments from '../../components/coach-dashboard/clients/ClientPayments';
 import PlanList from '../../components/plans/PlanList';
 import ClientStatusChip from '../../components/coach-dashboard/clients/ClientStatusChip';
 import SectionLabel from '../../components/ui/SectionLabel';
 import useClientsStore from '../../store/coach/clients/clientsStore';
-import useCheckinsStore from '../../store/coach/checkins/checkinsStore';
 import useNutritionStore from '../../store/coach/nutrition/nutritionStore';
 import useWorkoutsStore from '../../store/coach/workouts/workoutsStore';
-
-const StatCard = ({ label, value, sub, color, isDark }) => (
-  <Box sx={{
-    ...getGlowStripe(isDark),
-    p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-    bgcolor: 'background.paper', transition: 'border-color 0.2s',
-    '&:hover': { borderColor: color ? `${color}40` : getLimeAlpha(isDark, 0.2) },
-  }}>
-    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
-      {label}
-    </Typography>
-    <Typography variant="h5" sx={{ fontWeight: 900, lineHeight: 1, color: color || 'text.primary' }}>
-      {value}
-    </Typography>
-    {sub && (
-      <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', mt: 0.5, display: 'block' }}>
-        {sub}
-      </Typography>
-    )}
-  </Box>
-);
 
 const SectionCard = ({ icon, iconColor, title, action, children, isDark }) => (
   <Paper sx={{ ...getGlowStripe(isDark), borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', boxShadow: 'none', overflow: 'hidden' }}>
@@ -74,16 +48,9 @@ const SectionCard = ({ icon, iconColor, title, action, children, isDark }) => (
   </Paper>
 );
 
-const EmptyState = ({ label }) => (
-  <Box sx={{ py: 3, textAlign: 'center' }}>
-    <Typography variant="caption" sx={{ color: 'text.disabled', letterSpacing: 1, fontSize: '0.7rem' }}>
-      {label}
-    </Typography>
-  </Box>
-);
-
 const ClientProfile = () => {
   const { id } = useParams();
+  const { search } = useLocation(); // the chosen days
   const navigate = useNavigate();
   const theme = useTheme();
   const { t, isRTL, lang } = useLanguage();
@@ -99,37 +66,21 @@ const ClientProfile = () => {
   const setSubscription = useClientsStore((s) => s.setSubscription);
   const confirm = useConfirm();
   const [isActivating, setIsActivating] = useState(false);
-  const clientProgress = useClientsStore((s) => s.clientProgress);
-  const fetchClientProgress = useClientsStore((s) => s.fetchClientProgress);
-
-  // ── checkins / adherence ──
-  const scores = useCheckinsStore((s) => s.scores);
-  const fetchScores = useCheckinsStore((s) => s.fetchScores);
 
   // ── workouts ──
-  const workoutLogs = useWorkoutsStore((s) => s.workoutLogs);
   const workoutPlans = useWorkoutsStore((s) => s.workoutPlans);
-  const isLoadingWorkoutLogs = useWorkoutsStore((s) => s.isLoadingLogs);
   const isLoadingWorkoutPlans = useWorkoutsStore((s) => s.isLoadingPlans);
-  const fetchWorkoutLogs = useWorkoutsStore((s) => s.fetchWorkoutLogs);
   const fetchWorkoutPlans = useWorkoutsStore((s) => s.fetchWorkoutPlans);
 
   // ── nutrition ──
-  const nutritionLogs = useNutritionStore((s) => s.nutritionLogs);
   const nutritionPlans = useNutritionStore((s) => s.nutritionPlans);
-  const isLoadingNutritionLogs = useNutritionStore((s) => s.isLoadingLogs);
   const isLoadingNutritionPlans = useNutritionStore((s) => s.isLoadingPlans);
-  const fetchNutritionLogs = useNutritionStore((s) => s.fetchNutritionLogs);
   const fetchNutritionPlans = useNutritionStore((s) => s.fetchNutritionPlans);
 
   useEffect(() => {
     if (!id) return;
     fetchClientDetails(id);
-    fetchScores(id);
-    fetchClientProgress(id, 'weekly');
-    fetchWorkoutLogs({ userId: id, page: 1, limit: 10 });
     fetchWorkoutPlans({ userId: id, page: 1, limit: 10 });
-    fetchNutritionLogs({ userId: id, page: 1, limit: 5 });
     fetchNutritionPlans({ userId: id, page: 1, limit: 10 });
     return clearSelectedClient; // other pages must not pick up this client
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -175,36 +126,6 @@ const ClientProfile = () => {
   const isActive = client?.subscription?.state === 'active';
   const whatsapp = whatsappLink(client?.profile?.phoneNumber);
 
-  const latestScore = scores?.[0];
-  const latestProgress = clientProgress?.at(-1);
-  const prevProgress = clientProgress?.at(-2);
-
-  // ── stats ──
-  const stats = [
-    {
-      label: 'Workout Sessions',
-      value: workoutLogs.length > 0 ? workoutLogs.length : '—',
-      sub: 'Total logged',
-      color: accent,
-    },
-    {
-      label: 'Workout Adherence',
-      value: latestScore?.workoutAdherence != null ? `${latestScore.workoutAdherence}%` : '—',
-      sub: 'Latest score',
-    },
-    {
-      label: 'Nutrition Adherence',
-      value: latestScore?.nutritionAdherence != null ? `${latestScore.nutritionAdherence}%` : '—',
-      sub: 'Latest score',
-      color: '#3b82f6',
-    },
-    {
-      label: 'Avg Weight',
-      value: latestProgress?.avgWeight != null ? `${latestProgress.avgWeight} kg` : '—',
-      sub: 'Latest week',
-      color: '#f59e0b',
-    },
-  ];
 
   // ── goals ──
   const primaryGoal = client?.profile?.fitnessGoal || client?.profile?.goals;
@@ -218,20 +139,6 @@ const ClientProfile = () => {
     { label: 'Age', value: client?.profile?.age ?? (client?.profile?.dateOfBirth ? `${new Date().getFullYear() - new Date(client.profile.dateOfBirth).getFullYear()} yrs` : '—') },
     { label: 'Activity Level', value: client?.profile?.activityLevel || '—' },
   ];
-
-  // ── macros helper ──
-  const getMacros = (log) => ({
-    calories: log?.totalDailyCalories ?? 0,
-    protein: log?.meals?.reduce((s, m) => s + (m.protein || 0), 0) ?? 0,
-    carbs: log?.meals?.reduce((s, m) => s + (m.carbs || 0), 0) ?? 0,
-    fat: log?.meals?.reduce((s, m) => s + (m.fat || 0), 0) ?? 0,
-  });
-
-  const iconBtnSx = {
-    border: '1px solid rgba(255,255,255,0.07)',
-    borderRadius: 1.5, color: 'text.secondary', transition: 'all 0.2s',
-    '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) },
-  };
 
   const navBtn = (label, to, state) => (
     <Button
@@ -359,25 +266,17 @@ const ClientProfile = () => {
               <Button
                 variant="outlined"
                 startIcon={<CheckIcon />}
-                onClick={() => navigate('/coach/dashboard/check-ins')}
+                onClick={() => navigate(`/coach/dashboard/check-ins/${id}${search}`)}
                 sx={{
                   fontWeight: 800, fontSize: '0.72rem', borderRadius: 1.5,
                 }}
               >
-                CHECK-INS
+                {t('progress.check_ins')}
               </Button>
             </Box>
           </Box>
         )}
       </Paper>
-
-      {/* ── Stats Row ── */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,1fr)', md: 'repeat(4,1fr)' }, gap: 2, mb: 3 }}>
-        {isLoadingClients || isLoadingWorkoutLogs
-          ? [0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={90} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />)
-          : stats.map((stat, i) => <StatCard key={i} {...stat} isDark={isDark} />)
-        }
-      </Box>
 
       {/* ── Goals & Body Stats ── */}
       <Paper sx={{ ...getGlowStripe(isDark), p: 2.5, borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', boxShadow: 'none', mb: 3 }}>
@@ -433,40 +332,7 @@ const ClientProfile = () => {
           </Box>
         )}
 
-        {/* Adherence scores history */}
-        {scores?.length > 1 && (
-          <>
-            <Divider sx={{ my: 2.5, borderColor: 'divider' }} />
-            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
-              Adherence History
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 0.5 }}>
-              {scores.slice(0, 8).map((s, i) => (
-                <Box key={i} sx={{ minWidth: 120, p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)', flexShrink: 0 }}>
-                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.58rem', display: 'block', mb: 1 }}>
-                    {s.weekStartDate ? new Date(s.weekStartDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : `Week ${i + 1}`}
-                  </Typography>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                    <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>Workout</Typography>
-                    <Typography variant="caption" sx={{ color: accent, fontWeight: 800, fontSize: '0.65rem' }}>{s.workoutAdherence ?? '—'}%</Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>Nutrition</Typography>
-                    <Typography variant="caption" sx={{ color: '#3b82f6', fontWeight: 800, fontSize: '0.65rem' }}>{s.nutritionAdherence ?? '—'}%</Typography>
-                  </Box>
-                </Box>
-              ))}
-            </Box>
-          </>
-        )}
       </Paper>
-
-      {/* ── Payments ── */}
-      <Box sx={{ mb: 3 }}>
-        <SectionCard isDark={isDark} icon={<PaymentsIcon sx={{ fontSize: 18 }} />} title={t('payments.history')}>
-          <ClientPayments key={`${id}-${client?.subscription?.endsAt}`} clientId={id} />
-        </SectionCard>
-      </Box>
 
       {isActivating && client && (
         <ActivateDialog
@@ -480,150 +346,7 @@ const ClientProfile = () => {
         />
       )}
 
-      {/* ── Workout Logs + Progress ── */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 300px' }, gap: 3, mb: 3 }}>
-
-        {/* Workout Logs */}
-        <SectionCard
-          isDark={isDark}
-          icon={<FitnessIcon sx={{ fontSize: 18 }} />}
-          title="Workout Logs"
-          action={navBtn('ALL WORKOUTS', '/coach/dashboard/logs', { clientId: id, tab: 'workout' })}
-        >
-          {isLoadingWorkoutLogs
-            ? [0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={56} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), mb: 1.5 }} />)
-            : workoutLogs.length > 0
-              ? (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                  {workoutLogs.map((log, i) => (
-                    <Box key={log._id || i} sx={{
-                      ...getGlowStripe(isDark),
-                      p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-                      bgcolor: 'background.default', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                      transition: 'border-color 0.2s',
-                      '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
-                    }}>
-                      <Box>
-                        <Typography variant="caption" sx={{ color: accent, fontWeight: 800, letterSpacing: 1.5, fontSize: '0.6rem', display: 'block' }}>
-                          {log.date ? new Date(log.date).toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase() : '—'}
-                        </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.85rem', lineHeight: 1.3, mt: 0.3 }}>
-                          {log.summary || log.workoutName || 'Workout Session'}
-                        </Typography>
-                        {log.exercises?.length > 0 && (
-                          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem' }}>
-                            {log.exercises.length} exercise{log.exercises.length > 1 ? 's' : ''}
-                          </Typography>
-                        )}
-                      </Box>
-                      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
-                        <Chip
-                          label={log.status || 'logged'}
-                          size="small"
-                          sx={{
-                            height: 18, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.8, borderRadius: 1,
-                            bgcolor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
-                            color: log.status === 'reviewed' ? accent : 'text.disabled',
-                          }}
-                        />
-                        <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>
-                          {log.date ? new Date(log.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  ))}
-                </Box>
-              )
-              : <EmptyState label="No workout logs found" />
-          }
-        </SectionCard>
-
-        {/* Progress */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <Paper sx={{
-            ...getGlowStripe(isDark),
-            p: 2.5, borderRadius: 3,
-            bgcolor: isDark ? getLimeAlpha(isDark, 0.03) : '#0f172a',
-            border: `1px solid ${getLimeAlpha(isDark, 0.15)}`,
-            boxShadow: 'none',
-          }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-              <TrendIcon sx={{ fontSize: 18, color: accent }} />
-              <SectionLabel sx={{ mb: 0, color: accent }}>Progress</SectionLabel>
-            </Box>
-            {clientProgress?.length > 0
-              ? [
-                  {
-                    label: 'Avg Weight',
-                    value: latestProgress?.avgWeight != null ? `${latestProgress.avgWeight} kg` : '—',
-                    change: latestProgress?.avgWeight != null && prevProgress?.avgWeight != null
-                      ? `${(latestProgress.avgWeight - prevProgress.avgWeight) >= 0 ? '+' : ''}${(latestProgress.avgWeight - prevProgress.avgWeight).toFixed(1)} kg`
-                      : null,
-                    positive: latestProgress?.avgWeight != null && prevProgress?.avgWeight != null
-                      ? latestProgress.avgWeight <= prevProgress.avgWeight
-                      : true,
-                  },
-                  {
-                    label: 'Avg Calories',
-                    value: latestProgress?.avgCalories != null ? `${Math.round(latestProgress.avgCalories)} kcal` : '—',
-                    change: latestProgress?.avgCalories != null && prevProgress?.avgCalories != null
-                      ? `${(latestProgress.avgCalories - prevProgress.avgCalories) >= 0 ? '+' : ''}${Math.round(latestProgress.avgCalories - prevProgress.avgCalories)} kcal`
-                      : null,
-                    positive: true,
-                  },
-                ].map((item, i) => (
-                  <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1.2, borderBottom: i === 0 ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.7rem', fontWeight: 700 }}>
-                      {item.label}
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Typography variant="caption" sx={{ color: 'white', fontWeight: 900, fontSize: '0.8rem' }}>
-                        {item.value}
-                      </Typography>
-                      {item.change && (
-                        <Typography variant="caption" sx={{ color: item.positive ? accent : '#ef4444', fontWeight: 800, fontSize: '0.65rem' }}>
-                          {item.change}
-                        </Typography>
-                      )}
-                    </Box>
-                  </Box>
-                ))
-              : (
-                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', letterSpacing: 1 }}>
-                  No progress data yet
-                </Typography>
-              )
-            }
-
-            {/* weekly weight trend */}
-            {clientProgress?.length > 1 && (
-              <>
-                <Divider sx={{ my: 2, borderColor: 'rgba(255,255,255,0.07)' }} />
-                <Typography variant="caption" sx={{ fontWeight: 800, color: 'rgba(255,255,255,0.4)', letterSpacing: 1.5, fontSize: '0.6rem', display: 'block', mb: 1.5 }}>
-                  WEIGHT TREND
-                </Typography>
-                {clientProgress.slice(-6).map((p, i) => (
-                  <Box key={i} sx={{ mb: 1 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                      <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.6rem' }}>
-                        {p.weekLabel || `Wk ${i + 1}`}
-                      </Typography>
-                      <Typography variant="caption" sx={{ color: 'white', fontWeight: 800, fontSize: '0.62rem' }}>
-                        {p.avgWeight ? `${p.avgWeight} kg` : '—'}
-                      </Typography>
-                    </Box>
-                    <LinearProgress
-                      variant="determinate"
-                      value={p.avgWeight ? Math.min(100, Math.round((p.avgWeight / 120) * 100)) : 0}
-                      sx={{ height: 3, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.06)', '& .MuiLinearProgress-bar': { bgcolor: accent, borderRadius: 2 } }}
-                    />
-                  </Box>
-                ))}
-              </>
-            )}
-          </Paper>
-        </Box>
-      </Box>
+      <ClientProgress key={id} clientId={id} />
 
       {/* ── Plans ── */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3, mb: 3 }}>
@@ -652,65 +375,12 @@ const ClientProfile = () => {
         </SectionCard>
       </Box>
 
-      {/* ── Nutrition Logs ── */}
-      <SectionCard
-        isDark={isDark}
-        icon={<NutritionIcon sx={{ fontSize: 18 }} />}
-        iconColor="#f59e0b"
-        title="Nutrition Logs"
-        action={navBtn('ALL LOGS', '/coach/dashboard/logs', { clientId: id, tab: 'nutrition' })}
-      >
-        {isLoadingNutritionLogs
-          ? [0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={72} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), mb: 1.5 }} />)
-          : nutritionLogs.length > 0
-            ? (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                {nutritionLogs.map((log, i) => {
-                  const m = getMacros(log);
-                  return (
-                    <Box key={log._id || i} sx={{
-                      p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-                      bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
-                      transition: 'border-color 0.2s',
-                      '&:hover': { borderColor: 'rgba(245,158,11,0.2)' },
-                    }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                        <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.68rem', letterSpacing: 0.5 }}>
-                          {log.date ? new Date(log.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'Log Entry'}
-                        </Typography>
-                        <Typography variant="caption" sx={{ fontWeight: 900, color: '#f59e0b', fontSize: '0.75rem' }}>
-                          {m.calories > 0 ? `${m.calories.toLocaleString()} kcal` : '—'}
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1 }}>
-                        {[
-                          { label: 'Protein', value: m.protein, unit: 'g', color: '#3b82f6', max: 220 },
-                          { label: 'Carbs', value: m.carbs, unit: 'g', color: '#f59e0b', max: 310 },
-                          { label: 'Fats', value: m.fat, unit: 'g', color: '#a855f7', max: 80 },
-                        ].map((macro, j) => (
-                          <Box key={j}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
-                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>{macro.label}</Typography>
-                              <Typography variant="caption" sx={{ fontWeight: 800, color: macro.color, fontSize: '0.62rem' }}>
-                                {macro.value > 0 ? `${macro.value}${macro.unit}` : '—'}
-                              </Typography>
-                            </Box>
-                            <LinearProgress
-                              variant="determinate"
-                              value={macro.value > 0 ? Math.min(100, Math.round((macro.value / macro.max) * 100)) : 0}
-                              sx={{ height: 3, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.05)', '& .MuiLinearProgress-bar': { bgcolor: macro.color, borderRadius: 2 } }}
-                            />
-                          </Box>
-                        ))}
-                      </Box>
-                    </Box>
-                  );
-                })}
-              </Box>
-            )
-            : <EmptyState label="No nutrition logs found" />
-        }
-      </SectionCard>
+      {/* ── Payments ── */}
+      <Box sx={{ mb: 3 }}>
+        <SectionCard isDark={isDark} icon={<PaymentsIcon sx={{ fontSize: 18 }} />} title={t('payments.history')}>
+          <ClientPayments key={`${id}-${client?.subscription?.endsAt}`} clientId={id} />
+        </SectionCard>
+      </Box>
     </Box>
   );
 };

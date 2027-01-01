@@ -72,10 +72,7 @@ class CheckInService {
             page: Number(page),
             limit: Number(limit),
             sort: { weekStartDate: -1 },
-            populate: [
-                { path: "progressPhotoId" },
-                { path: "userId", select: "fullName username" }
-            ],
+            populate: { path: "userId", select: "fullName username" },
             lean: true
         });
     }
@@ -85,7 +82,6 @@ class CheckInService {
      */
     static async getCheckinById(id) {
         const checkin = await CheckIn.findById(id)
-            .populate("progressPhotoId")
             .populate("userId", "fullName username")
             .lean();
             
