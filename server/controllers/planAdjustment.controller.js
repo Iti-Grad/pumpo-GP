@@ -16,7 +16,7 @@ const generatePlanAdjustment = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Customer not found");
     }
 
-    const proposal = await PlanAdjustmentService.generatePlanAdjustment(customerId);
+    const proposal = await PlanAdjustmentService.generatePlanAdjustment(customerId, req.language);
 
     return res.status(201).json(
         new ApiResponse(201, proposal, "Plan adjustment proposal generated successfully")

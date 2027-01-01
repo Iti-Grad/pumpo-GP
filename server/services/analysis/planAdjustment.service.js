@@ -1,7 +1,7 @@
 import { ContextBuilderService } from "./contextBuilder.service.js";
 import { buildPlanAdjustmentPrompt } from "./planAdjustment.prompt.js";
-import { LangflowService } from "./langflow.service.js";
-import { validatePlanAdjustmentResponse } from "./planAdjustment.validator.js";
+import { answerLanguage, askForData, assertAiAllowed } from "./ai.js";
+import { NUTRITION_TARGETS, checkPlanAdjustment, cleanExerciseValue, cleanTarget, exerciseFieldOf } from "./planAdjustment.validator.js";
 import { AIAnalysis } from "../../models/AIAnalysis.model.js";
 import { WorkoutPlan } from "../../models/WorkoutPlan.model.js";
 import { NutritionPlan } from "../../models/NutritionPlan.model.js";
@@ -10,15 +10,15 @@ import { NutritionPlanService, WorkoutPlanService } from "../plan.service.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { inTransaction } from "../../utils/transaction.js";
 
-const NUTRITION_TARGETS = ["targetCalories", "targetProtein", "targetCarbs", "targetFats", "targetWater"];
-
 class PlanAdjustmentService {
     /**
      * @description Orchestrates the Plan Adjustment Proposal generation for a customer.
      * @param {string} customerId - The target customer ID.
      * @returns {Promise<Object>} The saved pending PlanAdjustment proposal.
      */
-    static async generatePlanAdjustment(customerId) {
+    static async generatePlanAdjustment(customerId, language) {
+        await assertAiAllowed(customerId);
+
         // 1. Fetch monthly context
         const end = new Date();
         const start = new Date(new Date().setDate(end.getDate() - 30));
@@ -51,77 +51,52 @@ class PlanAdjustmentService {
                 strengths: analysis.strengths,
                 weaknesses: analysis.weaknesses
             },
-            analysis.recommendations,
-            workoutPlan,
-            nutritionPlan
+            analysis.recommendations
         );
 
-        // 6. Send prompt to Langflow
-        const rawResponse = await LangflowService.sendToLangflow(prompt);
+        // 6. Ask the AI and check its answer against the plans
+        const suggestion = await askForData(
+            customerId,
+            prompt + answerLanguage(language),
+            (answer) => checkPlanAdjustment(answer, workoutPlan, nutritionPlan)
+        );
 
-        // 7. Validate AI response
-        const validatedResponse = validatePlanAdjustmentResponse(rawResponse);
-
-        // 8. Save proposal containing references
+        // 7. Save proposal containing references
         const proposal = await PlanAdjustment.create({
             userId: customerId,
             analysisId: analysis._id,
             workoutPlanId: workoutPlan._id,
             nutritionPlanId: nutritionPlan._id,
             status: "pending",
-            summary: validatedResponse.summary,
-            workoutChanges: validatedResponse.workoutChanges,
-            nutritionChanges: validatedResponse.nutritionChanges
+            ...suggestion
         });
 
         return proposal;
     }
 
     /**
-     * @description Merges coach-edited suggestedValue overrides onto a proposal's changes in place.
-     * Only suggestedValue may be overridden; exercise/field/changeType/currentValue/reason always
-     * come from the stored proposal, so the coach can tweak numbers without being able to inject
-     * arbitrary fields. Numeric changeTypes (weight/sets) are coerced to Number so the apply logic
-     * in approvePlanAdjustment (which checks `typeof === "number"`) still recognizes them.
-     * @param {Object} proposal - The PlanAdjustment document (mutated in place).
-     * @param {Object} [overrides] - { workoutChanges, nutritionChanges } arrays, positionally aligned.
+     * @description Puts the coach's own numbers into a suggestion. Only the suggested value can be
+     * changed; what it is about always comes from the stored suggestion.
+     * @param {Object} proposal - The PlanAdjustment document (changed in place)
+     * @param {Object} [overrides] - { workoutChanges, nutritionChanges }, in the same order as the suggestion
      */
     static _applyOverrides(proposal, overrides) {
-        if (!overrides) return;
-
-        if (Array.isArray(overrides.workoutChanges)) {
-            proposal.workoutChanges.forEach((change, i) => {
-                const override = overrides.workoutChanges[i];
-                if (!override || override.suggestedValue === undefined || override.suggestedValue === null) return;
-                const isNumeric = /weight|sets/i.test(change.changeType);
-                const parsed = isNumeric ? Number(override.suggestedValue) : override.suggestedValue;
-                if (isNumeric && Number.isNaN(parsed)) return;
-                change.suggestedValue = parsed;
-            });
-        }
-
-        if (Array.isArray(overrides.nutritionChanges)) {
-            proposal.nutritionChanges.forEach((change, i) => {
-                const override = overrides.nutritionChanges[i];
-                if (!override || override.suggestedValue === undefined || override.suggestedValue === null) return;
-                change.suggestedValue = override.suggestedValue;
-            });
-        }
+        const apply = (changes, edits, clean, nameOf) => changes.forEach((change, i) => {
+            const edited = Array.isArray(edits) ? edits[i]?.suggestedValue : undefined;
+            if (edited === undefined || edited === null) return;
+            const value = clean(change, edited);
+            if (value === null) throw new ApiError(400, `The new value for ${nameOf(change)} cannot be used.`, [{ code: "AI_BAD_VALUE", name: nameOf(change) }]);
+            change.suggestedValue = value;
+        });
+        apply(proposal.workoutChanges, overrides?.workoutChanges, (change, value) => cleanExerciseValue(exerciseFieldOf(change.changeType), value), (change) => change.exercise);
+        apply(proposal.nutritionChanges, overrides?.nutritionChanges, (change, value) => cleanTarget(value), (change) => change.field);
     }
 
     /** The plan's exercises with the suggested weights, sets and reps. */
     static _changedExercises(plan, changes) {
         return plan.toObject().exercises.map((exercise) => {
-            const change = changes.find((c) => c.exercise.toLowerCase() === exercise.exerciseName.toLowerCase());
-            if (!change) return exercise;
-            const type = change.changeType.toLowerCase();
-            const value = change.suggestedValue;
-            return {
-                ...exercise,
-                ...(type.includes("weight") && typeof value === "number" && { targetWeight: value }),
-                ...(type.includes("sets") && typeof value === "number" && { sets: value }),
-                ...(type.includes("reps") && { reps: String(value) })
-            };
+            const own = changes.filter((c) => c.exercise.toLowerCase() === exercise.exerciseName.toLowerCase());
+            return { ...exercise, ...Object.fromEntries(own.map((c) => [exerciseFieldOf(c.changeType), c.suggestedValue])) };
         });
     }
 

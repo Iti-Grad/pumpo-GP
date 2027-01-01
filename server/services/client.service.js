@@ -1,6 +1,7 @@
 import { User } from "../models/User.model.js";
 import { Subscription } from "../models/Subscription.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { getAiMode } from "./analysis/ai.js";
 
 export const CLIENT_STATES = ["waiting", "active", "expired"];
 
@@ -53,7 +54,7 @@ class ClientService {
      */
     static async describeAccount(user) {
         const account = user.toJSON();
-        if (user.role !== "Customer") return account;
+        if (user.role !== "Customer") return { ...account, aiMode: getAiMode() };
         const [subscription, coachId] = await Promise.all([this.getSubscription(user._id), this.getCoachId()]);
         return { ...account, subscription, coachId };
     }

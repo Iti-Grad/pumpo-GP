@@ -3,6 +3,7 @@ import {
     getMyCustomers,
     getClientCounts,
     setClientBlocked,
+    setTestClient,
     deleteClient,
     getCustomerDetails,
     getCustomerLogs,
@@ -41,6 +42,7 @@ router.use(verifyJWT, authorizeRoles("Coach"));
 router.get("/my-customers", validate(schemas.query.clients, "query"), getMyCustomers);
 router.get("/client-counts", getClientCounts);
 router.patch("/clients/:id/block", validate(schemas.params.objectId, "params"), validate(schemas.coach.blockClient), setClientBlocked);
+router.patch("/clients/:id/test-client", validate(schemas.params.objectId, "params"), validate(schemas.coach.testClient), setTestClient);
 router.delete("/clients/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.eraseClient), deleteClient);
 router.post("/clients/:id/activate", validate(schemas.params.objectId, "params"), validate(schemas.coach.activateSubscription), activateSubscription);
 router.post("/clients/:id/end-subscription", validate(schemas.params.objectId, "params"), endSubscription);

@@ -1,144 +1,53 @@
-import { ApiError } from "../../utils/ApiError.js";
+export const NUTRITION_TARGETS = ["targetCalories", "targetProtein", "targetCarbs", "targetFats", "targetWater"];
+
+const number = (value) => (value === null || value === "" || typeof value === "boolean" ? NaN : Number(value));
+const between = (min, max) => (value) => (number(value) >= min && number(value) <= max ? number(value) : null);
+
+// What may change in an exercise, and the values that make sense. Anything else becomes null
+const EXERCISE_FIELDS = {
+    targetWeight: { pattern: /weight/i, clean: between(0, 1000) },
+    sets: { pattern: /sets/i, clean: (value) => (Number.isInteger(number(value)) ? between(1, 20)(value) : null) },
+    reps: { pattern: /reps/i, clean: (value) => (/^\d[\d\s–-]{0,18}$/.test(String(value).trim()) ? String(value).trim() : null) }
+};
+
+/** The exercise field that a change type such as "increase_weight" is about, or undefined. */
+export const exerciseFieldOf = (changeType) => Object.keys(EXERCISE_FIELDS).find((field) => EXERCISE_FIELDS[field].pattern.test(changeType));
+export const cleanExerciseValue = (field, value) => EXERCISE_FIELDS[field].clean(value);
+export const cleanTarget = between(1, 20000);
+
+const sameName = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 
 /**
- * @description Validates the JSON response from Langflow for the Plan Adjustment workflow.
- * @param {Object} response - Parsed JSON object from Langflow
- * @returns {Object} The validated response
- * @throws {ApiError} If validation fails
+ * @description Checks the AI's suggestion against the client's real plans. Changes that cannot be
+ * applied are left out, and the current values come from the plans and not from the AI.
  */
-export const validatePlanAdjustmentResponse = (response) => {
-    const errors = [];
+export const checkPlanAdjustment = (answer, workoutPlan, nutritionPlan) => {
+    if (typeof answer?.summary !== "string" || !answer.summary.trim()) throw new Error("no summary");
+    if (!Array.isArray(answer.workoutChanges) || !Array.isArray(answer.nutritionChanges)) throw new Error("a list of changes is missing");
 
-    if (!response || typeof response !== "object") {
-        throw new ApiError(500, "AI Plan Adjustment response is not a valid JSON object.");
-    }
+    const seen = new Set();
+    const isNew = (key) => !seen.has(key) && seen.add(key);
 
-    if (response.status !== "pending") {
-        errors.push("Status must be 'pending'.");
-    }
+    const workoutChanges = answer.workoutChanges.flatMap((change) => {
+        const exercise = workoutPlan.exercises.find(({ exerciseName }) => sameName(exerciseName, change?.exercise));
+        const field = exerciseFieldOf(change?.changeType);
+        if (!exercise || !field || !change.reason) return [];
+        const suggestedValue = cleanExerciseValue(field, change.suggestedValue);
+        const currentValue = exercise[field] ?? null;
+        if (suggestedValue === null || String(suggestedValue) === String(currentValue) || !isNew(`${exercise.exerciseName} ${field}`)) return [];
+        return [{ exercise: exercise.exerciseName, changeType: change.changeType, currentValue, suggestedValue, reason: String(change.reason) }];
+    });
 
-    if (typeof response.summary !== "string" || response.summary.trim() === "") {
-        errors.push("Missing or invalid 'summary' string.");
-    }
+    const nutritionChanges = answer.nutritionChanges.flatMap((change) => {
+        const field = change?.field;
+        if (!NUTRITION_TARGETS.includes(field) || !change.reason) return [];
+        const suggestedValue = cleanTarget(change.suggestedValue);
+        const currentValue = nutritionPlan[field] ?? null;
+        if (suggestedValue === null || suggestedValue === currentValue || !isNew(field)) return [];
+        return [{ field, currentValue, suggestedValue, reason: String(change.reason) }];
+    });
 
-    // Validate Workout Changes
-    if (!Array.isArray(response.workoutChanges)) {
-        errors.push("Missing or invalid 'workoutChanges' array.");
-    } else {
-        const seenExercises = new Set();
-        response.workoutChanges.forEach((change, index) => {
-            if (!change || typeof change !== "object") {
-                errors.push(`workoutChanges at index ${index} is not an object.`);
-                return;
-            }
-
-            const exercise = typeof change.exercise === "string" ? change.exercise.trim() : "";
-            const changeType = typeof change.changeType === "string" ? change.changeType.trim() : "";
-            const reason = typeof change.reason === "string" ? change.reason.trim() : "";
-
-            if (!exercise) {
-                errors.push(`workoutChanges at index ${index} is missing or has an invalid 'exercise'.`);
-            } else {
-                const normalizedEx = exercise.toLowerCase();
-                if (seenExercises.has(normalizedEx)) {
-                    errors.push(`workoutChanges contains duplicate modification for exercise: '${exercise}'.`);
-                }
-                seenExercises.add(normalizedEx);
-            }
-
-            if (!changeType) {
-                errors.push(`workoutChanges at index ${index} is missing or has an invalid 'changeType'.`);
-            }
-
-            if (!reason) {
-                errors.push(`workoutChanges at index ${index} has an empty reason.`);
-            }
-
-            if (change.currentValue === undefined) {
-                errors.push(`workoutChanges at index ${index} is missing 'currentValue'.`);
-            }
-
-            if (change.suggestedValue === undefined) {
-                errors.push(`workoutChanges at index ${index} is missing 'suggestedValue'.`);
-            }
-
-            // Reject if currentValue == suggestedValue
-            if (change.currentValue !== undefined && change.suggestedValue !== undefined && String(change.currentValue) === String(change.suggestedValue)) {
-                errors.push(`workoutChanges at index ${index} has currentValue equal to suggestedValue ('${change.currentValue}').`);
-            }
-
-            // Validate numeric values for sets/weight changes
-            if (changeType.includes("weight") || changeType.includes("sets")) {
-                if (isNaN(Number(change.currentValue)) || isNaN(Number(change.suggestedValue))) {
-                    errors.push(`workoutChanges at index ${index} contains malformed numeric values for sets/weight.`);
-                }
-            }
-
-            // Normalize
-            change.exercise = exercise;
-            change.changeType = changeType;
-            change.reason = reason;
-        });
-    }
-
-    // Validate Nutrition Changes
-    if (!Array.isArray(response.nutritionChanges)) {
-        errors.push("Missing or invalid 'nutritionChanges' array.");
-    } else {
-        const allowedNutritionFields = ["targetCalories", "targetProtein", "targetCarbs", "targetFats", "targetWater"];
-        const seenFields = new Set();
-        response.nutritionChanges.forEach((change, index) => {
-            if (!change || typeof change !== "object") {
-                errors.push("nutritionChanges at index " + index + " is not an object.");
-                return;
-            }
-
-            const field = typeof change.field === "string" ? change.field.trim() : "";
-            const reason = typeof change.reason === "string" ? change.reason.trim() : "";
-
-            if (!field) {
-                errors.push(`nutritionChanges at index ${index} is missing or has an invalid 'field'.`);
-            } else {
-                if (!allowedNutritionFields.includes(field)) {
-                    errors.push(`nutritionChanges at index ${index} has an invalid field '${field}'. Allowed fields: ${allowedNutritionFields.join(", ")}`);
-                }
-                if (seenFields.has(field)) {
-                    errors.push(`nutritionChanges contains duplicate modification for field: '${field}'.`);
-                }
-                seenFields.add(field);
-            }
-
-            if (!reason) {
-                errors.push(`nutritionChanges at index ${index} has an empty reason.`);
-            }
-
-            if (change.currentValue === undefined) {
-                errors.push(`nutritionChanges at index ${index} is missing 'currentValue'.`);
-            }
-
-            if (change.suggestedValue === undefined) {
-                errors.push(`nutritionChanges at index ${index} is missing 'suggestedValue'.`);
-            }
-
-            // Reject if currentValue == suggestedValue
-            if (change.currentValue !== undefined && change.suggestedValue !== undefined && String(change.currentValue) === String(change.suggestedValue)) {
-                errors.push(`nutritionChanges at index ${index} has currentValue equal to suggestedValue ('${change.currentValue}').`);
-            }
-
-            // Validate numeric values
-            if (isNaN(Number(change.currentValue)) || isNaN(Number(change.suggestedValue))) {
-                errors.push(`nutritionChanges at index ${index} contains malformed numeric values.`);
-            }
-
-            // Normalize
-            change.field = field;
-            change.reason = reason;
-        });
-    }
-
-    if (errors.length > 0) {
-        throw new ApiError(500, `AI Plan Adjustment Validation Failed: ${errors.join(" ")}`);
-    }
-
-    return response;
+    const proposed = answer.workoutChanges.length + answer.nutritionChanges.length;
+    if (proposed && !workoutChanges.length && !nutritionChanges.length) throw new Error("none of the changes fit the client's plans");
+    return { summary: answer.summary.trim(), workoutChanges, nutritionChanges };
 };

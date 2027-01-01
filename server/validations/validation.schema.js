@@ -189,6 +189,9 @@ const schemas = {
             blocked: Joi.boolean().required(),
             reason: Joi.string().trim().max(300).allow("")
         }),
+        testClient: Joi.object({
+            isTestClient: Joi.boolean().required()
+        }),
         // A price of 0 is a free period and needs no method
         activateSubscription: Joi.object({
             packageId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Package ID format"),

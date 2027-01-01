@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
 import { ContextBuilderService } from "./contextBuilder.service.js";
 import { buildAnalysisPrompt } from "./analysis.prompt.js";
-import { LangflowService } from "./langflow.service.js";
-import { validateAnalysisResponse } from "./analysis.validator.js";
+import { answerLanguage, askForData, assertAiAllowed } from "./ai.js";
+import { checkAnalysis } from "./analysis.validator.js";
 import { CheckIn } from "../../models/CheckIn.model.js";
 import { AIAnalysis } from "../../models/AIAnalysis.model.js";
 import { ApiError } from "../../utils/ApiError.js";
@@ -13,7 +13,7 @@ class AnalysisService {
      * @param {string} checkInId - The target check-in ID
      * @returns {Promise<Object>} The saved AIAnalysis document
      */
-    static async generateCheckinAnalysis(checkInId) {
+    static async generateCheckinAnalysis(checkInId, language) {
         // 1. Fetch check-in details
         const checkin = await CheckIn.findById(checkInId).lean();
         if (!checkin) {
@@ -21,6 +21,7 @@ class AnalysisService {
         }
 
         const { userId, weekStartDate } = checkin;
+        await assertAiAllowed(userId);
         const startDate = new Date(weekStartDate);
         const endDate = new Date(startDate);
         endDate.setDate(startDate.getDate() + 7);
@@ -35,11 +36,8 @@ class AnalysisService {
         // 3. Build Workflow Prompts
         const analysisPrompt = buildAnalysisPrompt(context);
 
-        // 4. Dispatch to Langflow
-        const rawAnalysisResponse = await LangflowService.sendToLangflow(analysisPrompt);
-
-        // 5. Validate AI Responses
-        const validatedAnalysis = validateAnalysisResponse(rawAnalysisResponse);
+        // 4. Ask the AI and check its answer
+        const validatedAnalysis = await askForData(userId, analysisPrompt + answerLanguage(language), checkAnalysis);
 
         // 6. Calculate static metrics (Adherence is still derived statically based on context metrics)
         const { workout: workoutAdherence, nutrition: nutritionAdherence, overall: adherenceScore } = context.adherence;
@@ -74,11 +72,11 @@ class AnalysisService {
     /**
      * @description Orchestrates the Monthly Client Analysis Workflow for a specific customer
      * @param {string} customerId - The target customer ID
-     * @param {Date} [startDate] - Optional start date
-     * @param {Date} [endDate] - Optional end date
+     * @param {Object} [options] - startDate, endDate and the coach's language
      * @returns {Promise<Object>} The saved AIAnalysis document
      */
-    static async generateMonthlyAnalysis(customerId, startDate, endDate) {
+    static async generateMonthlyAnalysis(customerId, { startDate, endDate, language } = {}) {
+        await assertAiAllowed(customerId);
         const end = endDate ? new Date(endDate) : new Date();
         const start = startDate ? new Date(startDate) : new Date(new Date().setDate(end.getDate() - 30));
 
@@ -92,11 +90,8 @@ class AnalysisService {
         // 2. Build Workflow Prompt
         const prompt = buildAnalysisPrompt(context);
 
-        // 3. Dispatch to Langflow
-        const rawAnalysisResponse = await LangflowService.sendToLangflow(prompt);
-
-        // 4. Validate AI Response
-        const validatedAnalysis = validateAnalysisResponse(rawAnalysisResponse);
+        // 3. Ask the AI and check its answer
+        const validatedAnalysis = await askForData(customerId, prompt + answerLanguage(language), checkAnalysis);
 
         // 5. Calculate static adherence metrics from context
         const { workout: workoutAdherence, nutrition: nutritionAdherence, overall: adherenceScore } = context.adherence;

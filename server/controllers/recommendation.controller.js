@@ -11,7 +11,7 @@ const generateRecommendations = asyncHandler(async (req, res) => {
     const { customerId } = req.params;
 
     // Trigger the orchestration pipeline
-    const recommendationsData = await RecommendationService.generateRecommendations(customerId);
+    const recommendationsData = await RecommendationService.generateRecommendations(customerId, req.language);
 
     return res.status(200).json(
         new ApiResponse(200, recommendationsData, "Recommendations generated successfully")

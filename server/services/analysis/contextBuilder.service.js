@@ -53,26 +53,26 @@ class ContextBuilderService {
         // 4. Map final Nutrition Metrics with target vs actual values
         const nutritionMetrics = {
             avgDailyCalories: nutritionAgg?.avgDailyCalories || 0,
-            targetCalories: activeNutritionPlan?.targetCalories || 2500,
+            targetCalories: activeNutritionPlan?.targetCalories ?? null,
             avgDailyProtein: nutritionAgg?.avgDailyProtein || 0,
-            targetProtein: activeNutritionPlan?.targetProtein || 180,
+            targetProtein: activeNutritionPlan?.targetProtein ?? null,
             avgDailyCarbs: nutritionAgg?.avgDailyCarbs || 0,
-            targetCarbs: activeNutritionPlan?.targetCarbs || 300,
+            targetCarbs: activeNutritionPlan?.targetCarbs ?? null,
             avgDailyFat: nutritionAgg?.avgDailyFat || 0,
-            targetFat: activeNutritionPlan?.targetFats || 80
+            targetFat: activeNutritionPlan?.targetFats ?? null
         };
 
         // 5. Map final Body Metrics with goal-aware delta
         const bodyMetrics = {
             fitnessGoal,
-            startingWeightKg: bodyAgg?.startingWeight || 0,
-            endingWeightKg: bodyAgg?.endingWeight || 0,
-            weightDeltaKg: Number(((bodyAgg?.endingWeight || 0) - (bodyAgg?.startingWeight || 0)).toFixed(2))
+            startingWeightKg: bodyAgg?.startingWeight ?? null,
+            endingWeightKg: bodyAgg?.endingWeight ?? null,
+            weightDeltaKg: bodyAgg?.startingWeight && bodyAgg?.endingWeight ? Number((bodyAgg.endingWeight - bodyAgg.startingWeight).toFixed(2)) : null
         };
 
         return {
+            // No name, email or id: the AI does not need to know who the client is
             userProfile: {
-                fullName: profile?.fullName || "Athlete",
                 age: profile?.age || null,
                 gender: profile?.gender || null
             },

@@ -22,6 +22,6 @@ export const useAnalysisActions = () => useAnalysisStore(useShallow((state) => (
   generatePlanAdjustment: state.generatePlanAdjustment,
   approvePlanAdjustment: state.approvePlanAdjustment,
   rejectPlanAdjustment: state.rejectPlanAdjustment,
-  clearAnalysis: state.clearAnalysis,
+  showClient: state.showClient,
   clearError: state.clearError,
 })));

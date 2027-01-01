@@ -97,6 +97,15 @@ class CoachService {
     }
 
     /**
+     * @description Mark a client as a test client, or as a real one again. See AI_MODE.
+     */
+    static async setTestClient(customerId, isTestClient) {
+        const { matchedCount } = await User.updateOne({ _id: customerId, role: "Customer" }, { isTestClient });
+        if (!matchedCount) throw new ApiError(404, "Client not found");
+        return await this.getCustomerDetails(customerId);
+    }
+
+    /**
      * @description Update a customer's fitness profile
      */
     static async updateCustomerProfile(customerId, coachId, updateData) {

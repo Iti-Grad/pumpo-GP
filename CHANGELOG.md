@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.9.0: AI for test clients
+
+**When you install this version:** AI is off until you set `AI_MODE=test` and a new `GEMINI_API_KEY`. Nothing else changes.
+
+### Added
+- The AI page is back in the coach's menu while AI is on: analysis of the last 30 days, recommendations and suggested plan changes, in English and Arabic. The AI answers in the coach's language.
+- `AI_MODE` decides whose data may be sent: `off` (default), `test` (only clients that the coach marked as test clients) or `live` (every active client). Free AI plans may use the data they receive, so use `live` only with a paid plan. The rule is checked in the one place that talks to the AI service, for every feature, including the analysis after a check-in.
+- `AI_PROVIDER` chooses `gemini` (default, needs only a key) or `langflow` (needs its own server, and can add documents to the question). `GEMINI_MODEL` changes the model.
+
+### Changed
+- The client's name, email and ids are no longer part of the question. Notes that the client wrote are, so they can contain personal details.
+- Suggested plan changes are checked against the client's real plans. Changes that cannot be applied are left out, and the current values come from the plan.
+- An AI answer that cannot be used is asked for once more.
+
+### Fixed
+- Without a nutrition plan, the AI was told made-up calorie and protein targets.
+- Numbers that the AI sent as text were shown to the coach but not applied.
+- Of two suggested changes for one exercise, only one could be applied.
+- An answer that arrived after the coach chose another client appeared under that other client.
+
+### API
+- New: `PATCH /coach/clients/:id/test-client`.
+
 ## 1.8.0: One service for the website and the API
 
 **When you install this version:** the API service now also serves the website, at its own address. On Render, delete `CLIENT_URL` and `CORS_ORIGIN` from that service, unless you use your own domain: the server finds its address by itself. The separate website service is no longer needed. `render.yaml` can create a new service with all the settings listed.

@@ -30,3 +30,8 @@ services:
         sync: false
       - key: COACH_NAME
         sync: false
+      # "test" switches AI on for test clients only, once GEMINI_API_KEY is filled in
+      - key: AI_MODE
+        value: "off"
+      - key: GEMINI_API_KEY
+        sync: false

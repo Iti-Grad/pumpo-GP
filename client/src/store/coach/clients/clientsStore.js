@@ -46,6 +46,12 @@ const useClientsStore = create((set) => ({
     set({ selectedClient: res.data.data });
   },
 
+  // PATCH /api/v1/coach/clients/:id/test-client
+  setTestClient: async (id, isTestClient) => {
+    await API.patch(`/coach/clients/${id}/test-client`, { isTestClient });
+    set((s) => ({ clients: s.clients.map((client) => (client._id === id ? { ...client, isTestClient } : client)) }));
+  },
+
   // After an activation, a renewal or an early end
   setSubscription: (subscription) => set((s) => ({ selectedClient: { ...s.selectedClient, subscription } })),
 

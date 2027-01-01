@@ -60,7 +60,12 @@ const userSchema = new Schema(
             type: Boolean,
             default: false
         },
-        restrictionReason: String
+        restrictionReason: String,
+        // Made-up data only: while AI_MODE is "test", AI works for these clients alone
+        isTestClient: {
+            type: Boolean,
+            default: false
+        }
     },
     {
         timestamps: true

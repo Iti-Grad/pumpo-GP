@@ -9,7 +9,13 @@ import {
   rejectPlanAdjustmentService,
 } from '../../../services/aiAnalysis.service';
 
-const useAnalysisStore = create((set) => ({
+const useAnalysisStore = create((set, get) => {
+  // An answer can arrive after the coach moved on to another client. It must not appear there.
+  const isShown = (customerId) => get().customerId === customerId;
+
+  return {
+  customerId: null,
+
   // ── analysis ──
   analysis: null,
   isLoadingAnalysis: false,
@@ -32,8 +38,10 @@ const useAnalysisStore = create((set) => ({
     set({ isLoadingAnalysis: true, error: null });
     try {
       const res = await fetchLatestAnalysisService(customerId);
+      if (!isShown(customerId)) return null;
       set({ analysis: res.data.data, isLoadingAnalysis: false });
     } catch (err) {
+      if (!isShown(customerId)) return null;
       set({ error: err.response?.data?.message || 'Failed to fetch client analysis', isLoadingAnalysis: false });
     }
   },
@@ -43,9 +51,11 @@ const useAnalysisStore = create((set) => ({
     set({ isGeneratingAnalysis: true, error: null });
     try {
       const res = await generateMonthlyAnalysisService(customerId);
+      if (!isShown(customerId)) return null;
       set({ analysis: res.data.data, isGeneratingAnalysis: false });
       return res.data.data;
     } catch (err) {
+      if (!isShown(customerId)) return null;
       const message = err.response?.data?.message || 'Failed to generate client analysis';
       set({ error: message, isGeneratingAnalysis: false });
       throw new Error(message, { cause: err });
@@ -57,6 +67,7 @@ const useAnalysisStore = create((set) => ({
     set({ isGeneratingRecommendations: true, error: null });
     try {
       const res = await generateRecommendationsService(customerId);
+      if (!isShown(customerId)) return null;
       const { recommendations } = res.data.data;
       set((state) => ({
         analysis: state.analysis ? { ...state.analysis, recommendations } : state.analysis,
@@ -64,6 +75,7 @@ const useAnalysisStore = create((set) => ({
       }));
       return res.data.data;
     } catch (err) {
+      if (!isShown(customerId)) return null;
       const message = err.response?.data?.message || 'Failed to generate recommendations';
       set({ error: message, isGeneratingRecommendations: false });
       throw new Error(message, { cause: err });
@@ -75,8 +87,10 @@ const useAnalysisStore = create((set) => ({
     set({ isLoadingPlanAdjustment: true, error: null });
     try {
       const res = await fetchLatestPlanAdjustmentService(customerId);
+      if (!isShown(customerId)) return null;
       set({ planAdjustment: res.data.data, isLoadingPlanAdjustment: false });
     } catch (err) {
+      if (!isShown(customerId)) return null;
       set({ error: err.response?.data?.message || 'Failed to fetch plan adjustment proposal', isLoadingPlanAdjustment: false });
     }
   },
@@ -86,9 +100,11 @@ const useAnalysisStore = create((set) => ({
     set({ isGeneratingPlanAdjustment: true, error: null });
     try {
       const res = await generatePlanAdjustmentService(customerId);
+      if (!isShown(customerId)) return null;
       set({ planAdjustment: res.data.data, isGeneratingPlanAdjustment: false });
       return res.data.data;
     } catch (err) {
+      if (!isShown(customerId)) return null;
       const message = err.response?.data?.message || 'Failed to generate plan adjustment proposal';
       set({ error: message, isGeneratingPlanAdjustment: false });
       throw new Error(message, { cause: err });
@@ -133,8 +149,13 @@ const useAnalysisStore = create((set) => ({
     }
   },
 
-  clearAnalysis: () => set({ analysis: null, planAdjustment: null }),
+  // Empties the page for another client
+  showClient: (customerId) => set({
+    customerId, analysis: null, planAdjustment: null, error: null,
+    isGeneratingAnalysis: false, isGeneratingRecommendations: false, isGeneratingPlanAdjustment: false,
+  }),
   clearError: () => set({ error: null }),
-}));
+  };
+});
 
 export default useAnalysisStore;

@@ -60,6 +60,16 @@ const setClientBlocked = asyncHandler(async (req, res) => {
 });
 
 /**
+ * @description Mark a client as a test client, or as a real one again
+ * @route PATCH /api/v1/coach/clients/:id/test-client
+ * @access Private (Coach)
+ */
+const setTestClient = asyncHandler(async (req, res) => {
+    const customer = await CoachService.setTestClient(req.params.id, req.body.isTestClient);
+    return res.status(200).json(new ApiResponse(200, customer, "Client updated"));
+});
+
+/**
  * @description Fetch workout and nutrition logs for a specific customer
  * @route GET /api/v1/coach/customer-logs/:id
  * @access Private (Coach)
@@ -224,6 +234,7 @@ export {
     getMyCustomers,
     getClientCounts,
     setClientBlocked,
+    setTestClient,
     getCustomerDetails,
     getCustomerLogs,
     submitAdherenceScore,

@@ -30,6 +30,7 @@ import {
   Payments as PaymentsIcon,
   ListAlt as LogsIcon,
   Sell as PackagesIcon,
+  AutoAwesome as AiIcon,
 } from '@mui/icons-material';
 import { useUser } from '../../store/auth/authSelectors';
 
@@ -65,7 +66,8 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.packages'), icon: <PackagesIcon />, path: '/coach/dashboard/packages' },
     { text: t('sidebar.logs'),    icon: <LogsIcon />,     path: '/coach/dashboard/logs' },
     { text: t('sidebar.reports'), icon: <ReportsIcon />, path: '/coach/dashboard/reports' },
-    // The AI page (/coach/dashboard/analysis) is hidden until there is a paid AI key: free AI services may read client data
+    // Only when AI is switched on at the server (AI_MODE)
+    ...(['test', 'live'].includes(user?.aiMode) ? [{ text: t('sidebar.analysis'), icon: <AiIcon />, path: '/coach/dashboard/analysis' }] : []),
   ];
 
   const menuItems = role === 'coach' ? coachItems : athleteItems;
