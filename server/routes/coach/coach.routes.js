@@ -10,17 +10,21 @@ import {
     getCustomerProgress,
     getRecentActivity,
     updateCustomerProfile,
-    createPackage,
-    updatePackage,
-    getMyPackages,
-    getCoachPackagesPublic,
-    getCoachPayments,
-    getCoachPaymentById,
     getCoachLogs,
     updateLogStatus,
     getCoachProfile,
     updateCoachProfile,
 } from "../../controllers/coach.controller.js";
+import {
+    activateSubscription,
+    endSubscription,
+    getCoachPayments,
+    getCoachPaymentById,
+    voidPayment,
+    getPackages,
+    createPackage,
+    updatePackage,
+} from "../../controllers/payment.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { checkCoachCustomerAccess } from "../../middleware/permission.middleware.js";
@@ -29,29 +33,28 @@ import { schemas } from "../../validations/validation.schema.js";
 
 const router = express.Router();
 
-// All coach routes require authentication
-router.use(verifyJWT);
-
-// Public / client routes (accessible to Customers)
-router.get("/packages/public/:coachId", validate(schemas.params.coachObjectId, "params"), getCoachPackagesPublic);
-
-// Coach-only routes
-router.use(authorizeRoles("Coach"));
+// Everything here is for the coach only
+router.use(verifyJWT, authorizeRoles("Coach"));
 
 router.get("/my-customers", validate(schemas.query.clients, "query"), getMyCustomers);
 router.get("/client-counts", getClientCounts);
 router.patch("/clients/:id/block", validate(schemas.params.objectId, "params"), validate(schemas.coach.blockClient), setClientBlocked);
+router.post("/clients/:id/activate", validate(schemas.params.objectId, "params"), validate(schemas.coach.activateSubscription), activateSubscription);
+router.post("/clients/:id/end-subscription", validate(schemas.params.objectId, "params"), endSubscription);
 router.get("/dashboard-summary", getDashboardSummary);
 router.get("/recent-activity", getRecentActivity);
 
-// Package management (Coach-only)
+// Packages
 router.post("/packages", validate(schemas.coach.createPackage), createPackage);
 router.patch("/packages/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.updatePackage), updatePackage);
-router.get("/packages", validate(schemas.query.pagination, "query"), getMyPackages);
+router.get("/packages", getPackages);
 
-// Payment management (Coach-only)
+// Payments
 router.get("/payments", validate(schemas.query.payments, "query"), getCoachPayments);
 router.get("/payments/:id", validate(schemas.params.objectId, "params"), getCoachPaymentById);
+router.post("/payments/:id/void", validate(schemas.params.objectId, "params"), validate(schemas.coach.voidPayment), voidPayment);
+
+// The coach's own profile and the clients' logs
 router.get("/profile", getCoachProfile);
 router.patch("/profile", updateCoachProfile);
 router.get("/logs", getCoachLogs);

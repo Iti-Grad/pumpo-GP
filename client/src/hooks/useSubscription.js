@@ -11,21 +11,26 @@ const useSubscription = () => {
   return { ...subscription, canAdd: subscription?.state === 'active' };
 };
 
-/** Asks the server for the current state when the page opens and when the client comes back to it. */
+/** Asks the server for the current state, for example right after the coach activated it. */
+export const refreshSubscription = async () => {
+  try {
+    const res = await API.get('/users/profile');
+    const { _id, subscription, coachId } = res.data.data;
+    const { user, updateUser } = useAuthStore.getState();
+    if (user?._id === _id) updateUser({ subscription, coachId });
+  } catch {
+    // Keep the last known state; the next visit tries again
+  }
+};
+
+/** Refreshes when the page opens and when the client comes back to it. */
 export const useSubscriptionRefresh = () => {
   useEffect(() => {
     let lastCheck = 0;
-    const refresh = async () => {
+    const refresh = () => {
       if (document.visibilityState !== 'visible' || Date.now() - lastCheck < 30_000) return;
       lastCheck = Date.now();
-      try {
-        const res = await API.get('/users/profile');
-        const { _id, subscription, coachId } = res.data.data;
-        const { user, updateUser } = useAuthStore.getState();
-        if (user?._id === _id) updateUser({ subscription, coachId });
-      } catch {
-        // Keep the last known state; the next visit tries again
-      }
+      refreshSubscription();
     };
     refresh();
     document.addEventListener('visibilitychange', refresh);

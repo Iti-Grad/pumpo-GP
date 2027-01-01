@@ -269,24 +269,6 @@
       "consult_medical": "CONSULT MEDICAL RECORDS",
       "tip_description": "Establishing a baseline weight and body fat composition is critical for our AI engine to architect the initial 4-week performance forecast."
     },
-    "payments": {
-      "title": "Payments",
-      "total_revenue": "Total Revenue",
-      "total_payments": "Total Payments",
-      "status_completed": "Completed",
-      "status_pending": "Pending",
-      "status_failed": "Failed",
-      "filter_all": "All",
-      "method_card": "Card",
-      "method_manual": "Manual",
-      "method_stripe": "Stripe",
-      "col_client": "Client",
-      "col_amount": "Amount",
-      "col_method": "Method",
-      "col_status": "Status",
-      "col_date": "Date",
-      "empty": "No payments found"
-    },
     "packages": {
       "title": "Packages",
       "subtitle": "Manage the plans clients can subscribe to",
@@ -306,7 +288,8 @@
       "created": "Package created",
       "updated": "Package updated",
       "save_failed": "Failed to save package",
-      "empty": "You haven't created any packages yet"
+      "empty": "You haven't created any packages yet",
+      "no_whatsapp": "Add your WhatsApp number in your profile, so that clients can contact you to subscribe."
     },
     "logs": {
       "tab_workouts": "Workouts",
@@ -352,7 +335,10 @@
       "save": "Save Profile",
       "saved": "Profile saved!",
       "preview_label": "Public Preview",
-      "preview_hint": "This is how your profile appears to clients"
+      "preview_hint": "This is how your profile appears to clients",
+      "field_whatsapp": "WhatsApp number",
+      "field_whatsapp_hint": "Clients open a WhatsApp chat with this number to subscribe and send receipts. Only logged-in clients get it.",
+      "whatsapp_invalid": "This is not a valid WhatsApp number"
     }
   },
   "toast": {
@@ -413,7 +399,8 @@
     "community": "Community",
     "profile": "Profile",
     "my_profile": "MY PROFILE",
-    "settings": "Settings"
+    "settings": "Settings",
+    "subscription": "SUBSCRIPTION"
   },
   "settings": {
     "title": "App Settings",
@@ -475,9 +462,9 @@
       "coach_request_q": "How do I request a coach?",
       "coach_request_a": "Visit your Profile page and use the \"Request Coach\" option to link with an available coach on the platform.",
       "payment_methods_q": "What payment methods are accepted?",
-      "payment_methods_a": "Pumpo accepts all major credit and debit cards via Stripe. Payments are processed securely.",
+      "payment_methods_a": "You choose a package on the My subscription page, pay your coach directly, and send the receipt on WhatsApp. The coach then activates your subscription.",
       "payment_history_q": "How do I view my payment history?",
-      "payment_history_a": "Payment history is available in your Profile page under the Subscription section."
+      "payment_history_a": "Your payment history is at the bottom of the My subscription page."
     }
   },
   "customer": {
@@ -557,23 +544,6 @@
       "update_failed": "Failed to update profile",
       "photo_coming_soon": "Photo upload coming soon",
       "change_photo": "Change photo"
-    },
-    "payments": {
-      "total_spent": "Total Spent",
-      "total_payments": "Total Payments",
-      "status_completed": "Completed",
-      "status_pending": "Pending",
-      "status_failed": "Failed",
-      "filter_all": "All",
-      "method_card": "Card",
-      "method_manual": "Manual",
-      "method_stripe": "Stripe",
-      "col_coach": "Coach",
-      "col_amount": "Amount",
-      "col_method": "Method",
-      "col_status": "Status",
-      "col_date": "Date",
-      "empty": "No payments found"
     },
     "checkin": {
       "title": "Check In",
@@ -996,5 +966,86 @@
     "pricing_title": "Choose Your Plan",
     "select_plan": "Choose a plan to get started",
     "days": "days"
+  },
+  "payments": {
+    "history": "Payments",
+    "back": "Back",
+    "details_title": "Payment details",
+    "not_found": "Payment not found",
+    "print": "Print receipt",
+    "egp": "EGP",
+    "this_month": "Received this month",
+    "total_received": "Received in total",
+    "count": "Number of payments",
+    "rows": "Rows per page:",
+    "status_completed": "Paid",
+    "status_voided": "Cancelled",
+    "filter_all": "All",
+    "col_client": "Client",
+    "col_package": "Package",
+    "col_amount": "Amount",
+    "col_method": "Method",
+    "col_status": "Status",
+    "col_date": "Date",
+    "empty": "No payments yet",
+    "method": "Payment method",
+    "method_instapay": "InstaPay",
+    "method_vodafone_cash": "Vodafone Cash",
+    "method_bank_transfer": "Bank transfer",
+    "method_cash": "Cash",
+    "method_other": "Other",
+    "method_free": "Free",
+    "reference": "Receipt number",
+    "date": "Date",
+    "days": "Days",
+    "period": "Pays for",
+    "note": "Private note",
+    "voided_on": "Cancelled on",
+    "void": "Cancel payment",
+    "void_title": "Cancel this payment?",
+    "void_text": "Use this when a payment was entered by mistake. It stays in the history as cancelled, and the days of it that are not used yet are taken back.",
+    "void_reason": "Reason",
+    "void_done": "Payment cancelled",
+    "void_failed": "This did not work. Please try again."
+  },
+  "packages": {
+    "page_title": "My subscription",
+    "title": "Packages",
+    "how": "Choose a package. WhatsApp opens with your request already written: pay, send the receipt there, and your coach activates your subscription.",
+    "no_whatsapp": "Your coach has not added a WhatsApp number yet. Please contact them directly.",
+    "empty": "No packages yet",
+    "load_failed": "The packages could not be loaded. Please try again later.",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "subscribe": "Subscribe on WhatsApp",
+    "renew": "Renew on WhatsApp",
+    "see": "See packages",
+    "message_new": "Hello, I want to subscribe to \"{{package}}\" ({{price}}).\nName: {{name}}\nEmail: {{email}}\nI will send the payment receipt here.",
+    "message_renew": "Hello, I want to renew with \"{{package}}\" ({{price}}).\nName: {{name}}\nEmail: {{email}}\nI will send the payment receipt here."
+  },
+  "activate": {
+    "title": "Activate subscription",
+    "title_renew": "Renew subscription",
+    "confirm": "Activate",
+    "confirm_renew": "Renew",
+    "package": "Package",
+    "amount": "Amount received",
+    "days": "Number of days",
+    "free": "Free period: no payment method needed",
+    "reference": "Receipt number (optional)",
+    "reference_hint": "Each receipt number can be used once.",
+    "note": "Private note (optional)",
+    "until": "The subscription will be active until {{date}}.",
+    "until_renew": "The days are added after {{current}}. New end date: {{date}}.",
+    "no_packages": "Create a package first, on the Packages page.",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "done": "Subscription saved",
+    "failed": "This did not work. Please try again.",
+    "receipt_used": "This receipt number was already used for another payment.",
+    "end": "End subscription",
+    "end_title": "End this subscription now?",
+    "end_text": "{{name}} will keep their plans and history but cannot add anything until you renew.",
+    "end_done": "Subscription ended"
   }
 }

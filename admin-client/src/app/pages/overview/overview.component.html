@@ -18,7 +18,7 @@
     @for (card of statCards(); track card.titleKey) {
       <app-stat-card
         [title]="card.titleKey | transloco"
-        [value]="card.isCurrency ? ((card.value | currency:'USD':'symbol':'1.0-0') ?? '') : card.value"
+        [value]="card.isCurrency ? ((card.value | currency:'EGP':'code':'1.0-0') ?? '') : card.value"
         [icon]="card.icon"
         [link]="card.link"
         [queryParams]="card.queryParams">

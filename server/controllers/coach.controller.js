@@ -2,7 +2,7 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { CoachService } from "../services/coach.service.js";
 import { ApiError } from "../utils/ApiError.js";
-import Payment from "../models/Payment.model.js";
+import { toWhatsAppNumber } from "../utils/phone.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { Profile } from "../models/Profile.model.js";
@@ -151,68 +151,6 @@ const updateCustomerProfile = asyncHandler(async (req, res) => {
     );
 });
 
-/**
- * @description Create a subscription package for a coach
- * @route POST /api/v1/coach/packages
- * @access Private (Coach)
- */
-const createPackage = asyncHandler(async (req, res) => {
-    const pkg = await CoachService.createPackage(req.user._id, req.body);
-    return res.status(201).json(
-        new ApiResponse(201, pkg, "Subscription package created successfully")
-    );
-});
-
-/**
- * @description Update subscription package
- * @route PATCH /api/v1/coach/packages/:id
- * @access Private (Coach)
- */
-const updatePackage = asyncHandler(async (req, res) => {
-    const pkg = await CoachService.updatePackage(req.params.id, req.user._id, req.body);
-    return res.status(200).json(
-        new ApiResponse(200, pkg, "Subscription package updated successfully")
-    );
-});
-
-/**
- * @description Get coach's own packages
- * @route GET /api/v1/coach/packages
- * @access Private (Coach)
- */
-const getMyPackages = asyncHandler(async (req, res) => {
-    const packages = await CoachService.getMyPackages(req.user._id);
-    return res.status(200).json(
-        new ApiResponse(200, packages, "Packages retrieved successfully")
-    );
-});
-
-/**
- * @description Get a coach's active packages publicly (for clients)
- * @route GET /api/v1/coach/packages/public/:coachId
- * @access Private (Authenticated)
- */
-const getCoachPackagesPublic = asyncHandler(async (req, res) => {
-    const packages = await CoachService.getCoachPackagesPublic(req.params.coachId);
-    return res.status(200).json(
-        new ApiResponse(200, packages, "Public packages retrieved successfully")
-    );
-});
-
-/**
- * @description Fetch a specific payment by ID if it belongs to this coach
- * @route GET /api/v1/coach/payments/:id
- * @access Private (Coach)
- */
-const getCoachPaymentById = asyncHandler(async (req, res) => {
-    const { id } = req.params;
-    const payment = await CoachService.getCoachPaymentById(req.user._id, id);
-
-    return res.status(200).json(
-        new ApiResponse(200, payment, "Payment details retrieved successfully")
-    );
-});
-
 const updateLogStatus = asyncHandler(async (req, res) => {
     const { type, id } = req.params;
     const { status } = req.body;
@@ -259,50 +197,13 @@ const getCoachLogs = asyncHandler(async (req, res) => {
     );
 });
 
-const getCoachPayments = asyncHandler(async (req, res) => {
-    const { page = 1, limit = 20, status } = req.query;
-    const filter = { coachId: req.user._id };
-    if (status && status !== 'all') filter.status = status;
-
-    const populate = {
-        path: 'userId',
-        select: 'username email',
-        populate: { path: 'profile', select: 'fullName avatar' }
-    };
-
-    const [docs, total] = await Promise.all([
-        Payment.find(filter)
-            .populate(populate)
-            .sort({ createdAt: -1 })
-            .skip((Number(page) - 1) * Number(limit))
-            .limit(Number(limit))
-            .lean(),
-        Payment.countDocuments(filter)
-    ]);
-
-    const totalRevenue = await Payment.aggregate([
-        { $match: { coachId: req.user._id, status: 'completed' } },
-        { $group: { _id: null, total: { $sum: '$amount' } } }
-    ]);
-
-    return res.status(200).json(
-        new ApiResponse(200, {
-            docs,
-            total,
-            page: Number(page),
-            pages: Math.ceil(total / Number(limit)),
-            totalRevenue: totalRevenue[0]?.total || 0
-        }, 'Coach payments retrieved')
-    );
-});
-
 const getCoachProfile = asyncHandler(async (req, res) => {
     const profile = await Profile.findOne({ userId: req.user._id }).lean();
     return res.status(200).json(new ApiResponse(200, profile || {}, "Coach profile fetched"));
 });
 
 const updateCoachProfile = asyncHandler(async (req, res) => {
-    const { fullName, bio, experience, certifications, specializations, socialLinks, gender, age, fitnessGoal, phoneNumber } = req.body;
+    const { fullName, bio, experience, certifications, specializations, socialLinks, gender, age, fitnessGoal, phoneNumber, whatsappNumber } = req.body;
     if (fullName !== undefined && !String(fullName).trim()) throw new ApiError(400, "Full name cannot be empty");
 
     // Build update — skip empty strings so enum/Number fields don't fail validation
@@ -311,6 +212,10 @@ const updateCoachProfile = asyncHandler(async (req, res) => {
     if (bio         !== undefined)       update.bio             = bio;
     if (fitnessGoal !== undefined)       update.fitnessGoal     = fitnessGoal;
     if (phoneNumber !== undefined)       update.phoneNumber     = phoneNumber;
+    if (whatsappNumber !== undefined) {
+        update.whatsappNumber = whatsappNumber ? toWhatsAppNumber(whatsappNumber) : "";
+        if (update.whatsappNumber === null) throw new ApiError(400, "This is not a valid WhatsApp number", [{ code: "INVALID_WHATSAPP_NUMBER" }]);
+    }
     if (gender      && gender !== '')    update.gender          = gender;
     if (age         !== '' && age != null)  update.age          = Number(age);
     if (experience  !== '' && experience != null) update.experience = Number(experience);
@@ -338,12 +243,6 @@ export {
     getCustomerProgress,
     getRecentActivity,
     updateCustomerProfile,
-    createPackage,
-    updatePackage,
-    getMyPackages,
-    getCoachPackagesPublic,
-    getCoachPayments,
-    getCoachPaymentById,
     getCoachLogs,
     updateLogStatus,
     getCoachProfile,

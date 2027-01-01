@@ -1,28 +1,18 @@
 import { Box, Chip } from '@mui/material';
-import {
-  CheckCircleOutlined as CompletedIcon,
-  HourglassEmpty as PendingIcon,
-  CancelOutlined as FailedIcon,
-} from '@mui/icons-material';
+import { PAYMENT_STATUS } from './paymentStatus';
 
-const STATUS_META = {
-  completed: { labelKey: 'customer.payments.status_completed', color: '#22c55e', icon: <CompletedIcon sx={{ fontSize: 12 }} /> },
-  pending:   { labelKey: 'customer.payments.status_pending',   color: '#f59e0b', icon: <PendingIcon   sx={{ fontSize: 12 }} /> },
-  failed:    { labelKey: 'customer.payments.status_failed',    color: '#ef4444', icon: <FailedIcon    sx={{ fontSize: 12 }} /> },
-};
-
-const FILTERS = ['all', 'completed', 'pending', 'failed'];
+const FILTERS = ['all', ...Object.keys(PAYMENT_STATUS)];
 
 export default function PaymentsFilterChips({ activeFilter, onFilterChange, accent, t }) {
   return (
     <Box sx={{ display: 'flex', gap: 1, mb: 3, flexWrap: 'wrap', justifyContent: 'flex-start' }}>
       {FILTERS.map((f) => {
-        const meta = STATUS_META[f];
+        const meta = PAYMENT_STATUS[f];
         const isActive = activeFilter === f;
         return (
           <Chip
             key={f}
-            label={f === 'all' ? t('customer.payments.filter_all') : t(meta.labelKey)}
+            label={f === 'all' ? t('payments.filter_all') : t(`payments.status_${f}`)}
             icon={f !== 'all' ? meta.icon : undefined}
             onClick={() => onFilterChange(f)}
             size="small"

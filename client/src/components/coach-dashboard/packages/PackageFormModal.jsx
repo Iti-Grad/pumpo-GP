@@ -32,7 +32,7 @@ export default function PackageFormModal({ open, onClose, onSubmit, editingPacka
     onChange: (e) => setForm((p) => ({ ...p, [key]: e.target.value })),
   });
 
-  const isValid = form.title.trim().length >= 3 && Number(form.price) >= 0 && Number(form.durationDays) >= 1;
+  const isValid = form.price !== '' && form.title.trim().length >= 3 && Number(form.price) >= 0 && Number(form.durationDays) >= 1;
 
   const handleSubmit = () => {
     if (!isValid) return;
@@ -68,7 +68,7 @@ export default function PackageFormModal({ open, onClose, onSubmit, editingPacka
         <TextField label={t('coach.packages.field_description')} {...field('description')} fullWidth size="small" multiline rows={2} />
         <TextField
           label={t('coach.packages.field_price')} {...field('price')} type="number" fullWidth size="small"
-          slotProps={{ input: { startAdornment: <InputAdornment position="start">$</InputAdornment> } }}
+          slotProps={{ input: { startAdornment: <InputAdornment position="start">{t('payments.egp')}</InputAdornment> } }}
         />
         <TextField
           label={t('coach.packages.field_duration')} {...field('durationDays')} type="number" fullWidth size="small"

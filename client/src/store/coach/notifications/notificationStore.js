@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import API, { SOCKET_URL } from '../../../services/api';
 import useAuthStore from '../../auth/authStore';
+import { refreshSubscription } from '../../../hooks/useSubscription';
 import useConnectionStore from '../../connections/connectionStore';
 import useCustomerNotificationsStore from '../../customer/notifications/customerNotificationsStore';
 import useCommunityStore from '../../community/communityStore';
@@ -98,6 +99,11 @@ const useNotificationStore = create((set, get) => ({
       // Keep connection store in sync when the other party acts on a request
       if (notification.type === 'CONNECTION_ACCEPTED' || notification.type === 'CONNECTION_REQUEST') {
         useConnectionStore.getState().fetchAll();
+      }
+
+      // The coach activated, renewed or ended this client's subscription: unlock or lock the screens now
+      if (notification.type?.startsWith('SUBSCRIPTION_') && useAuthStore.getState().user?.role === 'Customer') {
+        refreshSubscription();
       }
 
       // Update state

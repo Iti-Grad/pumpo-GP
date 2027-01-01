@@ -105,18 +105,6 @@ class NotificationService {
             console.warn("⚠️ Socket broadcast failed:", err.message);
         }
 
-        // 3. For PAYMENT_SUCCESS, also notify all Admins
-        if (type === 'PAYMENT_SUCCESS' && recipientId !== 'admins') {
-            this.sendNotification(
-                'admins',
-                senderId,
-                'PAYMENT_SUCCESS',
-                title,
-                message,
-                metadata
-            ).catch(err => console.error("Admin payment notification failed:", err));
-        }
-
         return notification;
     }
 

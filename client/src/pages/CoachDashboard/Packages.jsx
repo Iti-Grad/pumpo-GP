@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Box, Button, Skeleton, Typography, useTheme } from '@mui/material';
+import { Link } from 'react-router-dom';
+import { Alert, Box, Button, Skeleton, Typography, useTheme } from '@mui/material';
 import { Add as AddIcon, Inventory2Outlined as EmptyIcon } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
 
 import SectionLabel from '../../components/ui/SectionLabel';
+import useCoachProfileStore from '../../store/coach/profile/coachProfileStore';
 import usePackagesStore from '../../store/coach/packages/packagesStore';
 import PackageCard from '../../components/coach-dashboard/packages/PackageCard';
 import PackageFormModal from '../../components/coach-dashboard/packages/PackageFormModal';
 
 export default function Packages() {
   const theme = useTheme();
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, lang } = useLanguage();
   const isDark = theme.palette.mode === 'dark';
   const accent = getAccentColor(isDark);
 
@@ -21,7 +23,9 @@ export default function Packages() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPackage, setEditingPackage] = useState(null);
 
-  useEffect(() => { fetchPackages(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const { profile, fetchProfile } = useCoachProfileStore();
+
+  useEffect(() => { fetchPackages(); fetchProfile(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleNew = () => { setEditingPackage(null); setModalOpen(true); };
   const handleEdit = (pkg) => { setEditingPackage(pkg); setModalOpen(true); };
@@ -70,6 +74,12 @@ export default function Packages() {
         </Button>
       </Box>
 
+      {profile && !profile.whatsappNumber && (
+        <Alert severity="warning" sx={{ mb: 3 }} action={<Button component={Link} to="/coach/dashboard/profile" color="inherit" size="small">{t('sidebar.my_profile')}</Button>}>
+          {t('coach.packages.no_whatsapp')}
+        </Alert>
+      )}
+
       {isLoading ? (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' }, gap: 2.5 }}>
           {[0, 1, 2].map((i) => (
@@ -86,7 +96,7 @@ export default function Packages() {
       ) : (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' }, gap: 2.5 }}>
           {packages.map((pkg) => (
-            <PackageCard key={pkg._id} pkg={pkg} accent={accent} isDark={isDark} onEdit={handleEdit} t={t} />
+            <PackageCard key={pkg._id} pkg={pkg} accent={accent} isDark={isDark} onEdit={handleEdit} t={t} lang={lang} />
           ))}
         </Box>
       )}

@@ -47,6 +47,9 @@ const useClientsStore = create((set) => ({
     set({ selectedClient: res.data.data });
   },
 
+  // After an activation, a renewal or an early end
+  setSubscription: (subscription) => set((s) => ({ selectedClient: { ...s.selectedClient, subscription } })),
+
   // GET /api/v1/coach/customer-details/:id
   fetchClientDetails: async (id) => {
     set({ isLoadingDetails: true, error: null });

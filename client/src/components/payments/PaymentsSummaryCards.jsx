@@ -1,5 +1,5 @@
 import { Box, Skeleton, Typography } from '@mui/material';
-import { getLimeAlpha, getGlowStripe } from '../../../theme/glowStripe';
+import { getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
 
 const SummaryCard = ({ icon, label, value, color, isDark }) => (
@@ -19,7 +19,7 @@ const SummaryCard = ({ icon, label, value, color, isDark }) => (
       <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.58rem', textTransform: 'uppercase', display: 'block' }}>
         {label}
       </Typography>
-      <Typography variant="h4" sx={{ fontWeight: 900, lineHeight: 1, letterSpacing: -1 }}>
+      <Typography variant="h5" sx={{ fontWeight: 900, lineHeight: 1.2 }}>
         {value}
       </Typography>
     </Box>
@@ -28,9 +28,9 @@ const SummaryCard = ({ icon, label, value, color, isDark }) => (
 
 export default function PaymentsSummaryCards({ cards, isLoading, isDark }) {
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2.5, mb: 4 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 2.5, mb: 4 }}>
       {isLoading
-        ? [0, 1, 2, 3].map((i) => (
+        ? [0, 1, 2].map((i) => (
             <Skeleton key={i} variant="rounded" height={88} sx={{ borderRadius: 3, bgcolor: getLimeAlpha(isDark, 0.05) }} />
           ))
         : cards.map((c) => <SummaryCard key={c.label} {...c} isDark={isDark} />)

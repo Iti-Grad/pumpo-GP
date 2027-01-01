@@ -12,7 +12,7 @@
       <div class="chart-plot">
         <div class="y-axis">
           @for (t of ticks(); track t) {
-            <span class="tick-label">{{ t | currency:'USD':'symbol':'1.0-0' }}</span>
+            <span class="tick-label">{{ t | currency:'EGP':'code':'1.0-0' }}</span>
           }
         </div>
         <div class="plot-area">
@@ -29,7 +29,7 @@
                    (blur)="hoverIndex.set(null)">
                 @if (hoverIndex() === i) {
                   <div class="chart-tooltip">
-                    <div class="tooltip-value">{{ d.revenue | currency:'USD':'symbol':'1.0-0' }}</div>
+                    <div class="tooltip-value">{{ d.revenue | currency:'EGP':'code':'1.0-0' }}</div>
                     <div class="tooltip-row">{{ d.transactions }} {{ 'overview.revenueChart.transactions' | transloco }}</div>
                     <div class="tooltip-period">{{ label(d.period) }}</div>
                   </div>

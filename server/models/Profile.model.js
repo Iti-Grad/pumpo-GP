@@ -38,6 +38,7 @@ const profileSchema = new Schema({
     gender: { type: String, enum: ["Male", "Female", "Other"] },
     medicalConditions: { type: String },
     fitnessGoal: { type: String },
+    whatsappNumber:  { type: String }, // the coach only: digits with the country code
     bio:             { type: String, maxlength: 1000 },
     experience:      { type: Number },
     certifications:  [{ type: String }],

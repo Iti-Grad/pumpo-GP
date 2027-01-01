@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.4.0: Packages, WhatsApp and activation by the coach
+
+**When you install this version:** start from an empty database, or run `npm run seed` again on a test database. The database must be a replica set, because a payment and its subscription are saved together. MongoDB Atlas always is one; `server/.env.example` explains it for a local database. The Stripe settings are no longer used. After installing, the coach adds their WhatsApp number in their profile.
+
+### Added
+- The client's Subscription page shows the end date, the packages and the payment history. The button on a package opens WhatsApp with the request already written, in the client's language.
+- The coach activates or renews a client from the client's page: package, amount, days, payment method, receipt number and a private note. The form shows the new end date before saving.
+- Renewing early adds the days after the current end date, so the client loses nothing.
+- Sending the same form twice counts once, and a receipt number cannot be used for two payments.
+- The coach can cancel a payment entered by mistake, with a reason. It stays in the history, and only its unused days are taken back.
+- The coach can end a subscription at once, and open a WhatsApp chat with a client.
+- Clients are notified a week before, a day before and when their subscription ends. A page that is open unlocks as soon as the coach activates.
+
+### Changed
+- Prices are in Egyptian pounds.
+- A payment keeps its own copy of the package name, price and days, so later package changes do not alter the history.
+- The coach's WhatsApp number is sent to logged-in users only. The coach's private notes are never sent to clients.
+
+### Removed
+- Online card payment (Stripe).
+- The Subscriptions screen of the admin panel. The coach now does this.
+
 ## 1.3.0: One coach, and client states
 
 **When you install this version:** start from an empty database, or run `npm run seed` again on a test database. Old test databases hold several coaches and plans stored per coach. Create the real coach with `npm run create-coach -- coach@example.com "Full Name"`, which prints a link for choosing the password.

@@ -1,34 +1,29 @@
 import { Avatar, Box, Chip, Skeleton, Table, TableBody, TableCell, TableHead, TablePagination, TableRow, Typography } from '@mui/material';
-import {
-  CheckCircleOutlined as CompletedIcon,
-  HourglassEmpty as PendingIcon,
-  CancelOutlined as FailedIcon,
-} from '@mui/icons-material';
-import { getLimeAlpha, getGlowStripe } from '../../../theme/glowStripe';
+import { getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
-import EmptyState from '../../ui/EmptyState';
+import { formatDate } from '../../utils/formatDate';
+import { formatMoney } from '../../utils/formatMoney';
+import EmptyState from '../ui/EmptyState';
+import { PAYMENT_STATUS } from './paymentStatus';
 
-const STATUS_META = {
-  completed: { labelKey: 'coach.payments.status_completed', color: '#22c55e', icon: <CompletedIcon sx={{ fontSize: 12 }} /> },
-  pending:   { labelKey: 'coach.payments.status_pending',   color: '#f59e0b', icon: <PendingIcon   sx={{ fontSize: 12 }} /> },
-  failed:    { labelKey: 'coach.payments.status_failed',    color: '#ef4444', icon: <FailedIcon    sx={{ fontSize: 12 }} /> },
-};
-
-export default function PaymentsTable({ payments, isLoading, total, page, rowsPerPage, onPageChange, onRowsPerPageChange, onRowClick, isDark, accent, isRTL, t }) {
+/** Payments for the coach (showClient) or for one client */
+export default function PaymentsTable({ payments, isLoading, total, page, rowsPerPage, onPageChange, onRowsPerPageChange, onRowClick, showClient = false, isDark, accent, isRTL, lang, t }) {
+  const columns = showClient ? 6 : 5;
   const cellSx = { fontSize: '0.8rem', fontWeight: 600, borderColor: 'divider', textAlign: isRTL ? 'right' : 'left' };
   const headSx = { ...cellSx, fontWeight: 900, fontSize: '0.6rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', pb: 1 };
 
   return (
     <>
-      <Box sx={{ ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden', bgcolor: 'background.paper' }}>
+      <Box sx={{ ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, overflowX: 'auto', bgcolor: 'background.paper' }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={{ bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}>
-              <TableCell sx={headSx}>{t('coach.payments.col_client')}</TableCell>
-              <TableCell sx={headSx}>{t('coach.payments.col_amount')}</TableCell>
-              <TableCell sx={headSx}>{t('coach.payments.col_method')}</TableCell>
-              <TableCell sx={headSx}>{t('coach.payments.col_status')}</TableCell>
-              <TableCell sx={{ ...headSx, textAlign: isRTL ? 'left' : 'right' }}>{t('coach.payments.col_date')}</TableCell>
+              {showClient && <TableCell sx={headSx}>{t('payments.col_client')}</TableCell>}
+              <TableCell sx={headSx}>{t('payments.col_package')}</TableCell>
+              <TableCell sx={headSx}>{t('payments.col_amount')}</TableCell>
+              <TableCell sx={headSx}>{t('payments.col_method')}</TableCell>
+              <TableCell sx={headSx}>{t('payments.col_status')}</TableCell>
+              <TableCell sx={{ ...headSx, textAlign: isRTL ? 'left' : 'right' }}>{t('payments.col_date')}</TableCell>
             </TableRow>
           </TableHead>
 
@@ -36,7 +31,7 @@ export default function PaymentsTable({ payments, isLoading, total, page, rowsPe
             {isLoading
               ? [0, 1, 2, 3, 4].map((i) => (
                   <TableRow key={i}>
-                    {[0, 1, 2, 3, 4].map((j) => (
+                    {Array.from({ length: columns }, (_, j) => (
                       <TableCell key={j} sx={cellSx}>
                         <Skeleton variant="text" sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
                       </TableCell>
@@ -46,15 +41,15 @@ export default function PaymentsTable({ payments, isLoading, total, page, rowsPe
               : payments.length === 0
                 ? (
                   <TableRow>
-                    <TableCell colSpan={5} sx={{ border: 0, py: 0 }}>
-                      <EmptyState title={t('coach.payments.empty')} />
+                    <TableCell colSpan={columns} sx={{ border: 0, py: 0 }}>
+                      <EmptyState title={t('payments.empty')} />
                     </TableCell>
                   </TableRow>
                 )
                 : payments.map((p, i) => {
                     const clientName = p.userId?.profile?.fullName || p.userId?.username || p.userId?.email || '—';
                     const initials   = clientName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
-                    const meta       = STATUS_META[p.status] || STATUS_META.pending;
+                    const meta       = PAYMENT_STATUS[p.status];
 
                     return (
                       <TableRow
@@ -67,7 +62,7 @@ export default function PaymentsTable({ payments, isLoading, total, page, rowsPe
                         }}
                       >
 
-                        {/* Client */}
+                        {showClient && (
                         <TableCell sx={cellSx}>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, flexDirection: isRTL ? 'row-reverse' : 'row' }}>
                             <Avatar sx={{ width: 28, height: 28, bgcolor: `${accent}18`, color: accent, fontSize: '0.6rem', fontWeight: 800, border: `1px solid ${accent}25`, flexShrink: 0 }}>
@@ -78,22 +73,25 @@ export default function PaymentsTable({ payments, isLoading, total, page, rowsPe
                             </Typography>
                           </Box>
                         </TableCell>
+                        )}
+
+                        <TableCell sx={cellSx}>{p.packageTitle}</TableCell>
 
                         {/* Amount */}
-                        <TableCell sx={{ ...cellSx, fontWeight: 900, color: '#22c55e' }}>
-                          ${Number(p.amount || 0).toFixed(2)}
+                        <TableCell sx={{ ...cellSx, fontWeight: 900, whiteSpace: 'nowrap', color: meta.color, textDecoration: p.status === 'voided' ? 'line-through' : 'none' }}>
+                          {formatMoney(p.amount, lang, p.currency)}
                         </TableCell>
 
                         {/* Method */}
                         <TableCell sx={{ ...cellSx, color: 'text.secondary' }}>
-                          {p.paymentMethod ? t(`coach.payments.method_${p.paymentMethod}`, { defaultValue: p.paymentMethod }) : '—'}
+                          {t(`payments.method_${p.paymentMethod}`)}
                         </TableCell>
 
                         {/* Status */}
                         <TableCell sx={cellSx}>
                           <Chip
                             icon={meta.icon}
-                            label={t(meta.labelKey)}
+                            label={t(`payments.status_${p.status}`)}
                             size="small"
                             sx={{ height: 20, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.5, bgcolor: `${meta.color}18`, color: meta.color, borderRadius: 1, '& .MuiChip-icon': { color: 'inherit' } }}
                           />
@@ -101,9 +99,7 @@ export default function PaymentsTable({ payments, isLoading, total, page, rowsPe
 
                         {/* Date */}
                         <TableCell sx={{ ...cellSx, textAlign: isRTL ? 'left' : 'right', color: 'text.disabled' }}>
-                          {p.createdAt
-                            ? new Date(p.createdAt).toLocaleDateString(isRTL ? 'ar-SA' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-                            : '—'}
+                          {formatDate(p.createdAt, lang)}
                         </TableCell>
                       </TableRow>
                     );
@@ -114,6 +110,7 @@ export default function PaymentsTable({ payments, isLoading, total, page, rowsPe
       </Box>
 
       <TablePagination
+        labelRowsPerPage={t('payments.rows')}
         component="div"
         count={total}
         page={page}

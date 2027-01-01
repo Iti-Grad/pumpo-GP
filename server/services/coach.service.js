@@ -8,7 +8,6 @@ import Payment from "../models/Payment.model.js";
 import { NotificationService } from "./notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
-import { SubscriptionPackage } from "../models/SubscriptionPackage.model.js";
 import { AuthService } from "./auth.service.js";
 import { CLIENT_STATES, ClientService } from "./client.service.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
@@ -233,7 +232,7 @@ class CoachService {
         sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
 
         const paymentStats = await Payment.aggregate([
-            { $match: { coachId: coachObjectId, status: "completed" } },
+            { $match: { status: "completed" } },
             {
                 $facet: {
                     totalRevenue: [
@@ -381,7 +380,7 @@ class CoachService {
         const [workouts, nutrition, payments] = await Promise.all([
             WorkoutLog.find().sort("-createdAt").limit(limit).populate(profilePopulate).lean(),
             NutritionLog.find().sort("-createdAt").limit(limit).populate(profilePopulate).lean(),
-            Payment.find({ coachId, status: "completed" }).sort("-createdAt").limit(limit).populate(profilePopulate).lean()
+            Payment.find({ status: "completed" }).sort("-createdAt").limit(limit).populate(profilePopulate).lean()
         ]);
 
         // Map and merge
@@ -406,7 +405,7 @@ class CoachService {
                 clientId: p.userId?._id,
                 userName: p.userId?.profile?.fullName || p.userId?.username || "Unknown Client",
                 type: "payment",
-                content: `Received payment of $${p.amount}.`,
+                content: p.amount ? `Paid ${p.amount} ${p.currency} for ${p.packageTitle}.` : `Received ${p.packageTitle} for free.`,
                 timestamp: p.createdAt,
                 status: p.status
             }))
@@ -416,90 +415,6 @@ class CoachService {
         return activities
             .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
             .slice(0, limit);
-    }
-
-    /**
-     * @description Create subscription package for a coach
-     */
-    static async createPackage(coachId, data) {
-        return await SubscriptionPackage.create({
-            coachId,
-            title: data.title,
-            description: data.description,
-            price: data.price,
-            durationDays: data.durationDays,
-            isActive: true
-        });
-    }
-
-    /**
-     * @description Update subscription package
-     */
-    static async updatePackage(packageId, coachId, data) {
-        const pkg = await SubscriptionPackage.findOneAndUpdate(
-            { _id: packageId, coachId },
-            { $set: data },
-            { new: true, runValidators: true }
-        );
-        if (!pkg) throw new ApiError(404, "Subscription package not found or unauthorized");
-        return pkg;
-    }
-
-    /**
-     * @description Get coach's own packages
-     */
-    static async getMyPackages(coachId) {
-        return await SubscriptionPackage.find({ coachId }).sort("-createdAt");
-    }
-
-    /**
-     * @description Get a coach's active packages publicly (for clients)
-     */
-    static async getCoachPackagesPublic(coachId) {
-        return await SubscriptionPackage.find({ coachId, isActive: true }).sort("-createdAt");
-    }
-
-    /**
-     * @description Fetch all payments received by the coach (with pagination)
-     */
-    static async getCoachPayments(coachId, { page = 1, limit = 10, status } = {}) {
-        const skip = (page - 1) * limit;
-        const query = { coachId };
-        if (status) {
-            query.status = status;
-        }
-
-        const totalDocs = await Payment.countDocuments(query);
-        const payments = await Payment.find(query)
-            .populate("userId", "fullName email")
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(limit);
-
-        const totalPages = Math.ceil(totalDocs / limit);
-
-        return {
-            docs: payments,
-            totalDocs,
-            limit,
-            page,
-            totalPages
-        };
-    }
-
-    /**
-     * @description Fetch a specific payment by ID if it belongs to this coach
-     */
-    static async getCoachPaymentById(coachId, paymentId) {
-        const payment = await Payment.findOne({ _id: paymentId, coachId })
-            .populate("userId", "fullName email")
-            .populate("subscriptionId");
-
-        if (!payment) {
-            throw new ApiError(404, "Payment not found");
-        }
-
-        return payment;
     }
 }
 

@@ -4,7 +4,6 @@ import { fetchMyPaymentsService, fetchMyPaymentByIdService } from '../../../serv
 const usePaymentsStore = create((set) => ({
   payments: [],
   total: 0,
-  totalSpent: 0,
   page: 1,
   pages: 1,
   isLoading: false,
@@ -21,7 +20,6 @@ const usePaymentsStore = create((set) => ({
       set({
         payments: data?.docs || [],
         total: data?.total || 0,
-        totalSpent: data?.totalSpent || 0,
         page: data?.page || 1,
         pages: data?.pages || 1,
         isLoading: false,

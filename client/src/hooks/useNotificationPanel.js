@@ -25,6 +25,13 @@ const getNotificationRoute = (type, metadata, role) => {
     case 'NUTRITION_PLAN_ASSIGNED':
       return isCoach ? '/coach/dashboard/nutrition' : '/dashboard/nutrition';
 
+    case 'SUBSCRIPTION_ACTIVATED':
+    case 'SUBSCRIPTION_CHANGED':
+    case 'SUBSCRIPTION_ENDING':
+    case 'SUBSCRIPTION_ENDED':
+      if (isCoach) return metadata?.customerId ? `/coach/dashboard/clients/${metadata.customerId}` : '/coach/dashboard/clients';
+      return '/dashboard/payments';
+
     case 'COACH_LINK_REQUEST':
       return isCoach ? '/coach/dashboard/clients' : null;
 

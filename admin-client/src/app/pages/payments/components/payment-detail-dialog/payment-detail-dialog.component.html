@@ -38,17 +38,17 @@
       </div>
 
       <div class="amount-row">
-        <span class="amount-value">{{ p.amount | currency:'USD':'symbol':'1.0-2' }}</span>
+        <span class="amount-value">{{ p.amount | currency:'EGP':'code':'1.0-2' }}</span>
         <span class="status-badge" [class]="'badge-' + p.status">
           {{ 'paymentStatus.' + p.status | transloco }}
         </span>
       </div>
 
       <div class="detail-list">
-        @if (p.transactionId) {
+        @if (p.reference) {
           <div class="detail-row">
             <span class="detail-label">{{ 'payments.details.transactionId' | transloco }}</span>
-            <span class="detail-value">{{ p.transactionId }}</span>
+            <span class="detail-value">{{ p.reference }}</span>
           </div>
         }
         @if (p.paymentMethod) {
@@ -61,10 +61,10 @@
           <span class="detail-label">{{ 'payments.details.date' | transloco }}</span>
           <span class="detail-value">{{ p.createdAt | date:'MMM d, y, h:mm a' }}</span>
         </div>
-        @if (subscriptionLabel(p)) {
+        @if (p.packageTitle) {
           <div class="detail-row">
             <span class="detail-label">{{ 'payments.details.subscription' | transloco }}</span>
-            <span class="detail-value">{{ subscriptionLabel(p) }}</span>
+            <span class="detail-value">{{ p.packageTitle }}</span>
           </div>
         }
       </div>

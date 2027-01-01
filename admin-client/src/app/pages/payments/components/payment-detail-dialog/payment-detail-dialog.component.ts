@@ -42,10 +42,4 @@ export class PaymentDetailDialogComponent implements OnInit {
       error: () => { this.error.set('Failed to load payment details'); this.loading.set(false); },
     });
   }
-
-  subscriptionLabel(p: Payment): string {
-    const sub = p.subscriptionId;
-    if (!sub) return '';
-    return typeof sub === 'string' ? sub : (sub.title || sub._id);
-  }
 }

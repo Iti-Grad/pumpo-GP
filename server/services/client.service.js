@@ -1,20 +1,18 @@
 import { User } from "../models/User.model.js";
 import { Subscription } from "../models/Subscription.model.js";
-import "../models/SubscriptionPackage.model.js"; // populated below
 import { ApiError } from "../utils/ApiError.js";
 
 export const CLIENT_STATES = ["waiting", "active", "expired"];
 
 const NEVER_SUBSCRIBED = Object.freeze({ state: "waiting", startsAt: null, endsAt: null, packageTitle: null });
 
-// A subscription counts while its end date has not passed. Cancelled and refunded ones never count.
-const currentOnly = () => ({ status: "active", endDate: { $gt: new Date() } });
+const currentOnly = () => ({ endDate: { $gt: new Date() } });
 
 /**
  * Who the clients are and what they may do.
  *
  * waiting: never had a subscription. active: has one now. expired: had one before.
- * The state is always calculated from the subscriptions and never stored, so it cannot be out of date.
+ * The state is always calculated from the end date and never stored, so it cannot be out of date.
  */
 class ClientService {
     /**
@@ -30,23 +28,16 @@ class ClientService {
      * @returns {Promise<Map<string, {state: string, startsAt: Date|null, endsAt: Date|null, packageTitle: string|null}>>}
      */
     static async getSubscriptions(clientIds) {
-        const subscriptions = await Subscription.find({ customerId: { $in: clientIds } })
-            .sort("endDate")
-            .populate("packageId", "title")
-            .lean();
+        const subscriptions = await Subscription.find({ customerId: { $in: clientIds } }).lean();
 
         const now = new Date();
         const result = new Map(clientIds.map((id) => [id.toString(), NEVER_SUBSCRIBED]));
-        // From the oldest end date to the newest, so the latest one wins; a current one always beats an ended one
-        for (const sub of subscriptions) {
-            const key = sub.customerId.toString();
-            const state = sub.status === "active" && sub.endDate > now ? "active" : "expired";
-            if (state === "expired" && result.get(key).state === "active") continue;
-            result.set(key, {
-                state,
-                startsAt: sub.startDate,
-                endsAt: sub.endDate,
-                packageTitle: sub.packageId?.title ?? null,
+        for (const { customerId, startDate, endDate, packageTitle } of subscriptions) {
+            result.set(customerId.toString(), {
+                state: endDate > now ? "active" : "expired",
+                startsAt: startDate,
+                endsAt: endDate,
+                packageTitle: packageTitle ?? null,
             });
         }
         return result;

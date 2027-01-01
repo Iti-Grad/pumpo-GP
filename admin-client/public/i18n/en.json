@@ -4,7 +4,6 @@
     "overview":   "Overview",
     "users":      "Users",
     "coaches":    "Coaches",
-    "subscriptions": "Subscriptions",
     "payments":   "Payments",
     "community":  "Community",
     "signOut":    "Sign Out",
@@ -127,7 +126,7 @@
     "completed": "Completed",
     "pending":   "Pending",
     "failed":    "Failed",
-    "refunded":  "Refunded"
+    "voided":    "Cancelled"
   },
   "actions": {
     "view":       "View profile",
@@ -195,33 +194,6 @@
     "toast": {
       "post_deleted":    "Post deleted",
       "comment_deleted": "Comment deleted"
-    }
-  },
-  "subscriptions": {
-    "title":    "SUBSCRIPTION OVERRIDES",
-    "subtitle": "Manually assign, transfer, or cancel a customer's coaching subscription",
-    "fields": {
-      "customer":       "Customer",
-      "coach":          "Coach",
-      "newCoach":       "New coach",
-      "package":        "Package",
-      "customDuration": "Custom duration (no package)",
-      "durationDays":   "Duration (days)"
-    },
-    "assign": {
-      "title":       "ASSIGN SUBSCRIPTION",
-      "description": "Link a customer to a coach and grant them an active subscription, bypassing payment.",
-      "submit":      "Assign subscription"
-    },
-    "transfer": {
-      "title":       "TRANSFER SUBSCRIPTION",
-      "description": "Move a customer's active subscription to a different coach.",
-      "submit":      "Transfer subscription"
-    },
-    "cancel": {
-      "title":       "CANCEL SUBSCRIPTION",
-      "description": "Immediately terminate a customer's active subscription and unlink their coach.",
-      "submit":      "Cancel subscription"
     }
   },
   "confirm": {

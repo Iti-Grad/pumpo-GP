@@ -1,10 +1,12 @@
 import { create } from 'zustand';
 import { fetchCoachPaymentsService, fetchCoachPaymentByIdService } from '../../../services/coachPayments.service';
 
+const NO_TOTALS = { received: 0, receivedThisMonth: 0, payments: 0 };
+
 const usePaymentsStore = create((set) => ({
   payments: [],
   total: 0,
-  totalRevenue: 0,
+  totals: NO_TOTALS,
   page: 1,
   pages: 1,
   isLoading: false,
@@ -21,7 +23,7 @@ const usePaymentsStore = create((set) => ({
       set({
         payments: data?.docs || [],
         total: data?.total || 0,
-        totalRevenue: data?.totalRevenue || 0,
+        totals: data?.totals || NO_TOTALS,
         page: data?.page || 1,
         pages: data?.pages || 1,
         isLoading: false,

@@ -44,7 +44,7 @@
       <ng-container matColumnDef="revenue">
         <th mat-header-cell *matHeaderCellDef>{{ 'coaches.columns.revenue' | transloco }}</th>
         <td mat-cell *matCellDef="let c">
-          <span class="revenue-value">{{ c.totalRevenue | currency:'USD':'symbol':'1.0-0' }}</span>
+          <span class="revenue-value">{{ c.totalRevenue | currency:'EGP':'code':'1.0-0' }}</span>
         </td>
       </ng-container>
 

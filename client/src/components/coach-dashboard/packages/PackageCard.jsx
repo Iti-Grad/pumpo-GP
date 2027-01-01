@@ -1,9 +1,10 @@
 import { Box, Button, Chip, Typography } from '@mui/material';
 import { Edit as EditIcon } from '@mui/icons-material';
 import { getLimeAlpha, getGlowStripe } from '../../../theme/glowStripe';
+import { formatMoney } from '../../../utils/formatMoney';
 
 
-export default function PackageCard({ pkg, accent, isDark, onEdit, t }) {
+export default function PackageCard({ pkg, accent, isDark, onEdit, t, lang }) {
   return (
     <Box
       sx={{
@@ -39,10 +40,10 @@ export default function PackageCard({ pkg, accent, isDark, onEdit, t }) {
 
       <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, mt: 0.5 }}>
         <Typography sx={{ fontWeight: 900, fontSize: '1.6rem', color: accent }}>
-          ${Number(pkg.price).toFixed(2)}
+          {formatMoney(pkg.price, lang)}
         </Typography>
         <Typography sx={{ fontSize: '0.75rem', color: 'text.disabled' }}>
-          / {pkg.durationDays} {t('coach.packages.days')}
+          / {t('packages.days', { count: pkg.durationDays })}
         </Typography>
       </Box>
 

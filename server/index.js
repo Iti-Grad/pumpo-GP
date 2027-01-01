@@ -2,10 +2,13 @@ import dns from 'dns';
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 import { createServer } from 'http';
+import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { initSocket } from './config/socket.js';
 import { connectDB } from './config/db.js';
 import { User } from './models/User.model.js';
+import { Subscription } from './models/Subscription.model.js';
+import Payment from './models/Payment.model.js';
 import { startScheduler } from './utils/scheduler.js';
 
 const startServer = async () => {
@@ -15,10 +18,16 @@ const startServer = async () => {
   // Connect to MongoDB
   await connectDB();
 
-  // The database refuses a second coach, but it cannot add that rule while several exist
-  await User.init().catch((err) => {
-    console.error('❌ User rules could not be applied. If this database still holds several coaches from before version 1.3, run "npm run seed" again on a test database.', err.message);
-  });
+  // Rules that the database itself enforces: one coach, one subscription per client, each receipt used once
+  for (const model of [User, Subscription, Payment]) {
+    await model.init().catch((err) => {
+      console.error(`❌ The rules for ${model.modelName} could not be applied. A test database from before version 1.4 needs "npm run seed" again.`, err.message);
+    });
+  }
+  const { setName } = await mongoose.connection.db.admin().command({ hello: 1 });
+  if (!setName) {
+    console.warn('⚠️  This database is not a replica set, so subscriptions cannot be activated. See MONGODB_URI in server/.env.example.');
+  }
 
   // Initialize unified HTTP server to support both Express and Socket.IO
   const httpServer = createServer(app);
@@ -37,7 +46,6 @@ const startServer = async () => {
     httpServer.close(async () => {
       console.log('HTTP server closed.');
       try {
-        const mongoose = (await import('mongoose')).default;
         await mongoose.connection.close();
         console.log('MongoDB connection closed.');
       } catch (e) {

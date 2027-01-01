@@ -18,7 +18,8 @@ import { sanitizeMiddleware } from "./middleware/security.middleware.js";
 import authRouter from './routes/user/auth.routes.js';
 import userRouter from './routes/user/user.routes.js';
 import paymentRouter from './routes/payment/payment.route.js';
-import { handleStripeWebhook } from './controllers/payment.controller.js';
+import { getPackageOffer } from './controllers/payment.controller.js';
+import { optionalAuth } from './middleware/auth.middleware.js';
 import workoutRouter from './routes/fitness/workout.routes.js';
 import planRouter from './routes/fitness/plan.routes.js';
 import nutritionRouter from './routes/fitness/nutrition.routes.js';
@@ -50,18 +51,7 @@ export const createApp = () => {
   const defaultProxyHops = process.env.NODE_ENV === 'production' ? 1 : 0;
   app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || defaultProxyHops));
 
-  // Global Middleware - Must be early to capture raw body for Stripe
-  app.use(express.json({
-    limit: '16kb',
-    verify: (req, res, buf) => {
-      // Check both url and originalUrl to be safe
-      const url = req.originalUrl || req.url || "";
-      if (url.includes('webhook')) {
-        req.rawBody = buf;
-        console.log(`[Stripe Debug] Captured rawBody for: ${url} (${buf.length} bytes)`);
-      }
-    }
-  }));
+  app.use(express.json({ limit: '16kb' }));
 
   app.use(middleware.handle(i18n));
   // 1. Global Middleware
@@ -122,6 +112,7 @@ export const createApp = () => {
     //         </div>
     //     `);
   });
+  app.get('/api/v1/packages', optionalAuth, getPackageOffer);
   app.use('/api/v1/payments', paymentRouter);
   app.use('/api/v1/plans', planRouter);
   app.use('/api/v1/workout', workoutRouter);

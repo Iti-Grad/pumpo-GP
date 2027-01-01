@@ -51,7 +51,6 @@ const SEED_CONFIG = {
     CLIENTS: { active: 5, expired: 3, waiting: 3 },
     LOGS_PER_CUSTOMER: 7,       // one week of daily logs
     CHECKIN_WEEKS: 8,            // 8 weeks of check-in history for charts
-    PAYMENTS_PER_CUSTOMER: 2,
     KNOWLEDGE_ITEMS: 3,
     POSTS_PER_USER: 3,
     COMMENTS_PER_POST: 2,
@@ -107,17 +106,10 @@ const getMondayOf = (weeksAgo = 0) => {
     return new Date(d);
 };
 
-/** A subscription with its completed payment. */
+/** A subscription with the payment for it. */
 const seedSubscription = async (customer, coach, packageDoc, { ended = false } = {}) => {
-    const subscription = await Subscription.create(createSubscriptionFactory(customer._id, coach._id, packageDoc, { ended }));
-    const payment = await Payment.create({
-        ...createPaymentFactory(customer._id, coach._id),
-        status: "completed",
-        subscriptionId: subscription._id,
-        amount: packageDoc.price
-    });
-    subscription.paymentId = payment._id;
-    await subscription.save();
+    const payment = await Payment.create(createPaymentFactory(customer._id, coach._id, packageDoc, { ended }));
+    await Subscription.create(createSubscriptionFactory(payment, { ended }));
 };
 
 const seed = async () => {
@@ -130,8 +122,8 @@ const seed = async () => {
             console.log("Append mode — existing data will be kept.");
         } else {
             await clearDatabase();
-            // Databases from before version 1.3 held several coaches, which blocked the one-coach index
-            await User.syncIndexes();
+            // Older test databases have other rules, which would block the current ones
+            await Promise.all([User, Subscription, Payment].map((model) => model.syncIndexes()));
         }
 
         // ── helper: find-or-create a fixed account ────────────────────────────
@@ -160,10 +152,10 @@ const seed = async () => {
             phoneNumber: coachData.phoneNumber,
             avatar: "https://i.pravatar.cc/150?u=coach_alex"
         });
-        if (!await SubscriptionPackage.exists({ coachId: coach._id })) {
-            await SubscriptionPackage.create([0, 1, 2].map((i) => createSubscriptionPackageFactory(coach._id, i)));
+        if (!await SubscriptionPackage.exists()) {
+            await SubscriptionPackage.create([0, 1, 2].map((i) => createSubscriptionPackageFactory(i)));
         }
-        const packages = await SubscriptionPackage.find({ coachId: coach._id }).sort("price");
+        const packages = await SubscriptionPackage.find().sort("price");
         if (coachCreated) {
             for (let j = 0; j < SEED_CONFIG.KNOWLEDGE_ITEMS; j++) {
                 await KnowledgeBase.create(createKnowledgeFactory());

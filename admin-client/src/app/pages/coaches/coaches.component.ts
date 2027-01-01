@@ -57,7 +57,7 @@ import { UserAvatarComponent } from '../../shared/components/user-avatar/user-av
             </div>
             <div class="stat-box">
               <span class="stat-label">REVENUE</span>
-              <span class="stat-value accent">{{ c.totalRevenue | currency:'USD':'symbol':'1.0-0' }}</span>
+              <span class="stat-value accent">{{ c.totalRevenue | currency:'EGP':'code':'1.0-0' }}</span>
             </div>
             <div class="stat-box">
               <span class="stat-label">ADHERENCE</span>

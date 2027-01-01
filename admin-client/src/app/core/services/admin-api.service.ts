@@ -5,8 +5,7 @@ import { map } from 'rxjs/operators';
 import {
   AdminSummary, User, Coach, PaginatedResult,
   PaymentsResult, Payment, UpdateStatusPayload, RevenueDataPoint,
-  GrowthDataPoint, StatPeriod, Post, PostComment,
-  Subscription, SubscriptionPackage, AssignSubscriptionPayload
+  GrowthDataPoint, StatPeriod, Post, PostComment
 } from '../models/admin.models';
 
 interface ApiResponse<T> {
@@ -111,29 +110,6 @@ export class AdminApiService {
   deleteComment(id: string): Observable<void> {
     return this.http.delete<ApiResponse<void>>(`${this.base}/comments/${id}`)
       .pipe(map(() => undefined));
-  }
-
-  // ── Subscription overrides ────────────────────────────────────────────────────
-
-  /** A coach's active packages — used to populate the package picker once a coach is selected. */
-  getCoachPackages(coachId: string): Observable<SubscriptionPackage[]> {
-    return this.http.get<ApiResponse<SubscriptionPackage[]>>(`/api/v1/coach/packages/public/${coachId}`)
-      .pipe(map(r => r.data));
-  }
-
-  assignSubscription(payload: AssignSubscriptionPayload): Observable<Subscription> {
-    return this.http.post<ApiResponse<Subscription>>(`${this.base}/subscriptions/assign`, payload)
-      .pipe(map(r => r.data));
-  }
-
-  transferSubscription(customerId: string, newCoachId: string): Observable<Subscription> {
-    return this.http.post<ApiResponse<Subscription>>(`${this.base}/subscriptions/transfer`, { customerId, newCoachId })
-      .pipe(map(r => r.data));
-  }
-
-  cancelSubscription(customerId: string): Observable<Subscription> {
-    return this.http.post<ApiResponse<Subscription>>(`${this.base}/subscriptions/cancel`, { customerId })
-      .pipe(map(r => r.data));
   }
 
   private buildParams(obj: Record<string, unknown>): HttpParams {

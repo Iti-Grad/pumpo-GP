@@ -31,7 +31,7 @@ import { RecentPayment } from '../../../../core/models/admin.models';
           <ng-container matColumnDef="amount">
             <th mat-header-cell *matHeaderCellDef>{{ 'payments.columns.amount' | transloco }}</th>
             <td mat-cell *matCellDef="let p" class="amount-cell">
-              {{ p.amount | currency:'USD':'symbol':'1.0-2' }}
+              {{ p.amount | currency:'EGP':'code':'1.0-2' }}
             </td>
           </ng-container>
 

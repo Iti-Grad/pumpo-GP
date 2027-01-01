@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Box, Typography, Button, Avatar, Chip, LinearProgress,
   Paper, Skeleton, IconButton, Tooltip, Divider,
@@ -15,6 +15,8 @@ import {
   EmojiEvents as GoalIcon,
   Assignment as PlanIcon,
   AccessTime as ClockIcon,
+  Payments as PaymentsIcon,
+  WhatsApp as WhatsAppIcon,
 } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
@@ -24,6 +26,10 @@ import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStr
 import toast from 'react-hot-toast';
 import { useConfirm } from '../../context/ConfirmDialogContext';
 import { formatDate } from '../../utils/formatDate';
+import { whatsappLink } from '../../utils/whatsapp';
+import { endSubscriptionService } from '../../services/coachPayments.service';
+import ActivateDialog from '../../components/coach-dashboard/clients/ActivateDialog';
+import ClientPayments from '../../components/coach-dashboard/clients/ClientPayments';
 import ClientStatusChip from '../../components/coach-dashboard/clients/ClientStatusChip';
 import SectionLabel from '../../components/ui/SectionLabel';
 import useClientsStore from '../../store/coach/clients/clientsStore';
@@ -89,7 +95,9 @@ const ClientProfile = () => {
   const fetchClientDetails = useClientsStore((s) => s.fetchClientDetails);
   const clearSelectedClient = useClientsStore((s) => s.clearSelectedClient);
   const setClientBlocked = useClientsStore((s) => s.setClientBlocked);
+  const setSubscription = useClientsStore((s) => s.setSubscription);
   const confirm = useConfirm();
+  const [isActivating, setIsActivating] = useState(false);
   const clientProgress = useClientsStore((s) => s.clientProgress);
   const fetchClientProgress = useClientsStore((s) => s.fetchClientProgress);
 
@@ -145,6 +153,27 @@ const ClientProfile = () => {
       toast.error(t('coach.clients.block_failed'));
     }
   };
+
+  const handleEnd = async () => {
+    const agreed = await confirm({
+      type: 'danger',
+      title: t('activate.end_title'),
+      message: t('activate.end_text', { name: clientName }),
+      confirmText: t('activate.end'),
+      cancelText: t('customer.profile.cancel'),
+    });
+    if (!agreed) return;
+    try {
+      const res = await endSubscriptionService(id);
+      setSubscription(res.data.data.subscription);
+      toast.success(t('activate.end_done'));
+    } catch {
+      toast.error(t('coach.clients.block_failed'));
+    }
+  };
+  const isActive = client?.subscription?.state === 'active';
+  const whatsapp = whatsappLink(client?.profile?.phoneNumber);
+
   const latestScore = scores?.[0];
   const latestProgress = clientProgress?.at(-1);
   const prevProgress = clientProgress?.at(-2);
@@ -254,8 +283,8 @@ const ClientProfile = () => {
               }}>
                 {(client?.profile?.fullName || client?.username || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
               </Avatar>
-              <Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+              <Box sx={{ minWidth: 0 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 0.5 }}>
                   <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
                     {client?.profile?.fullName || client?.username || 'Client Profile'}
                   </Typography>
@@ -297,7 +326,25 @@ const ClientProfile = () => {
                 </Box>
               </Box>
             </Box>
-            <Box sx={{ display: 'flex', gap: 1 }}>
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              {client && (
+                <Button variant="contained" onClick={() => setIsActivating(true)} sx={{ fontWeight: 900, fontSize: '0.72rem', borderRadius: 1.5 }}>
+                  {t(client.subscription?.state === 'waiting' ? 'activate.confirm' : 'activate.confirm_renew')}
+                </Button>
+              )}
+              {whatsapp && (
+                <Button
+                  component="a" href={whatsapp} target="_blank" rel="noopener noreferrer" variant="outlined"
+                  sx={{ gap: 0.7, fontWeight: 800, fontSize: '0.72rem', borderRadius: 1.5 }}
+                >
+                  <WhatsAppIcon sx={{ fontSize: 16 }} /> WhatsApp
+                </Button>
+              )}
+              {isActive && (
+                <Button variant="outlined" color="error" onClick={handleEnd} sx={{ fontWeight: 800, fontSize: '0.72rem', borderRadius: 1.5 }}>
+                  {t('activate.end')}
+                </Button>
+              )}
               {client && (
                 <Button
                   variant="outlined"
@@ -309,14 +356,11 @@ const ClientProfile = () => {
                 </Button>
               )}
               <Button
-                variant="contained"
+                variant="outlined"
                 startIcon={<CheckIcon />}
                 onClick={() => navigate('/coach/dashboard/check-ins')}
                 sx={{
-                  bgcolor: accent, color: isDark ? '#0A0A0A' : 'white',
-                  fontWeight: 900, letterSpacing: 1.5, fontSize: '0.72rem',
-                  borderRadius: 1.5, boxShadow: `0 8px 20px ${getLimeAlpha(isDark, 0.25)}`,
-                  '&:hover': { bgcolor: accent, boxShadow: `0 8px 28px ${getLimeAlpha(isDark, 0.4)}` },
+                  fontWeight: 800, fontSize: '0.72rem', borderRadius: 1.5,
                 }}
               >
                 CHECK-INS
@@ -415,6 +459,25 @@ const ClientProfile = () => {
           </>
         )}
       </Paper>
+
+      {/* ── Payments ── */}
+      <Box sx={{ mb: 3 }}>
+        <SectionCard isDark={isDark} icon={<PaymentsIcon sx={{ fontSize: 18 }} />} title={t('payments.history')}>
+          <ClientPayments key={`${id}-${client?.subscription?.endsAt}`} clientId={id} />
+        </SectionCard>
+      </Box>
+
+      {isActivating && client && (
+        <ActivateDialog
+          client={client}
+          onClose={() => setIsActivating(false)}
+          onDone={(subscription) => {
+            setIsActivating(false);
+            setSubscription(subscription);
+            toast.success(t('activate.done'));
+          }}
+        />
+      )}
 
       {/* ── Workout Logs + Progress ── */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 300px' }, gap: 3, mb: 3 }}>

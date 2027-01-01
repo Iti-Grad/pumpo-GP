@@ -9,6 +9,10 @@ const notificationSchema = new Schema({
         enum: [
             'USER_REGISTERED',
             'PAYMENT_SUCCESS',
+            'SUBSCRIPTION_ACTIVATED',
+            'SUBSCRIPTION_CHANGED',
+            'SUBSCRIPTION_ENDING',
+            'SUBSCRIPTION_ENDED',
             'COACH_LINK_REQUEST',
             'COACH_ASSIGNED',
             'COACH_UNLINKED',

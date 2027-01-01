@@ -63,8 +63,6 @@ export class PaymentFiltersComponent {
   statusKeys: Array<{ key: string; value: PaymentStatus | '' }> = [
     { key: 'paymentStatus.all',       value: ''          },
     { key: 'paymentStatus.completed', value: 'completed' },
-    { key: 'paymentStatus.pending',   value: 'pending'   },
-    { key: 'paymentStatus.failed',    value: 'failed'    },
-    { key: 'paymentStatus.refunded',  value: 'refunded'  },
+    { key: 'paymentStatus.voided',    value: 'voided'  },
   ];
 }

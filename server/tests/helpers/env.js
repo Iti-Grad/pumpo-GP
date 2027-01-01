@@ -12,8 +12,6 @@ Object.assign(process.env, {
     GOOGLE_CLIENT_ID: "test",
     GOOGLE_CLIENT_SECRET: "test",
     GOOGLE_CALLBACK_URL: "http://localhost/callback",
-    STRIPE_SECRET_KEY: "sk_test_fake",
-    STRIPE_WEBHOOK_SECRET: "whsec_fake",
     EMAIL_HOST: "127.0.0.1",
     EMAIL_PORT: "9",
     LANGFLOW_URL: "http://127.0.0.1:9",

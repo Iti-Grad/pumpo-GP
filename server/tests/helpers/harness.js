@@ -71,17 +71,13 @@ const DAY = 24 * 60 * 60 * 1000;
 /** Creates a client in one state: waiting, active or expired. */
 export const createClient = async (coach, state = "active") => {
     const client = await createUser("Customer");
-    if (state !== "waiting") await subscribe(client, coach, state === "active" ? 30 : -1);
+    if (state !== "waiting") await subscribe(client, state === "active" ? 30 : -1);
     return client;
 };
 
 /** Gives the client a subscription that ends after this many days (negative: it already ended). */
-export const subscribe = (client, coach, endsInDays, overrides = {}) => Subscription.create({
-    customerId: client.user._id,
-    coachId: coach.user._id,
-    packageId: new mongoose.Types.ObjectId(),
-    status: "active", // nothing changes this when time passes, so an ended one still says "active"
-    startDate: new Date(Date.now() - 30 * DAY),
-    endDate: new Date(Date.now() + endsInDays * DAY),
-    ...overrides,
-});
+export const subscribe = (client, endsInDays, overrides = {}) => Subscription.findOneAndUpdate(
+    { customerId: client.user._id },
+    { startDate: new Date(Date.now() - 30 * DAY), endDate: new Date(Date.now() + endsInDays * DAY), packageTitle: "Test package", ...overrides },
+    { upsert: true, new: true }
+);

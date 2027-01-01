@@ -1,7 +1,7 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import {
-    PASSWORD, createClient, createUser, request, startTestServer, stopTestServer, subscribe,
+    PASSWORD, createClient, createUser, request, startTestServer, stopTestServer,
 } from "./helpers/harness.js";
 import { ClientService } from "../services/client.service.js";
 import { CoachAccountService } from "../services/coachAccount.service.js";
@@ -69,19 +69,6 @@ describe("client state", () => {
         for (const state of STATES) {
             assert.equal((await ClientService.getSubscription(byState()[state].id)).state, state);
         }
-    });
-
-    test("cancelled and refunded subscriptions do not count, and a current one beats an old one", async () => {
-        const client = await createClient(coach, "waiting");
-        await subscribe(client, coach, 60, { status: "cancelled" });
-        await subscribe(client, coach, 90, { status: "refunded" });
-        assert.equal((await ClientService.getSubscription(client.id)).state, "expired");
-        const current = await subscribe(client, coach, 5);
-        const now = await ClientService.getSubscription(client.id);
-        assert.equal(now.state, "active");
-        assert.equal(now.endsAt.getTime(), current.endDate.getTime());
-        await Subscription.deleteMany({ customerId: client.id });
-        await User.deleteOne({ _id: client.id });
     });
 
     test("a client sees their state and coach after login and in their profile", async () => {
@@ -280,14 +267,11 @@ test("AI suggestions are only for the coach", async () => {
 });
 
 describe("the admin panel until it is retired", () => {
-    test("it shows states, and assigning or cancelling a subscription changes them", async () => {
+    test("it shows states and payments, and erasing a client erases their subscription", async () => {
         const admin = await createUser("Admin");
-        const client = await createClient(coach, "waiting");
+        const client = await createClient(coach, "active");
         const call = (method, path, body) => request(method, `/admin${path}`, { token: admin.token, body });
-        const state = async () => (await ClientService.getSubscription(client.id)).state;
 
-        assert.equal((await call("POST", "/subscriptions/assign", { customerId: client.id, coachId: coach.id })).status, 201);
-        assert.equal(await state(), "active");
         const users = await call("GET", "/users?role=Customer&limit=100");
         const coachOf = (id) => users.body.data.docs.find((u) => u._id === id).coachId;
         assert.equal(coachOf(client.id)._id, coach.id);
@@ -297,9 +281,7 @@ describe("the admin panel until it is retired", () => {
         const coaches = await call("GET", "/coaches");
         assert.equal(coaches.body.data.docs[0].clientCount, 2);
         assert.equal((await call("GET", `/coaches/${coach.id}`)).body.data.clientCount, 2);
-
-        assert.equal((await call("POST", "/subscriptions/cancel", { customerId: client.id })).status, 200);
-        assert.equal(await state(), "expired");
+        assert.equal((await call("GET", "/payments")).status, 200);
 
         const { username } = await User.findById(client.id);
         const erased = await call("DELETE", `/users/${client.id}`, { confirm: username });

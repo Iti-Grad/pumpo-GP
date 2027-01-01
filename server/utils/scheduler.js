@@ -3,6 +3,7 @@ import { ClientService } from "../services/client.service.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { Notification } from "../models/Notification.model.js";
+import { SubscriptionService } from "../services/subscription.service.js";
 import { NotificationService } from "../services/notification.service.js";
 
 /**
@@ -58,6 +59,12 @@ export const startScheduler = () => {
             console.error("❌ Scheduler error:", error.message);
         }
     };
+
+    // Every hour, so nobody waits a day to hear that a subscription ended
+    const remindAboutSubscriptions = () => SubscriptionService.sendReminders()
+        .catch((error) => console.error("❌ Subscription reminders failed:", error.message));
+    setTimeout(remindAboutSubscriptions, 5000);
+    setInterval(remindAboutSubscriptions, 60 * 60 * 1000);
 
     // Run once on server startup
     setTimeout(runDailyTasks, 5000); // delay 5 seconds to let server spin up completely

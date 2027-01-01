@@ -11,7 +11,6 @@ import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
 import ForgotPassword from './pages/Auth/ForgotPassword.jsx';
 import ResetPassword from './pages/Auth/ResetPassword.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
-import PaymentSuccess from './pages/Shared/PaymentSuccess.jsx';
 import { getToastConfig } from './theme/toastConfig.js';
 import { useThemeMode } from './context/ThemeContext.jsx';
 
@@ -67,7 +66,6 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
-        <Route path="/payment/success" element={<PaymentSuccess />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="/community" element={<Community />} />
 

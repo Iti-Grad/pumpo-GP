@@ -1,5 +1,5 @@
 export type UserRole = 'Customer' | 'Coach' | 'Admin';
-export type PaymentStatus = 'pending' | 'completed' | 'failed' | 'refunded';
+export type PaymentStatus = 'completed' | 'voided';
 export type StatPeriod = 'daily' | 'weekly' | 'monthly';
 
 export interface AdminStats {
@@ -63,8 +63,8 @@ export interface Payment {
   amount: number;
   status: PaymentStatus;
   paymentMethod?: string;
-  transactionId?: string;
-  subscriptionId?: { _id: string; title?: string } | string;
+  reference?: string;
+  packageTitle: string;
   createdAt: string;
 }
 
@@ -140,35 +140,4 @@ export interface PostComment {
     fullName: string | null;
     avatar: string | null;
   };
-}
-
-export type SubscriptionStatus = 'active' | 'expired' | 'cancelled' | 'refunded';
-
-export interface SubscriptionPackage {
-  _id: string;
-  coachId: string;
-  title: string;
-  description?: string;
-  price: number;
-  durationDays: number;
-  isActive: boolean;
-}
-
-export interface Subscription {
-  _id: string;
-  customerId: string;
-  coachId: string;
-  packageId: string;
-  paymentId?: string;
-  startDate: string;
-  endDate: string;
-  status: SubscriptionStatus;
-  autoRenew: boolean;
-}
-
-export interface AssignSubscriptionPayload {
-  customerId: string;
-  coachId: string;
-  packageId?: string;
-  durationDays?: number;
 }

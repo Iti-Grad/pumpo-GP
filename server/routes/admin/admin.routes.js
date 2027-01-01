@@ -12,9 +12,6 @@ import {
     updateCoachStatus,
     getRevenueStats,
     getUserGrowthStats,
-    manualAssignSubscription,
-    transferSubscription,
-    cancelSubscription,
     getAnalysisStats,
     getAllAnalyses,
     getAnalysisById,
@@ -54,9 +51,6 @@ router.get("/coaches/:id", getCoachById);
 router.patch("/coaches/:id/status", validate(schemas.admin.updateStatus), updateCoachStatus);
 
 // Subscription Overrides
-router.post("/subscriptions/assign", validate(schemas.admin.assignSubscription), manualAssignSubscription);
-router.post("/subscriptions/transfer", validate(schemas.admin.transferSubscription), transferSubscription);
-router.post("/subscriptions/cancel", validate(schemas.admin.cancelSubscription), cancelSubscription);
 
 // AI Analysis
 router.get("/analyses/stats", getAnalysisStats);

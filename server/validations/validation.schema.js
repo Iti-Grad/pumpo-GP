@@ -1,4 +1,5 @@
 import Joi from "joi";
+import { PAYMENT_METHODS } from "../models/Payment.model.js";
 
 const objectId = () => Joi.string().regex(/^[0-9a-fA-F]{24}$/);
 const amount = () => Joi.number().min(0).allow(null);
@@ -234,19 +235,6 @@ const schemas = {
         hardDelete: Joi.object({
             confirm: Joi.string().required()
         }),
-        assignSubscription: Joi.object({
-            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Customer ID format"),
-            coachId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Coach ID format"),
-            packageId: Joi.string().optional().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Package ID format"),
-            durationDays: Joi.number().integer().min(1).optional()
-        }),
-        transferSubscription: Joi.object({
-            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Customer ID format"),
-            newCoachId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Coach ID format")
-        }),
-        cancelSubscription: Joi.object({
-            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Customer ID format")
-        })
     },
     coach: {
         updateCustomerProfile: Joi.object({
@@ -260,6 +248,20 @@ const schemas = {
         blockClient: Joi.object({
             blocked: Joi.boolean().required(),
             reason: Joi.string().trim().max(300).allow("")
+        }),
+        // A price of 0 is a free period and needs no method
+        activateSubscription: Joi.object({
+            packageId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Package ID format"),
+            durationDays: Joi.number().integer().min(1).max(1095),
+            amount: Joi.number().required().min(0).max(1000000).precision(2),
+            paymentMethod: Joi.string().valid(...PAYMENT_METHODS)
+                .when("amount", { is: Joi.number().greater(0).required(), then: Joi.required() }),
+            reference: Joi.string().trim().max(100).allow(""),
+            note: Joi.string().trim().max(500).allow(""),
+            requestId: Joi.string().required().min(16).max(64)
+        }),
+        voidPayment: Joi.object({
+            reason: Joi.string().trim().required().min(3).max(300)
         }),
         submitAdherenceScore: Joi.object({
             userId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
@@ -299,15 +301,13 @@ const schemas = {
         payments: Joi.object({
             page: Joi.number().integer().min(1).optional(),
             limit: Joi.number().integer().min(1).max(100).optional(),
-            status: Joi.string().optional().allow("")
+            clientId: Joi.string().regex(/^[0-9a-fA-F]{24}$/).message("Invalid client ID format"),
+            status: Joi.string().valid("all", "completed", "voided").allow("")
         })
     },
     params: {
         objectId: Joi.object({
             id: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid ID format")
-        }),
-        coachObjectId: Joi.object({
-            coachId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Coach ID format")
         }),
         customerId: Joi.object({
             customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/).message("Invalid Customer ID format")

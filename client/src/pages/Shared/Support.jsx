@@ -69,11 +69,11 @@ const FAQ_ITEMS = [
     questions: [
       {
         q: 'What payment methods are accepted?',
-        a: 'Pumpo accepts all major credit and debit cards via Stripe. Payments are processed securely.',
+        a: 'You choose a package on the My subscription page, pay your coach directly, and send the receipt on WhatsApp. The coach then activates your subscription.',
       },
       {
         q: 'How do I view my payment history?',
-        a: 'Payment history is available in your Profile page under the Subscription section.',
+        a: 'Your payment history is at the bottom of the My subscription page.',
       },
     ],
   },

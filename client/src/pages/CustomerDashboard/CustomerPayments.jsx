@@ -1,60 +1,42 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Box, Typography, useTheme } from '@mui/material';
-import {
-  AttachMoney as MoneyIcon,
-  CheckCircleOutlined as CompletedIcon,
-  HourglassEmpty as PendingIcon,
-} from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';
+import useSubscription from '../../hooks/useSubscription';
 import { getAccentColor } from '../../theme/glowStripe';
-
+import { formatDate } from '../../utils/formatDate';
+import PackageOffers from '../../components/customer-dashboard/PackageOffers';
+import PaymentsTable from '../../components/payments/PaymentsTable';
 import SectionLabel from '../../components/ui/SectionLabel';
 import usePaymentsStore from '../../store/customer/payments/paymentsStore';
-import PaymentsSummaryCards from '../../components/coach-dashboard/payments/PaymentsSummaryCards';
-import PaymentsFilterChips  from '../../components/customer-dashboard/payments/PaymentsFilterChips';
-import PaymentsTable        from '../../components/customer-dashboard/payments/PaymentsTable';
-import { useNavigate } from 'react-router-dom';
 
+/** The client's subscription: until when, how to renew, and what was paid. */
 export default function CustomerPayments() {
   const navigate = useNavigate();
-  const theme = useTheme();
-  const { t, isRTL } = useLanguage();
-  const isDark = theme.palette.mode === 'dark';
-  const accent = getAccentColor(isDark);
-
-  const [activeFilter, setActiveFilter] = useState('all');
-  const [page, setPage]       = useState(0);
+  const { t, isRTL, lang } = useLanguage();
+  const isDark = useTheme().palette.mode === 'dark';
+  const [page, setPage] = useState(0);
   const [rowsPerPage, setRows] = useState(10);
+  const { state, endsAt, packageTitle } = useSubscription();
+  const { payments, total, isLoading, fetchPayments } = usePaymentsStore();
 
-  const { payments, totalSpent, total, isLoading, fetchPayments } = usePaymentsStore();
-
+  // endsAt: when the coach activates while this page is open, the new payment appears too
   useEffect(() => {
-    fetchPayments({ page: page + 1, limit: rowsPerPage, status: activeFilter });
-  }, [page, rowsPerPage, activeFilter]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const handleFilterChange = (f) => { setActiveFilter(f); setPage(0); };
-
-  const summaryCards = [
-    { icon: <MoneyIcon     sx={{ fontSize: 20 }} />, label: t('customer.payments.total_spent'),       value: `$${totalSpent.toFixed(2)}`,                                color: accent     },
-    { icon: <CompletedIcon sx={{ fontSize: 20 }} />, label: t('customer.payments.status_completed'), value: payments.filter((p) => p.status === 'completed').length,    color: '#22c55e'  },
-    { icon: <PendingIcon   sx={{ fontSize: 20 }} />, label: t('customer.payments.status_pending'),   value: payments.filter((p) => p.status === 'pending').length,      color: '#f59e0b'  },
-    { icon: <MoneyIcon     sx={{ fontSize: 20 }} />, label: t('customer.payments.total_payments'),   value: total,                                                      color: '#3b82f6'  },
-  ];
+    fetchPayments({ page: page + 1, limit: rowsPerPage });
+  }, [page, rowsPerPage, endsAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Box dir={isRTL ? 'rtl' : 'ltr'}>
-      {/* Header */}
-      <Box sx={{ mb: 4 }}>
-        <SectionLabel>My Dashboard</SectionLabel>
-        <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
-          {t('sidebar.payments')}
-        </Typography>
-      </Box>
+      <Typography variant="h4" sx={{ fontWeight: 900 }}>{t('packages.page_title')}</Typography>
+      <Typography sx={{ color: 'text.secondary', mt: 1, mb: 4 }}>
+        {state === 'active'
+          ? `${packageTitle ? `${packageTitle} · ` : ''}${t('customer.subscription.until', { date: formatDate(endsAt, lang) })}`
+          : t(`customer.subscription.state_${state ?? 'waiting'}`)}
+      </Typography>
 
-      <PaymentsSummaryCards cards={summaryCards} isLoading={isLoading} isDark={isDark} />
+      <PackageOffers />
 
-      <PaymentsFilterChips activeFilter={activeFilter} onFilterChange={handleFilterChange} accent={accent} t={t} />
-
+      <SectionLabel>{t('payments.history')}</SectionLabel>
       <PaymentsTable
         payments={payments}
         isLoading={isLoading}
@@ -63,11 +45,12 @@ export default function CustomerPayments() {
         rowsPerPage={rowsPerPage}
         onPageChange={(_, p) => setPage(p)}
         onRowsPerPageChange={(e) => { setRows(parseInt(e.target.value, 10)); setPage(0); }}
-        isDark={isDark}
-        accent={accent}
-        isRTL={isRTL}
-        t={t}
         onRowClick={(id) => navigate(`/dashboard/payments/${id}`)}
+        isDark={isDark}
+        accent={getAccentColor(isDark)}
+        isRTL={isRTL}
+        lang={lang}
+        t={t}
       />
     </Box>
   );
