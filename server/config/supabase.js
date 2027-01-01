@@ -10,7 +10,7 @@ if (!supabaseUrl || !supabaseKey) {
     console.warn("Supabase credentials are missing. File uploads will fail.");
 }
 
-export const supabase = createClient(supabaseUrl, supabaseKey, {
+export const supabase = createClient(supabaseUrl || "http://storage.invalid", supabaseKey || "missing", {
     auth: {
         persistSession: false
     },

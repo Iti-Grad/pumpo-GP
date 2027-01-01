@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.8.0: One service for the website and the API
+
+**When you install this version:** the API service now also serves the website, at its own address. On Render, delete `CLIENT_URL` and `CORS_ORIGIN` from that service, unless you use your own domain: the server finds its address by itself. The separate website service is no longer needed. `render.yaml` can create a new service with all the settings listed.
+
+### Added
+- The server serves the built website. `VITE_API_URL` is no longer needed online.
+- In production the server checks its settings at the start. It stops when one is missing or unusable and names it, and it warns about settings that will not work well. Values are never shown.
+- Email over HTTPS with Brevo (`BREVO_API_KEY`, `EMAIL_FROM_ADDRESS`), because free Render services block the usual email ports.
+- `COACH_EMAIL` and `COACH_NAME` create the coach's account at the first start. The link for choosing a password is in the logs, and a new one is made at each start until a password is chosen.
+
+### Changed
+- Google sign-in is optional. Without its settings the button is hidden.
+
+### Fixed
+- `/auth-success`, the page after signing in with Google, would have sent the browser back to itself forever on a shared address.
+
 ## 1.7.0: One coach, without the old marketplace
 
 **When you install this version:** there is no Admin role any more. Test databases from older versions must be filled again with the seeder. Remove `VITE_ADMIN_URL` from the website settings.

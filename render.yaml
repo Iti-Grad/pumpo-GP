@@ -1,0 +1,32 @@
+# Creates one free Render service for the website and the API together.
+# In Render: New > Blueprint > choose this repository. Render asks for every value marked "sync: false".
+services:
+  - type: web
+    name: pumpo
+    runtime: docker
+    plan: free
+    branch: one-to-manyVersion
+    dockerfilePath: ./server/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      # The service_role (secret) key
+      - key: SUPABASE_KEY
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      # The sender address confirmed in Brevo
+      - key: EMAIL_FROM_ADDRESS
+        sync: false
+      # Creates the coach's account at the first start. The link for choosing a password is in the logs
+      - key: COACH_EMAIL
+        sync: false
+      - key: COACH_NAME
+        sync: false

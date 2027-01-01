@@ -1,3 +1,4 @@
+import { requireSettings } from './config/env.js';
 import dns from 'dns';
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
@@ -12,9 +13,11 @@ import Payment from './models/Payment.model.js';
 import { Exercise } from './models/Exercise.model.js';
 import { NutritionPlan } from './models/NutritionPlan.model.js';
 import { WorkoutPlan } from './models/WorkoutPlan.model.js';
+import { CoachAccountService } from './services/coachAccount.service.js';
 import { startScheduler } from './utils/scheduler.js';
 
 const startServer = async () => {
+  requireSettings();
   const PORT = process.env.PORT || 4000;
   const app = createApp();
 
@@ -32,6 +35,8 @@ const startServer = async () => {
   if (!setName) {
     console.warn('⚠️  This database is not a replica set, so subscriptions cannot be activated and plans cannot be published. See MONGODB_URI in server/.env.example.');
   }
+
+  await CoachAccountService.createFromSettings();
 
   // Initialize unified HTTP server to support both Express and Socket.IO
   const httpServer = createServer(app);

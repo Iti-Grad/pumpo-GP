@@ -1,7 +1,9 @@
+import './config/env.js';
+import fs from 'fs';
+import path from 'path';
 import express from 'express';
 import compression from 'compression';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import helmet from 'helmet';
@@ -32,13 +34,13 @@ import analysisRouter from './routes/analysis.routes.js';
 import recommendationRouter from './routes/recommendation.routes.js';
 import { generationRouter as planAdjustmentGenerationRouter, approvalRouter as planAdjustmentApprovalRouter } from './routes/planAdjustment.routes.js';
 
-dotenv.config();
+const WEBSITE = path.resolve(import.meta.dirname, '../client/dist');
 
 /**
  * Builds the Express app without connecting to the database or opening a port,
  * so tests can run the real middleware and routes.
  */
-export const createApp = () => {
+export const createApp = ({ website = WEBSITE } = {}) => {
   const app = express();
 
   // Behind a hosting proxy, req.ip is the proxy's address unless we trust it, which
@@ -60,7 +62,14 @@ export const createApp = () => {
     origin: allowedOrigins.includes('*') ? true : allowedOrigins,
     credentials: true,
   }));
-  app.use(helmet()); // Security headers
+  app.use(helmet({ // Security headers
+    contentSecurityPolicy: {
+      directives: {
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:'], // photos come from the file storage
+        ...(process.env.NODE_ENV !== 'production' && { upgradeInsecureRequests: null }),
+      },
+    },
+  }));
   app.use(compression()); // Gzip responses
   app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev')); // Logging
 
@@ -92,9 +101,6 @@ export const createApp = () => {
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', userRouter);
 
-  app.get("/auth-success", (req, res) => {
-    res.redirect(process.env.CLIENT_URL + "/auth-success");
-  });
   app.get('/api/v1/packages', optionalAuth, getPackageOffer);
   app.use('/api/v1/payments', paymentRouter);
   app.use('/api/v1/workout', workoutRouter);
@@ -114,6 +120,17 @@ export const createApp = () => {
   app.get(['/health', '/api/health'], (req, res) => {
     res.status(200).json({ status: 'OK', message: 'Server is healthy' });
   });
+
+  // The website, when it has been built next to the server (see the Dockerfile)
+  const page = path.join(website, 'index.html');
+  if (fs.existsSync(page)) {
+    app.use('/assets', express.static(path.join(website, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
+    app.use(express.static(website, { index: false }));
+    // Every other address is a page of the website. It is never cached, so a new version is seen at once
+    app.get(/^\/(?!api(\/|$)|socket\.io)/, (req, res) => {
+      res.set('Cache-Control', 'no-cache').sendFile(page);
+    });
+  }
 
   // 4. 404 Handler
   app.use((req, res, next) => {

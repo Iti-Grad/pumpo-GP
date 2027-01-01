@@ -19,4 +19,6 @@ Object.assign(process.env, {
     EMAIL_PORT: "9",
     LANGFLOW_URL: "http://127.0.0.1:9",
     GEMINI_API_KEY: "",
+    BREVO_API_KEY: "",
+    COACH_EMAIL: "",
 });

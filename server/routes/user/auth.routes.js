@@ -13,6 +13,9 @@ import {
     getCurrentUser
 } from "../../controllers/auth.controller.js";
 import passport from "passport";
+import { isGoogleReady } from "../../config/passport.js";
+import { ApiError } from "../../utils/ApiError.js";
+import { ApiResponse } from "../../utils/ApiResponse.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { validate, schemas } from "../../middleware/validation.middleware.js";
 import { authRateLimiter, emailRateLimiter } from "../../middleware/security.middleware.js";
@@ -35,6 +38,8 @@ router.route("/refresh-token").post(refreshAccessToken);
 router.route("/current-user").get(verifyJWT, getCurrentUser);
 
 // Google OAuth routes
+router.get("/options", (req, res) => res.json(new ApiResponse(200, { google: isGoogleReady() }, "Sign-in options")));
+router.use("/google", (req, res, next) => next(isGoogleReady() ? undefined : new ApiError(404, "Google sign-in is not set up")));
 router.get("/google", passport.authenticate("google", { scope: ["profile", "email"] }));
 
 router.get(

@@ -30,6 +30,24 @@ class CoachAccountService {
         }
         return { user, link: await AuthService.createPasswordLink(user) };
     }
+
+    /**
+     * @description Free hosting has no terminal, so COACH_EMAIL and COACH_NAME create the coach when the server starts.
+     * Each start shows a new password link in the logs until the coach has a way to sign in.
+     */
+    static async createFromSettings({ COACH_EMAIL: email, COACH_NAME: fullName } = process.env) {
+        if (!email?.trim() || !fullName?.trim()) return null;
+        try {
+            const coach = await User.findOne({ role: "Coach" }).select("+password");
+            if (coach?.password || coach?.googleId) return null;
+            const { link } = await this.create({ email, fullName });
+            console.log(`Coach account ready. Open this link within 1 hour to choose the password:\n${link}`);
+            return link;
+        } catch (error) {
+            console.error("❌ The coach account could not be created:", error.message);
+            return null;
+        }
+    }
 }
 
 export { CoachAccountService };
