@@ -21,7 +21,6 @@ const getNotificationRoute = (type, metadata, role) => {
       return isCoach ? '/coach/dashboard/workouts' : '/dashboard/workouts';
 
     case 'WORKOUT_PLAN_ASSIGNED':
-    case 'PLAN_UPDATED':
     case 'PLAN_REMINDER':
       return isCoach ? '/coach/dashboard/workouts' : '/dashboard/workouts';
 
@@ -35,21 +34,8 @@ const getNotificationRoute = (type, metadata, role) => {
       if (isCoach) return metadata?.customerId ? `/coach/dashboard/clients/${metadata.customerId}` : '/coach/dashboard/clients';
       return '/dashboard/payments';
 
-    case 'COACH_LINK_REQUEST':
-      return isCoach ? '/coach/dashboard/clients' : null;
-
-    case 'COACH_ASSIGNED':
-    case 'CLIENT_UNLINKED':
-      return isCustomer ? '/dashboard/overview' : null;
-
     case 'CLIENT_PROFILE_UPDATED':
       return isCustomer ? '/dashboard/profile' : null;
-
-    case 'CONNECTION_REQUEST':
-    case 'CONNECTION_ACCEPTED':
-    case 'POST_LIKED':
-    case 'POST_COMMENTED':
-      return '/community';
 
     default:
       return null;

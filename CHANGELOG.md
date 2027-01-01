@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.7.0: One coach, without the old marketplace
+
+**When you install this version:** there is no Admin role any more. Test databases from older versions must be filled again with the seeder. Remove `VITE_ADMIN_URL` from the website settings.
+
+### Added
+- The coach can delete a client permanently, after typing the client's email. This deletes the account, plans, logs, photos, check-ins and payments, so income totals go down too. To stop a login only, use Block.
+- A new home page in English and Arabic: the coach's profile, what the client gets, how it works, and the real packages and prices.
+- The client's support page opens WhatsApp with the coach.
+
+### Removed
+- Coach browsing, community posts, connections and the document library.
+- The separate admin panel (`admin-client`) and the Admin role. Blocking and deleting clients, packages and payments belong to the coach.
+- Typing in or changing an adherence score through the API.
+- Claims on the home page that were not true, such as numbers of athletes, partner logos and a free trial, and links that led nowhere.
+- A support email address that nobody had confirmed.
+- The AI page is hidden from the coach's menu, not deleted.
+
+### API
+- `GET /users/coach` replaces `GET /users/coaches` and `GET /users/coaches/:id`.
+- New: `DELETE /coach/clients/:id`.
+- Removed: everything under `/admin`, `/community`, `/connections` and `/knowledge`; `POST /scores` and `PATCH /scores/:id`.
+
+Everything removed can be found in the Git history, in version 1.6.0.
+
 ## 1.6.0: Progress by date range, correct scores and private photos
 
 **When you install this version:** `SUPABASE_KEY` on the server must be the "service_role" (secret) key. The server creates a private bucket named `progress-photos` by itself; `SUPABASE_PROGRESS_BUCKET` changes the name. The website no longer uses any `VITE_SUPABASE_...` setting, so remove them. If photos were uploaded with an older version, delete the old public bucket.

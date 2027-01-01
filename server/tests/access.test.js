@@ -150,20 +150,15 @@ describe("check-ins", () => {
 });
 
 describe("scores and notifications", () => {
-    test("only the coach can score, and the score stays with its client", async () => {
+    test("nobody can type in a score, and a client sees only their own", async () => {
         const body = { userId: client.id, weekStartDate: "2026-01-05", workoutAdherence: 80, nutritionAdherence: 60 };
-        assert.equal((await request("POST", "/scores", { token: client.token, body })).status, 403);
         assert.equal((await request("POST", "/scores/generate-feedback", { token: client.token, body })).status, 403);
-        const created = await request("POST", "/scores", { token: coach.token, body });
-        assert.equal(created.status, 201);
-        assert.equal(created.body.data.adherenceScore, 70);
-        const edited = await request("PATCH", `/scores/${created.body.data._id}`, {
-            token: coach.token, body: { workoutAdherence: 100, userId: otherClient.id },
-        });
-        assert.equal(edited.status, 200);
-        const saved = await AdherenceScore.findById(created.body.data._id);
-        assert.equal(saved.userId.toString(), client.id);
-        assert.equal(saved.adherenceScore, 80);
+        assert.equal((await request("POST", "/scores", { token: coach.token, body })).status, 404);
+
+        const [own, others] = await AdherenceScore.create([client, otherClient].map(({ id }) => ({ userId: id, weekStartDate: "2026-01-05" })));
+        assert.equal((await request("PATCH", `/scores/${own._id}`, { token: coach.token, body })).status, 404);
+        const seen = await request("GET", `/scores?userId=${otherClient.id}`, { token: client.token });
+        assert.ok(seen.text.includes(own.id) && !seen.text.includes(others.id));
     });
 
     test("the test notification endpoint is gone", async () => {

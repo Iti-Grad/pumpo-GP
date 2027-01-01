@@ -71,7 +71,7 @@ function GlitchText({ children, sx }) {
   );
 }
 
-export default function LandingHero() {
+export default function LandingHero({ hasPackages }) {
   const { t, isRTL } = useLanguage();
 
   return (
@@ -144,12 +144,12 @@ export default function LandingHero() {
               >
                 {t('landing.hero.cta_primary')}
               </Button>
-              <Button
-                variant="outlined" size="large"
+              {hasPackages && (<Button
+                href="#packages" variant="outlined" size="large"
                 sx={{ borderColor: 'rgba(255,255,255,0.3)', color: 'white', px: { xs: 4, md: 6 }, py: 2.5, borderRadius: 10, fontWeight: 900, fontSize: '1.1rem', borderWidth: 2, '&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.05)', borderWidth: 2 } }}
               >
                 {t('landing.hero.cta_secondary')}
-              </Button>
+              </Button>)}
             </Stack>
           </MotionBox>
 

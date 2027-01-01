@@ -13,7 +13,7 @@ router.use(verifyJWT);
 /**
  * @route   POST /api/v1/analysis/:customerId/recommendations
  * @desc    Generate AI recommendations for a customer
- * @access  Coach, Admin
+ * @access  Coach
  */
 router.post(
     "/:customerId/recommendations",

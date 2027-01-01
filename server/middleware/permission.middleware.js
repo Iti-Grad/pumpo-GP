@@ -8,8 +8,6 @@ import { NutritionPlan } from "../models/NutritionPlan.model.js";
 import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
 import { CheckIn } from "../models/CheckIn.model.js";
 import { User } from "../models/User.model.js";
-import { Post } from "../models/Post.model.js";
-import { Comment } from "../models/Comment.model.js";
 import { PlanAdjustment } from "../models/PlanAdjustment.model.js";
 
 /*
@@ -29,8 +27,6 @@ const OWNED_MODELS = {
     ProgressPhoto: [ProgressPhoto, "userId"],
     CheckIn: [CheckIn, "userId"],
     User: [User, "_id"],
-    Post: [Post, "userId"],
-    Comment: [Comment, "userId"],
 };
 
 /**
@@ -76,7 +72,6 @@ export const checkOwnership = (modelName) => asyncHandler(async (req, res, next)
 export const verifyCoachOrClientAccess = async (req, targetUserId) => {
     const user = req.user;
     if (!user) throw new ApiError(401, "Authentication required");
-    if (user.role === "Admin") return;
     if (targetUserId?.toString() === user._id.toString()) return;
     if (user.role === "Coach" && await ClientService.isClient(targetUserId)) return;
     throw new ApiError(403, "You do not have access to this data");
@@ -90,7 +85,7 @@ export const verifyCoachOrClientAccess = async (req, targetUserId) => {
  */
 export const checkCoachCustomerAccess = (paramName = "customerId", { active = false } = {}) =>
     asyncHandler(async (req, res, next) => {
-        if (!["Coach", "Admin"].includes(req.user.role)) {
+        if (req.user.role !== "Coach") {
             throw new ApiError(403, "Only the coach can do this");
         }
         const clientId = req.params[paramName];
@@ -103,7 +98,7 @@ export const checkCoachCustomerAccess = (paramName = "customerId", { active = fa
  */
 export const checkCoachAdjustmentAccess = (paramName = "adjustmentId", { active = false } = {}) =>
     asyncHandler(async (req, res, next) => {
-        if (!["Coach", "Admin"].includes(req.user.role)) {
+        if (req.user.role !== "Coach") {
             throw new ApiError(403, "Only the coach can do this");
         }
         const proposal = await PlanAdjustment.findById(req.params[paramName]).select("userId").lean();

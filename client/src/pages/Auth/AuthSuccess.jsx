@@ -8,7 +8,6 @@ import API from '../../services/api';
 import { decodeJwtPayload } from '../../utils/jwt';
 
 function getRedirectPath(role) {
-  if (role === 'Admin') return null;
   if (role === 'Coach') return '/coach/dashboard';
   return '/dashboard';
 }
@@ -45,12 +44,7 @@ export default function AuthSuccess() {
 
         const path = getRedirectPath(payload.role);
         setTimeout(() => {
-          if (!path) {
-            const adminUrl = import.meta.env.VITE_ADMIN_URL || 'http://localhost:4200';
-            window.location.href = `${adminUrl}?token=${accessToken}`;
-          } else {
-            navigate(path, { replace: true }); // keep the token out of the browser history
-          }
+          navigate(path, { replace: true }); // keep the token out of the browser history
         }, 1500);
       } catch {
         toast.error(t('auth.authentication_failed'));

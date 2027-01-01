@@ -36,7 +36,7 @@ const userSchema = new Schema(
         },
         role: {
             type: String,
-            enum: ["Customer", "Coach", "Admin"],
+            enum: ["Customer", "Coach"],
             default: "Customer"
         },
         // Access tokens issued before this moment are refused (see isTokenRevoked)

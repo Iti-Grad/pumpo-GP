@@ -8,7 +8,7 @@ import { verifyCoachOrClientAccess } from "../middleware/permission.middleware.j
 /**
  * @description Retrieve workout analytics for user
  * @route GET /api/v1/analytics/workouts
- * @access Customer (own), Coach (active subscribers), Admin
+ * @access Customer (own), Coach (active subscribers)
  */
 const getWorkoutLogsAnalytics = asyncHandler(async (req, res) => {
     const { userId, startDate, endDate } = req.query;
@@ -27,7 +27,7 @@ const getWorkoutLogsAnalytics = asyncHandler(async (req, res) => {
 /**
  * @description Retrieve nutrition analytics for user
  * @route GET /api/v1/analytics/nutrition
- * @access Customer (own), Coach (active subscribers), Admin
+ * @access Customer (own), Coach (active subscribers)
  */
 const getNutritionLogsAnalytics = asyncHandler(async (req, res) => {
     const { userId, startDate, endDate } = req.query;
@@ -46,7 +46,7 @@ const getNutritionLogsAnalytics = asyncHandler(async (req, res) => {
 /**
  * @description Compiles monthly context for AI coaching analysis
  * @route GET /api/v1/analytics/context/:userId
- * @access Customer (own), Coach (active subscribers), Admin
+ * @access Customer (own), Coach (active subscribers)
  */
 const getMonthlyContext = asyncHandler(async (req, res) => {
     const targetUserId = req.params.userId || req.user._id;

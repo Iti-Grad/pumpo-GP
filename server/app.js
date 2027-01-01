@@ -23,11 +23,7 @@ import { optionalAuth } from './middleware/auth.middleware.js';
 import workoutRouter from './routes/fitness/workout.routes.js';
 import nutritionRouter from './routes/fitness/nutrition.routes.js';
 import coachRouter from './routes/coach/coach.routes.js';
-import knowledgeRouter from './routes/fitness/knowledge.routes.js';
 import scoreRouter from './routes/fitness/score.routes.js';
-import adminRouter from './routes/admin/admin.routes.js';
-import communityRouter from './routes/community/community.routes.js';
-import connectionRouter from './routes/connections/connection.routes.js';
 import notificationRouter from './routes/notification.routes.js';
 import progressRouter from './routes/fitness/progress.routes.js';
 import checkinRouter from './routes/fitness/checkin.routes.js';
@@ -96,34 +92,18 @@ export const createApp = () => {
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', userRouter);
 
-  // Temporary route for Google Auth testing
   app.get("/auth-success", (req, res) => {
     res.redirect(process.env.CLIENT_URL + "/auth-success");
-    //   const token = req.query.token;
-    //   res.send(`
-    //         <div style="font-family: sans-serif; text-align: center; padding: 50px; background: #f4f7f6; min-height: 100vh;">
-    //             <h1 style="color: #4CAF50;">🎉 Google Login Successful!</h1>
-    //             <p>Below is your Access Token for testing in Apidog:</p>
-    //             <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #ddd; word-break: break-all; margin: 20px auto; max-width: 600px; font-family: monospace; font-size: 14px;">
-    //                 ${token || "No token found in URL"}
-    //             </div>
-    //             <p style="color: #666;">Copy the token above and use it as a <b>Bearer Token</b> in your requests.</p>
-    //         </div>
-    //     `);
   });
   app.get('/api/v1/packages', optionalAuth, getPackageOffer);
   app.use('/api/v1/payments', paymentRouter);
   app.use('/api/v1/workout', workoutRouter);
   app.use('/api/v1/nutrition', nutritionRouter);
   app.use('/api/v1/coach', coachRouter);
-  app.use('/api/v1/knowledge', knowledgeRouter);
   app.use('/api/v1/scores', scoreRouter);
-  app.use('/api/v1/admin', adminRouter);
   app.use('/api/v1/notifications', notificationRouter);
   app.use('/api/v1/progress', progressRouter);
   app.use('/api/v1/checkin', checkinRouter);
-  app.use('/api/v1/community', communityRouter);
-  app.use('/api/v1/connections', connectionRouter);
   app.use('/api/v1/analytics', analyticsRouter);
   app.use('/api/v1/analysis', analysisRouter);
   app.use('/api/v1/analysis', recommendationRouter);

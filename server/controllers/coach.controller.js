@@ -7,6 +7,7 @@ import { toWhatsAppNumber } from "../utils/phone.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { Profile } from "../models/Profile.model.js";
+import { eraseClient } from "../services/eraseClient.service.js";
 
 /**
  * @description Fetch all customers linked to the logged-in coach
@@ -212,7 +213,14 @@ const updateCoachProfile = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, profile, "Profile updated successfully"));
 });
 
+/** DELETE /api/v1/coach/clients/:id  The body repeats the client's email, so nobody is erased by mistake */
+const deleteClient = asyncHandler(async (req, res) => {
+    await eraseClient(req.params.id, req.body.email);
+    return res.status(200).json(new ApiResponse(200, {}, "Client erased"));
+});
+
 export {
+    deleteClient,
     getMyCustomers,
     getClientCounts,
     setClientBlocked,

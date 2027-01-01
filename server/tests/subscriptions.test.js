@@ -213,7 +213,7 @@ describe("who sees what", () => {
         assert.deepEqual([visitor.currency, visitor.whatsappNumber], ["EGP", null]);
         const member = await request("GET", "/packages", { token: client.token });
         assert.equal(member.body.data.whatsappNumber, "201012345678");
-        for (const path of [`/users/coaches/${coach.id}`, "/users/coaches"]) {
+        for (const path of ["/users/coach"]) {
             assert.doesNotMatch((await request("GET", path)).text, /201012345678|0100 private/, path);
         }
     });

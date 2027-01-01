@@ -122,7 +122,7 @@ const CustomerProfile = () => {
   useEffect(() => {
     if (!profile?.coachId) { setCoachDetails(null); return; }
     setIsLoadingCoach(true);
-    API.get(`/users/coaches/${profile.coachId}`)
+    API.get('/users/coach')
       .then((res) => setCoachDetails(res.data.data))
       .catch(() => setCoachDetails(null))
       .finally(() => setIsLoadingCoach(false));
@@ -490,11 +490,6 @@ const CustomerProfile = () => {
                     <Typography sx={{ fontWeight: 900, fontSize: '1.1rem', letterSpacing: 0.5, color: 'text.primary', textTransform: 'uppercase' }}>
                       {coachDetails?.fullName || '—'}
                     </Typography>
-                    {coachDetails?.fitnessGoal && (
-                      <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', mt: 0.2, lineHeight: 1.4 }}>
-                        {coachDetails.fitnessGoal}
-                      </Typography>
-                    )}
                     {coachDetails?.experience != null && (
                       <Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', mt: 0.3, letterSpacing: 0.5 }}>
                         {coachDetails.experience}+ yrs experience
@@ -505,7 +500,7 @@ const CustomerProfile = () => {
                   {/* Action buttons */}
                   <Button
                     startIcon={<OpenInNewIcon sx={{ fontSize: '0.85rem !important' }} />}
-                    onClick={() => navigate(`/coaches/${profile.coachId}`)}
+                    onClick={() => navigate('/landing#coach')}
                     size="small"
                     sx={accentBtnSx({ fontSize: '0.68rem', px: 1.5, flexShrink: 0 })}
                   >

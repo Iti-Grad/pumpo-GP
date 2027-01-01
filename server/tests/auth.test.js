@@ -84,7 +84,7 @@ describe("private account fields", () => {
 
     test("the public coach page does not reveal the coach's email", async () => {
         const coach = await createUser("Coach");
-        const res = await request("GET", `/users/coaches/${coach.id}`);
+        const res = await request("GET", "/users/coach");
         assert.equal(res.status, 200);
         assert.ok(!res.text.includes(coach.user.email));
     });

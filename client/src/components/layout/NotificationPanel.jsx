@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Box,
   Typography,
@@ -9,13 +8,10 @@ import {
   Divider,
   Badge,
   Skeleton,
-  Button,
 } from '@mui/material';
 import { NotificationsNoneOutlined as NotificationsNoneIcon } from '@mui/icons-material';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNotificationPanel } from '../../hooks/useNotificationPanel';
-import { useConnectionActions, useConnectionStatus } from '../../store/connections/connectionSelectors';
-import toast from 'react-hot-toast';
 
 const formatRelativeTime = (dateString) => {
   if (!dateString) return '';
@@ -37,7 +33,6 @@ export default function NotificationPanel({ iconBtnSx }) {
     notifications, unreadCount, isLoading, error,
     handleOpen, handleClose, handleNotifClick, markAllAsRead,
   } = useNotificationPanel();
-  const connectionActions = useConnectionActions();
 
   if (!user) return null;
 
@@ -125,7 +120,6 @@ export default function NotificationPanel({ iconBtnSx }) {
                 key={notif._id}
                 notif={notif}
                 onClick={handleNotifClick}
-                connectionActions={connectionActions}
                 t={t}
               />
             ))
@@ -167,58 +161,31 @@ function StateMessage({ color, text }) {
   );
 }
 
-function NotifItem({ notif, onClick, connectionActions, t }) {
+function NotifItem({ notif, onClick }) {
   const sender       = notif.senderId;
-  // Prefer metadata.requesterId (explicitly set at notification creation) over sender._id
-  // to avoid any ObjectId serialisation edge cases from the socket payload.
-  const senderId     = notif.metadata?.requesterId
-    ?? (typeof sender === 'object' && sender ? sender._id?.toString() : null);
   const senderName   = typeof sender === 'object' && sender ? (sender.fullName || sender.username) : 'System';
   const senderAvatar = typeof sender === 'object' && sender ? sender.avatar : '';
   const isUnread     = !notif.isRead;
 
-  const isConnectionRequest = notif.type === 'CONNECTION_REQUEST';
-
-  // Live connection status — when acceptRequest/rejectRequest calls fetchAll(),
-  // this updates from 'pending_received' to 'connected'/'none', hiding buttons
-  // permanently even after panel close/reopen (unlike local actionDone state).
-  const connectionStatus = useConnectionStatus(senderId);
-  const requestStillPending = isConnectionRequest && senderId && connectionStatus === 'pending_received';
-
-  const [busy, setBusy] = useState(false);
-
-  const handleConnectionAction = async (action) => {
-    if (!requestStillPending || busy) return;
-    setBusy(true);
-    try {
-      await action(senderId);
-      onClick(notif);
-    } catch (err) {
-      toast.error(err?.response?.data?.message || t('connections.actions.action_failed'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <Box
-      onClick={isConnectionRequest ? undefined : () => onClick(notif)}
+      onClick={() => onClick(notif)}
       sx={{
         display: 'flex',
         gap: 1.5,
         p: 1.5,
-        cursor: isConnectionRequest ? 'default' : 'pointer',
+        cursor: 'pointer',
         transition: 'all 0.2s ease',
         borderBottom: (theme) =>
           `1px solid ${theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.06)'}`,
         borderInlineStart: isUnread ? '3px solid #C6F135' : '3px solid transparent',
         bgcolor: isUnread ? 'rgba(198,241,53,0.06)' : 'transparent',
         color: isUnread ? 'text.primary' : 'text.secondary',
-        '&:hover': !isConnectionRequest ? {
+        '&:hover': {
           bgcolor: isUnread ? 'rgba(198,241,53,0.10)' : 'rgba(198,241,53,0.04)',
           borderInlineStartColor: '#C6F135',
           color: 'text.primary',
-        } : {},
+        },
       }}
     >
       <Avatar
@@ -256,31 +223,6 @@ function NotifItem({ notif, onClick, connectionActions, t }) {
             <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'primary.main', flexShrink: 0 }} />
           )}
         </Box>
-
-        {requestStillPending && (
-          <Box sx={{ display: 'flex', gap: 0.75, mt: 1 }}>
-            <Button
-              size="small"
-              variant="contained"
-              color="primary"
-              disabled={busy}
-              onClick={() => handleConnectionAction(connectionActions.acceptRequest)}
-              sx={{ fontSize: 10, px: 1.25, py: 0.4, borderRadius: 1.5, minWidth: 0, color: 'primary.contrastText', fontWeight: 700 }}
-            >
-              {t('connections.actions.accept')}
-            </Button>
-            <Button
-              size="small"
-              variant="outlined"
-              color="error"
-              disabled={busy}
-              onClick={() => handleConnectionAction(connectionActions.rejectRequest)}
-              sx={{ fontSize: 10, px: 1.25, py: 0.4, borderRadius: 1.5, minWidth: 0, fontWeight: 700 }}
-            >
-              {t('connections.actions.reject')}
-            </Button>
-          </Box>
-        )}
       </Box>
     </Box>
   );

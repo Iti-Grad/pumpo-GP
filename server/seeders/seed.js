@@ -7,7 +7,6 @@ import { Profile } from "../models/Profile.model.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
-import { KnowledgeBase } from "../models/RAG.model.js";
 import Payment from "../models/Payment.model.js";
 import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
 import { NutritionPlan } from "../models/NutritionPlan.model.js";
@@ -19,9 +18,6 @@ import { AIAnalysis } from "../models/AIAnalysis.model.js";
 import { PlanAdjustment } from "../models/PlanAdjustment.model.js";
 import { Session } from "../models/Session.model.js";
 import { Notification } from "../models/Notification.model.js";
-import { Post } from "../models/Post.model.js";
-import { Comment } from "../models/Comment.model.js";
-import { Connection } from "../models/Connection.model.js";
 import { SubscriptionPackage } from "../models/SubscriptionPackage.model.js";
 import { Subscription } from "../models/Subscription.model.js";
 
@@ -37,23 +33,16 @@ import {
     createAIAnalysisFactory
 } from "./factories/fitness.factory.js";
 import { createPaymentFactory } from "./factories/payment.factory.js";
-import { createKnowledgeFactory } from "./factories/knowledge.factory.js";
 import { createNotificationFactory } from "./factories/notification.factory.js";
-import { createPostFactory, createCommentFactory, createConnectionFactory } from "./factories/community.factory.js";
 import { createSubscriptionPackageFactory, createSubscriptionFactory } from "./factories/subscription.factory.js";
-import { getRandomNumber } from "./utils.js";
 
 dotenv.config();
 
 const SEED_CONFIG = {
-    ADMINS: 1,
     // Random clients in each state
     CLIENTS: { active: 5, expired: 3, waiting: 3 },
     LOGS_PER_CUSTOMER: 7,       // one week of daily logs
     CHECKIN_WEEKS: 8,            // 8 weeks of check-in history for charts
-    KNOWLEDGE_ITEMS: 3,
-    POSTS_PER_USER: 3,
-    COMMENTS_PER_POST: 2,
 };
 
 /** Stops the script before it can touch real data. */
@@ -77,7 +66,6 @@ const clearDatabase = async () => {
     await WorkoutLog.deleteMany({});
     await NutritionLog.deleteMany({});
     await AdherenceScore.deleteMany({});
-    await KnowledgeBase.deleteMany({});
     await Payment.deleteMany({});
     await Notification.deleteMany({});
     await Exercise.deleteMany({});
@@ -88,9 +76,6 @@ const clearDatabase = async () => {
     await AIAnalysis.deleteMany({});
     await PlanAdjustment.deleteMany({});
     await Session.deleteMany({});
-    await Post.deleteMany({});
-    await Comment.deleteMany({});
-    await Connection.deleteMany({});
     await SubscriptionPackage.deleteMany({});
     await Subscription.deleteMany({});
     console.log("Database cleared.");
@@ -141,15 +126,10 @@ const seed = async () => {
             return { user, created: true };
         };
 
-        // ── 1. Admin ──────────────────────────────────────────────────────────
-        console.log("Seeding Admin...");
-        const adminData = createUserFactory({ fullName: "System Admin", email: "admin@pumpo.com", username: "admin", role: "Admin" });
-        const { user: admin } = await findOrCreate(adminData, { fullName: adminData.fullName, phoneNumber: adminData.phoneNumber });
-
-        // ── 2. The one Coach ────────────────────────────────────────────────────
+        // ── 1. The one Coach ────────────────────────────────────────────────────
         console.log("Seeding the Coach...");
         const coachData = createUserFactory({ fullName: "Alex Carter", email: "coach@pumpo.com", username: "coach_alex", role: "Coach" });
-        const { user: coach, created: coachCreated } = await findOrCreate(coachData, {
+        const { user: coach } = await findOrCreate(coachData, {
             fullName: coachData.fullName,
             phoneNumber: coachData.phoneNumber,
             avatar: "https://i.pravatar.cc/150?u=coach_alex"
@@ -158,16 +138,9 @@ const seed = async () => {
             await SubscriptionPackage.create([0, 1, 2].map((i) => createSubscriptionPackageFactory(i)));
         }
         const packages = await SubscriptionPackage.find().sort("price");
-        if (coachCreated) {
-            for (let j = 0; j < SEED_CONFIG.KNOWLEDGE_ITEMS; j++) {
-                await KnowledgeBase.create(createKnowledgeFactory());
-            }
-        }
 
-        // ── 3. Clients: waiting, active and expired ───────────────────────────
+        // ── 2. Clients: waiting, active and expired ───────────────────────────
         console.log("Seeding clients...");
-        const allCustomers = [];
-
         const knownCustomerData = createUserFactory({ fullName: "Marcus Chen", email: "client@pumpo.com", username: "marcus_chen", role: "Customer" });
         const { user: knownCustomer, created: knownCustomerCreated } = await findOrCreate(knownCustomerData, {
             fullName: knownCustomerData.fullName,
@@ -176,7 +149,6 @@ const seed = async () => {
             medicalConditions: "None", fitnessGoal: "Muscle Gain",
             avatar: "https://i.pravatar.cc/150?u=marcus_chen"
         });
-        allCustomers.push(knownCustomer);
         if (knownCustomerCreated) {
             await seedCustomerData(knownCustomer, coach);
             await seedSubscription(knownCustomer, coach, packages[0]);
@@ -197,59 +169,14 @@ const seed = async () => {
                     medicalConditions: customerData.medicalConditions,
                     fitnessGoal: customerData.fitnessGoal
                 });
-                allCustomers.push(customer);
                 if (!created || state === "waiting") continue;
                 await seedCustomerData(customer, coach);
                 await seedSubscription(customer, coach, packages[i % packages.length], { ended: state === "expired" });
             }
         }
 
-        // ── 4. Community Posts & Comments ─────────────────────────────────────
-        console.log("Seeding Community posts and comments...");
-        const allUsers = [admin, coach, ...allCustomers];
-        const posts = [];
-
-        for (const user of allUsers) {
-            const postCount = getRandomNumber(1, SEED_CONFIG.POSTS_PER_USER);
-            for (let p = 0; p < postCount; p++) {
-                // Pick random likers from other users
-                const otherUsers = allUsers.filter((u) => u._id.toString() !== user._id.toString());
-                const likerCount = getRandomNumber(0, Math.min(8, otherUsers.length));
-                const likers = otherUsers.slice(0, likerCount).map((u) => u._id);
-                const post = await Post.create(createPostFactory(user._id, likers));
-                posts.push(post);
-            }
-        }
-
-        for (const post of posts) {
-            const commentCount = getRandomNumber(1, SEED_CONFIG.COMMENTS_PER_POST);
-            const otherUsers = allUsers.filter((u) => u._id.toString() !== post.userId.toString());
-            for (let c = 0; c < commentCount && c < otherUsers.length; c++) {
-                await Comment.create(createCommentFactory(post._id, otherUsers[c]._id));
-            }
-        }
-
-        // ── 5. Connections ────────────────────────────────────────────────────
-        console.log("Seeding Connections...");
-        const connectionPairs = new Set();
-
-        const addConnection = async (a, b, status = "accepted") => {
-            const key = [a._id.toString(), b._id.toString()].sort().join("-");
-            if (connectionPairs.has(key)) return;
-            connectionPairs.add(key);
-            await Connection.create(createConnectionFactory(a._id, b._id, status));
-        };
-
-        for (let i = 0; i < allCustomers.length; i++) {
-            for (let j = i + 1; j < allCustomers.length; j++) {
-                if (Math.random() > 0.5) continue;
-                await addConnection(allCustomers[i], allCustomers[j], Math.random() > 0.3 ? "accepted" : "pending");
-            }
-        }
-
         console.log("Seeding completed successfully!");
         console.log("Login credentials:");
-        console.log("  Admin  → admin@pumpo.com   / password123");
         console.log("  Coach  → coach@pumpo.com   / password123");
         console.log("  Client → client@pumpo.com  / password123 (active)");
         console.log("           expired@pumpo.com / password123 (subscription ended)");
@@ -288,11 +215,6 @@ async function seedCustomerData(customer, coach) {
         const checkIn = await CheckIn.create(createCheckInFactory(customer._id, photo._id, weekStartDate));
         await AIAnalysis.create(createAIAnalysisFactory(checkIn._id, customer._id));
         await AdherenceScore.create(createAdherenceScoreFactory(customer._id, checkIn._id, weekStartDate));
-    }
-
-    // Payments
-    for (let k = 0; k < SEED_CONFIG.PAYMENTS_PER_CUSTOMER; k++) {
-        await Payment.create(createPaymentFactory(customer._id, coach._id));
     }
 
     // Notifications

@@ -11,7 +11,8 @@ Pumpo-GP is becoming a platform for one coach and their clients. Each version wo
 | **1.4** | Packages, WhatsApp button, activation by the coach, renewals, prices in EGP | Done |
 | **1.5** | Exercise library, plan drafts, publishing and plan history | Done |
 | **1.6** | Progress by date range: correct scores, charts, history and private photos | Done |
-| **2.0** | **First launch for the coach:** old marketplace removed, free hosting, backups | Next |
+| **1.7** | Old marketplace removed, new home page with the one coach, permanent client deletion | Done |
+| **2.0** | **First launch for the coach:** free hosting in one service, backups, daily reminders | Next |
 | **2.1** | Improvements from the coach's and clients' feedback | After launch |
 | **2.2** | Online payment with EasyCash | Needs a contract |
 | **2.3** | Chat inside the app | When WhatsApp is not enough |

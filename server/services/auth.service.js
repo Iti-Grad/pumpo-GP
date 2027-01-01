@@ -81,16 +81,6 @@ class AuthService {
 
         const displayName = createdUser.profile?.fullName || createdUser.username;
 
-        // Trigger USER_REGISTERED Notification to Admins
-        await NotificationService.sendNotification(
-            "admins",
-            user._id,
-            "USER_REGISTERED",
-            "New User Registration",
-            `${fullName || username} joined the platform.`,
-            { userId: user._id, role: user.role }
-        );
-
         await this.sendVerificationEmail(user, displayName);
 
         return {

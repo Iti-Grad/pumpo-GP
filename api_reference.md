@@ -26,8 +26,7 @@ All API responses follow this consistent structure:
   "email": "john@example.com",
   "username": "johndoe",
   "password": "password123",
-  "phoneNumber": "+1234567890",
-  "role": "Customer" // Optional: "Customer", "Coach", "Admin"
+  "phoneNumber": "+1234567890"
 }
 ```
 **Response Data:**
@@ -112,16 +111,10 @@ All API responses follow this consistent structure:
 
 ## 👤 User Routes (`/api/v1/users`)
 
-### 1. Get All Coaches (Public)
-**Route:** `GET /coaches`
-**Query Params:** `page`, `limit`, `search`
+### 1. Get the Coach (Public)
+**Route:** `GET /coach`
 **Auth:** None required
-**Response Data:** Array of coach profile objects.
-
-### 2. Get Coach by ID (Public)
-**Route:** `GET /coaches/:id`
-**Auth:** None required
-**Response Data:** Single coach profile object.
+**Response Data:** `fullName`, `avatar`, `bio`, `experience`, `certifications`, `specializations` and `socialLinks` of the one coach, or `null` before that account exists.
 
 ### 3. Get Profile
 **Route:** `GET /profile` (Requires JWT)
@@ -213,187 +206,16 @@ All API responses follow this consistent structure:
 ---
 
 ## 💳 Payment Routes (`/api/v1/payments`)
+There is no online payment yet: the client pays the coach directly and the coach activates the subscription.
 
-### 1. Create Checkout Session
-**Route:** `POST /create-checkout-session` (Requires JWT)
-**Body:**
-```json
-{
-  "coachId": "645b...",
-  "amount": 50.00
-}
-```
-**Response Data:**
-```json
-{
-  "id": "cs_test...",
-  "url": "https://checkout.stripe.com/pay/..."
-}
-```
-
-### 2. Payment Success Redirect
-**Route:** `GET /success` (Also available at `/payment/success`)
-**Query Params:** `session_id={CHECKOUT_SESSION_ID}`
-
-**Note:** Must be logged in to redirect to success page.
-
-**Description:** Handle Stripe success redirect. Verifies the session and returns a premium HTML success page.
-**Response:** HTML Page (Aesthetic UI)
-
-### 3. Verify Checkout Session
-**Route:** `GET /verify-session/:id`
-**Description:** Verify a Stripe session status by ID and update the database record.
-**Response Data:**
-```json
-{
-  "paymentId": "645a...",
-  "transactionId": "pi_...",
-  "status": "paid",
-  "customer_email": "customer@example.com",
-  "amount_total": 50.00,
-  "currency": "usd",
-  "createdAt": "11 May 2026, 12:22 PM",
-  "updatedAt": "11 May 2026, 12:22 PM",
-  "metadata": { ... }
-}
-```
-
-### 4. Stripe Webhook
-**Route:** `POST /webhook`
-**Body:** Raw Stripe Event JSON
-**Response Data:** Processing result
-**Required in new terminal:** install webhook and run in terminal
-
-```bash
-stripe login
-stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
-```
-
-### 5. Create Payment (Manual)
-**Route:** `POST /create` (Requires JWT)
-**Body:**
-```json
-{
-  "userId": "645a...",
-  "coachId": "645b...",
-  "amount": 50.00,
-  "paymentMethod": "stripe",
-  "status": "paid",
-  "transactionId": "pi_..."
-}
-```
-**Response Data:** Created Payment Object.
-
-### 6. Get All Payments
-**Route:** `GET /all` (Requires JWT + Admin)
-**Response Data:** Array of Payment objects.
-
-### 7. Get Payment by ID
-**Route:** `GET /:id` (Requires JWT)
-**Response Data:** Payment Object.
-
----
-
-## 🛡 Admin Dashboard Routes (`/api/v1/admin`)
-*All routes require Admin role.*
-
-### 1. Get Admin Summary
-**Route:** `GET /summary`
-**Description:** Get global statistics (total users, revenue, etc.) and recent activity.
-**Response Data:**
-```json
-{
-  "stats": {
-    "totalUsers": 150,
-    "totalCoaches": 12,
-    "totalCustomers": 138,
-    "totalRevenue": 4500.50
-  },
-  "recentActivity": {
-    "payments": [ ... ],
-    "users": [ ... ]
-  }
-}
-```
-
-### 2. Get Revenue Stats
-**Route:** `GET /revenue-stats`
-**Query Params:** `period` (`daily` | `weekly` | `monthly`)
-**Response Data:** Array of revenue data points grouped by the selected period.
-
-### 3. Get User Growth Stats
-**Route:** `GET /user-growth`
-**Query Params:** `period` (`daily` | `weekly` | `monthly`)
-**Response Data:** Array of registration count data points grouped by the selected period.
-
-### 4. Get All Users
-**Route:** `GET /users`
-**Query Params:** `page`, `limit`, `role`, `search`
-**Response Data:** Paginated list of user objects.
-
-### 5. Get User by ID
-**Route:** `GET /users/:id`
-**Response Data:** Full user object with details.
-
-### 6. Update User Status
-**Route:** `PATCH /users/:id/status`
-**Body:**
-```json
-{
-  "isDeleted": false,
-  "isRestricted": true,
-  "restrictionReason": "Violation of terms"
-}
-```
-**Response Data:** Updated User Object.
-
-### 7. Get All Coaches
-**Route:** `GET /coaches`
-**Query Params:** `page`, `limit`, `search`
-**Response Data:** Paginated list of coach objects with client count and revenue stats.
-
-### 8. Get Coach by ID
-**Route:** `GET /coaches/:id`
-**Response Data:** Full coach profile with stats.
-
-### 9. Update Coach Status
-**Route:** `PATCH /coaches/:id/status`
-**Body:**
-```json
-{
-  "isDeleted": false,
-  "isRestricted": true,
-  "restrictionReason": "Violation of terms"
-}
-```
-**Response Data:** Updated Coach Object.
-
-### 10. Get All Payments
-**Route:** `GET /payments`
+### 1. Get My Payments
+**Route:** `GET /my-payments` (Requires JWT)
 **Query Params:** `page`, `limit`, `status`
-**Response Data:** Paginated list of all system payments.
 
-### 11. Get All Posts (Admin)
-**Route:** `GET /posts`
-**Query Params:** `page`, `limit`, `userSearch`, `visibility`, `search`
-**Response Data:** Paginated list of all community posts.
+### 2. Get One of My Payments
+**Route:** `GET /my-payments/:id` (Requires JWT)
 
-### 12. Get Post by ID (Admin)
-**Route:** `GET /posts/:id`
-**Response Data:** Full post object.
-
-### 13. Delete Post (Admin)
-**Route:** `DELETE /posts/:id`
-**Response Data:** `{}`
-
-### 14. Get Post Comments (Admin)
-**Route:** `GET /posts/:id/comments`
-**Query Params:** `page`, `limit`
-**Response Data:** Paginated list of comments for the post.
-
-### 15. Delete Comment (Admin)
-**Route:** `DELETE /comments/:id`
-**Response Data:** `{}`
+The coach's routes are under `/api/v1/coach`: `GET /payments`, `GET /payments/:id`, `POST /payments/:id/void`, `POST /clients/:id/activate` and `POST /clients/:id/end-subscription`.
 
 ---
 
@@ -442,12 +264,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 **Description:** Returns a unified feed of recent client actions (logs, check-ins, etc.).
 **Response Data:** Array of recent activity objects.
 
-### 4. Link Customer
-**Route:** `POST /link-customer`
-**Body:** `{"email": "customer@example.com"}`
-**Response Data:** Linked customer object.
-
-### 5. Get Customer Details
+### 4. Get Customer Details
 **Route:** `GET /customer-details/:id` (Requires Ownership)
 **Response Data:**
 ```json
@@ -464,7 +281,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 }
 ```
 
-### 6. Get Customer Logs
+### 5. Get Customer Logs
 **Route:** `GET /customer-logs/:id` (Requires Ownership)
 **Query Params:** `type` (workout/nutrition), `page`, `limit`
 **Response Data:**
@@ -480,7 +297,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 ]
 ```
 
-### 7. Get Customer Progress
+### 6. Get Customer Progress
 **Route:** `GET /customer-progress/:id`
 **Query Params:** `from` and `to` as `YYYY-MM-DD` in Cairo time, both included: send both or neither (then the last 30 days). At most three years.
 **Response Data:** calculated from the records of these days only. A score is `null` when there was no plan to follow. `points` has one entry for each day, or for each week when the period is longer than 31 days.
@@ -495,7 +312,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 }
 ```
 
-### 8. Update Customer Profile
+### 7. Update Customer Profile
 **Route:** `PATCH /customer-profile/:id` (Requires Ownership)
 **Body:**
 ```json
@@ -510,11 +327,7 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 ```
 **Response Data:** Updated User Object.
 
-### 9. Unlink Customer
-**Route:** `DELETE /unlink-customer/:id` (Requires Ownership)
-**Response Data:** `{}`
-
-### 10. Send Feedback
+### 8. Send Feedback
 **Route:** `POST /adherence-score`
 **Body:** `{ "userId": "645a...", "feedback": "Great job!", "checkInId": "optional" }`
 **Response Data:** The saved feedback with the calculated score of the last 7 days. Scores that are sent are ignored.
@@ -527,6 +340,11 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 - `POST /exercises`: `name`, `muscleGroup` and `category` are required; `nameAr` and `mediaUrl` (an http or https link) are optional. 409 `EXERCISE_EXISTS` when the name is already used.
 - `PATCH /exercises/:id`: the same fields, and `isArchived`.
 - `POST /exercises/starter`: adds the common exercises that are missing.
+
+### 9. Delete a Client Permanently
+**Route:** `DELETE /clients/:id` (Requires Coach JWT)
+**Body:** `{ "email": "client@example.com" }`, which must be the client's own email.
+**Description:** Deletes the account and everything that belongs to it, payments included. It cannot be undone.
 
 ---
 
@@ -731,82 +549,12 @@ Makes the draft the active plan and archives the one before. The client must be 
 
 ---
 
-## 🧠 Knowledge Base Routes (`/api/v1/knowledge`)
-
-### 1. Add Knowledge Item
-**Route:** `POST /` (Requires Coach/Admin JWT)
-**Content-Type:** `multipart/form-data`
-**Body:**
-- `title`: "Optimal Protein Intake"
-- `category`: "Nutrition" | "Training" | "General"
-- `pdf`: [File Upload (PDF)]
-
-**Response Data:**
-```json
-{
-  "_id": "945e...",
-  "title": "Optimal Protein Intake",
-  "category": "Nutrition",
-  "fileUrl": "https://supabase.co/storage/v1/object/public/pdfs/protein.pdf",
-  "createdAt": "2024-05-11"
-}
-```
-
-### 2. Get Knowledge Items
-**Route:** `GET /` (Requires JWT)
-**Query Params:** `category` (Optional)
-**Response Data:** Array of KnowledgeBase objects.
-
-### 3. Get Knowledge Item by ID
-**Route:** `GET /:id` (Requires JWT)
-**Response Data:** KnowledgeBase Object.
-
-### 4. Update Knowledge Item
-**Route:** `PATCH /:id` (Requires Coach/Admin JWT)
-**Body:**
-```json
-{
-  "title": "New Title",
-  "category": "Training"
-}
-```
-**Response Data:** Updated KnowledgeBase Object.
-
-### 5. Delete Knowledge Item
-**Route:** `DELETE /:id` (Requires Coach/Admin JWT)
-**Response Data:** `{}`
-
----
-
 ## 📈 Adherence Score Routes (`/api/v1/scores`)
 
-### 1. Record Adherence Score
-**Route:** `POST /` (Requires Coach/Admin JWT)
-**Body:**
-```json
-{
-  "userId": "645a...",
-  "checkInId": "abc123...",
-  "weekStartDate": "2024-05-01",
-  "workoutAdherence": 90,
-  "nutritionAdherence": 85,
-  "feedback": "Excellent consistency!"
-}
-```
-**Response Data:**
-```json
-{
-  "_id": "545f...",
-  "userId": "645a...",
-  "weekStartDate": "2024-05-01",
-  "workoutAdherence": 90,
-  "nutritionAdherence": 85,
-  "feedback": "Excellent consistency!"
-}
-```
+Scores are calculated from the plans and logs. They cannot be typed in or changed.
 
-### 2. Generate AI Feedback
-**Route:** `POST /generate-feedback` (Requires Coach/Admin JWT)
+### 1. Generate AI Feedback
+**Route:** `POST /generate-feedback` (Requires Coach JWT)
 **Body:**
 ```json
 {
@@ -816,246 +564,10 @@ Makes the draft the active plan and archives the one before. The client must be 
 ```
 **Response Data:** AI-generated feedback string or object.
 
-### 3. Get Scores
+### 2. Get Scores
 **Route:** `GET /` (Requires JWT)
 **Query Params:** `userId` (Optional)
 **Response Data:** Array of AdherenceScore objects.
-
-### 4. Update Score
-**Route:** `PATCH /:id` (Requires Coach/Admin JWT)
-**Body:**
-```json
-{
-  "workoutAdherence": 95,
-  "feedback": "Revised feedback: Improved consistency in the second half of the week."
-}
-```
-**Response Data:** Updated AdherenceScore Object.
-
----
-
-## 🌐 Community / Social Feed Routes (`/api/v1/community`)
-*All routes require JWT. Post/comment edit and delete require ownership (or Admin).*
-
-### 1. Get Feed (Paginated)
-**Route:** `GET /posts` (Requires JWT)
-**Query Params:** `page`, `limit`
-**Response Data:**
-```json
-{
-  "docs": [
-    {
-      "_id": "665a...",
-      "content": "Just hit a new PR on deadlifts!",
-      "imageUrl": "https://supabase.co/.../posts/photo.jpg",
-      "likesCount": 12,
-      "commentsCount": 4,
-      "isLiked": false,
-      "createdAt": "2026-06-10T14:00:00Z",
-      "createdAtReadable": "10 Jun 2026, 02:00 PM",
-      "author": {
-        "_id": "645a...",
-        "fullName": "John Doe",
-        "avatar": "https://...",
-        "isPro": false
-      }
-    }
-  ],
-  "totalDocs": 80,
-  "page": 1,
-  "limit": 10,
-  "totalPages": 8
-}
-```
-
-### 2. Create Post
-**Route:** `POST /posts` (Requires JWT)
-**Content-Type:** `multipart/form-data`
-**Body:**
-- `content`: "Just hit a new PR!" *(required)*
-- `visibility`: `"public"` or `"private"` *(optional, default: `"public"`)*
-- `image`: [File Upload — image only, max 5MB] *(optional)*
-
-**Note:** Private posts are visible only to the author's connections in the feed.
-
-**Response Data:** Enriched Post object — same shape as feed item above, includes `visibility` field.
-
-### 3. Get Post by ID
-**Route:** `GET /posts/:id` (Requires JWT)
-**Note:** Returns 403 if the post is private and the requesting user is not connected to the author.
-**Response Data:** Enriched Post object.
-
-### 4. Update Post
-**Route:** `PATCH /posts/:id` (Requires JWT + ownership)
-**Body:**
-```json
-{
-  "content": "Updated post text",
-  "visibility": "private"
-}
-```
-**Response Data:** Updated Post object.
-
-### 5. Delete Post
-**Route:** `DELETE /posts/:id` (Requires JWT + ownership)
-**Description:** Deletes the post, all its comments, and the associated image from Supabase.
-**Response Data:** `{}`
-
-### 6. Toggle Like
-**Route:** `POST /posts/:id/like` (Requires JWT)
-**Description:** Adds a like if the user hasn't liked the post yet; removes it if they have.
-**Body:** *(empty)*
-**Response Data:**
-```json
-{
-  "likesCount": 13,
-  "isLiked": true
-}
-```
-
-### 7. Get Comments (Paginated)
-**Route:** `GET /posts/:id/comments` (Requires JWT)
-**Query Params:** `page`, `limit`
-**Response Data:**
-```json
-{
-  "docs": [
-    {
-      "_id": "775b...",
-      "postId": "665a...",
-      "content": "Keep it up!",
-      "createdAt": "2026-06-10T14:05:00Z",
-      "createdAtReadable": "10 Jun 2026, 02:05 PM",
-      "author": {
-        "_id": "645b...",
-        "fullName": "Jane Smith",
-        "avatar": "https://..."
-      }
-    }
-  ],
-  "totalDocs": 4,
-  "page": 1,
-  "limit": 10,
-  "totalPages": 1
-}
-```
-
-### 8. Add Comment
-**Route:** `POST /posts/:id/comments` (Requires JWT)
-**Body:**
-```json
-{
-  "content": "Great work!"
-}
-```
-**Response Data:** Enriched Comment object — same shape as comment in list above.
-
-### 9. Delete Comment
-**Route:** `DELETE /comments/:id` (Requires JWT + ownership)
-**Response Data:** `{}`
-
----
-
-## 🤝 Connections Routes (`/api/v1/connections`)
-*All routes require JWT. LinkedIn-style mutual connections — both users are "connected" once a request is accepted.*
-
-### 1. Send Connection Request
-**Route:** `POST /:userId` (Requires JWT)
-**Body:** *(empty)*
-**Response Data:**
-```json
-{
-  "_id": "...",
-  "requesterId": "645a...",
-  "receiverId": "645b...",
-  "status": "pending",
-  "createdAtReadable": "10 Jun 2026, 02:00 PM"
-}
-```
-**Errors:** `400` if requesting self · `409` if request already exists or already connected
-
-### 2. Accept Connection Request
-**Route:** `PATCH /:userId/accept` (Requires JWT — called by the receiver)
-**Body:** *(empty)*
-**Response Data:** Updated Connection object with `status: "accepted"`.
-
-### 3. Reject Connection Request
-**Route:** `DELETE /:userId/reject` (Requires JWT — called by the receiver)
-**Body:** *(empty)*
-**Response Data:** `{}`
-
-### 4. Cancel Sent Request
-**Route:** `DELETE /:userId/cancel` (Requires JWT — called by the sender)
-**Body:** *(empty)*
-**Response Data:** `{}`
-
-### 5. Remove Connection
-**Route:** `DELETE /:userId` (Requires JWT — either party)
-**Body:** *(empty)*
-**Response Data:** `{}`
-
-### 6. Get My Connections
-**Route:** `GET /` (Requires JWT)
-**Query Params:** `page`, `limit`
-**Response Data:**
-```json
-{
-  "docs": [
-    {
-      "_id": "...",
-      "status": "accepted",
-      "createdAtReadable": "10 Jun 2026",
-      "user": {
-        "_id": "645b...",
-        "fullName": "Jane Smith",
-        "avatar": "https://..."
-      }
-    }
-  ],
-  "totalDocs": 12,
-  "page": 1,
-  "limit": 20,
-  "totalPages": 1
-}
-```
-
-### 7. Get Pending Requests (Incoming)
-**Route:** `GET /pending` (Requires JWT)
-**Description:** Returns connection requests sent to the authenticated user that are still pending.
-**Response Data:**
-```json
-[
-  {
-    "_id": "...",
-    "status": "pending",
-    "createdAtReadable": "10 Jun 2026",
-    "requester": {
-      "_id": "645a...",
-      "fullName": "John Doe",
-      "avatar": "https://..."
-    }
-  }
-]
-```
-
-### 8. Get Sent Requests (Outgoing)
-**Route:** `GET /sent` (Requires JWT)
-**Description:** Returns connection requests the authenticated user has sent that are still pending.
-**Response Data:**
-```json
-[
-  {
-    "_id": "...",
-    "status": "pending",
-    "createdAtReadable": "10 Jun 2026",
-    "receiver": {
-      "_id": "645b...",
-      "fullName": "Jane Smith",
-      "avatar": "https://..."
-    }
-  }
-]
-```
 
 ---
 
@@ -1095,18 +607,10 @@ Makes the draft the active plan and archives the one before. The client must be 
 **Body:** *(empty)*
 **Response Data:** Result of bulk update operation.
 
-### 4. Admin: Delete All Notifications for User
-**Route:** `DELETE /admin/users/:userId` (Requires Admin JWT)
-**Response Data:** Deletion result.
-
-### 5. Admin: Delete Specific Notification for User
-**Route:** `DELETE /admin/users/:userId/:notificationId` (Requires Admin JWT)
-**Response Data:** Deletion result.
-
 ---
 
 ## 📸 Progress Photo Routes (`/api/v1/progress`)
-*All routes require JWT. Customers can only upload/view their own; coaches see their clients'; admins see all.*
+*All routes require JWT. Customers can only upload/view their own; coaches see their clients'.*
 
 ### 1. Upload Progress Photo
 **Route:** `POST /` (Requires an active client)
@@ -1115,7 +619,7 @@ Makes the draft the active plan and archives the one before. The client must be 
 
 ### 2. Get Progress Photos
 **Route:** `GET /`
-**Query Params:** `userId` (Optional, for Coach/Admin), `page`, `limit`, and `from` with `to` (`YYYY-MM-DD`). `/workout/logs`, `/nutrition/logs` and `/checkin` accept the same days.
+**Query Params:** `userId` (Optional, for Coach), `page`, `limit`, and `from` with `to` (`YYYY-MM-DD`). `/workout/logs`, `/nutrition/logs` and `/checkin` accept the same days.
 **Response Data:** Paginated list of progress photo objects.
 
 ### 3. Get Progress Photo by ID
@@ -1129,7 +633,7 @@ Makes the draft the active plan and archives the one before. The client must be 
 ---
 
 ## ✅ Check-In Routes (`/api/v1/checkin`)
-*All routes require JWT. Customers submit their own; coaches see their clients'; admins see all.*
+*All routes require JWT. Customers submit their own; coaches see their clients'.*
 
 ### 1. Submit Check-In
 **Route:** `POST /` (Requires Customer JWT)
@@ -1160,7 +664,7 @@ Makes the draft the active plan and archives the one before. The client must be 
 
 ### 2. Get Check-Ins
 **Route:** `GET /`
-**Query Params:** `userId` (Optional, for Coach/Admin), `page`, `limit`
+**Query Params:** `userId` (Optional, for Coach), `page`, `limit`
 **Response Data:** Paginated list of check-in objects.
 
 ### 3. Get Check-In by ID

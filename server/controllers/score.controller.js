@@ -2,34 +2,7 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ScoreService } from "../services/score.service.js";
 import { AIService } from "../services/ai.service.js";
-import { ApiError } from "../utils/ApiError.js";
 import { ClientService } from "../services/client.service.js";
-
-/**
- * @description Create or Update adherence score (Coach only)
- * @route POST /api/v1/scores
- * @access Private (Coach/Admin)
- */
-const createScore = asyncHandler(async (req, res) => {
-    const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, feedback } = req.body;
-    await ClientService.assertClient(userId);
-
-    const adherenceScore = Math.round((workoutAdherence + nutritionAdherence) / 2);
-
-    const score = await ScoreService.createScore({
-        userId,
-        checkInId,
-        weekStartDate,
-        workoutAdherence,
-        nutritionAdherence,
-        adherenceScore,
-        feedback
-    });
-
-    return res.status(201).json(
-        new ApiResponse(201, score, "Adherence score recorded successfully")
-    );
-});
 
 /**
  * @description Get adherence scores
@@ -51,31 +24,9 @@ const getScores = asyncHandler(async (req, res) => {
 });
 
 /**
- * @description Update an adherence score (Coach only)
- * @route PATCH /api/v1/scores/:id
- * @access Private (Coach/Admin)
- */
-const updateScore = asyncHandler(async (req, res) => {
-    const score = await ScoreService.getScoreById(req.params.id);
-
-    const { workoutAdherence, nutritionAdherence } = req.body;
-    let finalUpdate = { ...req.body };
-    if (workoutAdherence !== undefined || nutritionAdherence !== undefined) {
-        const wAd = workoutAdherence !== undefined ? workoutAdherence : score.workoutAdherence;
-        const nAd = nutritionAdherence !== undefined ? nutritionAdherence : score.nutritionAdherence;
-        finalUpdate.adherenceScore = Math.round((wAd + nAd) / 2);
-    }
-
-    const updatedScore = await ScoreService.updateScore(req.params.id, finalUpdate);
-    return res.status(200).json(
-        new ApiResponse(200, updatedScore, "Adherence score updated successfully")
-    );
-});
-
-/**
  * @description Generate AI compliance feedback summary for a customer (Coach only)
  * @route POST /api/v1/scores/generate-feedback
- * @access Private (Coach/Admin)
+ * @access Private (Coach)
  */
 const generateAIFeedback = asyncHandler(async (req, res) => {
     const { userId, weekStartDate } = req.body;
@@ -90,8 +41,6 @@ const generateAIFeedback = asyncHandler(async (req, res) => {
 });
 
 export {
-    createScore,
     getScores,
-    updateScore,
     generateAIFeedback
 };

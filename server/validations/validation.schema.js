@@ -65,8 +65,7 @@ const schemas = {
             email: Joi.string().required().email(),
             username: Joi.string().required().min(3).max(30),
             password: Joi.string().required().min(8),
-            phoneNumber: Joi.string().optional(),
-            role: Joi.string().valid("Customer", "Coach", "Admin").optional()
+            phoneNumber: Joi.string().optional()
         }),
         login: Joi.object({
             email: Joi.string().email().optional(),
@@ -117,10 +116,6 @@ const schemas = {
         })
     },
     fitness: {
-        knowledge: Joi.object({
-            title: Joi.string().required().min(5).max(100),
-            category: Joi.string().required().valid("Nutrition", "Training", "General")
-        }),
         // A draft is always sent whole: what is missing becomes empty
         workoutDraft: Joi.object({
             ...draftFields,
@@ -166,19 +161,6 @@ const schemas = {
             notes: Joi.string().allow(""),
             progressPhotoId: objectId()
         }),
-        createScore: Joi.object({
-            userId: objectId().required(),
-            checkInId: objectId(),
-            weekStartDate: Joi.date().iso().required(),
-            workoutAdherence: Joi.number().min(0).max(100).default(0),
-            nutritionAdherence: Joi.number().min(0).max(100).default(0),
-            feedback: Joi.string().allow("")
-        }),
-        updateScore: Joi.object({
-            workoutAdherence: Joi.number().min(0).max(100),
-            nutritionAdherence: Joi.number().min(0).max(100),
-            feedback: Joi.string().allow("")
-        }),
         generateFeedback: Joi.object({
             userId: objectId().required(),
             weekStartDate: Joi.date().iso().required()
@@ -191,16 +173,6 @@ const schemas = {
             progressPhotoId: Joi.string().optional().regex(/^[0-9a-fA-F]{24}$/)
         })
     },
-    admin: {
-        updateStatus: Joi.object({
-            isDeleted: Joi.boolean().optional(),
-            isRestricted: Joi.boolean().optional(),
-            restrictionReason: Joi.string().optional().allow("").max(300)
-        }).or("isDeleted", "isRestricted", "restrictionReason"),
-        hardDelete: Joi.object({
-            confirm: Joi.string().required()
-        }),
-    },
     coach: {
         updateCustomerProfile: Joi.object({
             age: Joi.number().min(0).max(120).optional(),
@@ -209,6 +181,9 @@ const schemas = {
             gender: Joi.string().valid("Male", "Female", "Other").optional(),
             medicalConditions: Joi.string().optional().allow(""),
             fitnessGoal: Joi.string().optional().allow("")
+        }),
+        eraseClient: Joi.object({
+            email: Joi.string().trim().required()
         }),
         blockClient: Joi.object({
             blocked: Joi.boolean().required(),

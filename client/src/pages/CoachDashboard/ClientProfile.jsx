@@ -23,6 +23,7 @@ import { useConfirm } from '../../context/ConfirmDialogContext';
 import { formatDate } from '../../utils/formatDate';
 import { whatsappLink } from '../../utils/whatsapp';
 import { endSubscriptionService } from '../../services/coachPayments.service';
+import EraseDialog from '../../components/coach-dashboard/clients/EraseDialog';
 import ActivateDialog from '../../components/coach-dashboard/clients/ActivateDialog';
 import ClientProgress from '../../components/progress/ClientProgress';
 import ClientPayments from '../../components/coach-dashboard/clients/ClientPayments';
@@ -66,6 +67,7 @@ const ClientProfile = () => {
   const setSubscription = useClientsStore((s) => s.setSubscription);
   const confirm = useConfirm();
   const [isActivating, setIsActivating] = useState(false);
+  const [isErasing, setIsErasing] = useState(false);
 
   // ── workouts ──
   const workoutPlans = useWorkoutsStore((s) => s.workoutPlans);
@@ -334,6 +336,13 @@ const ClientProfile = () => {
 
       </Paper>
 
+      {isErasing && (
+        <EraseDialog
+          client={client}
+          onClose={() => setIsErasing(false)}
+          onDone={() => { toast.success(t('erase.done')); navigate('/coach/dashboard/clients', { replace: true }); }}
+        />
+      )}
       {isActivating && client && (
         <ActivateDialog
           client={client}
@@ -381,6 +390,11 @@ const ClientProfile = () => {
           <ClientPayments key={`${id}-${client?.subscription?.endsAt}`} clientId={id} />
         </SectionCard>
       </Box>
+      {client && (
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <Button color="error" onClick={() => setIsErasing(true)} sx={{ fontWeight: 800, fontSize: '0.72rem' }}>{t('erase.button')}</Button>
+        </Box>
+      )}
     </Box>
   );
 };

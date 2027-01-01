@@ -14,7 +14,6 @@ RUN apt-get update && apt-get install -y \
 COPY package.json package-lock.json ./
 COPY server/package.json ./server/
 COPY client/package.json ./client/
-COPY admin-client/package.json ./admin-client/
 COPY shared/ ./shared/
 
 # Install workspaces dependencies from root

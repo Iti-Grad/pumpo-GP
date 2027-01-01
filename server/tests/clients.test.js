@@ -1,11 +1,12 @@
 import { after, before, describe, test } from "node:test";
+import mongoose from "mongoose";
 import assert from "node:assert/strict";
 import {
     PASSWORD, createClient, createUser, request, startTestServer, stopTestServer, uploadPhotos } from "./helpers/harness.js";
 import { ClientService } from "../services/client.service.js";
 import { CoachAccountService } from "../services/coachAccount.service.js";
 import { CheckIn } from "../models/CheckIn.model.js";
-import { KnowledgeBase } from "../models/RAG.model.js";
+import { Profile } from "../models/Profile.model.js";
 import { Notification } from "../models/Notification.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { PlanAdjustment } from "../models/PlanAdjustment.model.js";
@@ -153,15 +154,6 @@ describe("what a client may do in each state", () => {
         const block = await request("PATCH", `/coach/clients/${expired.id}/block`, { token: active.token, body: { blocked: true } });
         assert.equal(block.status, 403);
     });
-
-    test("the knowledge library opens with the first subscription", async () => {
-        const item = await KnowledgeBase.create({ title: "Protein guide", fileUrl: url, category: "Nutrition" });
-        for (const [state, allowed] of [["waiting", false], ["active", true], ["expired", true]]) {
-            const { token } = byState()[state];
-            assert.equal((await request("GET", "/knowledge", { token })).body.data.length, allowed ? 1 : 0, state);
-            assert.equal((await request("GET", `/knowledge/${item._id}`, { token })).status, allowed ? 200 : 403, state);
-        }
-    });
 });
 
 describe("what the coach may do", () => {
@@ -262,26 +254,50 @@ test("AI suggestions are only for the coach", async () => {
     assert.equal(late.body.errors[0].code, "CLIENT_NOT_ACTIVE");
 });
 
-describe("the admin panel until it is retired", () => {
-    test("it shows states and payments, and erasing a client erases their subscription", async () => {
-        const admin = await createUser("Admin");
+describe("erasing a client", () => {
+    const erase = (id, email, token = coach.token) => request("DELETE", `/coach/clients/${id}`, { token, body: { email } });
+
+    test("needs the coach and the client's own email address", async () => {
         const client = await createClient(coach, "active");
-        const call = (method, path, body) => request(method, `/admin${path}`, { token: admin.token, body });
+        assert.equal((await erase(client.id, client.user.email, client.token)).status, 403);
+        assert.equal((await erase(client.id, "someone@example.com")).status, 400);
+        assert.equal((await erase(client.id)).status, 400);
+        assert.equal((await erase(coach.id, coach.user.email)).status, 404, "the coach is not a client");
+        assert.ok(await User.exists({ _id: client.id }));
+    });
 
-        const users = await call("GET", "/users?role=Customer&limit=100");
-        const coachOf = (id) => users.body.data.docs.find((u) => u._id === id).coachId;
-        assert.equal(coachOf(client.id)._id, coach.id);
-        assert.equal(coachOf(waiting.id), null);
-        const details = await call("GET", `/users/${client.id}`);
-        assert.equal(details.body.data.subscription.state, "active");
-        const coaches = await call("GET", "/coaches");
-        assert.equal(coaches.body.data.docs[0].clientCount, 2);
-        assert.equal((await call("GET", `/coaches/${coach.id}`)).body.data.clientCount, 2);
-        assert.equal((await call("GET", "/payments")).status, 200);
+    test("removes everything of this client and nothing of the others", async () => {
+        const client = await createClient(coach, "active");
+        const other = await createClient(coach, "active");
+        const log = { exercises: [{ exerciseName: "Squat", sets: 3, reps: 10, weight: 50 }] };
+        for (const { token } of [client, other]) {
+            assert.equal((await request("POST", "/workout/logs", { token, body: log })).status, 201);
+        }
+        const res = await erase(client.id, client.user.email.toUpperCase());
+        assert.equal(res.status, 200, res.text);
 
-        const { username } = await User.findById(client.id);
-        const erased = await call("DELETE", `/users/${client.id}`, { confirm: username });
-        assert.equal(erased.status, 200, erased.text);
-        assert.equal(await Subscription.countDocuments({ customerId: client.id }), 0);
+        for (const model of Object.values(mongoose.models)) {
+            for (const field of ["userId", "customerId", "recipientId", "senderId"]) {
+                assert.equal(await model.collection.countDocuments({ [field]: client.user._id }), 0, `${model.modelName}.${field}`);
+            }
+        }
+        assert.equal((await request("GET", "/users/profile", { token: client.token })).status, 401);
+        assert.equal((await request("GET", "/workout/logs", { token: other.token })).body.data.docs.length, 1);
+    });
+});
+
+describe("the old marketplace", () => {
+    test("is gone", async () => {
+        for (const path of ["/admin/users", "/community/posts", "/connections", "/knowledge", "/users/coaches", `/users/coaches/${coach.id}`]) {
+            assert.equal((await request("GET", path, { token: coach.token })).status, 404, path);
+        }
+    });
+
+    test("visitors see the coach's public page without private details", async () => {
+        await Profile.updateOne({ userId: coach.id }, { bio: "Ten years of coaching", phoneNumber: "+201000000001", whatsappNumber: "201000000002" });
+        const res = await request("GET", "/users/coach");
+        assert.equal(res.status, 200, res.text);
+        assert.equal(res.body.data.bio, "Ten years of coaching");
+        for (const secret of [coach.user.email, "01000000001", "01000000002", coach.id]) assert.ok(!res.text.includes(secret), secret);
     });
 });

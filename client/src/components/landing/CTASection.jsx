@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 
 const MotionBox = motion.create(Box);
 
-export default function CTASection() {
+export default function CTASection({ hasPackages }) {
   const { t } = useLanguage();
 
   return (
@@ -91,12 +91,12 @@ export default function CTASection() {
               </Button>
             </Box>
 
-            <Button
-              variant="outlined"
+            {hasPackages && (<Button
+              href="#packages" variant="outlined"
               sx={{ borderColor: 'rgba(255,255,255,0.3)', color: 'white', px: 6, py: 2, borderRadius: 10, borderWidth: 2, fontWeight: 900, fontSize: '1rem', '&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.1)', borderWidth: 2 } }}
             >
               {t('landing.cta.secondary')}
-            </Button>
+            </Button>)}
           </Stack>
         </MotionBox>
 

@@ -2,9 +2,7 @@ import { create } from 'zustand';
 import API, { SOCKET_URL } from '../../../services/api';
 import useAuthStore from '../../auth/authStore';
 import { refreshSubscription } from '../../../hooks/useSubscription';
-import useConnectionStore from '../../connections/connectionStore';
 import useCustomerNotificationsStore from '../../customer/notifications/customerNotificationsStore';
-import useCommunityStore from '../../community/communityStore';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
 
@@ -86,20 +84,11 @@ const useNotificationStore = create((set, get) => ({
       console.log('🔌 Connected to notifications websocket');
     });
 
-    socket.on('room_joined', (data) => {
-      console.log('👥 Joined room:', data.room);
-    });
-
     // ── Notification events ────────────────────────────────────────────────────
 
     socket.on('notification_received', (notification) => {
       const currentUserId = useAuthStore.getState().user?._id?.toString();
       if (currentUserId && notification.recipientId && notification.recipientId.toString() !== currentUserId) return;
-
-      // Keep connection store in sync when the other party acts on a request
-      if (notification.type === 'CONNECTION_ACCEPTED' || notification.type === 'CONNECTION_REQUEST') {
-        useConnectionStore.getState().fetchAll();
-      }
 
       // The coach activated, renewed or ended this client's subscription: unlock or lock the screens now
       if (notification.type?.startsWith('SUBSCRIPTION_') && useAuthStore.getState().user?.role === 'Customer') {
@@ -134,65 +123,6 @@ const useNotificationStore = create((set, get) => ({
           textTransform: 'uppercase',
         }
       });
-    });
-
-    // Fired when a notification's type is updated in-place (e.g. CONNECTION_REQUEST → CONNECTION_ACCEPTED)
-    socket.on('notification_updated', (updatedFields) => {
-      set((state) => ({
-        notifications: state.notifications.map(n =>
-          n._id === updatedFields._id ? { ...n, ...updatedFields } : n
-        ),
-      }));
-      useCustomerNotificationsStore.getState().updateNotification(updatedFields);
-    });
-
-    socket.on('notification_removed', ({ _id }) => {
-      const removedId = String(_id);
-      set((state) => {
-        const updated = state.notifications.filter(n => String(n._id) !== removedId);
-        return { notifications: updated, unreadCount: updated.filter(n => !n.isRead).length };
-      });
-      useCustomerNotificationsStore.getState().removeNotification(removedId);
-    });
-
-    // ── Community feed events ──────────────────────────────────────────────────
-
-    socket.on('feed:post_created', ({ post, authorId }) => {
-      const currentUserId = useAuthStore.getState().user?._id?.toString();
-      // Skip own posts — the creator already prepended theirs via createPost()
-      if (authorId === currentUserId) return;
-      // Private posts are only visible to accepted connections
-      if (post.visibility === 'private') {
-        const status = useConnectionStore.getState().getStatus(authorId);
-        if (status !== 'connected') return;
-      }
-      useCommunityStore.getState().handleFeedPostCreated(post);
-    });
-
-    socket.on('feed:post_deleted', ({ postId, deletedByUserId }) => {
-      const currentUserId = useAuthStore.getState().user?._id?.toString();
-      // Skip own deletions — already handled locally by deletePost()
-      if (deletedByUserId === currentUserId) return;
-      useCommunityStore.getState().handleFeedPostDeleted(postId);
-    });
-
-    socket.on('feed:like_updated', ({ postId, likesCount }) => {
-      // Always apply the authoritative server count; the liker's isLiked is managed optimistically
-      useCommunityStore.getState().handleFeedLikeUpdated({ postId, likesCount });
-    });
-
-    socket.on('feed:comment_added', ({ postId, comment, commenterId }) => {
-      const currentUserId = useAuthStore.getState().user?._id?.toString();
-      // Skip own comments — commenter already added theirs via addComment()
-      if (commenterId === currentUserId) return;
-      useCommunityStore.getState().handleFeedCommentAdded({ postId, comment });
-    });
-
-    socket.on('feed:comment_deleted', ({ postId, commentId, deletedByUserId }) => {
-      const currentUserId = useAuthStore.getState().user?._id?.toString();
-      // Skip own deletions — already handled locally by deleteComment()
-      if (deletedByUserId === currentUserId) return;
-      useCommunityStore.getState().handleFeedCommentDeleted({ postId, commentId });
     });
 
     // ── Infrastructure events ──────────────────────────────────────────────────

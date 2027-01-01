@@ -13,7 +13,7 @@ router.use(verifyJWT);
 /**
  * @route   POST /api/v1/analysis/:customerId
  * @desc    Trigger monthly AI analysis for a customer
- * @access  Coach, Admin
+ * @access  Coach
  */
 router.post(
     "/:customerId",
@@ -25,7 +25,7 @@ router.post(
 /**
  * @route   GET /api/v1/analysis/:customerId/latest
  * @desc    Fetch the most recently generated AI analysis for a customer
- * @access  Coach, Admin
+ * @access  Coach
  */
 router.get(
     "/:customerId/latest",

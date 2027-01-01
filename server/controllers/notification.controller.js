@@ -42,31 +42,9 @@ const markAllNotificationsAsRead = asyncHandler(async (req, res) => {
         new ApiResponse(200, result, "All notifications marked as read")
     );
 });
-/**
- * @description Admin: delete all notifications for a specific user
- * @route DELETE /api/v1/notifications/admin/users/:userId
- * @access Admin
- */
-const adminDeleteAllForUser = asyncHandler(async (req, res) => {
-    const result = await NotificationService.adminDeleteAllForUser(req.params.userId);
-    return res.status(200).json(new ApiResponse(200, result, "All notifications for user deleted"));
-});
-
-/**
- * @description Admin: delete a specific notification for a specific user
- * @route DELETE /api/v1/notifications/admin/users/:userId/:notificationId
- * @access Admin
- */
-const adminDeleteOneForUser = asyncHandler(async (req, res) => {
-    const { userId, notificationId } = req.params;
-    const result = await NotificationService.adminDeleteOneForUser(userId, notificationId);
-    return res.status(200).json(new ApiResponse(200, result, "Notification deleted"));
-});
 
 export {
     getNotifications,
     markNotificationAsRead,
-    markAllNotificationsAsRead,
-    adminDeleteAllForUser,
-    adminDeleteOneForUser
+    markAllNotificationsAsRead
 };

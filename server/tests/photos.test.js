@@ -74,10 +74,9 @@ describe("private progress photos", () => {
     });
 
     test("erasing a client erases their photos", async () => {
-        const admin = await createUser("Admin");
         await uploadPhotos(client);
         await uploadPhotos(other);
-        const res = await request("DELETE", `/admin/users/${client.id}`, { token: admin.token, body: { confirm: client.user.username } });
+        const res = await request("DELETE", `/coach/clients/${client.id}`, { token: coach.token, body: { email: client.user.email } });
         assert.equal(res.status, 200, res.text);
         assert.equal(storage.files.size, 3, "only the other client's photos are left");
     });

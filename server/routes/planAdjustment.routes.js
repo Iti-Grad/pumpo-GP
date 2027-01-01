@@ -20,7 +20,7 @@ generationRouter.use(verifyJWT);
 /**
  * @route   POST /api/v1/analysis/:customerId/plan-adjustment
  * @desc    Generate AI plan adjustment proposal for a customer
- * @access  Coach, Admin
+ * @access  Coach
  */
 generationRouter.post(
     "/:customerId/plan-adjustment",
@@ -32,7 +32,7 @@ generationRouter.post(
 /**
  * @route   GET /api/v1/analysis/:customerId/plan-adjustment
  * @desc    Fetch the most recent plan adjustment proposal for a customer
- * @access  Coach, Admin
+ * @access  Coach
  */
 generationRouter.get(
     "/:customerId/plan-adjustment",
@@ -48,7 +48,7 @@ approvalRouter.use(verifyJWT);
 /**
  * @route   POST /api/v1/plan-adjustments/:adjustmentId/approve
  * @desc    Approve a plan adjustment proposal
- * @access  Coach, Admin
+ * @access  Coach
  */
 approvalRouter.post(
     "/:adjustmentId/approve",
@@ -60,7 +60,7 @@ approvalRouter.post(
 /**
  * @route   POST /api/v1/plan-adjustments/:adjustmentId/reject
  * @desc    Reject a plan adjustment proposal
- * @access  Coach, Admin
+ * @access  Coach
  */
 approvalRouter.post(
     "/:adjustmentId/reject",

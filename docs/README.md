@@ -1,5 +1,7 @@
 # Pumpo Technical Documentation Index
 
+> **These documents describe the original platform with many coaches, community posts and an admin panel.** Since version 1.7.0 the system serves one coach and those parts are gone. See [CHANGELOG.md](../CHANGELOG.md), [ROADMAP.md](../ROADMAP.md) and [api_reference.md](../api_reference.md) for the current system.
+
 Welcome to the official technical documentation for **Pumpo**, a premium fitness coaching and client management system. This documentation covers the architecture, endpoints, database layout, and operational parameters of the system.
 
 ## Documentation Index
