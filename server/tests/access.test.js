@@ -1,7 +1,7 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
-import { createClientOf, createUser, request, startTestServer, stopTestServer } from "./helpers/harness.js";
+import { createClient, createUser, request, startTestServer, stopTestServer } from "./helpers/harness.js";
 import { CheckIn } from "../models/CheckIn.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { NutritionPlan } from "../models/NutritionPlan.model.js";
@@ -11,14 +11,13 @@ import { AdherenceScore } from "../models/Score.model.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
 
-let coach, otherCoach, client, otherClient;
+let coach, client, otherClient;
 
 before(async () => {
     await startTestServer();
     coach = await createUser("Coach");
-    otherCoach = await createUser("Coach");
-    client = await createClientOf(coach);
-    otherClient = await createClientOf(otherCoach);
+    client = await createClient(coach);
+    otherClient = await createClient(coach);
 });
 after(stopTestServer);
 
@@ -49,16 +48,15 @@ describe("workout logs", () => {
         assert.equal(edited.body.data.overallNotes, "Better");
     });
 
-    test("a client cannot change the owner, coach or review status", async () => {
-        const log = await WorkoutLog.create({ userId: client.id, coachId: coach.id, exercises: [] });
+    test("a client cannot change the owner or review status", async () => {
+        const log = await WorkoutLog.create({ userId: client.id, exercises: [] });
         const res = await request("PATCH", `/workout/logs/${log._id}`, {
             token: client.token,
-            body: { userId: otherClient.id, coachId: otherCoach.id, status: "reviewed", overallNotes: "kept" },
+            body: { userId: otherClient.id, status: "reviewed", overallNotes: "kept" },
         });
         assert.equal(res.status, 200);
         const saved = await WorkoutLog.findById(log._id);
         assert.equal(saved.userId.toString(), client.id);
-        assert.equal(saved.coachId.toString(), coach.id);
         assert.equal(saved.status, "pending");
         assert.equal(saved.overallNotes, "kept");
     });
@@ -71,7 +69,7 @@ describe("workout logs", () => {
     });
 
     test("another client cannot read, edit or delete the log", async () => {
-        const log = await WorkoutLog.create({ userId: client.id, coachId: coach.id, exercises: [] });
+        const log = await WorkoutLog.create({ userId: client.id, exercises: [] });
         for (const method of ["GET", "PATCH", "DELETE"]) {
             const res = await request(method, `/workout/logs/${log._id}`, {
                 token: otherClient.token, ...(method === "PATCH" && { body: { overallNotes: "x" } }),
@@ -91,7 +89,7 @@ describe("workout logs", () => {
     });
 
     test("the coach can correct a client's log using empty values", async () => {
-        const log = await WorkoutLog.create({ userId: client.id, coachId: coach.id, exercises: [] });
+        const log = await WorkoutLog.create({ userId: client.id, exercises: [] });
         const res = await request("PATCH", `/workout/logs/${log._id}`, {
             token: coach.token,
             body: { exercises: [{ exerciseName: "Plank", notes: "", sets: 3, reps: null, weight: null }] },
@@ -121,11 +119,10 @@ describe("nutrition logs", () => {
         assert.equal(created.status, 201);
         assert.equal(created.body.data.status, "pending");
         await request("PATCH", `/nutrition/logs/${created.body.data._id}`, {
-            token: client.token, body: { userId: otherClient.id, coachId: otherCoach.id, status: "reviewed", water: 2 },
+            token: client.token, body: { userId: otherClient.id, status: "reviewed", water: 2 },
         });
         const saved = await NutritionLog.findById(created.body.data._id);
         assert.equal(saved.userId.toString(), client.id);
-        assert.equal(saved.coachId.toString(), coach.id);
         assert.equal(saved.status, "pending");
         assert.equal(saved.water, 2);
     });
@@ -133,21 +130,20 @@ describe("nutrition logs", () => {
 
 describe("check-ins", () => {
     const makeCheckIn = (week) => CheckIn.create({
-        userId: client.id, coachId: coach.id, weekStartDate: new Date(Date.UTC(2026, 0, 5 + week * 7)), weight: 80, energyLevel: 7,
+        userId: client.id, weekStartDate: new Date(Date.UTC(2026, 0, 5 + week * 7)), weight: 80, energyLevel: 7,
     });
 
-    test("owner, coach and week cannot be changed, and weight is checked", async () => {
+    test("owner and week cannot be changed, and weight is checked", async () => {
         const checkIn = await makeCheckIn(0);
         const bad = await request("PATCH", `/checkin/${checkIn._id}`, { token: client.token, body: { weight: -5 } });
         assert.equal(bad.status, 400);
         const res = await request("PATCH", `/checkin/${checkIn._id}`, {
             token: client.token,
-            body: { userId: otherClient.id, coachId: otherCoach.id, weekStartDate: "2020-01-06", weight: 79 },
+            body: { userId: otherClient.id, weekStartDate: "2020-01-06", weight: 79 },
         });
         assert.equal(res.status, 200);
         const saved = await CheckIn.findById(checkIn._id);
         assert.equal(saved.userId.toString(), client.id);
-        assert.equal(saved.coachId.toString(), coach.id);
         assert.equal(saved.weekStartDate.getTime(), checkIn.weekStartDate.getTime());
         assert.equal(saved.weight, 79);
     });
@@ -174,13 +170,12 @@ describe("plans", () => {
         const id = created.body.data._id;
         await WorkoutPlan.updateOne({ _id: id }, { status: "completed" });
         const res = await request("PATCH", `/workout/plans/${id}`, {
-            token: coach.token, body: { title: "Renamed plan", customerId: otherClient.id, coachId: otherCoach.id },
+            token: coach.token, body: { title: "Renamed plan", customerId: otherClient.id },
         });
         assert.equal(res.status, 200);
         const saved = await WorkoutPlan.findById(id);
         assert.equal(saved.title, "Renamed plan");
         assert.equal(saved.customerId.toString(), client.id, "a plan cannot move to another client");
-        assert.equal(saved.coachId.toString(), coach.id);
         assert.equal(saved.status, "completed", "fields that were not sent stay the same");
         assert.equal(saved.exercises.length, 1);
     });
@@ -196,11 +191,11 @@ describe("plans", () => {
         assert.equal(saved.meals.length, 1);
     });
 
-    test("clients cannot create plans, and other coaches cannot touch them", async () => {
+    test("clients cannot create or edit plans, or read another client's plan", async () => {
         const own = await request("POST", "/workout/plans", { token: client.token, body: workoutPlanBody(client.id) });
         assert.equal(own.status, 403);
-        const plan = await WorkoutPlan.create({ ...workoutPlanBody(client.id), coachId: coach.id });
-        const edit = await request("PATCH", `/workout/plans/${plan._id}`, { token: otherCoach.token, body: { title: "Stolen" } });
+        const plan = await WorkoutPlan.create(workoutPlanBody(client.id));
+        const edit = await request("PATCH", `/workout/plans/${plan._id}`, { token: client.token, body: { title: "Mine" } });
         assert.equal(edit.status, 403);
         const read = await request("GET", `/workout/plans/${plan._id}`, { token: otherClient.token });
         assert.equal(read.status, 403);
@@ -214,9 +209,8 @@ describe("plans", () => {
         const path = `/plans/${created.body.data._id}`;
         assert.equal((await request("GET", path, { token: client.token })).status, 200);
         assert.equal((await request("GET", path, { token: otherClient.token })).status, 403);
-        assert.equal((await request("GET", path, { token: otherCoach.token })).status, 403);
-        assert.equal((await request("PUT", path, { token: otherCoach.token, body })).status, 403);
-        assert.equal((await request("DELETE", path, { token: otherCoach.token })).status, 403);
+        assert.equal((await request("GET", path, { token: coach.token })).status, 200);
+        assert.equal((await request("DELETE", path, { token: client.token })).status, 403);
         const moved = await request("PUT", path, { token: coach.token, body: { ...body, title: "Renamed", customerId: otherClient.id } });
         assert.equal(moved.status, 200);
         const saved = await Plan.findById(created.body.data._id);
@@ -226,10 +220,10 @@ describe("plans", () => {
 });
 
 describe("scores and notifications", () => {
-    test("a coach can only score and analyse their own clients", async () => {
+    test("only the coach can score, and the score stays with its client", async () => {
         const body = { userId: client.id, weekStartDate: "2026-01-05", workoutAdherence: 80, nutritionAdherence: 60 };
-        assert.equal((await request("POST", "/scores", { token: otherCoach.token, body })).status, 403);
-        assert.equal((await request("POST", "/scores/generate-feedback", { token: otherCoach.token, body })).status, 403);
+        assert.equal((await request("POST", "/scores", { token: client.token, body })).status, 403);
+        assert.equal((await request("POST", "/scores/generate-feedback", { token: client.token, body })).status, 403);
         const created = await request("POST", "/scores", { token: coach.token, body });
         assert.equal(created.status, 201);
         assert.equal(created.body.data.adherenceScore, 70);

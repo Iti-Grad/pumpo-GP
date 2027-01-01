@@ -32,7 +32,7 @@ export default function Logs() {
   const fetchClients     = useClientsStore((s) => s.fetchClients);
 
   useEffect(() => {
-    if (clients.length === 0) fetchClients({ page: 1, limit: 100 });
+    fetchClients({ page: 1, limit: 100 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.3.0: One coach, and client states
+
+**When you install this version:** start from an empty database, or run `npm run seed` again on a test database. Old test databases hold several coaches and plans stored per coach. Create the real coach with `npm run create-coach -- coach@example.com "Full Name"`, which prints a link for choosing the password.
+
+**Until 1.4:** subscriptions are still activated from the admin panel. The coach gets their own button for it in 1.4.
+
+### Added
+- Every client is waiting, active or expired. The state is calculated from the subscription dates each time, so it cannot be out of date.
+- Waiting and expired clients keep reading their plans and history, and see why they cannot add anything. Only active clients can add, edit or delete records. Deleting your own progress photos is always allowed.
+- The client list has a tab for each state with its number, the subscription end date, and a search over all clients by name, email or phone.
+- The coach can block and unblock a client. Blocking signs the client out at once and keeps their history and subscription.
+- The coach is notified when a new client has confirmed their email or joined with Google.
+
+### Changed
+- There is one coach, and the database refuses a second one. The coach sees every client in every state.
+- New plans, logs added by the coach, and AI analysis need an active client.
+- The knowledge library opens with the first subscription, and stays open after it ends.
+- Daily reminders go to active clients only.
+- The request limit is 1000 per visitor every 15 minutes instead of 100, because one page makes several requests.
+- Plans, logs, check-ins, photos and scores no longer store a coach. Profiles no longer store a subscription status.
+- Only client accounts can be erased from the admin panel. Their subscriptions, combined plans and logins are now erased too.
+
+### Fixed
+- Coach pages no longer show a shortened client list left over from another page.
+- The client's page shows their phone, height, weight and age.
+- Searching for characters such as "(" no longer causes an error.
+
 ## 1.2.0: Reliable login
 
 **When you install this version:** everyone has to log in once more, and accounts with an unverified email must open the emailed link first. Sending email must work before real clients register.

@@ -2,6 +2,7 @@ import { Avatar, Box, Divider, InputBase, Skeleton, Typography } from '@mui/mate
 import { Search as SearchIcon } from '@mui/icons-material';
 import { getLimeAlpha } from '../../../theme/glowStripe';
 
+import { clientStatus } from '../../../utils/clientStatus';
 import EmptyState from '../../ui/EmptyState';
 
 export default function ClientPanel({ clients, isLoading = false, selectedClient, onSelect, search, onSearch, isDark, accent, isRTL, t }) {
@@ -102,7 +103,7 @@ export default function ClientPanel({ clients, isLoading = false, selectedClient
                       {name}
                     </Typography>
                     <Typography sx={{ fontSize: '0.6rem', color: 'text.disabled' }}>
-                      {c.isRestricted ? t('coach.clients.status_inactive') : t('coach.clients.status_active')}
+                      {t(`coach.clients.state_${clientStatus(c)}`)}
                     </Typography>
                   </Box>
                 </Box>

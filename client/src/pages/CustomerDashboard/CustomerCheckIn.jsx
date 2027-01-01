@@ -21,6 +21,8 @@ import {
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
+import { useLanguage } from '../../context/LanguageContext';
+import useSubscription from '../../hooks/useSubscription';
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -86,6 +88,8 @@ const energyLabels = {
 };
 
 const CustomerCheckIn = () => {
+  const { t } = useLanguage();
+  const { canAdd } = useSubscription();
   const { mode } = useThemeMode();
   const isDark = mode === 'dark';
 
@@ -219,7 +223,9 @@ const CustomerCheckIn = () => {
         <Box sx={cardSx}>
           <SectionLabel>This Week's Report</SectionLabel>
 
-          {submitted ? (
+          {!canAdd ? (
+            <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', py: 2 }}>{t('customer.subscription.read_only')}</Typography>
+          ) : submitted ? (
             <Box sx={{ textAlign: 'center', py: 6 }}>
               <CheckCircleIcon sx={{ fontSize: '3rem', color: accent, mb: 2, filter: `drop-shadow(0 0 12px ${getLimeAlpha(isDark, 0.5)})` }} />
               <Typography sx={{ fontWeight: 900, fontSize: '1.3rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.primary', mb: 1 }}>

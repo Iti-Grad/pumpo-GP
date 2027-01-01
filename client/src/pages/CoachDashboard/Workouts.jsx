@@ -150,7 +150,7 @@ const Workouts = () => {
 
   // fetch clients on mount; initialize picker once list is available
   useEffect(() => {
-    if (clients.length === 0) fetchClients({ status: 'active', limit: 100 });
+    fetchClients({ status: 'active', limit: 100 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

@@ -32,21 +32,20 @@ export const createSubscriptionPackageFactory = (coachId, index = 0) => {
     };
 };
 
-export const createSubscriptionFactory = (customerId, coachId, packageDoc, paymentId = null) => {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - 7);
+const DAY = 24 * 60 * 60 * 1000;
 
-    const endDate = new Date(startDate);
-    endDate.setDate(endDate.getDate() + packageDoc.durationDays);
+/** An ended subscription finished 10 days ago; a current one started 7 days ago. */
+export const createSubscriptionFactory = (customerId, coachId, packageDoc, { ended = false } = {}) => {
+    const length = packageDoc.durationDays * DAY;
+    const startDate = new Date(ended ? Date.now() - 10 * DAY - length : Date.now() - 7 * DAY);
 
     return {
         customerId,
         coachId,
         packageId: packageDoc._id,
-        paymentId,
         startDate,
-        endDate,
-        status: "active",
+        endDate: new Date(startDate.getTime() + length),
+        status: ended ? "expired" : "active",
         autoRenew: false
     };
 };

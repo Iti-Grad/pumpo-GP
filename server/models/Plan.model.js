@@ -3,7 +3,6 @@ import mongoosePaginate from "mongoose-paginate-v2";
 import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
 const planSchema = new Schema({
-    coachId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     customerId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     workoutPlanId: { type: Schema.Types.ObjectId, ref: "WorkoutPlan", required: true },
     nutritionPlanId: { type: Schema.Types.ObjectId, ref: "NutritionPlan", required: true },
@@ -28,7 +27,7 @@ planSchema.index(
     { unique: true, partialFilterExpression: { isActive: true } }
 );
 
-planSchema.index({ coachId: 1, customerId: 1 });
+planSchema.index({ customerId: 1, createdAt: -1 });
 
 applyGlobalTransform(planSchema);
 planSchema.plugin(mongoosePaginate);

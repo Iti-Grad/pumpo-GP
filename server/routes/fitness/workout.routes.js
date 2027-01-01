@@ -12,7 +12,7 @@ import {
     deleteWorkoutPlan
 } from "../../controllers/workout.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
-import { checkOwnership } from "../../middleware/permission.middleware.js";
+import { checkOwnership, requireActiveSubscription } from "../../middleware/permission.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { validate, schemas } from "../../middleware/validation.middleware.js";
 
@@ -24,13 +24,13 @@ router.use(verifyJWT);
 /**
  * Workout Logs Routes
  */
-router.post("/logs", validate(schemas.fitness.createWorkoutLog), createWorkoutLog);
+router.post("/logs", requireActiveSubscription, validate(schemas.fitness.createWorkoutLog), createWorkoutLog);
 router.get("/logs", getWorkoutLogs);
 router.get("/logs/:id", checkOwnership("WorkoutLog"), getWorkoutLogById);
-router.patch("/logs/:id", checkOwnership("WorkoutLog"), validate(schemas.fitness.updateWorkoutLog), updateWorkoutLog);
-router.delete("/logs/:id", checkOwnership("WorkoutLog"), deleteWorkoutLog);
-router.patch("/logs", checkOwnership("WorkoutLog"), validate(schemas.fitness.updateWorkoutLog), updateWorkoutLog);
-router.delete("/logs", checkOwnership("WorkoutLog"), deleteWorkoutLog);
+router.patch("/logs/:id", requireActiveSubscription, checkOwnership("WorkoutLog"), validate(schemas.fitness.updateWorkoutLog), updateWorkoutLog);
+router.delete("/logs/:id", requireActiveSubscription, checkOwnership("WorkoutLog"), deleteWorkoutLog);
+router.patch("/logs", requireActiveSubscription, checkOwnership("WorkoutLog"), validate(schemas.fitness.updateWorkoutLog), updateWorkoutLog);
+router.delete("/logs", requireActiveSubscription, checkOwnership("WorkoutLog"), deleteWorkoutLog);
 
 /**
  * Workout Plans Routes

@@ -35,15 +35,14 @@ import {
   Notes as BioIcon,
   WorkspacePremium as PlanIcon,
   CardMembership as NoPlanIcon,
-  Explore as ExploreIcon,
   GroupOutlined as NoCoachIcon,
-  Groups as CoachIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
 import SectionLabel from '../../components/ui/SectionLabel';
+import { formatDate } from '../../utils/formatDate';
 import toast from 'react-hot-toast';
 import API from '../../services/auth.service';
 import {
@@ -73,7 +72,7 @@ const inputSx = (isDark) => ({
 
 const CustomerProfile = () => {
   const { mode } = useThemeMode();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
   const navigate = useNavigate();
@@ -109,7 +108,8 @@ const CustomerProfile = () => {
     age: '', weight: '', height: '', gender: '', medicalConditions: '', bio: '',
   });
 
-  // Coach is now assigned exclusively through an active subscription (see payment flow).
+  const subscription = profile?.subscription;
+  const isActive   = subscription?.state === 'active';
   const hasCoach   = !!profile?.coachId;
   const avatarSrc  = avatarPreview || profile?.avatar || null;
   const avatarLetter = profile?.fullName?.charAt(0).toUpperCase() || 'U';
@@ -411,80 +411,45 @@ const CustomerProfile = () => {
           <Box sx={cardSx}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <SectionLabel>{t('customer.profile.subscription')}</SectionLabel>
-              {profile?.subscriptionStatus === 'active' ? (
+              {subscription && (
                 <Chip
-                  label={t('customer.profile.active')}
+                  label={t(`customer.subscription.state_${subscription.state}`)}
                   size="small"
-                  sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
-                />
-              ) : profile?.subscriptionPlan && (
-                <Chip
-                  label={t('customer.profile.inactive')}
-                  size="small"
-                  sx={{ bgcolor: 'action.disabledBackground', color: 'text.disabled', fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: 'divider' }}
+                  sx={{
+                    bgcolor: isActive ? getLimeAlpha(isDark, 0.1) : 'action.disabledBackground',
+                    color: isActive ? accent : 'text.secondary',
+                    fontWeight: 700, fontSize: '0.62rem', border: '1px solid',
+                    borderColor: isActive ? getLimeAlpha(isDark, 0.2) : 'divider',
+                  }}
                 />
               )}
             </Box>
 
-            {profile?.subscriptionStatus === 'active' ? (
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Box sx={iconBadgeSx(accent, 0.08)}>
-                    <PlanIcon sx={{ fontSize: '1.4rem' }} />
-                  </Box>
-                  <Typography sx={{ fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
-                    {profile.subscriptionPlan}
-                  </Typography>
-                </Box>
-                <Button
-                  startIcon={<OpenInNewIcon sx={{ fontSize: '0.85rem !important' }} />}
-                  onClick={() => navigate('/dashboard/payments')}
-                  size="small"
-                  sx={accentBtnSx({ fontSize: '0.68rem', px: 1.5 })}
-                >
-                  {t('sidebar.payments')}
-                </Button>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+              <Box sx={isActive ? iconBadgeSx(accent, 0.08) : iconBadgeSx('text.disabled')}>
+                {isActive ? <PlanIcon sx={{ fontSize: '1.4rem' }} /> : <NoPlanIcon sx={{ fontSize: '1.4rem' }} />}
               </Box>
-            ) : (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-                <Box sx={iconBadgeSx('text.disabled')}>
-                  <NoPlanIcon sx={{ fontSize: '1.4rem' }} />
-                </Box>
-                <Box sx={{ flex: 1 }}>
-                  <Typography sx={{ fontWeight: 900, fontSize: '1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
-                    {profile?.subscriptionPlan || t('customer.profile.no_plan')}
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
-                    Subscribe to a coach's package to get connected and receive a personalized plan
-                  </Typography>
-                </Box>
-                <Button
-                  startIcon={<ExploreIcon />}
-                  onClick={() => navigate('/coaches')}
-                  size="small"
-                  sx={{ fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 1.5, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-                >
-                  BROWSE COACHES
-                </Button>
+              <Box sx={{ flex: 1 }}>
+                <Typography sx={{ fontWeight: 900, fontSize: '1rem', color: 'text.primary' }}>
+                  {subscription?.packageTitle || t(isActive ? 'customer.profile.subscription' : 'customer.profile.no_plan')}
+                </Typography>
+                <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', mt: 0.3 }}>
+                  {subscription?.endsAt
+                    ? t(`customer.subscription.${isActive ? 'until' : 'ended_on'}`, { date: formatDate(subscription.endsAt, lang) })
+                    : t('customer.profile.contact_coach')}
+                </Typography>
               </Box>
-            )}
+            </Box>
           </Box>
         )}
 
-        {/* ── My Coach (read-only — assigned automatically via subscription) ── */}
+        {/* ── My Coach ── */}
         {isLoading ? (
           <Skeleton variant="rounded" height={160} sx={skeletonSx} />
         ) : (
           <Box sx={cardSx}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <SectionLabel>My Coach</SectionLabel>
-              {hasCoach && (
-                <Chip
-                  label="LINKED"
-                  size="small"
-                  sx={{ bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontWeight: 700, fontSize: '0.62rem', letterSpacing: 2, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
-                />
-              )}
             </Box>
 
             {!hasCoach ? (
@@ -498,16 +463,9 @@ const CustomerProfile = () => {
                     No Coach Assigned
                   </Typography>
                   <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.3 }}>
-                    Browse our coaches and subscribe to get a personalized training plan
+                    The coach has not set up their account yet
                   </Typography>
                 </Box>
-                <Button
-                  startIcon={<CoachIcon />}
-                  onClick={() => navigate('/coaches')}
-                  sx={accentBtnSx({ fontSize: '0.72rem', px: 2.5, py: 0.9, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}` })}
-                >
-                  VIEW COACHES
-                </Button>
               </Box>
             ) : isLoadingCoach ? (
               <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>

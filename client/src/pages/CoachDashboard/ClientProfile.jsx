@@ -21,6 +21,10 @@ import { useTheme } from '@mui/material/styles';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getGlowStripe, getLimeAlpha } from '../../theme/glowStripe';
 
+import toast from 'react-hot-toast';
+import { useConfirm } from '../../context/ConfirmDialogContext';
+import { formatDate } from '../../utils/formatDate';
+import ClientStatusChip from '../../components/coach-dashboard/clients/ClientStatusChip';
 import SectionLabel from '../../components/ui/SectionLabel';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 import useCheckinsStore from '../../store/coach/checkins/checkinsStore';
@@ -75,14 +79,17 @@ const ClientProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const theme = useTheme();
-  const { isRTL } = useLanguage();
+  const { t, isRTL, lang } = useLanguage();
   const isDark = theme.palette.mode === 'dark';
   const accent = getAccentColor(isDark);
 
   // ── clients store ──
-  const clients = useClientsStore((s) => s.clients);
-  const isLoadingClients = useClientsStore((s) => s.isLoadingClients);
-  const fetchClients = useClientsStore((s) => s.fetchClients);
+  const selectedClient = useClientsStore((s) => s.selectedClient);
+  const isLoadingClients = useClientsStore((s) => s.isLoadingDetails);
+  const fetchClientDetails = useClientsStore((s) => s.fetchClientDetails);
+  const clearSelectedClient = useClientsStore((s) => s.clearSelectedClient);
+  const setClientBlocked = useClientsStore((s) => s.setClientBlocked);
+  const confirm = useConfirm();
   const clientProgress = useClientsStore((s) => s.clientProgress);
   const fetchClientProgress = useClientsStore((s) => s.fetchClientProgress);
 
@@ -107,20 +114,37 @@ const ClientProfile = () => {
   const fetchNutritionPlans = useNutritionStore((s) => s.fetchNutritionPlans);
 
   useEffect(() => {
-    if (clients.length === 0) fetchClients({ page: 1, limit: 50 });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
     if (!id) return;
+    fetchClientDetails(id);
     fetchScores(id);
     fetchClientProgress(id, 'weekly');
     fetchWorkoutLogs({ userId: id, page: 1, limit: 10 });
     fetchWorkoutPlans({ userId: id, page: 1, limit: 10 });
     fetchNutritionLogs({ userId: id, page: 1, limit: 5 });
     fetchNutritionPlans({ userId: id, page: 1, limit: 10 });
+    return clearSelectedClient; // other pages must not pick up this client
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const client = clients.find((c) => c._id === id || c.id === id);
+  const client = selectedClient?._id === id ? selectedClient : null;
+  const clientName = client?.profile?.fullName || client?.username || '';
+
+  const handleBlock = async () => {
+    const action = client.isRestricted ? 'unblock' : 'block';
+    const agreed = await confirm({
+      type: client.isRestricted ? 'info' : 'danger',
+      title: t(`coach.clients.${action}_title`),
+      message: t(`coach.clients.${action}_text`, { name: clientName }),
+      confirmText: t(`coach.clients.${action}`),
+      cancelText: t('customer.profile.cancel'),
+    });
+    if (!agreed) return;
+    try {
+      await setClientBlocked(id, action === 'block');
+      toast.success(t(`coach.clients.${action}_done`));
+    } catch {
+      toast.error(t('coach.clients.block_failed'));
+    }
+  };
   const latestScore = scores?.[0];
   const latestProgress = clientProgress?.at(-1);
   const prevProgress = clientProgress?.at(-2);
@@ -235,16 +259,7 @@ const ClientProfile = () => {
                   <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: isRTL ? 0 : -0.5, lineHeight: 1 }}>
                     {client?.profile?.fullName || client?.username || 'Client Profile'}
                   </Typography>
-                  <Chip
-                    label={!client?.isRestricted ? 'ACTIVE' : 'INACTIVE'}
-                    size="small"
-                    sx={{
-                      fontSize: '0.58rem', fontWeight: 800, letterSpacing: 1,
-                      borderRadius: 1, height: 18,
-                      bgcolor: !client?.isRestricted ? getLimeAlpha(isDark, 0.12) : 'rgba(255,255,255,0.05)',
-                      color: !client?.isRestricted ? accent : 'text.disabled',
-                    }}
-                  />
+                  {client && <ClientStatusChip client={client} />}
                 </Box>
                 <Box sx={{ display: 'flex', gap: 2.5, mt: 1, flexWrap: 'wrap' }}>
                   {client?.email && (
@@ -263,6 +278,14 @@ const ClientProfile = () => {
                       </Typography>
                     </Box>
                   )}
+                  {client?.subscription?.endsAt && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <ClockIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
+                      <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.68rem' }}>
+                        {t(`coach.clients.${client.subscription.state === 'active' ? 'ends_on' : 'ended_on'}`, { date: formatDate(client.subscription.endsAt, lang) })}
+                      </Typography>
+                    </Box>
+                  )}
                   {client?.createdAt && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <CalendarIcon sx={{ fontSize: 13, color: 'text.disabled' }} />
@@ -275,6 +298,16 @@ const ClientProfile = () => {
               </Box>
             </Box>
             <Box sx={{ display: 'flex', gap: 1 }}>
+              {client && (
+                <Button
+                  variant="outlined"
+                  color={client.isRestricted ? 'primary' : 'error'}
+                  onClick={handleBlock}
+                  sx={{ fontWeight: 800, fontSize: '0.72rem', borderRadius: 1.5 }}
+                >
+                  {t(`coach.clients.${client.isRestricted ? 'unblock' : 'block'}`)}
+                </Button>
+              )}
               <Button
                 variant="contained"
                 startIcon={<CheckIcon />}

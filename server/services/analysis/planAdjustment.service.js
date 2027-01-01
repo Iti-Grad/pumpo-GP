@@ -49,7 +49,6 @@ class PlanAdjustmentService {
 
             if (workoutPlan && nutritionPlan) {
                 const newPlan = await Plan.create({
-                    coachId: workoutPlan.coachId,
                     customerId,
                     workoutPlanId: workoutPlan._id,
                     nutritionPlanId: nutritionPlan._id,
@@ -185,11 +184,6 @@ class PlanAdjustmentService {
             throw new ApiError(404, "Active plan associated with the proposal not found.");
         }
 
-        // 4. Coach Ownership Authorization check
-        if (activePlan.coachId.toString() !== coachId.toString()) {
-            throw new ApiError(403, "You are not authorized to approve updates for this client plan.");
-        }
-
         // 5. Optimistic Concurrency check
         if (proposal.planVersion !== activePlan.currentVersion) {
             throw new ApiError(409, "This proposal is outdated because the client's active plan has changed.");
@@ -244,7 +238,6 @@ class PlanAdjustmentService {
 
                     // Save WorkoutPlan V2
                     const workoutPlanV2Array = await WorkoutPlan.create([{
-                        coachId: currentWorkoutPlan.coachId,
                         customerId: currentWorkoutPlan.customerId,
                         title: PlanAdjustmentService._versionedTitle(currentWorkoutPlan.title, nextVersion),
                         description: currentWorkoutPlan.description,
@@ -342,7 +335,6 @@ class PlanAdjustmentService {
 
                 // Save WorkoutPlan V2
                 const workoutPlanV2Array = await WorkoutPlan.create([{
-                    coachId: currentWorkoutPlan.coachId,
                     customerId: currentWorkoutPlan.customerId,
                     title: PlanAdjustmentService._versionedTitle(currentWorkoutPlan.title, nextVersion),
                     description: currentWorkoutPlan.description,
@@ -442,11 +434,6 @@ class PlanAdjustmentService {
         const activePlan = await Plan.findById(proposal.currentPlanId);
         if (!activePlan) {
             throw new ApiError(404, "Active plan associated with the proposal not found.");
-        }
-
-        // 4. Coach Ownership Authorization check
-        if (activePlan.coachId.toString() !== coachId.toString()) {
-            throw new ApiError(403, "You are not authorized to reject updates for this client plan.");
         }
 
         // 5. Mark status rejected

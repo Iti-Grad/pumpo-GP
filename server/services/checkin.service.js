@@ -22,9 +22,7 @@ class CheckInService {
         const { weight, energyLevel, mood, notes, progressPhotoId } = data;
         await this.assertOwnPhoto(userId, progressPhotoId);
 
-        // Fetch client profile to obtain assigned coachId
         const clientProfile = await Profile.findOne({ userId });
-        const coachId = clientProfile?.coachId || null;
 
         // Normalize weekStartDate to current week's Monday at 00:00:00 UTC
         const today = new Date();
@@ -42,7 +40,6 @@ class CheckInService {
         // 1. Save raw Check-In document
         const checkin = await CheckIn.create({
             userId,
-            coachId,
             weekStartDate,
             weight,
             energyLevel,

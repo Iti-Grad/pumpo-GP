@@ -26,6 +26,7 @@ import {
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
+import useSubscription from '../../hooks/useSubscription';
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -112,6 +113,7 @@ const formatDayLabel = (dateStr) => {
 };
 
 const CustomerNutrition = () => {
+  const { canAdd } = useSubscription();
   const { mode } = useThemeMode();
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
@@ -273,13 +275,15 @@ const CustomerNutrition = () => {
             <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
             <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, textTransform: 'uppercase' }}>Live</Typography>
           </Box>
-          <Button
-            startIcon={<AddIcon />}
-            onClick={handleOpen}
-            sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-          >
-            LOG MEAL
-          </Button>
+          {canAdd && (
+            <Button
+              startIcon={<AddIcon />}
+              onClick={handleOpen}
+              sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+            >
+              LOG MEAL
+            </Button>
+          )}
         </Box>
       </Box>
 
@@ -471,42 +475,44 @@ const CustomerNutrition = () => {
             />
 
             {/* Quick-add buttons */}
-            <Box sx={{ display: 'flex', gap: 0.8, mt: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-              {[0.25, 0.5, 1].map((amount) => (
-                <Button
-                  key={amount}
-                  onClick={() => handleAddWater(amount)}
-                  disabled={addingWater}
-                  size="small"
-                  startIcon={<WaterDropIcon sx={{ fontSize: '0.7rem !important' }} />}
-                  sx={{ fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1, color: '#38bdf8', border: '1px solid', borderColor: 'rgba(56,189,248,0.25)', borderRadius: 1.5, px: 1.2, py: 0.4, '&:hover': { bgcolor: 'rgba(56,189,248,0.08)', borderColor: '#38bdf8' }, '&.Mui-disabled': { opacity: 0.4 } }}
-                >
-                  +{amount < 1 ? `${amount * 1000}ml` : `${amount}L`}
-                </Button>
-              ))}
+            {canAdd && (
+              <Box sx={{ display: 'flex', gap: 0.8, mt: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+                {[0.25, 0.5, 1].map((amount) => (
+                  <Button
+                    key={amount}
+                    onClick={() => handleAddWater(amount)}
+                    disabled={addingWater}
+                    size="small"
+                    startIcon={<WaterDropIcon sx={{ fontSize: '0.7rem !important' }} />}
+                    sx={{ fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1, color: '#38bdf8', border: '1px solid', borderColor: 'rgba(56,189,248,0.25)', borderRadius: 1.5, px: 1.2, py: 0.4, '&:hover': { bgcolor: 'rgba(56,189,248,0.08)', borderColor: '#38bdf8' }, '&.Mui-disabled': { opacity: 0.4 } }}
+                  >
+                    +{amount < 1 ? `${amount * 1000}ml` : `${amount}L`}
+                  </Button>
+                ))}
 
-              {/* Custom amount */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: 'auto' }}>
-                <TextField
-                  value={customWater}
-                  onChange={(e) => setCustomWater(e.target.value)}
-                  placeholder="Custom"
-                  type="number"
-                  size="small"
-                  inputProps={{ min: 0.05, step: 0.05 }}
-                  InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.65rem', color: 'text.disabled' }}>L</Typography></InputAdornment> }}
-                  sx={{ width: 90, '& .MuiOutlinedInput-root': { fontSize: '0.78rem', height: 30, '& fieldset': { borderColor: 'rgba(56,189,248,0.2)' }, '&:hover fieldset': { borderColor: '#38bdf8' }, '&.Mui-focused fieldset': { borderColor: '#38bdf8' } } }}
-                />
-                <Button
-                  onClick={() => { const v = parseFloat(customWater); if (v > 0) handleAddWater(v); }}
-                  disabled={!customWater || parseFloat(customWater) <= 0 || addingWater}
-                  size="small"
-                  sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, color: isDark ? '#0A0A0A' : 'white', bgcolor: '#38bdf8', borderRadius: 1.5, px: 1.2, py: 0.4, minWidth: 0, '&:hover': { bgcolor: '#38bdf8', opacity: 0.85 }, '&.Mui-disabled': { opacity: 0.4 } }}
-                >
-                  ADD
-                </Button>
+                {/* Custom amount */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: 'auto' }}>
+                  <TextField
+                    value={customWater}
+                    onChange={(e) => setCustomWater(e.target.value)}
+                    placeholder="Custom"
+                    type="number"
+                    size="small"
+                    inputProps={{ min: 0.05, step: 0.05 }}
+                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.65rem', color: 'text.disabled' }}>L</Typography></InputAdornment> }}
+                    sx={{ width: 90, '& .MuiOutlinedInput-root': { fontSize: '0.78rem', height: 30, '& fieldset': { borderColor: 'rgba(56,189,248,0.2)' }, '&:hover fieldset': { borderColor: '#38bdf8' }, '&.Mui-focused fieldset': { borderColor: '#38bdf8' } } }}
+                  />
+                  <Button
+                    onClick={() => { const v = parseFloat(customWater); if (v > 0) handleAddWater(v); }}
+                    disabled={!customWater || parseFloat(customWater) <= 0 || addingWater}
+                    size="small"
+                    sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, color: isDark ? '#0A0A0A' : 'white', bgcolor: '#38bdf8', borderRadius: 1.5, px: 1.2, py: 0.4, minWidth: 0, '&:hover': { bgcolor: '#38bdf8', opacity: 0.85 }, '&.Mui-disabled': { opacity: 0.4 } }}
+                  >
+                    ADD
+                  </Button>
+                </Box>
               </Box>
-            </Box>
+            )}
           </Box>
         )}
 
@@ -565,14 +571,16 @@ const CustomerNutrition = () => {
                               <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', color: accent, flexShrink: 0 }}>
                                 {log.totalDailyCalories ?? 0} kcal
                               </Typography>
-                              <IconButton
-                                onClick={() => handleDelete(log._id)}
-                                disabled={deletingId === log._id}
-                                size="small"
-                                sx={{ color: 'text.disabled', '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}
-                              >
-                                <DeleteIcon sx={{ fontSize: '1rem' }} />
-                              </IconButton>
+                              {canAdd && (
+                                <IconButton
+                                  onClick={() => handleDelete(log._id)}
+                                  disabled={deletingId === log._id}
+                                  size="small"
+                                  sx={{ color: 'text.disabled', '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}
+                                >
+                                  <DeleteIcon sx={{ fontSize: '1rem' }} />
+                                </IconButton>
+                              )}
                             </Box>
                           </Box>
 
@@ -598,13 +606,15 @@ const CustomerNutrition = () => {
             <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mb: 2 }}>
               No meals logged yet
             </Typography>
-            <Button
-              startIcon={<AddIcon />}
-              onClick={handleOpen}
-              sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-            >
-              LOG YOUR FIRST MEAL
-            </Button>
+            {canAdd && (
+              <Button
+                startIcon={<AddIcon />}
+                onClick={handleOpen}
+                sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+              >
+                LOG YOUR FIRST MEAL
+              </Button>
+            )}
           </Box>
         )}
       </Box>

@@ -3,6 +3,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import { PlanService } from "../services/plan.service.js";
 import { NotificationService } from "../services/notification.service.js";
+import { ClientService } from "../services/client.service.js";
 import { Profile } from "../models/Profile.model.js";
 
 /**
@@ -12,13 +13,9 @@ import { Profile } from "../models/Profile.model.js";
 const createPlan = asyncHandler(async (req, res) => {
     const { customerId, workoutPlanId, nutritionPlanId, title, goal, plannedSessions, startDate, endDate, status, isActive } = req.body;
 
-    if (req.user.role === "Coach") {
-        const customerProfile = await Profile.findOne({ userId: customerId, coachId: req.user._id });
-        if (!customerProfile) throw new ApiError(403, "Cannot assign plan to a customer not linked to you");
-    }
+    await ClientService.assertActiveClient(customerId);
 
     const plan = await PlanService.createPlan({
-        coachId: req.user._id,
         customerId,
         workoutPlanId,
         nutritionPlanId,
@@ -40,7 +37,7 @@ const createPlan = asyncHandler(async (req, res) => {
         'PLAN_ASSIGNED',
         'Macro Plan Assigned',
         `Coach ${coachName} assigned a new overarching plan.`,
-        { planId: plan._id, coachId: req.user._id, customerId }
+        { planId: plan._id, customerId }
     );
 
     return res.status(201).json(new ApiResponse(201, plan, "Plan created successfully"));
@@ -56,10 +53,7 @@ const getPlans = asyncHandler(async (req, res) => {
 
     if (req.user.role === "Customer") {
         filter = { customerId: req.user._id };
-    } else if (req.user.role === "Coach") {
-        filter = { coachId: req.user._id };
-        if (userId) filter.customerId = userId;
-    } else if (req.user.role === "Admin" && userId) {
+    } else if (userId) {
         filter = { customerId: userId };
     }
 

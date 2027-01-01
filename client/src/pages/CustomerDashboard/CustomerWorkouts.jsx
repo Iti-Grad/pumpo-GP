@@ -28,6 +28,7 @@ import {
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
+import useSubscription from '../../hooks/useSubscription';
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -100,6 +101,7 @@ const inputSx = (isDark) => ({
 });
 
 const CustomerWorkouts = () => {
+  const { canAdd } = useSubscription();
   const { mode } = useThemeMode();
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
@@ -298,13 +300,15 @@ const CustomerWorkouts = () => {
             <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
             <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, textTransform: 'uppercase' }}>Live</Typography>
           </Box>
-          <Button
-            startIcon={<AddIcon />}
-            onClick={handleOpen}
-            sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-          >
-            LOG SESSION
-          </Button>
+          {canAdd && (
+            <Button
+              startIcon={<AddIcon />}
+              onClick={handleOpen}
+              sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+            >
+              LOG SESSION
+            </Button>
+          )}
         </Box>
       </Box>
 
@@ -437,14 +441,16 @@ const CustomerWorkouts = () => {
                             size="small"
                             sx={{ bgcolor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.04)', color: log.status === 'reviewed' ? accent : 'text.disabled', fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.2) : 'divider' }}
                           />
-                          <IconButton
-                            onClick={() => handleDelete(log._id)}
-                            disabled={deletingId === log._id}
-                            size="small"
-                            sx={{ color: 'text.disabled', '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}
-                          >
-                            <DeleteIcon sx={{ fontSize: '1rem' }} />
-                          </IconButton>
+                          {canAdd && (
+                            <IconButton
+                              onClick={() => handleDelete(log._id)}
+                              disabled={deletingId === log._id}
+                              size="small"
+                              sx={{ color: 'text.disabled', '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}
+                            >
+                              <DeleteIcon sx={{ fontSize: '1rem' }} />
+                            </IconButton>
+                          )}
                         </Box>
                       </Box>
 
@@ -484,13 +490,15 @@ const CustomerWorkouts = () => {
             <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mb: 2 }}>
               No sessions logged yet
             </Typography>
-            <Button
-              startIcon={<AddIcon />}
-              onClick={handleOpen}
-              sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-            >
-              LOG YOUR FIRST SESSION
-            </Button>
+            {canAdd && (
+              <Button
+                startIcon={<AddIcon />}
+                onClick={handleOpen}
+                sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+              >
+                LOG YOUR FIRST SESSION
+              </Button>
+            )}
           </Box>
         )}
       </Box>

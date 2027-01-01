@@ -1,12 +1,13 @@
 {
   "name": "@pumpo/server",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
     "seed": "node seeders/seed.js",
     "seed:append": "node seeders/seed.js --append",
+    "create-coach": "node scripts/create-coach.js",
     "test": "node --test --test-concurrency=1 \"tests/*.test.js\""
   },
   "dependencies": {

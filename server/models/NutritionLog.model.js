@@ -4,7 +4,6 @@ import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
 const nutritionLogSchema = new Schema({
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    coachId: { type: Schema.Types.ObjectId, ref: "User", index: true },
     date: { type: Date, default: Date.now, index: true },
     meals: [{
         mealName: String,

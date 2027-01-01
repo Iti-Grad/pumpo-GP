@@ -34,19 +34,19 @@ class KnowledgeService {
         return item;
     }
 
-    static async updateKnowledge(id, coachId, updateData) {
+    static async updateKnowledge(id, updateData) {
         const item = await KnowledgeBase.findOneAndUpdate(
-            { _id: id, coachId },
+            { _id: id },
             { $set: updateData },
             { new: true, runValidators: true }
         );
-        if (!item) throw new ApiError(404, "Knowledge item not found or unauthorized");
+        if (!item) throw new ApiError(404, "Knowledge item not found");
         return item;
     }
 
-    static async deleteKnowledge(id, coachId) {
-        const item = await KnowledgeBase.findOneAndDelete({ _id: id, coachId });
-        if (!item) throw new ApiError(404, "Knowledge item not found or unauthorized");
+    static async deleteKnowledge(id) {
+        const item = await KnowledgeBase.findOneAndDelete({ _id: id });
+        if (!item) throw new ApiError(404, "Knowledge item not found");
 
         // Cleanup file from storage
         await KnowledgeService.deleteFileFromSupabase(item.fileUrl);

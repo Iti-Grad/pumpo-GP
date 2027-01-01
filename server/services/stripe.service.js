@@ -144,19 +144,6 @@ class StripeService {
                 subscription.paymentId = payment._id;
                 await subscription.save();
 
-                // Assign the coach and set subscription status on the customer's profile
-                await Profile.findOneAndUpdate(
-                    { userId },
-                    { 
-                        $set: { 
-                            coachId,
-                            subscriptionStatus: "active",
-                            subscriptionPlan: pkg.title
-                        } 
-                    },
-                    { upsert: true }
-                );
-
                 // Notify Coach
                 const profile = await Profile.findOne({ userId });
                 const displayName = profile?.fullName || "A customer";

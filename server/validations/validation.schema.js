@@ -257,6 +257,10 @@ const schemas = {
             medicalConditions: Joi.string().optional().allow(""),
             fitnessGoal: Joi.string().optional().allow("")
         }),
+        blockClient: Joi.object({
+            blocked: Joi.boolean().required(),
+            reason: Joi.string().trim().max(300).allow("")
+        }),
         submitAdherenceScore: Joi.object({
             userId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
             checkInId: Joi.string().optional().regex(/^[0-9a-fA-F]{24}$/),
@@ -285,6 +289,12 @@ const schemas = {
             limit: Joi.number().integer().min(1).max(100).optional(),
             search: Joi.string().optional().allow(""),
             status: Joi.string().valid("active", "restricted").optional().allow("")
+        }),
+        clients: Joi.object({
+            page: Joi.number().integer().min(1).optional(),
+            limit: Joi.number().integer().min(1).max(100).optional(),
+            search: Joi.string().trim().max(100).optional().allow(""),
+            status: Joi.string().valid("waiting", "active", "expired", "blocked").optional().allow("")
         }),
         payments: Joi.object({
             page: Joi.number().integer().min(1).optional(),

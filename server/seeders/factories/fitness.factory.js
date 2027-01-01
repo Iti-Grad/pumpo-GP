@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { getRandomNumber } from "../utils.js";
 
-export const createWorkoutLogFactory = (userId, coachId, date = new Date()) => {
+export const createWorkoutLogFactory = (userId, date = new Date()) => {
     const exercises = Array.from({ length: getRandomNumber(2, 5) }).map(() => ({
         exerciseName: faker.helpers.arrayElement(["Bench Press", "Squat", "Deadlift", "Pull Ups", "Overhead Press", "Barbell Row"]),
         sets: getRandomNumber(3, 5),
@@ -12,7 +12,6 @@ export const createWorkoutLogFactory = (userId, coachId, date = new Date()) => {
 
     return {
         userId,
-        coachId,
         date,
         exercises,
         overallNotes: faker.lorem.paragraph(),
@@ -20,7 +19,7 @@ export const createWorkoutLogFactory = (userId, coachId, date = new Date()) => {
     };
 };
 
-export const createNutritionLogFactory = (userId, coachId, date = new Date()) => {
+export const createNutritionLogFactory = (userId, date = new Date()) => {
     const meals = Array.from({ length: getRandomNumber(3, 5) }).map(() => ({
         mealName: faker.helpers.arrayElement(["Breakfast", "Lunch", "Dinner", "Snack"]),
         foods: [faker.food.ingredient(), faker.food.ingredient()],
@@ -34,7 +33,6 @@ export const createNutritionLogFactory = (userId, coachId, date = new Date()) =>
 
     return {
         userId,
-        coachId,
         date,
         meals,
         totalDailyCalories,
@@ -42,10 +40,9 @@ export const createNutritionLogFactory = (userId, coachId, date = new Date()) =>
     };
 };
 
-export const createWorkoutPlanFactory = (customerId, coachId) => {
+export const createWorkoutPlanFactory = (customerId) => {
     return {
         customerId,
-        coachId,
         title: faker.helpers.arrayElement(["Hypertrophy Routine", "Strength Phase A", "Push/Pull/Legs Splits"]),
         description: faker.lorem.paragraph(),
         exercises: [
@@ -60,10 +57,9 @@ export const createWorkoutPlanFactory = (customerId, coachId) => {
     };
 };
 
-export const createNutritionPlanFactory = (customerId, coachId) => {
+export const createNutritionPlanFactory = (customerId) => {
     return {
         customerId,
-        coachId,
         title: faker.helpers.arrayElement(["Clean Bulking diet", "Maintenance Phase", "Fat Loss Plan"]),
         description: faker.lorem.paragraph(),
         meals: [
@@ -82,10 +78,9 @@ export const createNutritionPlanFactory = (customerId, coachId) => {
     };
 };
 
-export const createPlanFactory = (customerId, coachId, workoutPlanId, nutritionPlanId) => {
+export const createPlanFactory = (customerId, workoutPlanId, nutritionPlanId) => {
     return {
         customerId,
-        coachId,
         workoutPlanId,
         nutritionPlanId,
         title: faker.helpers.arrayElement(["Summer Shred 2026", "Off-Season Bulk", "Recomp Protocol"]),
@@ -98,12 +93,11 @@ export const createPlanFactory = (customerId, coachId, workoutPlanId, nutritionP
     };
 };
 
-export const createProgressPhotoFactory = (userId, coachId, date = new Date()) => {
+export const createProgressPhotoFactory = (userId, date = new Date()) => {
     // Use Lorem Picsum with a stable seed so each photo set has distinct but real images
     const seed = faker.string.alphanumeric(10);
     return {
         userId,
-        coachId,
         frontImage: `https://picsum.photos/seed/${seed}f/400/600`,
         sideImage:  `https://picsum.photos/seed/${seed}s/400/600`,
         backImage:  `https://picsum.photos/seed/${seed}b/400/600`,
@@ -111,10 +105,9 @@ export const createProgressPhotoFactory = (userId, coachId, date = new Date()) =
     };
 };
 
-export const createCheckInFactory = (userId, coachId, progressPhotoId = null, weekStartDate = new Date()) => {
+export const createCheckInFactory = (userId, progressPhotoId = null, weekStartDate = new Date()) => {
     return {
         userId,
-        coachId,
         weekStartDate,
         weight: faker.number.float({ min: 60, max: 120, multipleOf: 0.1 }),
         energyLevel: faker.number.int({ min: 5, max: 10 }),
@@ -160,13 +153,12 @@ export const createAIAnalysisFactory = (checkInId, userId) => {
     };
 };
 
-export const createAdherenceScoreFactory = (userId, coachId, checkInId = null, weekStartDate = new Date()) => {
+export const createAdherenceScoreFactory = (userId, checkInId = null, weekStartDate = new Date()) => {
     const workoutAdherence = getRandomNumber(60, 100);
     const nutritionAdherence = getRandomNumber(60, 100);
     const adherenceScore = Math.round((workoutAdherence + nutritionAdherence) / 2);
     return {
         userId,
-        coachId,
         checkInId,
         weekStartDate,
         workoutAdherence,

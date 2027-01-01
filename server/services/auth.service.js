@@ -3,6 +3,7 @@ import { Profile } from "../models/Profile.model.js";
 import { Session } from "../models/Session.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { NotificationService } from "./notification.service.js";
+import { ClientService } from "./client.service.js";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import crypto from "crypto";
@@ -178,8 +179,32 @@ class AuthService {
         user.emailVerificationExpiry = undefined;
 
         await user.save({ validateBeforeSave: false });
+        await this.tellCoachAboutNewClient(user);
 
         return true;
+    }
+
+    /**
+     * @description A client has proved their email address and now waits for the coach.
+     * A failed notification never fails the sign-up.
+     */
+    static async tellCoachAboutNewClient(user) {
+        if (user.role !== "Customer") return;
+        try {
+            const coachId = await ClientService.getCoachId();
+            if (!coachId) return;
+            const profile = await Profile.findOne({ userId: user._id }).select("fullName").lean();
+            await NotificationService.sendNotification(
+                coachId,
+                user._id,
+                "USER_REGISTERED",
+                "New client waiting",
+                `${profile?.fullName || user.username} joined and is waiting for activation.`,
+                { customerId: user._id }
+            );
+        } catch (error) {
+            console.error("New client notification failed:", error.message);
+        }
     }
 
     /**
@@ -273,6 +298,7 @@ class AuthService {
             isEmailVerified: true, // Google has already verified this email
         });
         await Profile.create({ userId: created._id, fullName: googleProfile.displayName, avatar });
+        await this.tellCoachAboutNewClient(created);
         return created;
     }
 
@@ -358,6 +384,17 @@ class AuthService {
     }
 
     /**
+     * @description A one-time link for choosing a new password, valid for 1 hour
+     */
+    static async createPasswordLink(user) {
+        const resetToken = crypto.randomBytes(32).toString("hex");
+        user.passwordResetToken = sha256(resetToken);
+        user.passwordResetExpiry = Date.now() + 60 * 60 * 1000;
+        await user.save({ validateBeforeSave: false });
+        return `${process.env.CLIENT_URL || "http://localhost:5173"}/reset-password?token=${resetToken}`;
+    }
+
+    /**
      * @description Generate reset token and email password reset link
      */
     static async forgotPassword(email) {
@@ -367,15 +404,7 @@ class AuthService {
             return true;
         }
 
-        const resetToken = crypto.randomBytes(32).toString("hex");
-        const hashedToken = sha256(resetToken);
-
-        user.passwordResetToken = hashedToken;
-        user.passwordResetExpiry = Date.now() + 1 * 60 * 60 * 1000; // 1 hour
-
-        await user.save({ validateBeforeSave: false });
-
-        const resetUrl = `${process.env.CLIENT_URL || 'http://localhost:5173'}/reset-password?token=${resetToken}`;
+        const resetUrl = await this.createPasswordLink(user);
 
         const htmlContent = `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">

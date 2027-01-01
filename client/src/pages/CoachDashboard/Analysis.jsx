@@ -110,7 +110,7 @@ export default function Analysis() {
   const [editedNutritionValues, setEditedNutritionValues] = useState([]);
 
   useEffect(() => {
-    if (clients.length === 0) fetchClients({ status: 'active', limit: 100 });
+    fetchClients({ status: 'active', limit: 100 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

@@ -17,6 +17,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
 import SectionLabel from '../../components/ui/SectionLabel';
+import ClientStatusChip from '../../components/coach-dashboard/clients/ClientStatusChip';
 import EmptyState from '../../components/ui/EmptyState';
 import {
   useDashboardSummary,
@@ -285,7 +286,6 @@ export default function Reports() {
                     )
                   : clients.map((c) => {
                       const name = c.profile?.fullName || c.username || c.email || '—';
-                      const active = !c.isRestricted;
                       return (
                         <TableRow
                           key={c._id}
@@ -293,19 +293,7 @@ export default function Reports() {
                         >
                           <TableCell sx={cellSx}>{name}</TableCell>
                           <TableCell sx={cellSx}>
-                            <Chip
-                              label={active ? t('coach.clients.status_active') : t('coach.clients.status_inactive')}
-                              size="small"
-                              sx={{
-                                height: 18,
-                                fontSize: '0.55rem',
-                                fontWeight: 800,
-                                letterSpacing: 0.5,
-                                bgcolor: active ? `${accent}18` : 'error.dark',
-                                color: active ? accent : 'error.light',
-                                borderRadius: 1,
-                              }}
-                            />
+                            <ClientStatusChip client={c} />
                           </TableCell>
                           <TableCell sx={{ ...cellSx, textAlign: isRTL ? 'left' : 'right', color: 'text.disabled' }}>
                             {c.lastCheckIn

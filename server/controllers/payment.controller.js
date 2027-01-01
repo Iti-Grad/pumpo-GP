@@ -5,7 +5,6 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import Payment from "../models/Payment.model.js";
 import { NotificationService } from "../services/notification.service.js";
 import { User } from "../models/User.model.js";
-import { Profile } from "../models/Profile.model.js";
 import { Subscription } from "../models/Subscription.model.js";
 import { SubscriptionPackage } from "../models/SubscriptionPackage.model.js";
 
@@ -120,19 +119,6 @@ const verifySession = asyncHandler(async (req, res) => {
             subscription.paymentId = payment._id;
             await subscription.save();
 
-            // Assign the coach to the customer's profile
-            await Profile.findOneAndUpdate(
-                { userId },
-                { 
-                    $set: { 
-                        coachId,
-                        subscriptionStatus: "active",
-                        subscriptionPlan: pkg.title
-                    } 
-                },
-                { upsert: true }
-            );
-
             // Notify Coach
             const [user, coach] = await Promise.all([
                 User.findById(userId).populate("profile"),
@@ -236,19 +222,6 @@ const handlePaymentSuccess = asyncHandler(async (req, res) => {
 
             subscription.paymentId = payment._id;
             await subscription.save();
-
-            // Assign the coach to the customer's profile
-            await Profile.findOneAndUpdate(
-                { userId: session.metadata.userId },
-                { 
-                    $set: { 
-                        coachId: session.metadata.coachId,
-                        subscriptionStatus: "active",
-                        subscriptionPlan: pkg.title
-                    } 
-                },
-                { upsert: true }
-            );
 
             // Notify Coach
             const [user, coach] = await Promise.all([

@@ -2,6 +2,7 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { AuthService } from "../services/auth.service.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { ClientService } from "../services/client.service.js";
 
 const getCookieOptions = () => {
     const isProduction = process.env.NODE_ENV === "production";
@@ -75,7 +76,7 @@ const loginUser = asyncHandler(async (req, res) => {
     setLoginCookies(res, session);
     const { accessToken, refreshToken } = session;
     return res.status(200).json(
-        new ApiResponse(200, { user, accessToken, refreshToken }, "User logged in successfully")
+        new ApiResponse(200, { user: await ClientService.describeAccount(user), accessToken, refreshToken }, "User logged in successfully")
     );
 });
 
@@ -142,7 +143,7 @@ const getCurrentUser = asyncHandler(async (req, res) => {
     // Same order as verifyJWT, so the token always belongs to the returned user
     const accessToken = req.header("Authorization")?.replace("Bearer ", "") || req.cookies?.accessToken;
     return res.status(200).json(
-        new ApiResponse(200, { user: req.user, accessToken }, "Session retrieved successfully")
+        new ApiResponse(200, { user: await ClientService.describeAccount(req.user), accessToken }, "Session retrieved successfully")
     );
 });
 

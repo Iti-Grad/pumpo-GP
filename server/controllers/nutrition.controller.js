@@ -4,6 +4,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { NutritionService } from "../services/nutrition.service.js";
 import { NutritionPlanService } from "../services/nutritionPlan.service.js";
 import { NotificationService } from "../services/notification.service.js";
+import { ClientService } from "../services/client.service.js";
 import { Profile } from "../models/Profile.model.js";
 
 /**
@@ -15,24 +16,21 @@ const createNutritionLog = asyncHandler(async (req, res) => {
     const { userId: targetUserId } = req.body;
 
     let finalUserId = req.user._id;
-    if (req.user.role !== "Customer" && targetUserId) {
-        if (req.user.role === "Coach") {
-            const customerProfile = await Profile.findOne({ userId: targetUserId, coachId: req.user._id });
-            if (!customerProfile) throw new ApiError(403, "Cannot log for a customer not assigned to you");
-        }
+    if (req.user.role !== "Customer") {
+        if (!targetUserId) throw new ApiError(400, "Choose the client this log is for");
+        await ClientService.assertActiveClient(targetUserId);
         finalUserId = targetUserId;
     }
 
     const ownerProfile = await Profile.findOne({ userId: finalUserId });
-    const coachId = ownerProfile?.coachId || null;
 
     const log = await NutritionService.createNutritionLog({
         ...req.body,
-        userId: finalUserId,
-        coachId
+        userId: finalUserId
     });
 
     if (req.user.role === "Customer") {
+        const coachId = await ClientService.getCoachId();
         if (coachId) {
             const displayName = ownerProfile?.fullName || req.user.username || "Client";
             await NotificationService.sendNotification(
@@ -61,11 +59,8 @@ const getNutritionLogs = asyncHandler(async (req, res) => {
 
     if (req.user.role === "Customer") {
         filter = { userId: req.user._id };
-    } else if (req.user.role === "Coach") {
-        filter = { coachId: req.user._id };
-        if (userId) filter.userId = userId;
-    } else if (req.user.role === "Admin" && userId) {
-        filter = { userId };
+    } else if (userId) {
+        filter = { userId: userId };
     }
 
     const logs = await NutritionService.getNutritionLogs(filter, { page, limit });
@@ -84,11 +79,12 @@ const getNutritionLogById = asyncHandler(async (req, res) => {
 const updateNutritionLog = asyncHandler(async (req, res) => {
     const updatedLog = await NutritionService.updateNutritionLog(req.params.id, req.body);
 
-    if (req.user.role === "Customer" && updatedLog.coachId) {
+    const coachId = req.user.role === "Customer" ? await ClientService.getCoachId() : null;
+    if (coachId) {
         const customerProfile = await Profile.findOne({ userId: req.user._id });
         const displayName = customerProfile?.fullName || req.user.username || "Client";
         await NotificationService.sendNotification(
-            updatedLog.coachId,
+            coachId,
             req.user._id,
             'LOG_UPDATED_BY_CLIENT',
             'Nutrition Log Updated',
@@ -118,13 +114,9 @@ const deleteNutritionLog = asyncHandler(async (req, res) => {
 const createNutritionPlan = asyncHandler(async (req, res) => {
     const { customerId, title, description, targetCalories, targetProtein, targetCarbs, targetFats, targetWater, meals, startDate, endDate, status } = req.body;
 
-    if (req.user.role === "Coach") {
-        const customerProfile = await Profile.findOne({ userId: customerId, coachId: req.user._id });
-        if (!customerProfile) throw new ApiError(403, "Cannot assign plan to a customer not linked to you");
-    }
+    await ClientService.assertActiveClient(customerId);
 
     const plan = await NutritionPlanService.createPlan({
-        coachId: req.user._id,
         customerId,
         title,
         description,
@@ -148,7 +140,7 @@ const createNutritionPlan = asyncHandler(async (req, res) => {
         'NUTRITION_PLAN_ASSIGNED',
         'Nutrition Plan Assigned',
         `Coach ${coachName} assigned a new nutrition plan.`,
-        { nutritionPlanId: plan._id, coachId: req.user._id, customerId }
+        { nutritionPlanId: plan._id, customerId }
     );
 
     return res.status(201).json(new ApiResponse(201, plan, "Nutrition plan created successfully"));
@@ -164,10 +156,7 @@ const getNutritionPlans = asyncHandler(async (req, res) => {
 
     if (req.user.role === "Customer") {
         filter = { customerId: req.user._id };
-    } else if (req.user.role === "Coach") {
-        filter = { coachId: req.user._id };
-        if (userId) filter.customerId = userId;
-    } else if (req.user.role === "Admin" && userId) {
+    } else if (userId) {
         filter = { customerId: userId };
     }
 

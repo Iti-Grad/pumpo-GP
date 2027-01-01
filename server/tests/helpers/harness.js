@@ -66,16 +66,22 @@ export const createUser = async (role = "Customer", { profile = {}, ...overrides
     return { user, id: user._id.toString(), token: user.generateAccessToken() };
 };
 
-/** Creates a customer with an active subscription to the coach. */
-export const createClientOf = async (coach) => {
-    const client = await createUser("Customer", { profile: { coachId: coach.user._id } });
-    await Subscription.create({
-        customerId: client.user._id,
-        coachId: coach.user._id,
-        packageId: new mongoose.Types.ObjectId(),
-        status: "active",
-        startDate: new Date(),
-        endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-    });
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Creates a client in one state: waiting, active or expired. */
+export const createClient = async (coach, state = "active") => {
+    const client = await createUser("Customer");
+    if (state !== "waiting") await subscribe(client, coach, state === "active" ? 30 : -1);
     return client;
 };
+
+/** Gives the client a subscription that ends after this many days (negative: it already ended). */
+export const subscribe = (client, coach, endsInDays, overrides = {}) => Subscription.create({
+    customerId: client.user._id,
+    coachId: coach.user._id,
+    packageId: new mongoose.Types.ObjectId(),
+    status: "active", // nothing changes this when time passes, so an ended one still says "active"
+    startDate: new Date(Date.now() - 30 * DAY),
+    endDate: new Date(Date.now() + endsInDays * DAY),
+    ...overrides,
+});

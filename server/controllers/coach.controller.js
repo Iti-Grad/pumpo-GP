@@ -14,7 +14,7 @@ import { Profile } from "../models/Profile.model.js";
  */
 const getMyCustomers = asyncHandler(async (req, res) => {
     const { search, status, page, limit } = req.query;
-    const result = await CoachService.getMyCustomers(req.user._id, { search, status, page, limit });
+    const result = await CoachService.getMyCustomers({ search, status, page, limit });
 
     return res.status(200).json(
         new ApiResponse(200, result, "Customers fetched successfully")
@@ -27,10 +27,33 @@ const getMyCustomers = asyncHandler(async (req, res) => {
  * @access Private (Coach)
  */
 const getCustomerDetails = asyncHandler(async (req, res) => {
-    const customer = await CoachService.getCustomerDetails(req.params.id, req.user._id);
+    const customer = await CoachService.getCustomerDetails(req.params.id);
 
     return res.status(200).json(
         new ApiResponse(200, customer, "Customer details fetched successfully")
+    );
+});
+
+/**
+ * @description Number of clients in each state
+ * @route GET /api/v1/coach/client-counts
+ * @access Private (Coach)
+ */
+const getClientCounts = asyncHandler(async (req, res) => {
+    return res.status(200).json(
+        new ApiResponse(200, await CoachService.getClientCounts(), "Client counts fetched successfully")
+    );
+});
+
+/**
+ * @description Block a client from logging in, or unblock them
+ * @route PATCH /api/v1/coach/clients/:id/block
+ * @access Private (Coach)
+ */
+const setClientBlocked = asyncHandler(async (req, res) => {
+    const customer = await CoachService.setClientBlocked(req.params.id, req.body);
+    return res.status(200).json(
+        new ApiResponse(200, customer, req.body.blocked ? "Client blocked" : "Client unblocked")
     );
 });
 
@@ -41,7 +64,7 @@ const getCustomerDetails = asyncHandler(async (req, res) => {
  */
 const getCustomerLogs = asyncHandler(async (req, res) => {
     const { type, page, limit } = req.query;
-    const logs = await CoachService.getCustomerLogs(req.params.id, req.user._id, { type, page, limit });
+    const logs = await CoachService.getCustomerLogs(req.params.id, { type, page, limit });
 
     return res.status(200).json(
         new ApiResponse(200, logs, "Customer logs fetched successfully")
@@ -95,7 +118,7 @@ const getCustomerProgress = asyncHandler(async (req, res) => {
     const { id } = req.params;
     const { period } = req.query;
 
-    const progress = await CoachService.getCustomerProgress(id, req.user._id, period);
+    const progress = await CoachService.getCustomerProgress(id, period);
 
     return res.status(200).json(
         new ApiResponse(200, progress, "Customer progress analytics fetched successfully")
@@ -199,9 +222,9 @@ const updateLogStatus = asyncHandler(async (req, res) => {
     }
 
     const Model = type === 'nutrition' ? NutritionLog : WorkoutLog;
-    const log = await Model.findOne({ _id: id, coachId: req.user._id });
+    const log = await Model.findById(id);
 
-    if (!log) throw new ApiError(404, "Log not found or access denied");
+    if (!log) throw new ApiError(404, "Log not found");
 
     log.status = status;
     await log.save();
@@ -211,9 +234,8 @@ const updateLogStatus = asyncHandler(async (req, res) => {
 
 const getCoachLogs = asyncHandler(async (req, res) => {
     const { type = 'workout', clientId, page = 1, limit = 20, status } = req.query;
-    const coachId = req.user._id;
 
-    const filter = { coachId };
+    const filter = {};
     if (clientId) filter.userId = clientId;
     if (status && status !== 'all') filter.status = status;
 
@@ -307,6 +329,8 @@ const updateCoachProfile = asyncHandler(async (req, res) => {
 
 export {
     getMyCustomers,
+    getClientCounts,
+    setClientBlocked,
     getCustomerDetails,
     getCustomerLogs,
     submitAdherenceScore,

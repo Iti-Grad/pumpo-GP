@@ -67,6 +67,12 @@ const userSchema = new Schema(
     }
 );
 
+// The platform belongs to one coach. The database itself refuses a second one.
+userSchema.index(
+    { role: 1 },
+    { name: "only_one_coach", unique: true, partialFilterExpression: { role: "Coach" } }
+);
+
 applyGlobalTransform(userSchema);
 
 userSchema.virtual("profile", {

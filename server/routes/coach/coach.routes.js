@@ -1,6 +1,8 @@
 import express from "express";
 import {
     getMyCustomers,
+    getClientCounts,
+    setClientBlocked,
     getCustomerDetails,
     getCustomerLogs,
     submitAdherenceScore,
@@ -21,7 +23,7 @@ import {
 } from "../../controllers/coach.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
-import { checkOwnership } from "../../middleware/permission.middleware.js";
+import { checkCoachCustomerAccess } from "../../middleware/permission.middleware.js";
 import { validate } from "../../middleware/validation.middleware.js";
 import { schemas } from "../../validations/validation.schema.js";
 
@@ -36,7 +38,9 @@ router.get("/packages/public/:coachId", validate(schemas.params.coachObjectId, "
 // Coach-only routes
 router.use(authorizeRoles("Coach"));
 
-router.get("/my-customers", validate(schemas.query.pagination, "query"), getMyCustomers);
+router.get("/my-customers", validate(schemas.query.clients, "query"), getMyCustomers);
+router.get("/client-counts", getClientCounts);
+router.patch("/clients/:id/block", validate(schemas.params.objectId, "params"), validate(schemas.coach.blockClient), setClientBlocked);
 router.get("/dashboard-summary", getDashboardSummary);
 router.get("/recent-activity", getRecentActivity);
 
@@ -50,18 +54,14 @@ router.get("/payments", validate(schemas.query.payments, "query"), getCoachPayme
 router.get("/payments/:id", validate(schemas.params.objectId, "params"), getCoachPaymentById);
 router.get("/profile", getCoachProfile);
 router.patch("/profile", updateCoachProfile);
-router.get("/my-customers", getMyCustomers);
-router.get("/dashboard-summary", getDashboardSummary);
-router.get("/recent-activity", getRecentActivity);
-router.get("/payments", getCoachPayments);
 router.get("/logs", getCoachLogs);
 router.patch("/logs/:type/:id/status", updateLogStatus);
 
-// Resource-specific routes with ownership check
-router.get("/customer-details/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerDetails);
-router.get("/customer-logs/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerLogs);
-router.get("/customer-progress/:id", validate(schemas.params.objectId, "params"), checkOwnership("User"), getCustomerProgress);
-router.patch("/customer-profile/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.updateCustomerProfile), checkOwnership("User"), updateCustomerProfile);
-router.post("/adherence-score", validate(schemas.coach.submitAdherenceScore), checkOwnership("User"), submitAdherenceScore);
+// Routes about one client
+router.get("/customer-details/:id", validate(schemas.params.objectId, "params"), checkCoachCustomerAccess("id"), getCustomerDetails);
+router.get("/customer-logs/:id", validate(schemas.params.objectId, "params"), checkCoachCustomerAccess("id"), getCustomerLogs);
+router.get("/customer-progress/:id", validate(schemas.params.objectId, "params"), checkCoachCustomerAccess("id"), getCustomerProgress);
+router.patch("/customer-profile/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.updateCustomerProfile), checkCoachCustomerAccess("id"), updateCustomerProfile);
+router.post("/adherence-score", validate(schemas.coach.submitAdherenceScore), submitAdherenceScore);
 
 export default router;

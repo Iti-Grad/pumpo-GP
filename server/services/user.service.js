@@ -3,6 +3,8 @@ import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { StorageService } from "./storage.service.js";
 import mongoose from "mongoose";
+import { ClientService } from "./client.service.js";
+import { escapeRegex } from "../utils/escapeRegex.js";
 
 class UserService {
     static async updateProfile(userId, updateData) {
@@ -46,13 +48,14 @@ class UserService {
     static async getCoaches({ page = 1, limit = 12, search } = {}) {
         const filter = { role: "Coach" };
         if (search) {
+            const pattern = { $regex: escapeRegex(search), $options: "i" };
             const matchingProfiles = await Profile.find({
-                fullName: { $regex: search, $options: "i" }
+                fullName: pattern
             }).select("userId");
             const matchingUserIds = matchingProfiles.map(p => p.userId);
             filter.$or = [
                 { _id: { $in: matchingUserIds } },
-                { username: { $regex: search, $options: "i" } }
+                { username: pattern }
             ];
         }
 
@@ -64,12 +67,7 @@ class UserService {
             populate: { path: "profile" }
         });
 
-        const coachIds = docs.map(c => c._id);
-        const clientCounts = await Profile.aggregate([
-            { $match: { coachId: { $in: coachIds } } },
-            { $group: { _id: "$coachId", count: { $sum: 1 } } }
-        ]);
-        const clientCountMap = Object.fromEntries(clientCounts.map(r => [r._id.toString(), r.count]));
+        const clientCount = (await ClientService.getActiveClientIds()).length;
 
         return {
             docs: docs.map(coach => {
@@ -79,7 +77,7 @@ class UserService {
                     fullName: obj.profile?.fullName || obj.username,
                     avatar: obj.profile?.avatar || null,
                     fitnessGoal: obj.profile?.fitnessGoal || null,
-                    clientCount: clientCountMap[obj._id.toString()] || 0,
+                    clientCount,
                 };
             }),
             ...pagination
@@ -101,7 +99,7 @@ class UserService {
 
         if (!coach) throw new ApiError(404, "Coach not found");
 
-        const clientCount = await Profile.countDocuments({ coachId });
+        const clientCount = (await ClientService.getActiveClientIds()).length;
 
         return {
             _id: coach._id,

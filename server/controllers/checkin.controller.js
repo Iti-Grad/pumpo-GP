@@ -2,6 +2,7 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { CheckInService } from "../services/checkin.service.js";
 import { NotificationService } from "../services/notification.service.js";
+import { ClientService } from "../services/client.service.js";
 import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
 
@@ -17,12 +18,13 @@ const submitCheckin = asyncHandler(async (req, res) => {
 
     const checkin = await CheckInService.submitCheckin(req.user._id, req.body);
 
-    if (checkin.coachId) {
+    const coachId = await ClientService.getCoachId();
+    if (coachId) {
         const customerProfile = await Profile.findOne({ userId: req.user._id });
         const displayName = customerProfile?.fullName || req.user.username || "Client";
         
         await NotificationService.sendNotification(
-            checkin.coachId,
+            coachId,
             req.user._id,
             'CHECKIN_SUBMITTED',
             'Weekly Check-In Submitted',
@@ -44,11 +46,8 @@ const getCheckins = asyncHandler(async (req, res) => {
 
     if (req.user.role === "Customer") {
         filter = { userId: req.user._id };
-    } else if (req.user.role === "Coach") {
-        filter = { coachId: req.user._id };
-        if (userId) filter.userId = userId;
-    } else if (req.user.role === "Admin" && userId) {
-        filter = { userId };
+    } else if (userId) {
+        filter = { userId: userId };
     }
 
     const result = await CheckInService.getCheckins(filter, { page, limit });

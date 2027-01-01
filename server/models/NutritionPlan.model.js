@@ -13,7 +13,6 @@ const planMealSchema = new Schema({
 });
 
 const nutritionPlanSchema = new Schema({
-    coachId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     customerId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     title: { type: String, required: true, trim: true },
     description: String,
@@ -36,7 +35,7 @@ const nutritionPlanSchema = new Schema({
 // Compound index for retrieval of customer active plans
 nutritionPlanSchema.index({ customerId: 1, status: 1 });
 // Compound index for coach roster lookups
-nutritionPlanSchema.index({ coachId: 1, customerId: 1 });
+nutritionPlanSchema.index({ customerId: 1, createdAt: -1 });
 
 applyGlobalTransform(nutritionPlanSchema);
 nutritionPlanSchema.plugin(mongoosePaginate);

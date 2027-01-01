@@ -13,12 +13,12 @@ router.use(verifyJWT);
 /**
  * @route   POST /api/v1/analysis/:customerId/recommendations
  * @desc    Generate AI recommendations for a customer
- * @access  Coach (with active subscription), Admin
+ * @access  Coach, Admin
  */
 router.post(
     "/:customerId/recommendations",
     validate(schemas.params.customerId, "params"),
-    checkCoachCustomerAccess("customerId"),
+    checkCoachCustomerAccess("customerId", { active: true }),
     generateRecommendations
 );
 

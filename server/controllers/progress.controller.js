@@ -2,7 +2,6 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ProgressService } from "../services/progress.service.js";
-import { Profile } from "../models/Profile.model.js";
 
 /**
  * @description Upload/Create progress photo
@@ -14,12 +13,8 @@ const createProgressPhoto = asyncHandler(async (req, res) => {
         throw new ApiError(403, "Only customers can upload progress photos");
     }
 
-    const profile = await Profile.findOne({ userId: req.user._id });
-    const coachId = profile?.coachId || null;
-
     const photo = await ProgressService.createProgressPhoto({
         userId: req.user._id,
-        coachId,
         ...req.body
     });
 
@@ -39,11 +34,8 @@ const getProgressPhotos = asyncHandler(async (req, res) => {
 
     if (req.user.role === "Customer") {
         filter = { userId: req.user._id };
-    } else if (req.user.role === "Coach") {
-        filter = { coachId: req.user._id };
-        if (userId) filter.userId = userId;
-    } else if (req.user.role === "Admin" && userId) {
-        filter = { userId };
+    } else if (userId) {
+        filter = { userId: userId };
     }
 
     const result = await ProgressService.getProgressPhotos(filter, { page, limit });

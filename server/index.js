@@ -5,6 +5,7 @@ import { createServer } from 'http';
 import { createApp } from './app.js';
 import { initSocket } from './config/socket.js';
 import { connectDB } from './config/db.js';
+import { User } from './models/User.model.js';
 import { startScheduler } from './utils/scheduler.js';
 
 const startServer = async () => {
@@ -13,6 +14,11 @@ const startServer = async () => {
 
   // Connect to MongoDB
   await connectDB();
+
+  // The database refuses a second coach, but it cannot add that rule while several exist
+  await User.init().catch((err) => {
+    console.error('❌ User rules could not be applied. If this database still holds several coaches from before version 1.3, run "npm run seed" again on a test database.', err.message);
+  });
 
   // Initialize unified HTTP server to support both Express and Socket.IO
   const httpServer = createServer(app);

@@ -97,7 +97,7 @@ export const createApp = () => {
   // Rate Limiting (skip in development to avoid hitting limits during testing)
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: 1000, // a page makes 3 to 5 requests, and a whole gym can share one address
     message: 'Too many requests from this IP, please try again after 15 minutes',
     skip: () => process.env.NODE_ENV !== 'production',
   });

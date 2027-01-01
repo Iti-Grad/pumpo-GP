@@ -13,19 +13,19 @@ router.use(verifyJWT);
 /**
  * @route   POST /api/v1/analysis/:customerId
  * @desc    Trigger monthly AI analysis for a customer
- * @access  Coach (with active subscription), Admin
+ * @access  Coach, Admin
  */
 router.post(
     "/:customerId",
     validate(schemas.params.customerId, "params"),
-    checkCoachCustomerAccess("customerId"),
+    checkCoachCustomerAccess("customerId", { active: true }),
     generateMonthlyAnalysis
 );
 
 /**
  * @route   GET /api/v1/analysis/:customerId/latest
  * @desc    Fetch the most recently generated AI analysis for a customer
- * @access  Coach (with active subscription), Admin
+ * @access  Coach, Admin
  */
 router.get(
     "/:customerId/latest",

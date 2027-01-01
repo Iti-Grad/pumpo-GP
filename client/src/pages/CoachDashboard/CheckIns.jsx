@@ -52,11 +52,9 @@ const CheckIns = () => {
   const [feedback, setFeedback] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // load clients on mount if empty
+  // load clients on mount
   useEffect(() => {
-    if (clients.length === 0) {
-      fetchClients({ page: 1, limit: 100 });
-    }
+    fetchClients({ page: 1, limit: 100 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // auto-redirect to first client when no clientId in URL

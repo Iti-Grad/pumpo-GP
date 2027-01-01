@@ -14,7 +14,11 @@ import { Notification } from "../models/Notification.model.js";
 import { CheckIn } from "../models/CheckIn.model.js";
 import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
 import { AIAnalysis } from "../models/AIAnalysis.model.js";
-import { KnowledgeBase } from "../models/RAG.model.js";
+import { Plan } from "../models/Plan.model.js";
+import { PlanAdjustment } from "../models/PlanAdjustment.model.js";
+import { Session } from "../models/Session.model.js";
+import { ClientService } from "./client.service.js";
+import { escapeRegex } from "../utils/escapeRegex.js";
 import { ApiError } from "../utils/ApiError.js";
 import { NotificationService } from "./notification.service.js";
 import { disconnectUser } from "../config/socket.js";
@@ -80,6 +84,16 @@ class AdminService {
         };
     }
 
+    static async getCoachSummary() {
+        const coach = await User.findOne({ role: "Coach" }).select("email username").populate("profile").lean();
+        return coach && {
+            _id: coach._id,
+            fullName: coach.profile?.fullName || coach.username,
+            email: coach.email,
+            username: coach.username
+        };
+    }
+
     /**
      * @description Paginated list of all users with optional filters
      */
@@ -88,14 +102,14 @@ class AdminService {
         if (role) filter.role = role;
         if (search) {
             const matchingProfiles = await Profile.find({
-                fullName: { $regex: search, $options: "i" }
+                fullName: { $regex: escapeRegex(search), $options: "i" }
             }).select("userId");
             const matchingUserIds = matchingProfiles.map(p => p.userId);
 
             filter.$or = [
                 { _id: { $in: matchingUserIds } },
-                { email: { $regex: search, $options: "i" } },
-                { username: { $regex: search, $options: "i" } }
+                { email: { $regex: escapeRegex(search), $options: "i" } },
+                { username: { $regex: escapeRegex(search), $options: "i" } }
             ];
         }
 
@@ -107,17 +121,12 @@ class AdminService {
             populate: { path: "profile" }
         });
 
-        const coachIds = result.docs.map(u => u.profile?.coachId).filter(Boolean);
-        const coaches = await User.find({ _id: { $in: coachIds } }).populate("profile").lean();
+        const activeIds = new Set((await ClientService.getActiveClientIds()).map(String));
+        const coach = await this.getCoachSummary();
 
         result.docs = result.docs.map(user => {
             const userObj = user.toObject({ virtuals: true });
-            const coach = coaches.find(c => c._id.toString() === userObj.profile?.coachId?.toString());
-            userObj.coachId = coach ? {
-                _id: coach._id,
-                fullName: coach.profile?.fullName || coach.username,
-                email: coach.email
-            } : null;
+            userObj.coachId = activeIds.has(userObj._id.toString()) ? coach : null;
             userObj.fullName = userObj.profile?.fullName || userObj.username;
             userObj.phoneNumber = userObj.profile?.phoneNumber;
             userObj.avatar = userObj.profile?.avatar;
@@ -144,19 +153,9 @@ class AdminService {
         user.avatar = user.profile?.avatar;
         user.addresses = user.profile?.addresses || [];
 
-        if (user.profile?.coachId) {
-            const coach = await User.findById(user.profile.coachId)
-                .select("email username")
-                .populate("profile")
-                .lean();
-            if (coach) {
-                user.coachId = {
-                    _id: coach._id,
-                    fullName: coach.profile?.fullName || coach.username,
-                    email: coach.email,
-                    username: coach.username
-                };
-            }
+        if (user.role === "Customer") {
+            user.subscription = await ClientService.getSubscription(userId);
+            if (user.subscription.state === "active") user.coachId = await this.getCoachSummary();
         }
 
         return user;
@@ -209,10 +208,7 @@ class AdminService {
      * @description Permanently erase a user and their owned data (irreversible).
      * Requires the caller to echo back the user's exact username as a confirmation
      * gate, in addition to whatever confirmation the frontend already collected.
-     * Only cleans up data this user *owns* (their own posts/logs/payments/profile) —
-     * references where this user is merely someone else's coach (e.g. a customer's
-     * WorkoutPlan.coachId) are left as an orphaned reference rather than deleting
-     * another user's data.
+     * Only cleans up data this user *owns*. The coach cannot be erased: the whole platform depends on that account.
      */
     static async hardDeleteUser(userId, confirm, adminId) {
         const user = await User.findById(userId);
@@ -221,8 +217,8 @@ class AdminService {
         if (confirm !== user.username) {
             throw new ApiError(400, "Confirmation text does not match this user's username");
         }
-        if (user.role === "Admin") {
-            throw new ApiError(403, "Admin accounts cannot be hard-deleted");
+        if (user.role !== "Customer") {
+            throw new ApiError(403, "Only client accounts can be erased");
         }
         if (adminId && userId.toString() === adminId.toString()) {
             throw new ApiError(403, "You cannot hard-delete your own account");
@@ -246,7 +242,10 @@ class AdminService {
             WorkoutPlan.deleteMany({ customerId: uid }),
             AdherenceScore.deleteMany({ userId: uid }),
             AIAnalysis.deleteMany({ userId: uid }),
-            KnowledgeBase.deleteMany({ coachId: uid }),
+            PlanAdjustment.deleteMany({ userId: uid }),
+            Plan.deleteMany({ customerId: uid }),
+            Subscription.deleteMany({ customerId: uid }),
+            Session.deleteMany({ userId: uid }),
         ]);
 
         await User.deleteOne({ _id: uid });
@@ -320,14 +319,14 @@ class AdminService {
         const filter = { role: "Coach" };
         if (search) {
             const matchingProfiles = await Profile.find({
-                fullName: { $regex: search, $options: "i" }
+                fullName: { $regex: escapeRegex(search), $options: "i" }
             }).select("userId");
             const matchingUserIds = matchingProfiles.map(p => p.userId);
 
             filter.$or = [
                 { _id: { $in: matchingUserIds } },
-                { email: { $regex: search, $options: "i" } },
-                { username: { $regex: search, $options: "i" } }
+                { email: { $regex: escapeRegex(search), $options: "i" } },
+                { username: { $regex: escapeRegex(search), $options: "i" } }
             ];
         }
 
@@ -341,18 +340,14 @@ class AdminService {
 
         const coachIds = coaches.map(c => c._id);
 
-        const [clientCounts, revenueTotals] = await Promise.all([
-            Profile.aggregate([
-                { $match: { coachId: { $in: coachIds } } },
-                { $group: { _id: "$coachId", count: { $sum: 1 } } }
-            ]),
+        const [activeIds, revenueTotals] = await Promise.all([
+            ClientService.getActiveClientIds(),
             Payment.aggregate([
                 { $match: { coachId: { $in: coachIds }, status: "completed" } },
                 { $group: { _id: "$coachId", total: { $sum: "$amount" } } }
             ])
         ]);
 
-        const clientCountMap = Object.fromEntries(clientCounts.map(r => [r._id.toString(), r.count]));
         const revenueMap = Object.fromEntries(revenueTotals.map(r => [r._id.toString(), r.total]));
 
         const enriched = coaches.map(coach => {
@@ -360,7 +355,7 @@ class AdminService {
             return {
                 ...coachObj,
                 fullName: coachObj.profile?.fullName || coachObj.username,
-                clientCount: clientCountMap[coachObj._id.toString()] || 0,
+                clientCount: activeIds.length,
                 totalRevenue: revenueMap[coachObj._id.toString()] || 0
             };
         });
@@ -381,14 +376,13 @@ class AdminService {
 
         const coachObjectId = new mongoose.Types.ObjectId(coachId);
 
-        const [clientCount, revenueResult, avgAdherence] = await Promise.all([
-            Profile.countDocuments({ coachId }),
+        const [activeIds, revenueResult, avgAdherence] = await Promise.all([
+            ClientService.getActiveClientIds(),
             Payment.aggregate([
                 { $match: { coachId: coachObjectId, status: "completed" } },
                 { $group: { _id: null, total: { $sum: "$amount" } } }
             ]),
             AdherenceScore.aggregate([
-                { $match: { coachId: coachObjectId } },
                 {
                     $group: {
                         _id: null,
@@ -406,7 +400,7 @@ class AdminService {
 
         coach.fullName = coach.profile?.fullName || coach.username;
 
-        return { ...coach, clientCount, totalRevenue, averageAdherence };
+        return { ...coach, clientCount: activeIds.length, totalRevenue, averageAdherence };
     }
 
     /**
@@ -558,19 +552,6 @@ class AdminService {
             status: "active"
         });
 
-        // Link in Profile
-        await Profile.findOneAndUpdate(
-            { userId: customerId },
-            { 
-                $set: { 
-                    coachId,
-                    subscriptionStatus: "active",
-                    subscriptionPlan: pkg ? pkg.title : "Manual / Free Coaching"
-                } 
-            },
-            { upsert: true }
-        );
-
         // Notify both parties
         await NotificationService.sendNotification(
             customerId,
@@ -610,12 +591,6 @@ class AdminService {
         const oldCoachId = activeSub.coachId;
         activeSub.coachId = newCoachId;
         await activeSub.save();
-
-        // Update profile
-        await Profile.findOneAndUpdate(
-            { userId: customerId },
-            { $set: { coachId: newCoachId } }
-        );
 
         // Notify old coach
         await NotificationService.sendNotification(
@@ -666,15 +641,6 @@ class AdminService {
         activeSub.endDate = new Date();
         await activeSub.save();
 
-        // Unlink coach in Profile
-        await Profile.findOneAndUpdate(
-            { userId: customerId },
-            { 
-                $set: { subscriptionStatus: "cancelled" },
-                $unset: { coachId: 1 } 
-            }
-        );
-
         // Notify coach
         await NotificationService.sendNotification(
             coachId,
@@ -708,12 +674,12 @@ class AdminService {
 
         if (search) {
             const matchingProfiles = await Profile.find({
-                fullName: { $regex: search, $options: "i" }
+                fullName: { $regex: escapeRegex(search), $options: "i" }
             }).select("userId");
             const matchingUsers = await User.find({
                 $or: [
-                    { email: { $regex: search, $options: "i" } },
-                    { username: { $regex: search, $options: "i" } }
+                    { email: { $regex: escapeRegex(search), $options: "i" } },
+                    { username: { $regex: escapeRegex(search), $options: "i" } }
                 ]
             }).select("_id");
 

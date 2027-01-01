@@ -31,20 +31,6 @@ const profileSchema = new Schema({
     avatar: {
         type: String
     },
-    coachId: {
-        type: Schema.Types.ObjectId,
-        ref: "User",
-        index: true
-    },
-    subscriptionPlan: {
-        type: String,
-        default: "Free Tier"
-    },
-    subscriptionStatus: {
-        type: String,
-        enum: ["active", "inactive", "past_due"],
-        default: "inactive"
-    },
     addresses: [addressSchema],
     age: { type: Number },
     weight: { type: Number }, // in kg
