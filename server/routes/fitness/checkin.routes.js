@@ -18,7 +18,7 @@ router.use(verifyJWT);
 router.post("/", validate(schemas.fitness.checkIn), submitCheckin);
 router.get("/", getCheckins);
 router.get("/:id", checkOwnership("CheckIn"), getCheckinById);
-router.patch("/:id", checkOwnership("CheckIn"), updateCheckin);
+router.patch("/:id", checkOwnership("CheckIn"), validate(schemas.fitness.updateCheckIn), updateCheckin);
 router.delete("/:id", checkOwnership("CheckIn"), deleteCheckin);
 
 // Nested route to fetch AI analysis associated with the check-in

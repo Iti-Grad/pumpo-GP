@@ -16,6 +16,7 @@ import ExerciseLibrary from '../../components/coach-dashboard/workouts/ExerciseL
 import WorkoutPlanner from '../../components/coach-dashboard/workouts/WorkoutPlanner';
 import AddExerciseModal from '../../components/coach-dashboard/workouts/AddExerciseModal';
 import EditExerciseModal from '../../components/coach-dashboard/workouts/EditExerciseModal';
+import { html } from '../../utils/escapeHtml';
 
 // Prefer pointer-within (good for large drop zones), fall back to rect intersection
 const dndCollision = (args) => {
@@ -330,17 +331,17 @@ const Workouts = () => {
 
     const sessionsHtml = planSessions.map((session) => {
       const exercisesHtml = session.workouts.length === 0
-        ? '<p class="empty">No exercises assigned to this day.</p>'
-        : session.workouts.map((w) => `
+        ? html`<p class="empty">No exercises assigned to this day.</p>`
+        : session.workouts.map((w) => html`
             <div class="exercise">
               <p class="exercise-name">${w.name}</p>
-              ${w.technique ? `<p class="exercise-technique">${w.technique}</p>` : ''}
+              ${w.technique ? html`<p class="exercise-technique">${w.technique}</p>` : ''}
               <div class="stats">
-                ${(w.stats || []).map((s) => `<div class="stat"><span class="stat-label">${s.label}</span><span class="stat-val">${s.val}</span></div>`).join('')}
+                ${(w.stats || []).map((s) => html`<div class="stat"><span class="stat-label">${s.label}</span><span class="stat-val">${s.val}</span></div>`)}
               </div>
-            </div>`).join('');
+            </div>`);
 
-      return `
+      return html`
         <div class="day">
           <div class="day-header">
             <span class="day-name">${session.day}</span>
@@ -348,9 +349,9 @@ const Workouts = () => {
           </div>
           ${exercisesHtml}
         </div>`;
-    }).join('');
+    });
 
-    const html = `<!DOCTYPE html>
+    const page = html`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -387,7 +388,7 @@ const Workouts = () => {
 </html>`;
 
     const win = window.open('', '_blank', 'width=860,height=700');
-    win.document.write(html);
+    win.document.write(page.__html);
     win.document.close();
     win.focus();
     setTimeout(() => win.print(), 400);

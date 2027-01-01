@@ -4,8 +4,7 @@ import {
     markNotificationAsRead,
     markAllNotificationsAsRead,
     adminDeleteAllForUser,
-    adminDeleteOneForUser,
-    test_notify_diff_addmins
+    adminDeleteOneForUser
 } from "../controllers/notification.controller.js";
 import { verifyJWT } from "../middleware/auth.middleware.js";
 import { authorizeRoles } from "../middleware/role.middleware.js";
@@ -23,5 +22,4 @@ router.delete("/admin/users/:userId/:notificationId", authorizeRoles("Admin"), a
 router.get("/", getNotifications);
 router.patch("/read-all", markAllNotificationsAsRead);
 router.patch("/:id/read", markNotificationAsRead);
-router.get("/test_notify_diff_addmins", test_notify_diff_addmins);
 export default router;

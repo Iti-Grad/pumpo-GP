@@ -130,12 +130,10 @@ class AuthService {
         const cleanToken = token.trim();
         const hashedToken = crypto.createHash("sha256").update(cleanToken).digest("hex");
 
-        console.log("Searching for user with hashed token:", hashedToken);
-
         const user = await User.findOne({
             emailVerificationToken: hashedToken,
             emailVerificationExpiry: { $gt: new Date() }
-        });
+        }).select("+emailVerificationToken +emailVerificationExpiry");
 
         if (!user) {
             console.error("No user found with this token or token has expired.");
@@ -164,7 +162,7 @@ class AuthService {
             if (phoneProfile) orClauses.push({ _id: phoneProfile.userId });
         }
         if (!orClauses.length) throw new ApiError(400, "Provide email, username, or phone number");
-        const user = await User.findOne({ $or: orClauses }).select("+isDeleted");
+        const user = await User.findOne({ $or: orClauses }).select("+isDeleted +password");
 
         const isPasswordValid = user ? await user.isPasswordCorrect(password) : false;
 
@@ -186,6 +184,59 @@ class AuthService {
         const loggedInUser = await User.findById(user._id).select("-password -refreshToken").populate("profile");
 
         return { user: loggedInUser, accessToken, refreshToken };
+    }
+
+    /**
+     * @description Find, link or create the account for a Google sign-in
+     * @param {object} googleProfile - Profile object from passport-google-oauth20
+     */
+    static async findOrCreateGoogleUser(googleProfile) {
+        const existing = await User.findOne({ googleId: googleProfile.id });
+        if (existing) return existing;
+
+        const email = googleProfile.emails?.[0]?.value;
+        if (!email || googleProfile._json?.email_verified === false) {
+            throw new ApiError(401, "Your Google account does not have a verified email");
+        }
+        const avatar = googleProfile.photos?.[0]?.value;
+
+        const user = await User.findOne({ email: email.toLowerCase() })
+            .select("+password +refreshToken +emailVerificationToken +emailVerificationExpiry +passwordResetToken +passwordResetExpiry");
+
+        if (user) {
+            if (!user.isEmailVerified) {
+                // Someone registered this email without proving they own it. Google has now
+                // proved who does, so everything the first person could log in with is removed.
+                user.password = undefined;
+                user.emailVerificationToken = undefined;
+                user.emailVerificationExpiry = undefined;
+                user.passwordResetToken = undefined;
+                user.passwordResetExpiry = undefined;
+                user.revokeTokens();
+                user.isEmailVerified = true;
+            }
+            user.googleId = googleProfile.id;
+            await user.save({ validateBeforeSave: false });
+
+            if (avatar) {
+                await Profile.findOneAndUpdate(
+                    { userId: user._id },
+                    { $set: { avatar } },
+                    { upsert: true }
+                );
+            }
+            return user;
+        }
+
+        const username = googleProfile.displayName.replace(/\s+/g, "").toLowerCase() + Math.floor(Math.random() * 1000);
+        const created = await User.create({
+            email,
+            username,
+            googleId: googleProfile.id,
+            isEmailVerified: true, // Google has already verified this email
+        });
+        await Profile.create({ userId: created._id, fullName: googleProfile.displayName, avatar });
+        return created;
     }
 
     /**
@@ -215,7 +266,7 @@ class AuthService {
                 process.env.REFRESH_TOKEN_SECRET
             );
 
-            const user = await User.findById(decodedToken?._id).select("+isDeleted");
+            const user = await User.findById(decodedToken?._id).select("+isDeleted +refreshToken");
 
             if (!user) {
                 throw new ApiError(401, "Invalid refresh token");
@@ -296,7 +347,7 @@ class AuthService {
         const user = await User.findOne({
             passwordResetToken: hashedToken,
             passwordResetExpiry: { $gt: new Date() }
-        });
+        }).select("+password +refreshToken +passwordResetToken +passwordResetExpiry");
 
         if (!user) {
             throw new ApiError(400, "Invalid or expired reset token");
@@ -305,6 +356,7 @@ class AuthService {
         user.password = newPassword;
         user.passwordResetToken = undefined;
         user.passwordResetExpiry = undefined;
+        user.revokeTokens();
 
         await user.save();
         return true;

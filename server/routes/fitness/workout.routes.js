@@ -24,12 +24,12 @@ router.use(verifyJWT);
 /**
  * Workout Logs Routes
  */
-router.post("/logs", createWorkoutLog);
+router.post("/logs", validate(schemas.fitness.createWorkoutLog), createWorkoutLog);
 router.get("/logs", getWorkoutLogs);
 router.get("/logs/:id", checkOwnership("WorkoutLog"), getWorkoutLogById);
-router.patch("/logs/:id", checkOwnership("WorkoutLog"), updateWorkoutLog);
+router.patch("/logs/:id", checkOwnership("WorkoutLog"), validate(schemas.fitness.updateWorkoutLog), updateWorkoutLog);
 router.delete("/logs/:id", checkOwnership("WorkoutLog"), deleteWorkoutLog);
-router.patch("/logs", checkOwnership("WorkoutLog"), updateWorkoutLog);
+router.patch("/logs", checkOwnership("WorkoutLog"), validate(schemas.fitness.updateWorkoutLog), updateWorkoutLog);
 router.delete("/logs", checkOwnership("WorkoutLog"), deleteWorkoutLog);
 
 /**
@@ -38,7 +38,7 @@ router.delete("/logs", checkOwnership("WorkoutLog"), deleteWorkoutLog);
 router.post("/plans", authorizeRoles("Coach", "Admin"), validate(schemas.fitness.workoutPlan), createWorkoutPlan);
 router.get("/plans", getWorkoutPlans);
 router.get("/plans/:id", checkOwnership("WorkoutPlan"), getWorkoutPlanById);
-router.patch("/plans/:id", authorizeRoles("Coach", "Admin"), checkOwnership("WorkoutPlan"), updateWorkoutPlan);
+router.patch("/plans/:id", authorizeRoles("Coach", "Admin"), checkOwnership("WorkoutPlan"), validate(schemas.fitness.updateWorkoutPlan), updateWorkoutPlan);
 router.delete("/plans/:id", authorizeRoles("Coach", "Admin"), checkOwnership("WorkoutPlan"), deleteWorkoutPlan);
 
 export default router;

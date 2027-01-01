@@ -1,5 +1,38 @@
 import Joi from "joi";
 
+const objectId = () => Joi.string().regex(/^[0-9a-fA-F]{24}$/);
+const amount = () => Joi.number().min(0).allow(null);
+const planStatus = () => Joi.string().valid("active", "completed", "cancelled");
+
+// Shared by create and update, so the two can never drift apart. Owner, coach and
+// review status are missing on purpose: unknown fields are removed from the request.
+const workoutLogFields = {
+    date: Joi.date().iso(),
+    exercises: Joi.array().max(100).items(Joi.object({
+        exerciseName: Joi.string().required(),
+        sets: amount(),
+        reps: amount(),
+        weight: amount(),
+        notes: Joi.string().allow("", null)
+    })),
+    overallNotes: Joi.string().allow("", null)
+};
+const nutritionLogFields = {
+    date: Joi.date().iso(),
+    meals: Joi.array().max(50).items(Joi.object({
+        mealName: Joi.string().allow("", null),
+        foods: Joi.array().items(Joi.string().allow("")),
+        calories: amount(),
+        protein: amount(),
+        carbs: amount(),
+        fat: amount()
+    })),
+    totalDailyCalories: amount(),
+    water: amount(),
+    metabolicStrategy: Joi.string().allow("", null),
+    digestionNotes: Joi.string().allow("", null)
+};
+
 const schemas = {
     auth: {
         register: Joi.object({
@@ -108,6 +141,72 @@ const schemas = {
             startDate: Joi.date().iso().required(),
             endDate: Joi.date().iso().required(),
             status: Joi.string().valid("active", "completed", "cancelled").optional().default("active")
+        }),
+        // Updates have no defaults and no customerId: fields that are not sent stay
+        // the same, and a plan can never move to another client.
+        updateWorkoutPlan: Joi.object({
+            title: Joi.string().min(3).max(100),
+            description: Joi.string().allow(""),
+            exercises: Joi.array().items(Joi.object({
+                exerciseName: Joi.string().required(),
+                day: Joi.string().allow(""),
+                sets: Joi.number().min(1),
+                reps: Joi.alternatives().try(Joi.string(), Joi.number()),
+                targetWeight: Joi.number().min(0),
+                notes: Joi.string().allow("")
+            })),
+            startDate: Joi.date().iso(),
+            endDate: Joi.date().iso(),
+            status: planStatus()
+        }),
+        updateNutritionPlan: Joi.object({
+            title: Joi.string().min(3).max(100),
+            description: Joi.string().allow(""),
+            targetCalories: Joi.number().min(0),
+            targetProtein: Joi.number().min(0),
+            targetCarbs: Joi.number().min(0),
+            targetFats: Joi.number().min(0),
+            targetWater: Joi.number().min(0),
+            meals: Joi.array().items(Joi.object({
+                mealName: Joi.string().required(),
+                time: Joi.string().allow(""),
+                foods: Joi.array().items(Joi.string()).required(),
+                calories: Joi.number().min(0),
+                protein: Joi.number().min(0),
+                carbs: Joi.number().min(0),
+                fat: Joi.number().min(0)
+            })),
+            startDate: Joi.date().iso(),
+            endDate: Joi.date().iso(),
+            status: planStatus()
+        }),
+        createWorkoutLog: Joi.object({ ...workoutLogFields, userId: objectId() }),
+        updateWorkoutLog: Joi.object(workoutLogFields),
+        createNutritionLog: Joi.object({ ...nutritionLogFields, userId: objectId() }),
+        updateNutritionLog: Joi.object(nutritionLogFields),
+        updateCheckIn: Joi.object({
+            weight: Joi.number().min(0),
+            energyLevel: Joi.number().min(1).max(10),
+            mood: Joi.string().allow(""),
+            notes: Joi.string().allow(""),
+            progressPhotoId: objectId()
+        }),
+        createScore: Joi.object({
+            userId: objectId().required(),
+            checkInId: objectId(),
+            weekStartDate: Joi.date().iso().required(),
+            workoutAdherence: Joi.number().min(0).max(100).default(0),
+            nutritionAdherence: Joi.number().min(0).max(100).default(0),
+            feedback: Joi.string().allow("")
+        }),
+        updateScore: Joi.object({
+            workoutAdherence: Joi.number().min(0).max(100),
+            nutritionAdherence: Joi.number().min(0).max(100),
+            feedback: Joi.string().allow("")
+        }),
+        generateFeedback: Joi.object({
+            userId: objectId().required(),
+            weekStartDate: Joi.date().iso().required()
         }),
         progressPhoto: Joi.object({
             frontImage: Joi.string().required().uri(),

@@ -1,0 +1,21 @@
+// Imported first by every test: fixed, fake settings so a developer's real .env is never used.
+Object.assign(process.env, {
+    NODE_ENV: "test",
+    ACCESS_TOKEN_SECRET: "test-access-secret",
+    ACCESS_TOKEN_EXPIRY: "1h",
+    REFRESH_TOKEN_SECRET: "test-refresh-secret",
+    REFRESH_TOKEN_EXPIRY: "7d",
+    CLIENT_URL: "http://localhost:5173",
+    CORS_ORIGIN: "http://localhost:5173",
+    SUPABASE_URL: "http://127.0.0.1:9",
+    SUPABASE_KEY: "test",
+    GOOGLE_CLIENT_ID: "test",
+    GOOGLE_CLIENT_SECRET: "test",
+    GOOGLE_CALLBACK_URL: "http://localhost/callback",
+    STRIPE_SECRET_KEY: "sk_test_fake",
+    STRIPE_WEBHOOK_SECRET: "whsec_fake",
+    EMAIL_HOST: "127.0.0.1",
+    EMAIL_PORT: "9",
+    LANGFLOW_URL: "http://127.0.0.1:9",
+    GEMINI_API_KEY: "",
+});

@@ -3,6 +3,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { ScoreService } from "../services/score.service.js";
 import { AIService } from "../services/ai.service.js";
 import { ApiError } from "../utils/ApiError.js";
+import { verifyCoachOrClientAccess } from "../middleware/permission.middleware.js";
 
 /**
  * @description Create or Update adherence score (Coach only)
@@ -11,6 +12,7 @@ import { ApiError } from "../utils/ApiError.js";
  */
 const createScore = asyncHandler(async (req, res) => {
     const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, feedback } = req.body;
+    await verifyCoachOrClientAccess(req, userId);
 
     const adherenceScore = Math.round((workoutAdherence + nutritionAdherence) / 2);
 
@@ -84,9 +86,7 @@ const updateScore = asyncHandler(async (req, res) => {
 const generateAIFeedback = asyncHandler(async (req, res) => {
     const { userId, weekStartDate } = req.body;
 
-    if (!userId || !weekStartDate) {
-        throw new ApiError(400, "User ID and Week Start Date are required");
-    }
+    await verifyCoachOrClientAccess(req, userId);
 
     const feedback = await AIService.generateFeedback(userId, weekStartDate);
 

@@ -106,8 +106,6 @@ class UserService {
         return {
             _id: coach._id,
             fullName: coach.profile?.fullName || coach.username,
-            email: coach.email,
-            username: coach.username,
             avatar: coach.profile?.avatar || null,
             fitnessGoal: coach.profile?.fitnessGoal || null,
             bio: coach.profile?.bio || null,

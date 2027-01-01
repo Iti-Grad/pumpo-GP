@@ -55,6 +55,20 @@ const SEED_CONFIG = {
     COMMENTS_PER_POST: 2,
 };
 
+/** Stops the script before it can touch real data. */
+const assertSafeToSeed = () => {
+    if (process.env.NODE_ENV === "production") {
+        console.error("Seeding is not allowed in production: it creates accounts with known passwords.");
+        process.exit(1);
+    }
+    const wipes = !process.argv.includes("--append");
+    const isLocal = /^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/pumpo");
+    if (wipes && !isLocal && !process.argv.includes("--force")) {
+        console.error("This would DELETE ALL DATA in a database that is not on this computer. Add --force only if you are sure.");
+        process.exit(1);
+    }
+};
+
 const clearDatabase = async () => {
     console.log("Clearing existing data...");
     await User.deleteMany({});
@@ -415,4 +429,5 @@ async function seedCustomerData(customer, coach, packageDoc) {
     }
 }
 
+assertSafeToSeed();
 seed();

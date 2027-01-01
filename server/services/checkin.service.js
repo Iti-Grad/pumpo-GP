@@ -3,14 +3,24 @@ import { Profile } from "../models/Profile.model.js";
 import { AIAnalysis } from "../models/AIAnalysis.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
 import { AnalysisService } from "./analysis/analysis.service.js";
+import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
 import { ApiError } from "../utils/ApiError.js";
 
 class CheckInService {
+    /** A check-in may only show photos that belong to the same client. */
+    static async assertOwnPhoto(userId, progressPhotoId) {
+        if (!progressPhotoId) return;
+        if (!(await ProgressPhoto.exists({ _id: progressPhotoId, userId }))) {
+            throw new ApiError(403, "This progress photo does not belong to this client");
+        }
+    }
+
     /**
      * @description Submit weekly client check-in, update biometrics, and trigger async AI analysis
      */
     static async submitCheckin(userId, data) {
         const { weight, energyLevel, mood, notes, progressPhotoId } = data;
+        await this.assertOwnPhoto(userId, progressPhotoId);
 
         // Fetch client profile to obtain assigned coachId
         const clientProfile = await Profile.findOne({ userId });
@@ -90,6 +100,11 @@ class CheckInService {
      * @description Update check-in record
      */
     static async updateCheckin(id, data) {
+        if (data.progressPhotoId) {
+            const existing = await CheckIn.findById(id).select("userId").lean();
+            if (!existing) throw new ApiError(404, "Check-in not found");
+            await this.assertOwnPhoto(existing.userId, data.progressPhotoId);
+        }
         const checkin = await CheckIn.findByIdAndUpdate(
             id,
             { $set: data },

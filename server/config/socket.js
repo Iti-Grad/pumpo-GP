@@ -30,7 +30,7 @@ export const initSocket = (httpServer) => {
             const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
             const user = await User.findById(decoded?._id).select("+isDeleted");
 
-            if (!user) {
+            if (!user || user.isTokenRevoked(decoded)) {
                 return next(new Error("Authentication error: User not found"));
             }
 

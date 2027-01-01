@@ -11,6 +11,7 @@ import useClientsStore from '../../store/coach/clients/clientsStore';
 import MacroPanel from '../../components/coach-dashboard/nutrition/MacroPanel';
 import MealBuilder from '../../components/coach-dashboard/nutrition/MealBuilder';
 import NutritionalNotes from '../../components/coach-dashboard/nutrition/NutritionalNotes';
+import { html } from '../../utils/escapeHtml';
 
 // Converts a nutrition plan's meals array into editable display shape
 const buildMealsFromPlan = (planMeals) =>
@@ -230,24 +231,24 @@ const Nutrition = () => {
     const mealsHtml = editableMeals.map((meal) => {
       const foodItems = meal.sources
         .filter((s) => s.label !== 'PROTEIN' && s.label !== 'CARBS' && s.label !== 'FAT')
-        .map((s) => `<li>${s.val}</li>`).join('');
+        .map((s) => html`<li>${s.val}</li>`);
       const macros = meal.sources
         .filter((s) => ['PROTEIN', 'CARBS', 'FAT'].includes(s.label))
-        .map((s) => `<span class="macro">${s.label}: ${s.val}</span>`).join('');
+        .map((s) => html`<span class="macro">${s.label}: ${s.val}</span>`);
 
-      return `
+      return html`
         <div class="meal">
           <div class="meal-header">
             <span class="meal-name">${meal.name}</span>
             <span class="meal-time">${meal.time || ''}</span>
             <span class="meal-tag">${meal.tag || ''}</span>
           </div>
-          ${foodItems ? `<ul class="foods">${foodItems}</ul>` : ''}
-          ${macros ? `<div class="macros">${macros}</div>` : ''}
+          ${foodItems.length ? html`<ul class="foods">${foodItems}</ul>` : ''}
+          ${macros.length ? html`<div class="macros">${macros}</div>` : ''}
         </div>`;
-    }).join('');
+    });
 
-    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Nutrition Plan — ${clientName}</title>
+    const page = html`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Nutrition Plan — ${clientName}</title>
     <style>
       body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 40px; color: #111; background: #fff; }
       .header { border-bottom: 3px solid #c6f135; padding-bottom: 20px; margin-bottom: 32px; }
@@ -276,13 +277,13 @@ const Nutrition = () => {
       <div class="target"><strong>${targets.protein}g</strong> Protein</div>
       <div class="target"><strong>${targets.carbs}g</strong> Carbs</div>
       <div class="target"><strong>${targets.fats}g</strong> Fats</div>
-      ${targets.water ? `<div class="target"><strong>${targets.water}L</strong> Water</div>` : ''}
+      ${targets.water ? html`<div class="target"><strong>${targets.water}L</strong> Water</div>` : ''}
     </div>
     ${mealsHtml}
     </body></html>`;
 
     const win = window.open('', '_blank', 'width=860,height=700');
-    win.document.write(html);
+    win.document.write(page.__html);
     win.document.close();
     win.focus();
     setTimeout(() => win.print(), 400);
