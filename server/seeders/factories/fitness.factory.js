@@ -46,14 +46,16 @@ export const createWorkoutPlanFactory = (customerId) => {
         title: faker.helpers.arrayElement(["Hypertrophy Routine", "Strength Phase A", "Push/Pull/Legs Splits"]),
         description: faker.lorem.paragraph(),
         exercises: [
-            { exerciseName: "Squats", sets: 4, reps: "8-10", targetWeight: 100, notes: "Warm up properly" },
-            { exerciseName: "Bench Press", sets: 4, reps: "6-8", targetWeight: 80, notes: "Touch chest" },
-            { exerciseName: "Barbell Rows", sets: 3, reps: "10-12", targetWeight: 60 },
-            { exerciseName: "Lat Pulldown", sets: 3, reps: "12", targetWeight: 55 }
+            { exerciseName: "Back Squat", day: "Monday", sets: 4, reps: "8-10", targetWeight: 100, rpe: 8, notes: "Warm up properly" },
+            { exerciseName: "Lat Pulldown", day: "Monday", sets: 3, reps: "12", targetWeight: 55 },
+            { exerciseName: "Barbell Bench Press", day: "Thursday", sets: 4, reps: "6-8", targetWeight: 80, notes: "Touch chest" },
+            { exerciseName: "Barbell Row", day: "Thursday", sets: 3, reps: "10-12", targetWeight: 60 }
         ],
         startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
         endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        status: "active"
+        status: "active",
+        version: 1,
+        publishedAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
     };
 };
 
@@ -74,22 +76,9 @@ export const createNutritionPlanFactory = (customerId) => {
         targetWater: 3,
         startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
         endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        status: "active"
-    };
-};
-
-export const createPlanFactory = (customerId, workoutPlanId, nutritionPlanId) => {
-    return {
-        customerId,
-        workoutPlanId,
-        nutritionPlanId,
-        title: faker.helpers.arrayElement(["Summer Shred 2026", "Off-Season Bulk", "Recomp Protocol"]),
-        goal: faker.helpers.arrayElement(["Lose 5kg", "Gain 3kg muscle", "Improve conditioning"]),
-        plannedSessions: getRandomNumber(12, 20),
-        startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-        endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         status: "active",
-        isActive: true
+        version: 1,
+        publishedAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
     };
 };
 

@@ -14,7 +14,6 @@ import { Notification } from "../models/Notification.model.js";
 import { CheckIn } from "../models/CheckIn.model.js";
 import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
 import { AIAnalysis } from "../models/AIAnalysis.model.js";
-import { Plan } from "../models/Plan.model.js";
 import { PlanAdjustment } from "../models/PlanAdjustment.model.js";
 import { Session } from "../models/Session.model.js";
 import { ClientService } from "./client.service.js";
@@ -242,7 +241,6 @@ class AdminService {
             AdherenceScore.deleteMany({ userId: uid }),
             AIAnalysis.deleteMany({ userId: uid }),
             PlanAdjustment.deleteMany({ userId: uid }),
-            Plan.deleteMany({ customerId: uid }),
             Subscription.deleteMany({ customerId: uid }),
             Session.deleteMany({ userId: uid }),
         ]);

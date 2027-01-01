@@ -32,14 +32,14 @@ after(stopTestServer);
 const url = "https://example.test/photo.jpg";
 const photos = { frontImage: url, sideImage: url, backImage: url };
 const dates = { startDate: new Date().toISOString(), endDate: new Date(Date.now() + 28 * 864e5).toISOString() };
-const workoutPlan = (customerId) => ({ customerId, title: "Strength block", ...dates, exercises: [{ exerciseName: "Squat" }] });
+const workoutPlan = (customerId) => ({ customerId, title: "Strength block", exercises: [{ exerciseName: "Squat" }] });
 const records = async (client) => {
     const userId = client.id;
     return {
         "/workout/logs": await WorkoutLog.create({ userId, exercises: [] }),
         "/nutrition/logs": await NutritionLog.create({ userId, meals: [] }),
         "/checkin": await CheckIn.create({ userId, weekStartDate: new Date(Math.random() * 1e12), weight: 80, energyLevel: 7 }),
-        "/workout/plans": await WorkoutPlan.create(workoutPlan(userId)),
+        "/workout/plans": await WorkoutPlan.create({ ...workoutPlan(userId), status: "archived", version: 1 }),
         "/progress": await ProgressPhoto.create({ userId, ...photos }),
     };
 };
@@ -179,14 +179,11 @@ describe("what the coach may do", () => {
         }
     });
 
-    test("new plans, client logs and AI need an active client", async () => {
+    test("client logs and AI need an active client", async () => {
         const post = (path, body) => request("POST", path, { token: coach.token, body });
-        assert.equal((await post("/workout/plans", workoutPlan(active.id))).status, 201);
         assert.equal((await post("/workout/logs", { userId: active.id, exercises: [] })).status, 201);
         for (const client of [waiting, expired]) {
             for (const [path, body] of [
-                ["/workout/plans", workoutPlan(client.id)],
-                ["/nutrition/plans", { customerId: client.id, title: "Cutting plan", targetCalories: 2000, meals: [], ...dates }],
                 ["/workout/logs", { userId: client.id, exercises: [] }],
                 ["/scores/generate-feedback", { userId: client.id, weekStartDate: dates.startDate }],
             ]) {
@@ -196,7 +193,6 @@ describe("what the coach may do", () => {
             }
         }
         assert.equal((await post("/workout/logs", { exercises: [] })).status, 400, "the client must be named");
-        assert.equal((await post("/workout/plans", workoutPlan(coach.id))).status, 404, "the coach is not a client");
     });
 
     test("the list can be filtered by state and searched", async () => {

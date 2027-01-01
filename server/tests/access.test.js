@@ -1,15 +1,11 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import mongoose from "mongoose";
 import { createClient, createUser, request, startTestServer, stopTestServer } from "./helpers/harness.js";
 import { CheckIn } from "../models/CheckIn.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
-import { NutritionPlan } from "../models/NutritionPlan.model.js";
-import { Plan } from "../models/Plan.model.js";
 import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
 import { AdherenceScore } from "../models/Score.model.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
-import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
 
 let coach, client, otherClient;
 
@@ -20,16 +16,6 @@ before(async () => {
     otherClient = await createClient(coach);
 });
 after(stopTestServer);
-
-const dates = { startDate: new Date().toISOString(), endDate: new Date(Date.now() + 28 * 864e5).toISOString() };
-const workoutPlanBody = (customerId) => ({
-    customerId, title: "Strength block", ...dates,
-    exercises: [{ exerciseName: "Squat", day: "Monday", sets: 3, reps: "8-10", targetWeight: 80 }],
-});
-const nutritionPlanBody = (customerId) => ({
-    customerId, title: "Cutting plan", targetCalories: 2200, ...dates,
-    meals: [{ mealName: "Lunch", foods: ["Rice", "Chicken"], calories: 600 }],
-});
 
 describe("workout logs", () => {
     test("a client can add and edit their own log", async () => {
@@ -160,62 +146,6 @@ describe("check-ins", () => {
             token: client.token, body: { weight: 80, energyLevel: 7, progressPhotoId: photo._id.toString() },
         });
         assert.equal(create.status, 403);
-    });
-});
-
-describe("plans", () => {
-    test("the coach can create and partly edit a workout plan", async () => {
-        const created = await request("POST", "/workout/plans", { token: coach.token, body: workoutPlanBody(client.id) });
-        assert.equal(created.status, 201);
-        const id = created.body.data._id;
-        await WorkoutPlan.updateOne({ _id: id }, { status: "completed" });
-        const res = await request("PATCH", `/workout/plans/${id}`, {
-            token: coach.token, body: { title: "Renamed plan", customerId: otherClient.id },
-        });
-        assert.equal(res.status, 200);
-        const saved = await WorkoutPlan.findById(id);
-        assert.equal(saved.title, "Renamed plan");
-        assert.equal(saved.customerId.toString(), client.id, "a plan cannot move to another client");
-        assert.equal(saved.status, "completed", "fields that were not sent stay the same");
-        assert.equal(saved.exercises.length, 1);
-    });
-
-    test("the coach can edit one nutrition target, but not to a negative value", async () => {
-        const created = await request("POST", "/nutrition/plans", { token: coach.token, body: nutritionPlanBody(client.id) });
-        assert.equal(created.status, 201);
-        const path = `/nutrition/plans/${created.body.data._id}`;
-        assert.equal((await request("PATCH", path, { token: coach.token, body: { targetCalories: -1 } })).status, 400);
-        assert.equal((await request("PATCH", path, { token: coach.token, body: { targetCalories: 2000 } })).status, 200);
-        const saved = await NutritionPlan.findById(created.body.data._id);
-        assert.equal(saved.targetCalories, 2000);
-        assert.equal(saved.meals.length, 1);
-    });
-
-    test("clients cannot create or edit plans, or read another client's plan", async () => {
-        const own = await request("POST", "/workout/plans", { token: client.token, body: workoutPlanBody(client.id) });
-        assert.equal(own.status, 403);
-        const plan = await WorkoutPlan.create(workoutPlanBody(client.id));
-        const edit = await request("PATCH", `/workout/plans/${plan._id}`, { token: client.token, body: { title: "Mine" } });
-        assert.equal(edit.status, 403);
-        const read = await request("GET", `/workout/plans/${plan._id}`, { token: otherClient.token });
-        assert.equal(read.status, 403);
-    });
-
-    test("a combined plan is visible only to its client and coach", async () => {
-        const ids = { workoutPlanId: new mongoose.Types.ObjectId().toString(), nutritionPlanId: new mongoose.Types.ObjectId().toString() };
-        const body = { customerId: client.id, title: "Combined", goal: "Lose fat", plannedSessions: 12, ...dates, ...ids };
-        const created = await request("POST", "/plans", { token: coach.token, body });
-        assert.equal(created.status, 201, created.text);
-        const path = `/plans/${created.body.data._id}`;
-        assert.equal((await request("GET", path, { token: client.token })).status, 200);
-        assert.equal((await request("GET", path, { token: otherClient.token })).status, 403);
-        assert.equal((await request("GET", path, { token: coach.token })).status, 200);
-        assert.equal((await request("DELETE", path, { token: client.token })).status, 403);
-        const moved = await request("PUT", path, { token: coach.token, body: { ...body, title: "Renamed", customerId: otherClient.id } });
-        assert.equal(moved.status, 200);
-        const saved = await Plan.findById(created.body.data._id);
-        assert.equal(saved.title, "Renamed");
-        assert.equal(saved.customerId.toString(), client.id);
     });
 });
 

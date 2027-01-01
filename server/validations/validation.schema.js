@@ -1,15 +1,28 @@
 import Joi from "joi";
+import { EXERCISE_CATEGORIES, MUSCLE_GROUPS } from "../models/Exercise.model.js";
 import { PAYMENT_METHODS } from "../models/Payment.model.js";
 
 const objectId = () => Joi.string().regex(/^[0-9a-fA-F]{24}$/);
 const amount = () => Joi.number().min(0).allow(null);
-const planStatus = () => Joi.string().valid("active", "completed", "cancelled");
+const draftFields = {
+    customerId: objectId().required(),
+    title: Joi.string().trim().required().max(100),
+    description: Joi.string().trim().max(2000).allow("").default("")
+};
+const exerciseFields = {
+    name: Joi.string().trim().min(2).max(100),
+    nameAr: Joi.string().trim().max(100).allow(""),
+    muscleGroup: Joi.string().valid(...MUSCLE_GROUPS),
+    category: Joi.string().valid(...EXERCISE_CATEGORIES),
+    mediaUrl: Joi.string().trim().uri({ scheme: ["http", "https"] }).max(500).allow("") // shown to clients as a link
+};
 
 // Shared by create and update, so the two can never drift apart. Owner, coach and
 // review status are missing on purpose: unknown fields are removed from the request.
 const workoutLogFields = {
     date: Joi.date().iso(),
     exercises: Joi.array().max(100).items(Joi.object({
+        exerciseId: objectId().allow(null),
         exerciseName: Joi.string().required(),
         sets: amount(),
         reps: amount(),
@@ -97,95 +110,41 @@ const schemas = {
             title: Joi.string().required().min(5).max(100),
             category: Joi.string().required().valid("Nutrition", "Training", "General")
         }),
-        plan: Joi.object({
-            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
-            workoutPlanId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
-            nutritionPlanId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
-            title: Joi.string().required().min(3).max(100),
-            goal: Joi.string().required().min(3).max(200),
-            plannedSessions: Joi.number().required().min(1),
-            startDate: Joi.date().iso().required(),
-            endDate: Joi.date().iso().required(),
-            status: Joi.string().valid("active", "completed", "cancelled").optional().default("active"),
-            isActive: Joi.boolean().optional().default(true)
+        // A draft is always sent whole: what is missing becomes empty
+        workoutDraft: Joi.object({
+            ...draftFields,
+            exercises: Joi.array().max(200).default([]).items(Joi.object({
+                exerciseId: objectId().allow(null),
+                exerciseName: Joi.string().trim().required().max(100),
+                day: Joi.string().valid("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+                sets: amount().max(100),
+                reps: Joi.string().trim().max(20).allow("", null),
+                targetWeight: amount().max(1000),
+                rpe: amount().max(10),
+                notes: Joi.string().trim().max(500).allow("", null)
+            }))
         }),
-        workoutPlan: Joi.object({
-            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
-            title: Joi.string().required().min(3).max(100),
-            description: Joi.string().optional().allow(""),
-            exercises: Joi.array().items(Joi.object({
-                exerciseName: Joi.string().required(),
-                day: Joi.string().optional().allow(""),
-                sets: Joi.number().optional().min(1),
-                reps: Joi.alternatives().try(Joi.string(), Joi.number()).optional(),
-                targetWeight: Joi.number().optional().min(0),
-                notes: Joi.string().optional().allow("")
-            })).required(),
-            startDate: Joi.date().iso().required(),
-            endDate: Joi.date().iso().required(),
-            status: Joi.string().valid("active", "completed", "cancelled").optional().default("active")
-        }),
-        nutritionPlan: Joi.object({
-            customerId: Joi.string().required().regex(/^[0-9a-fA-F]{24}$/),
-            title: Joi.string().required().min(3).max(100),
-            description: Joi.string().optional().allow(""),
-            targetCalories: Joi.number().required().min(0),
-            targetProtein: Joi.number().optional().min(0),
-            targetCarbs: Joi.number().optional().min(0),
-            targetFats: Joi.number().optional().min(0),
-            targetWater: Joi.number().optional().min(0),
-            meals: Joi.array().items(Joi.object({
-                mealName: Joi.string().required(),
-                time: Joi.string().optional().allow(""),
-                foods: Joi.array().items(Joi.string()).required(),
-                calories: Joi.number().optional().min(0),
-                protein: Joi.number().optional().min(0),
-                carbs: Joi.number().optional().min(0),
-                fat: Joi.number().optional().min(0)
-            })).required(),
-            startDate: Joi.date().iso().required(),
-            endDate: Joi.date().iso().required(),
-            status: Joi.string().valid("active", "completed", "cancelled").optional().default("active")
-        }),
-        // Updates have no defaults and no customerId: fields that are not sent stay
-        // the same, and a plan can never move to another client.
-        updateWorkoutPlan: Joi.object({
-            title: Joi.string().min(3).max(100),
-            description: Joi.string().allow(""),
-            exercises: Joi.array().items(Joi.object({
-                exerciseName: Joi.string().required(),
-                day: Joi.string().allow(""),
-                sets: Joi.number().min(1),
-                reps: Joi.alternatives().try(Joi.string(), Joi.number()),
-                targetWeight: Joi.number().min(0),
-                notes: Joi.string().allow("")
+        nutritionDraft: Joi.object({
+            ...draftFields,
+            meals: Joi.array().max(20).default([]).items(Joi.object({
+                mealName: Joi.string().trim().required().max(100),
+                time: Joi.string().trim().max(30).allow("", null),
+                foods: Joi.array().max(50).items(Joi.string().trim().max(200)).default([]),
+                calories: amount(),
+                protein: amount(),
+                carbs: amount(),
+                fat: amount()
             })),
-            startDate: Joi.date().iso(),
-            endDate: Joi.date().iso(),
-            status: planStatus()
+            targetCalories: amount().default(null),
+            targetProtein: amount().default(null),
+            targetCarbs: amount().default(null),
+            targetFats: amount().default(null),
+            targetWater: amount().default(null)
         }),
-        updateNutritionPlan: Joi.object({
-            title: Joi.string().min(3).max(100),
-            description: Joi.string().allow(""),
-            targetCalories: Joi.number().min(0),
-            targetProtein: Joi.number().min(0),
-            targetCarbs: Joi.number().min(0),
-            targetFats: Joi.number().min(0),
-            targetWater: Joi.number().min(0),
-            meals: Joi.array().items(Joi.object({
-                mealName: Joi.string().required(),
-                time: Joi.string().allow(""),
-                foods: Joi.array().items(Joi.string()).required(),
-                calories: Joi.number().min(0),
-                protein: Joi.number().min(0),
-                carbs: Joi.number().min(0),
-                fat: Joi.number().min(0)
-            })),
-            startDate: Joi.date().iso(),
-            endDate: Joi.date().iso(),
-            status: planStatus()
+        publishPlan: Joi.object({
+            weeks: Joi.number().integer().min(1).max(52).default(4)
         }),
-        createWorkoutLog: Joi.object({ ...workoutLogFields, userId: objectId() }),
+        createWorkoutLog: Joi.object({ ...workoutLogFields, userId: objectId(), planId: objectId() }),
         updateWorkoutLog: Joi.object(workoutLogFields),
         createNutritionLog: Joi.object({ ...nutritionLogFields, userId: objectId() }),
         updateNutritionLog: Joi.object(nutritionLogFields),
@@ -271,6 +230,8 @@ const schemas = {
             nutritionAdherence: Joi.number().min(0).max(100).optional().default(0),
             aiFeedback: Joi.string().optional().allow("")
         }),
+        createExercise: Joi.object(exerciseFields).fork(["name", "muscleGroup", "category"], (field) => field.required()),
+        updateExercise: Joi.object({ ...exerciseFields, isArchived: Joi.boolean() }).min(1),
         createPackage: Joi.object({
             title: Joi.string().required().min(3).max(100),
             description: Joi.string().optional().allow(""),
@@ -297,6 +258,12 @@ const schemas = {
             limit: Joi.number().integer().min(1).max(100).optional(),
             search: Joi.string().trim().max(100).optional().allow(""),
             status: Joi.string().valid("waiting", "active", "expired", "blocked").optional().allow("")
+        }),
+        plans: Joi.object({
+            page: Joi.number().integer().min(1).optional(),
+            limit: Joi.number().integer().min(1).max(100).optional(),
+            userId: objectId().allow(""),
+            status: Joi.string().valid("draft", "active", "archived")
         }),
         payments: Joi.object({
             page: Joi.number().integer().min(1).optional(),

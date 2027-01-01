@@ -25,6 +25,7 @@ import {
     createPackage,
     updatePackage,
 } from "../../controllers/payment.controller.js";
+import { addStarterExercises, createExercise, getExercises, updateExercise } from "../../controllers/exercise.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { checkCoachCustomerAccess } from "../../middleware/permission.middleware.js";
@@ -48,6 +49,12 @@ router.get("/recent-activity", getRecentActivity);
 router.post("/packages", validate(schemas.coach.createPackage), createPackage);
 router.patch("/packages/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.updatePackage), updatePackage);
 router.get("/packages", getPackages);
+
+// Exercise library
+router.get("/exercises", getExercises);
+router.post("/exercises", validate(schemas.coach.createExercise), createExercise);
+router.post("/exercises/starter", addStarterExercises);
+router.patch("/exercises/:id", validate(schemas.params.objectId, "params"), validate(schemas.coach.updateExercise), updateExercise);
 
 // Payments
 router.get("/payments", validate(schemas.query.payments, "query"), getCoachPayments);

@@ -2,9 +2,9 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import { WorkoutService } from "../services/workout.service.js";
-import { WorkoutPlanService } from "../services/workoutPlan.service.js";
 import { NotificationService } from "../services/notification.service.js";
 import { ClientService } from "../services/client.service.js";
+import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
 import { Profile } from "../models/Profile.model.js";
 
 /**
@@ -13,7 +13,7 @@ import { Profile } from "../models/Profile.model.js";
  * @access Private (All Roles)
  */
 const createWorkoutLog = asyncHandler(async (req, res) => {
-    const { date, exercises, overallNotes, userId: targetUserId } = req.body;
+    const { date, exercises, overallNotes, planId, userId: targetUserId } = req.body;
 
     let finalUserId = req.user._id;
 
@@ -23,10 +23,15 @@ const createWorkoutLog = asyncHandler(async (req, res) => {
         finalUserId = targetUserId;
     }
 
+    if (planId && !await WorkoutPlan.exists({ _id: planId, customerId: finalUserId, status: { $ne: "draft" } })) {
+        throw new ApiError(400, "This plan does not belong to the client");
+    }
+
     const ownerProfile = await Profile.findOne({ userId: finalUserId });
 
     const log = await WorkoutService.createWorkoutLog({
         userId: finalUserId,
+        planId,
         date,
         exercises,
         overallNotes
@@ -107,104 +112,10 @@ const deleteWorkoutLog = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, {}, "Deleted"));
 });
 
-// ─── Workout Plans Handlers ───
-
-/**
- * @description Create a workout plan (Coach/Admin only)
- * @route POST /api/v1/workout/plans
- */
-const createWorkoutPlan = asyncHandler(async (req, res) => {
-    const { customerId, title, description, exercises, startDate, endDate, status } = req.body;
-
-    await ClientService.assertActiveClient(customerId);
-
-    const plan = await WorkoutPlanService.createPlan({
-        customerId,
-        title,
-        description,
-        exercises,
-        startDate,
-        endDate,
-        status
-    });
-
-    const coachProfile = await Profile.findOne({ userId: req.user._id });
-    const coachName = coachProfile?.fullName || req.user.username || "Coach";
-
-    await NotificationService.sendNotification(
-        customerId,
-        req.user._id,
-        'WORKOUT_PLAN_ASSIGNED',
-        'Workout Plan Assigned',
-        `Coach ${coachName} assigned a new workout plan.`,
-        { workoutPlanId: plan._id, customerId }
-    );
-
-    return res.status(201).json(new ApiResponse(201, plan, "Workout plan created successfully"));
-});
-
-/**
- * @description Get all workout plans with RBAC filtering
- * @route GET /api/v1/workout/plans
- */
-const getWorkoutPlans = asyncHandler(async (req, res) => {
-    const { userId, page, limit } = req.query;
-    let filter = {};
-
-    if (req.user.role === "Customer") {
-        filter = { customerId: req.user._id };
-    } else if (userId) {
-        filter = { customerId: userId };
-    }
-
-    const plans = await WorkoutPlanService.getPlans(filter, { page, limit });
-    return res.status(200).json(new ApiResponse(200, plans, "Workout plans retrieved successfully"));
-});
-
-const getWorkoutPlanById = asyncHandler(async (req, res) => {
-    const plan = await WorkoutPlanService.getPlanById(req.params.id);
-    return res.status(200).json(new ApiResponse(200, plan, "Success"));
-});
-
-const updateWorkoutPlan = asyncHandler(async (req, res) => {
-    const plan = await WorkoutPlanService.updatePlan(req.params.id, req.body);
-
-    await NotificationService.sendNotification(
-        plan.customerId,
-        req.user._id,
-        'PLAN_UPDATED',
-        'Workout Plan Updated',
-        'Your assigned workout plan has been updated.',
-        { planId: plan._id, planType: 'workout' }
-    );
-
-    return res.status(200).json(new ApiResponse(200, plan, "Workout plan updated successfully"));
-});
-
-const deleteWorkoutPlan = asyncHandler(async (req, res) => {
-    const plan = await WorkoutPlanService.deletePlan(req.params.id);
-
-    await NotificationService.sendNotification(
-        plan.customerId,
-        req.user._id,
-        'PLAN_DELETED',
-        'Workout Plan Deleted',
-        'Your assigned workout plan has been deleted by your coach.',
-        { planId: plan._id, planType: 'workout' }
-    );
-
-    return res.status(200).json(new ApiResponse(200, {}, "Workout plan deleted successfully"));
-});
-
 export {
     createWorkoutLog,
     getWorkoutLogs,
     getWorkoutLogById,
     updateWorkoutLog,
-    deleteWorkoutLog,
-    createWorkoutPlan,
-    getWorkoutPlans,
-    getWorkoutPlanById,
-    updateWorkoutPlan,
-    deleteWorkoutPlan
+    deleteWorkoutLog
 };

@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import API from '../../../services/auth.service.js';
+import { fetchPlansService } from '../../../services/plans.service';
 
 const useCustomerNutritionStore = create((set) => ({
   nutritionLogs: [],
   nutritionPlan: null,
+  previousPlans: [],
   isLoadingNutrition: false,
   isLoadingPlan: false,
   error: null,
@@ -22,13 +24,16 @@ const useCustomerNutritionStore = create((set) => ({
     }
   },
 
+  // The server sends only published plans, newest first
   fetchNutritionPlan: async () => {
     set({ isLoadingPlan: true, error: null });
     try {
-      const res = await API.get('/nutrition/plans');
-      const plans = res.data.data?.docs || res.data.data || [];
-      const activePlan = plans.find((p) => p.status === 'active') || plans[0] || null;
-      set({ nutritionPlan: activePlan, isLoadingPlan: false });
+      const { docs } = await fetchPlansService('nutrition');
+      set({
+        nutritionPlan: docs.find((p) => p.status === 'active') ?? null,
+        previousPlans: docs.filter((p) => p.status !== 'active'),
+        isLoadingPlan: false,
+      });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch nutrition plan';
       set({ error: message, isLoadingPlan: false });

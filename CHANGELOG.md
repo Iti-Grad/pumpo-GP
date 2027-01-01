@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.5.0: Exercise library, drafts, publishing and plan history
+
+**When you install this version:** start from an empty database, or run `npm run seed` again on a test database. Old test plans have other states, and the database refuses two active plans for one client. After installing, the coach opens Workouts and adds the common exercises to their library with one button.
+
+### Added
+- The coach works on a draft that the client cannot see, and publishes it when it is ready, for a chosen number of weeks.
+- Every published plan is a version that stays unchanged in the history. The client and the coach can read the previous plans.
+- Any plan of any client can be copied into the editor.
+- Drafts can be prepared for waiting and expired clients. Publishing needs an active client.
+- An exercise library with English and Arabic names, muscle group, type and a video link. It starts with 41 common exercises, and exercises are archived, not deleted.
+- Exercises can be dragged onto a day or added with a tap, which also works on a phone.
+- Clients see the technique notes, the effort level (RPE) and the video link. "Log this day" opens the training log with the planned exercises filled in, and the log remembers which plan it belongs to.
+- Leaving the editor with unsaved work keeps it as a draft.
+
+### Fixed
+- Changing to a client without a plan no longer keeps the previous client's exercises on the screen, where saving gave them to the wrong person.
+- Editing in the planner no longer changes or deletes the client's real training logs.
+- Editing a nutrition plan no longer shows half-finished work to the client or sets the protein, carbs and fat of its meals to zero.
+- New nutrition plans no longer start with made-up meals and targets.
+- Clients no longer see an ended plan as if it were the current one.
+
+### Changed
+- An approved AI suggestion publishes a new version of the plan it changes. It is refused if the coach published another plan in the meantime.
+- The workout and nutrition editors, the client's plan pages and the printed plans are in English and Arabic.
+
+### Removed
+- The combined plan record and its `/plans` API. No screen used it.
+- The sodium target and the separate nutrition notes, which were never saved. "Notes for the client" replaces them.
+
 ## 1.4.0: Packages, WhatsApp and activation by the coach
 
 **When you install this version:** start from an empty database, or run `npm run seed` again on a test database. The database must be a replica set, because a payment and its subscription are saved together. MongoDB Atlas always is one; `server/.env.example` explains it for a local database. The Stripe settings are no longer used. After installing, the coach adds their WhatsApp number in their profile.

@@ -16,9 +16,12 @@ const getNotificationRoute = (type, metadata, role) => {
     case 'ADHERENCE_SCORE_SUBMITTED':
       return isCoach ? '/coach/dashboard/check-ins' : '/dashboard/overview';
 
+    case 'PLAN_DELETED':
+      if (metadata?.planType === 'nutrition') return isCoach ? '/coach/dashboard/nutrition' : '/dashboard/nutrition';
+      return isCoach ? '/coach/dashboard/workouts' : '/dashboard/workouts';
+
     case 'WORKOUT_PLAN_ASSIGNED':
     case 'PLAN_UPDATED':
-    case 'PLAN_DELETED':
     case 'PLAN_REMINDER':
       return isCoach ? '/coach/dashboard/workouts' : '/dashboard/workouts';
 

@@ -4,7 +4,6 @@ import { ClientService } from "../services/client.service.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
-import { Plan } from "../models/Plan.model.js";
 import { NutritionPlan } from "../models/NutritionPlan.model.js";
 import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
 import { CheckIn } from "../models/CheckIn.model.js";
@@ -18,7 +17,7 @@ import { PlanAdjustment } from "../models/PlanAdjustment.model.js";
  * - A client reaches only their own records, in every state.
  * - A client may add or change training records only while active (requireActiveSubscription).
  * - The coach reaches the records of every client, in every state.
- * - New plans and AI need an active client (ClientService.assertActiveClient).
+ * - The coach can draft a plan for every client. Publishing and AI need an active client (ClientService.assertActiveClient).
  */
 
 // Which field of each record holds the person it belongs to
@@ -27,7 +26,6 @@ const OWNED_MODELS = {
     NutritionLog: [NutritionLog, "userId"],
     WorkoutPlan: [WorkoutPlan, "customerId"],
     NutritionPlan: [NutritionPlan, "customerId"],
-    Plan: [Plan, "customerId"],
     ProgressPhoto: [ProgressPhoto, "userId"],
     CheckIn: [CheckIn, "userId"],
     User: [User, "_id"],

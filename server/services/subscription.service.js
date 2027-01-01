@@ -6,23 +6,12 @@ import { User } from "../models/User.model.js";
 import { ClientService } from "./client.service.js";
 import { NotificationService } from "./notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
+import { inTransaction } from "../utils/transaction.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const TIME_ZONE = "Africa/Cairo";
 const readable = (date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE });
 const clientName = { path: "userId", select: "username email", populate: { path: "profile", select: "fullName avatar" } };
-
-/** Everything inside is saved together or not at all. It may run again if two requests collide. */
-const inTransaction = async (work) => {
-    try {
-        return await mongoose.connection.transaction(work);
-    } catch (error) {
-        if (error.code === 20) { // a database that is not a replica set
-            throw new ApiError(503, "The database cannot save payments safely: it must run as a replica set. See server/.env.example.");
-        }
-        throw error;
-    }
-};
 
 const notify = (recipientId, senderId, type, title, message, metadata) =>
     NotificationService.sendNotification(recipientId, senderId, type, title, message, metadata)

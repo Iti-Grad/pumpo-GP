@@ -1,268 +1,87 @@
-import { useState } from 'react';
-import {
-  Box, Typography, Paper, FormControl, Select, MenuItem,
-  Chip, IconButton, Tooltip, Skeleton, Dialog, DialogTitle,
-  DialogContent, DialogActions, Button,
-} from '@mui/material';
-import {
-  Delete as DeleteIcon, Edit as EditIcon,
-  FitnessCenter, DragIndicator as DragIcon, Add as AddIcon,
-  Warning as WarningIcon,
-} from '@mui/icons-material';
+import { Box, Button, IconButton, MenuItem, TextField, Typography } from '@mui/material';
+import { Add as AddIcon, Close as RemoveIcon, DragIndicator as DragIcon } from '@mui/icons-material';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../../theme/glowStripe';
+import { useLanguage } from '../../../context/LanguageContext';
+import { DAYS } from '../../../utils/planForms';
 
+const NUMBERS = [
+  ['sets', { type: 'number', min: 1, max: 100, step: 1 }],
+  ['reps', { maxLength: 20, dir: 'ltr' }], // text, for "8-10" or "AMRAP"
+  ['targetWeight', { type: 'number', min: 0, max: 1000, step: 'any' }],
+  ['rpe', { type: 'number', min: 0, max: 10, step: 0.5 }],
+];
+const LABELS = { targetWeight: 'weight_kg' };
 
-const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
-// ── Confirm Delete Dialog ─────────────────────────────────────────────────────
-const ConfirmDeleteModal = ({ open, title, message, onConfirm, onCancel, isDark }) => (
-  <Dialog
-    open={open}
-    onClose={onCancel}
-    maxWidth="xs"
-    fullWidth
-    PaperProps={{ sx: { ...getGlowStripe(isDark), bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 3, backgroundImage: 'none' } }}
-  >
-    <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 1 }}>
-      <WarningIcon sx={{ color: 'error.main', fontSize: 20 }} />
-      <Typography sx={{ fontWeight: 900, fontSize: '0.95rem', letterSpacing: 0.5 }}>{title}</Typography>
-    </DialogTitle>
-    <DialogContent>
-      <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.85rem' }}>{message}</Typography>
-    </DialogContent>
-    <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
-      <Button onClick={onCancel} sx={{ fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1, color: 'text.secondary' }}>CANCEL</Button>
-      <Button
-        onClick={onConfirm}
-        variant="contained"
-        color="error"
-        sx={{ fontWeight: 900, fontSize: '0.72rem', letterSpacing: 1.5, borderRadius: 1.5, px: 3 }}
-      >
-        DELETE
-      </Button>
-    </DialogActions>
-  </Dialog>
-);
-
-// ── DayDropZone — must live inside DndContext (provided by parent page) ────────
-const DayDropZone = ({ sessionId, hasWorkouts, isDark, children }) => {
-  const { isOver, setNodeRef } = useDroppable({ id: `drop-${sessionId}` });
-  const accent = getAccentColor(isDark);
-  return (
-    <Box
-      ref={setNodeRef}
-      sx={{
-        flex: 1, minHeight: hasWorkouts ? 'auto' : 120,
-        borderRadius: 2, border: '2px dashed',
-        borderColor: isOver ? accent : 'divider',
-        bgcolor: isOver ? getLimeAlpha(isDark, 0.04) : 'transparent',
-        transition: 'all 0.2s', display: 'flex', flexDirection: 'column',
-      }}
-    >
-      {children}
-    </Box>
-  );
-};
-
-// ── SortableWorkoutItem ───────────────────────────────────────────────────────
-const SortableWorkoutItem = ({ workout, sessionId, onRequestDelete, onEdit, isDark, t }) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: workout.uid,
-    data: { type: 'planner-exercise', sessionId },
-  });
-  const accent = getAccentColor(isDark);
+const ExerciseRow = ({ exercise, dayKey, onChange, onRemove }) => {
+  const { t, lang } = useLanguage();
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: exercise.key, data: { dayKey } });
+  const set = (field) => (e) => onChange({ [field]: e.target.value });
 
   return (
-    <Box
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }}
-      sx={{ ...getGlowStripe(isDark), p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: 'background.default', transition: 'border-color 0.2s', '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) } }}
-    >
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flex: 1, minWidth: 0 }}>
-          <Box {...attributes} {...listeners} sx={{ cursor: 'grab', color: 'text.disabled', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-            <DragIcon sx={{ fontSize: 14 }} />
-          </Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {workout.name}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 0.3, flexShrink: 0 }}>
-          <Tooltip title="Edit exercise">
-            <IconButton size="small" sx={{ color: 'text.disabled', p: 0.3, '&:hover': { color: accent } }} onClick={() => onEdit(workout, sessionId)}>
-              <EditIcon sx={{ fontSize: 13 }} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Remove exercise">
-            <IconButton size="small" sx={{ color: 'text.disabled', p: 0.3, '&:hover': { color: 'error.main' } }} onClick={() => onRequestDelete({ type: 'workout', workout, sessionId })}>
-              <DeleteIcon sx={{ fontSize: 13 }} />
-            </IconButton>
-          </Tooltip>
-        </Box>
+    <Box ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} sx={{ p: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 2, bgcolor: 'background.default', opacity: isDragging ? 0.4 : 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1.5 }}>
+        <Box {...attributes} {...listeners} aria-label={t('plans.move')} sx={{ display: 'flex', cursor: 'grab', touchAction: 'none', color: 'text.disabled', p: 0.5 }}><DragIcon sx={{ fontSize: 18 }} /></Box>
+        <Typography sx={{ flex: 1, fontWeight: 800, fontSize: '0.88rem' }}>{(lang === 'ar' && exercise.nameAr) || exercise.exerciseName}</Typography>
+        <IconButton size="small" aria-label={t('plans.remove')} onClick={onRemove}><RemoveIcon sx={{ fontSize: 16 }} /></IconButton>
       </Box>
-
-      {workout.technique && (
-        <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mb: 1.5, fontSize: '0.62rem', letterSpacing: 0.5 }}>
-          {t('coach.workouts.technique')}: {workout.technique}
-        </Typography>
-      )}
-
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 1 }}>
-        {(workout.stats || []).map((stat, k) => (
-          <Box key={k} sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
-            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1 }}>{stat.label.toUpperCase()}</Typography>
-            <Typography variant="body2" sx={{ fontWeight: 900 }}>{stat.val || '—'}</Typography>
-          </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1, mb: 1.5 }}>
+        {NUMBERS.map(([field, { type, ...htmlInput }]) => (
+          <TextField
+            key={field} size="small" type={type} label={t(`plans.${LABELS[field] ?? field}`)} value={exercise[field]} onChange={set(field)}
+            slotProps={{ htmlInput, inputLabel: { shrink: true } }} sx={{ '& input': { px: 1 } }}
+          />
         ))}
       </Box>
+      <TextField fullWidth multiline size="small" variant="standard" placeholder={t('plans.exercise_notes')} value={exercise.notes} onChange={set('notes')} slotProps={{ htmlInput: { maxLength: 500 } }} />
     </Box>
   );
 };
 
-// ── DayCard ───────────────────────────────────────────────────────────────────
-const DayCard = ({ session, isDark, t, onDayChange, onRequestDelete, onOpenEdit }) => {
-  const accent = getAccentColor(isDark);
+const DayCard = ({ day, usedDays, onChange, onRemove }) => {
+  const { t } = useLanguage();
+  const { isOver, setNodeRef } = useDroppable({ id: day.key, data: { dayKey: day.key } });
+  const setExercises = (exercises) => onChange({ exercises });
+
   return (
-    <Paper sx={{
-      ...getGlowStripe(isDark), p: 2.5, borderRadius: 3,
-      bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider',
-      boxShadow: 'none', minHeight: 420, display: 'flex', flexDirection: 'column', gap: 2,
-      transition: 'border-color 0.3s', '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
-    }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <FormControl size="small" variant="standard">
-          <Select
-            value={session.day}
-            onChange={(e) => onDayChange(session.id, e.target.value)}
-            disableUnderline
-            sx={{ fontWeight: 900, fontSize: '1rem', letterSpacing: 0.5, '& .MuiSelect-select': { p: 0 }, '& .MuiSvgIcon-root': { color: 'text.disabled' } }}
-          >
-            {DAYS_OF_WEEK.map((day) => (
-              <MenuItem key={day} value={day} sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{day.toUpperCase()}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Tooltip title="Remove day">
-            <IconButton size="small" sx={{ color: 'text.disabled', p: 0.3, '&:hover': { color: 'error.main' } }} onClick={() => onRequestDelete({ type: 'session', sessionId: session.id, day: session.day })}>
-              <DeleteIcon sx={{ fontSize: 13 }} />
-            </IconButton>
-          </Tooltip>
+    <Box ref={setNodeRef} sx={{ p: 2, border: '1px solid', borderColor: isOver ? 'primary.main' : 'divider', borderRadius: 3, bgcolor: 'background.paper', minHeight: 200 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <TextField select variant="standard" value={day.day} onChange={(e) => onChange({ day: e.target.value })} slotProps={{ htmlInput: { 'aria-label': t('plans.day') } }} sx={{ minWidth: 120 }}>
+          {DAYS.map((d) => <MenuItem key={d} value={d} disabled={d !== day.day && usedDays.includes(d)}>{t(`plans.days.${d}`)}</MenuItem>)}
+        </TextField>
+        <Button size="small" color="error" onClick={onRemove} sx={{ py: 0.5, fontSize: '0.7rem', letterSpacing: 0 }}>{t('plans.remove_day')}</Button>
+      </Box>
+      <SortableContext items={day.exercises.map((e) => e.key)} strategy={verticalListSortingStrategy}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          {day.exercises.map((exercise) => (
+            <ExerciseRow
+              key={exercise.key} exercise={exercise} dayKey={day.key}
+              onChange={(change) => setExercises(day.exercises.map((e) => (e.key === exercise.key ? { ...e, ...change } : e)))}
+              onRemove={() => setExercises(day.exercises.filter((e) => e.key !== exercise.key))}
+            />
+          ))}
         </Box>
-      </Box>
-
-      <DayDropZone sessionId={session.id} hasWorkouts={session.workouts.length > 0} isDark={isDark}>
-        {session.workouts.length > 0 ? (
-          <SortableContext items={session.workouts.map((w) => w.uid)} strategy={verticalListSortingStrategy}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 1.5 }}>
-              {session.workouts.map((w) => (
-                <SortableWorkoutItem key={w.uid} workout={w} sessionId={session.id} isDark={isDark} t={t} onRequestDelete={onRequestDelete} onEdit={onOpenEdit} />
-              ))}
-              <Typography variant="caption" sx={{ textAlign: 'center', color: 'text.disabled', fontSize: '0.6rem', letterSpacing: 1, py: 1, opacity: 0.5 }}>
-                {t('coach.workouts.drop_exercise')}
-              </Typography>
-            </Box>
-          </SortableContext>
-        ) : (
-          <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 2, py: 4 }}>
-            <FitnessCenter sx={{ fontSize: 36, opacity: 0.08 }} />
-            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1, fontSize: '0.65rem' }}>
-              {t('coach.workouts.no_exercises')}
-            </Typography>
-          </Box>
-        )}
-      </DayDropZone>
-    </Paper>
+      </SortableContext>
+      <Typography sx={{ textAlign: 'center', color: 'text.secondary', fontSize: '0.75rem', py: 2 }}>{t('plans.drop_here')}</Typography>
+    </Box>
   );
 };
 
-/**
- * Props:
- *  sessions          — array of session objects
- *  isLoading         — bool
- *  isDark            — bool
- *  t                 — i18n function
- *  onDayChange       — (sessionId, newDay) => void
- *  onDeleteSession   — (sessionId) => void
- *  onDeleteWorkout   — (workout, sessionId) => void
- *  onOpenEdit        — (workout, sessionId) => void
- *  onAddDay          — () => void
- */
-const WorkoutPlanner = ({ sessions, isLoading, isDark, t, isRTL, onDayChange, onDeleteSession, onDeleteWorkout, onOpenEdit, onAddDay }) => {
-  const accent = getAccentColor(isDark);
-
-  // ── pending delete state — intercepted here before calling parent handlers ──
-  const [pending, setPending] = useState(null);
-
-  const handleRequestDelete = (info) => setPending(info);
-
-  const handleConfirmDelete = () => {
-    if (!pending) return;
-    if (pending.type === 'workout') {
-      onDeleteWorkout(pending.workout, pending.sessionId);
-    } else {
-      onDeleteSession(pending.sessionId);
-    }
-    setPending(null);
-  };
-
-  const confirmTitle = pending?.type === 'workout' ? 'Remove Exercise' : 'Delete Day';
-  const confirmMessage = pending?.type === 'workout'
-    ? `Remove "${pending?.workout?.name}" from ${sessions.find((s) => s.id === pending?.sessionId)?.day || 'this day'}? This cannot be undone.`
-    : `Delete "${pending?.day}" and all ${sessions.find((s) => s.id === pending?.sessionId)?.workouts?.length ?? 0} exercise(s) in it? This cannot be undone.`;
-
+/** The week: one card for each training day. */
+export default function WorkoutPlanner({ days, onChangeDay, onRemoveDay, onAddDay }) {
+  const { t } = useLanguage();
+  const usedDays = days.map((d) => d.day);
   return (
-    <>
-      <Box sx={{ p: 3, bgcolor: 'background.default' }}>
-        {isLoading ? (
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2,1fr)', xl: 'repeat(3,1fr)' }, gap: 2.5 }}>
-            {[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={460} sx={{ borderRadius: 3, bgcolor: getLimeAlpha(isDark, 0.05) }} />)}
-          </Box>
-        ) : (
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2,1fr)', xl: 'repeat(3,1fr)' }, gap: 2.5 }}>
-            {sessions.map((session) => (
-              <DayCard
-                key={session.id}
-                session={session}
-                isDark={isDark}
-                t={t}
-                onDayChange={onDayChange}
-                onRequestDelete={handleRequestDelete}
-                onOpenEdit={onOpenEdit}
-              />
-            ))}
-            {sessions.length < 7 && (
-              <Paper
-                onClick={onAddDay}
-                sx={{
-                  p: 2.5, borderRadius: 3, bgcolor: 'background.paper',
-                  border: '2px dashed', borderColor: 'divider', boxShadow: 'none', minHeight: 200,
-                  display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 2,
-                  cursor: 'pointer', transition: 'all 0.2s',
-                  '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.02) },
-                }}
-              >
-                <AddIcon sx={{ fontSize: 32, color: 'text.disabled', opacity: 0.4 }} />
-                <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.65rem' }}>ADD DAY</Typography>
-              </Paper>
-            )}
-          </Box>
-        )}
-      </Box>
-
-      <ConfirmDeleteModal
-        open={Boolean(pending)}
-        title={confirmTitle}
-        message={confirmMessage}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setPending(null)}
-        isDark={isDark}
-      />
-    </>
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))', gap: 2, alignItems: 'start' }}>
+      {days.map((day) => (
+        <DayCard key={day.key} day={day} usedDays={usedDays} onChange={(change) => onChangeDay(day.key, change)} onRemove={() => onRemoveDay(day.key)} />
+      ))}
+      {days.length < 7 && (
+        <Button onClick={onAddDay} sx={{ minHeight: 120, border: '2px dashed', borderColor: 'divider', borderRadius: 3, color: 'text.secondary', gap: 1, letterSpacing: 0 }}>
+          <AddIcon />{t('plans.add_day')}
+        </Button>
+      )}
+    </Box>
   );
-};
-
-export default WorkoutPlanner;
+}

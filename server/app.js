@@ -21,7 +21,6 @@ import paymentRouter from './routes/payment/payment.route.js';
 import { getPackageOffer } from './controllers/payment.controller.js';
 import { optionalAuth } from './middleware/auth.middleware.js';
 import workoutRouter from './routes/fitness/workout.routes.js';
-import planRouter from './routes/fitness/plan.routes.js';
 import nutritionRouter from './routes/fitness/nutrition.routes.js';
 import coachRouter from './routes/coach/coach.routes.js';
 import knowledgeRouter from './routes/fitness/knowledge.routes.js';
@@ -114,7 +113,6 @@ export const createApp = () => {
   });
   app.get('/api/v1/packages', optionalAuth, getPackageOffer);
   app.use('/api/v1/payments', paymentRouter);
-  app.use('/api/v1/plans', planRouter);
   app.use('/api/v1/workout', workoutRouter);
   app.use('/api/v1/nutrition', nutritionRouter);
   app.use('/api/v1/coach', coachRouter);

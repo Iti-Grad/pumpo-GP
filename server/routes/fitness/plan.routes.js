@@ -1,25 +1,19 @@
 import express from "express";
-import {
-    createPlan,
-    getPlans,
-    getPlanById,
-    updatePlan,
-    deletePlan
-} from "../../controllers/plan.controller.js";
-import { verifyJWT as authenticate } from "../../middleware/auth.middleware.js";
-import { checkOwnership } from "../../middleware/permission.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
-import { validate } from "../../middleware/validation.middleware.js";
-import { schemas } from "../../validations/validation.schema.js";
+import { checkOwnership } from "../../middleware/permission.middleware.js";
+import { validate, schemas } from "../../middleware/validation.middleware.js";
 
-const router = express.Router();
+/** The plan routes inside /workout and /nutrition, which already require a login. */
+export const createPlanRouter = (handlers, modelName, draftSchema) => {
+    const router = express.Router();
+    const coachOnly = authorizeRoles("Coach");
+    const onePlan = [validate(schemas.params.objectId, "params"), checkOwnership(modelName)];
 
-router.use(authenticate);
-
-router.post("/", authorizeRoles("Coach", "Admin"), validate(schemas.fitness.plan), createPlan);
-router.get("/", getPlans);
-router.get("/:id", checkOwnership("Plan"), getPlanById);
-router.put("/:id", authorizeRoles("Coach", "Admin"), checkOwnership("Plan"), validate(schemas.fitness.plan), updatePlan);
-router.delete("/:id", authorizeRoles("Coach", "Admin"), checkOwnership("Plan"), deletePlan);
-
-export default router;
+    router.get("/", validate(schemas.query.plans, "query"), handlers.getPlans);
+    router.put("/draft", coachOnly, validate(draftSchema), handlers.saveDraft);
+    router.get("/:id", onePlan, handlers.getPlanById);
+    router.post("/:id/publish", coachOnly, onePlan, validate(schemas.fitness.publishPlan), handlers.publishPlan);
+    router.post("/:id/withdraw", coachOnly, onePlan, handlers.withdrawPlan);
+    router.delete("/:id", coachOnly, onePlan, handlers.deleteDraft);
+    return router;
+};

@@ -30,6 +30,7 @@ import { whatsappLink } from '../../utils/whatsapp';
 import { endSubscriptionService } from '../../services/coachPayments.service';
 import ActivateDialog from '../../components/coach-dashboard/clients/ActivateDialog';
 import ClientPayments from '../../components/coach-dashboard/clients/ClientPayments';
+import PlanList from '../../components/plans/PlanList';
 import ClientStatusChip from '../../components/coach-dashboard/clients/ClientStatusChip';
 import SectionLabel from '../../components/ui/SectionLabel';
 import useClientsStore from '../../store/coach/clients/clientsStore';
@@ -627,124 +628,27 @@ const ClientProfile = () => {
       {/* ── Plans ── */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3, mb: 3 }}>
 
-        {/* Workout Plans */}
         <SectionCard
           isDark={isDark}
           icon={<PlanIcon sx={{ fontSize: 18 }} />}
-          title="Workout Plans"
-          action={navBtn('MANAGE', '/coach/dashboard/workouts')}
+          title={t('plans.page_workout')}
+          action={navBtn(t('plans.open_editor'), `/coach/dashboard/workouts?client=${id}`)}
         >
           {isLoadingWorkoutPlans
-            ? [0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={56} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), mb: 1 }} />)
-            : workoutPlans.length > 0
-              ? (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                  {workoutPlans.map((plan, i) => (
-                    <Box key={plan._id || i} sx={{
-                      p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-                      bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
-                      transition: 'border-color 0.2s',
-                      '&:hover': { borderColor: getLimeAlpha(isDark, 0.2) },
-                    }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <Box>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.82rem', lineHeight: 1.2 }}>
-                            {plan.name || plan.title || 'Unnamed Plan'}
-                          </Typography>
-                          <Box sx={{ display: 'flex', gap: 1.5, mt: 0.5 }}>
-                            {plan.durationWeeks && (
-                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', display: 'flex', alignItems: 'center', gap: 0.4 }}>
-                                <ClockIcon sx={{ fontSize: 11 }} /> {plan.durationWeeks}w
-                              </Typography>
-                            )}
-                            {plan.days?.length > 0 && (
-                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem' }}>
-                                {plan.days.length} day{plan.days.length > 1 ? 's' : ''}
-                              </Typography>
-                            )}
-                            {plan.exercises?.length > 0 && (
-                              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem' }}>
-                                {plan.exercises.length} exercises
-                              </Typography>
-                            )}
-                          </Box>
-                        </Box>
-                        <Chip
-                          label={(plan.status || 'active').toUpperCase()}
-                          size="small"
-                          sx={{
-                            height: 18, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.8, borderRadius: 1,
-                            bgcolor: plan.status === 'active' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
-                            color: plan.status === 'active' ? accent : 'text.disabled',
-                          }}
-                        />
-                      </Box>
-                    </Box>
-                  ))}
-                </Box>
-              )
-              : <EmptyState label="No workout plans assigned" />
-          }
+            ? <Skeleton variant="rounded" height={120} sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
+            : <PlanList type="workout" plans={workoutPlans} />}
         </SectionCard>
 
-        {/* Nutrition Plans */}
         <SectionCard
           isDark={isDark}
           icon={<NutritionIcon sx={{ fontSize: 18 }} />}
           iconColor="#f59e0b"
-          title="Nutrition Plans"
-          action={navBtn('MANAGE', '/coach/dashboard/nutrition')}
+          title={t('plans.page_nutrition')}
+          action={navBtn(t('plans.open_editor'), `/coach/dashboard/nutrition?client=${id}`)}
         >
           {isLoadingNutritionPlans
-            ? [0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={56} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), mb: 1 }} />)
-            : nutritionPlans.length > 0
-              ? (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                  {nutritionPlans.map((plan, i) => (
-                    <Box key={plan._id || i} sx={{
-                      p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider',
-                      bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
-                      transition: 'border-color 0.2s',
-                      '&:hover': { borderColor: 'rgba(245,158,11,0.2)' },
-                    }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <Box sx={{ flex: 1 }}>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 900, fontSize: '0.82rem', lineHeight: 1.2 }}>
-                            {plan.name || plan.title || 'Unnamed Plan'}
-                          </Typography>
-                          {plan.targetCalories && (
-                            <Typography variant="caption" sx={{ color: '#f59e0b', fontWeight: 800, fontSize: '0.65rem' }}>
-                              {plan.targetCalories.toLocaleString()} kcal target
-                            </Typography>
-                          )}
-                          <Box sx={{ display: 'flex', gap: 1.5, mt: 0.5 }}>
-                            {[
-                              { label: 'P', value: plan.targetProtein, color: '#3b82f6' },
-                              { label: 'C', value: plan.targetCarbs, color: '#f59e0b' },
-                              { label: 'F', value: plan.targetFat, color: '#a855f7' },
-                            ].filter((m) => m.value).map((m, j) => (
-                              <Typography key={j} variant="caption" sx={{ color: m.color, fontSize: '0.6rem', fontWeight: 700 }}>
-                                {m.label}: {m.value}g
-                              </Typography>
-                            ))}
-                          </Box>
-                        </Box>
-                        <Chip
-                          label={(plan.status || 'active').toUpperCase()}
-                          size="small"
-                          sx={{
-                            height: 18, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 0.8, borderRadius: 1,
-                            bgcolor: plan.status === 'active' ? 'rgba(245,158,11,0.1)' : 'rgba(255,255,255,0.05)',
-                            color: plan.status === 'active' ? '#f59e0b' : 'text.disabled',
-                          }}
-                        />
-                      </Box>
-                    </Box>
-                  ))}
-                </Box>
-              )
-              : <EmptyState label="No nutrition plans assigned" />
-          }
+            ? <Skeleton variant="rounded" height={120} sx={{ bgcolor: getLimeAlpha(isDark, 0.05) }} />
+            : <PlanList type="nutrition" plans={nutritionPlans} />}
         </SectionCard>
       </Box>
 

@@ -11,7 +11,8 @@ import { KnowledgeBase } from "../models/RAG.model.js";
 import Payment from "../models/Payment.model.js";
 import { WorkoutPlan } from "../models/WorkoutPlan.model.js";
 import { NutritionPlan } from "../models/NutritionPlan.model.js";
-import { Plan } from "../models/Plan.model.js";
+import { Exercise } from "../models/Exercise.model.js";
+import { ExerciseService } from "../services/exercise.service.js";
 import { ProgressPhoto } from "../models/ProgressPhoto.model.js";
 import { CheckIn } from "../models/CheckIn.model.js";
 import { AIAnalysis } from "../models/AIAnalysis.model.js";
@@ -31,7 +32,6 @@ import {
     createAdherenceScoreFactory,
     createWorkoutPlanFactory,
     createNutritionPlanFactory,
-    createPlanFactory,
     createProgressPhotoFactory,
     createCheckInFactory,
     createAIAnalysisFactory
@@ -80,7 +80,7 @@ const clearDatabase = async () => {
     await KnowledgeBase.deleteMany({});
     await Payment.deleteMany({});
     await Notification.deleteMany({});
-    await Plan.deleteMany({});
+    await Exercise.deleteMany({});
     await WorkoutPlan.deleteMany({});
     await NutritionPlan.deleteMany({});
     await ProgressPhoto.deleteMany({});
@@ -123,8 +123,10 @@ const seed = async () => {
         } else {
             await clearDatabase();
             // Older test databases have other rules, which would block the current ones
-            await Promise.all([User, Subscription, Payment].map((model) => model.syncIndexes()));
+            await Promise.all([User, Subscription, Payment, WorkoutPlan, NutritionPlan, Exercise].map((model) => model.syncIndexes()));
         }
+
+        await ExerciseService.addStarterSet();
 
         // ── helper: find-or-create a fixed account ────────────────────────────
         // Returns { user, created } — created=false means already existed, skip dependent data
@@ -262,9 +264,13 @@ const seed = async () => {
 /** Seeds all fitness data for one client. */
 async function seedCustomerData(customer, coach) {
     // Workout + Nutrition Plans
-    const workoutPlan = await WorkoutPlan.create(createWorkoutPlanFactory(customer._id));
-    const nutritionPlan = await NutritionPlan.create(createNutritionPlanFactory(customer._id));
-    await Plan.create(createPlanFactory(customer._id, workoutPlan._id, nutritionPlan._id));
+    const workoutPlan = createWorkoutPlanFactory(customer._id);
+    const library = new Map((await Exercise.find().lean()).map((e) => [e.name, e]));
+    workoutPlan.exercises = await ExerciseService.fillFromLibrary(
+        workoutPlan.exercises.map((e) => ({ ...e, exerciseId: library.get(e.exerciseName)?._id }))
+    );
+    await WorkoutPlan.create(workoutPlan);
+    await NutritionPlan.create(createNutritionPlanFactory(customer._id));
 
     // Daily logs for the past week
     for (let j = 0; j < SEED_CONFIG.LOGS_PER_CUSTOMER; j++) {

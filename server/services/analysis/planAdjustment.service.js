@@ -1,14 +1,16 @@
-import mongoose from "mongoose";
 import { ContextBuilderService } from "./contextBuilder.service.js";
 import { buildPlanAdjustmentPrompt } from "./planAdjustment.prompt.js";
 import { LangflowService } from "./langflow.service.js";
 import { validatePlanAdjustmentResponse } from "./planAdjustment.validator.js";
 import { AIAnalysis } from "../../models/AIAnalysis.model.js";
-import { Plan } from "../../models/Plan.model.js";
 import { WorkoutPlan } from "../../models/WorkoutPlan.model.js";
 import { NutritionPlan } from "../../models/NutritionPlan.model.js";
 import { PlanAdjustment } from "../../models/PlanAdjustment.model.js";
+import { NutritionPlanService, WorkoutPlanService } from "../plan.service.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { inTransaction } from "../../utils/transaction.js";
+
+const NUTRITION_TARGETS = ["targetCalories", "targetProtein", "targetCarbs", "targetFats", "targetWater"];
 
 class PlanAdjustmentService {
     /**
@@ -30,49 +32,13 @@ class PlanAdjustmentService {
             throw new ApiError(400, "Recommendations must be generated before plan adjustment.");
         }
 
-        // 4. Fetch the active Plan populating workout and nutrition plans (falling back to the latest past plan if none is active)
-        let activePlan = await Plan.findOne({ customerId, isActive: true })
-            .populate("workoutPlanId")
-            .populate("nutritionPlanId");
-
-        if (!activePlan) {
-            activePlan = await Plan.findOne({ customerId })
-                .sort({ createdAt: -1 })
-                .populate("workoutPlanId")
-                .populate("nutritionPlanId");
-        }
-
-        // Auto-link: If no overarching Plan exists, but they have assigned workout and nutrition plans, dynamically link them
-        if (!activePlan) {
-            const workoutPlan = await WorkoutPlan.findOne({ customerId }).sort({ createdAt: -1 });
-            const nutritionPlan = await NutritionPlan.findOne({ customerId }).sort({ createdAt: -1 });
-
-            if (workoutPlan && nutritionPlan) {
-                const newPlan = await Plan.create({
-                    customerId,
-                    workoutPlanId: workoutPlan._id,
-                    nutritionPlanId: nutritionPlan._id,
-                    title: workoutPlan.title || "My Fitness Plan",
-                    goal: workoutPlan.description || "General Fitness",
-                    plannedSessions: (workoutPlan.exercises && workoutPlan.exercises.length) ? workoutPlan.exercises.length : 12,
-                    startDate: workoutPlan.startDate || new Date(),
-                    endDate: workoutPlan.endDate || new Date(new Date().setDate(new Date().getDate() + 30)),
-                    status: "active",
-                    isActive: true
-                });
-                
-                activePlan = await Plan.findById(newPlan._id)
-                    .populate("workoutPlanId")
-                    .populate("nutritionPlanId");
-            }
-        }
-
-        if (!activePlan) {
-            throw new ApiError(404, "No fitness plan (active or past) found for the client.");
-        }
-
-        if (!activePlan.workoutPlanId || !activePlan.nutritionPlanId) {
-            throw new ApiError(404, "WorkoutPlan or NutritionPlan references are missing from the client's plan.");
+        // 4. Fetch the plans the client follows now
+        const [workoutPlan, nutritionPlan] = await Promise.all([
+            WorkoutPlan.findOne({ customerId, status: "active" }),
+            NutritionPlan.findOne({ customerId, status: "active" })
+        ]);
+        if (!workoutPlan || !nutritionPlan) {
+            throw new ApiError(400, "Publish a workout plan and a nutrition plan for this client first.");
         }
 
         // 5. Generate prompt
@@ -86,8 +52,8 @@ class PlanAdjustmentService {
                 weaknesses: analysis.weaknesses
             },
             analysis.recommendations,
-            activePlan.workoutPlanId,
-            activePlan.nutritionPlanId
+            workoutPlan,
+            nutritionPlan
         );
 
         // 6. Send prompt to Langflow
@@ -100,8 +66,8 @@ class PlanAdjustmentService {
         const proposal = await PlanAdjustment.create({
             userId: customerId,
             analysisId: analysis._id,
-            currentPlanId: activePlan._id,
-            planVersion: activePlan.currentVersion || 1,
+            workoutPlanId: workoutPlan._id,
+            nutritionPlanId: nutritionPlan._id,
             status: "pending",
             summary: validatedResponse.summary,
             workoutChanges: validatedResponse.workoutChanges,
@@ -143,263 +109,68 @@ class PlanAdjustmentService {
         }
     }
 
-    /**
-     * @description Builds the title for a new plan version: strips any previous
-     * "(V…)" suffix so repeated approvals don't stack suffixes ("Plan (V2) (V2)"),
-     * then appends the actual next version number.
-     * @param {string} title - The current plan title.
-     * @param {number} version - The next plan version number.
-     * @returns {string} e.g. "Push Day (V3)".
-     */
-    static _versionedTitle(title, version) {
-        return `${title.replace(/\s*\(V[\d.]+\)$/i, "")} (V${version})`;
+    /** The plan's exercises with the suggested weights, sets and reps. */
+    static _changedExercises(plan, changes) {
+        return plan.toObject().exercises.map((exercise) => {
+            const change = changes.find((c) => c.exercise.toLowerCase() === exercise.exerciseName.toLowerCase());
+            if (!change) return exercise;
+            const type = change.changeType.toLowerCase();
+            const value = change.suggestedValue;
+            return {
+                ...exercise,
+                ...(type.includes("weight") && typeof value === "number" && { targetWeight: value }),
+                ...(type.includes("sets") && typeof value === "number" && { sets: value }),
+                ...(type.includes("reps") && { reps: String(value) })
+            };
+        });
     }
 
     /**
-     * @description Approves a plan adjustment proposal inside a transaction.
+     * @description Approves a proposal: publishes a new version of each plan that it changes.
      * @param {string} adjustmentId - The proposal ID.
      * @param {string} coachId - The coach ID approving the proposal.
      * @param {string} [coachNotes] - Optional coach notes.
      * @param {Object} [overrides] - Optional coach-edited { workoutChanges, nutritionChanges } suggestedValue overrides.
-     * @returns {Promise<Object>} The updated overarching active Plan.
+     * @returns {Promise<Object>} The client's plans after the change
      */
     static async approvePlanAdjustment(adjustmentId, coachId, coachNotes, overrides) {
-        // 1. Load proposal
-        const proposal = await PlanAdjustment.findById(adjustmentId);
-        if (!proposal) {
-            throw new ApiError(404, "Plan adjustment proposal not found.");
-        }
-
-        // 2. Validate pending status
-        if (proposal.status !== "pending") {
-            throw new ApiError(400, `Proposal status is already ${proposal.status}. Only pending proposals can be approved.`);
-        }
-
-        // 3. Load active Plan and populate WorkoutPlan and NutritionPlan
-        const activePlan = await Plan.findById(proposal.currentPlanId)
-            .populate("workoutPlanId")
-            .populate("nutritionPlanId");
-
-        if (!activePlan) {
-            throw new ApiError(404, "Active plan associated with the proposal not found.");
-        }
-
-        // 5. Optimistic Concurrency check
-        if (proposal.planVersion !== activePlan.currentVersion) {
-            throw new ApiError(409, "This proposal is outdated because the client's active plan has changed.");
-        }
-
-        // 5b. Apply any coach edits to the proposed suggestedValue fields before applying
-        PlanAdjustmentService._applyOverrides(proposal, overrides);
-
-        const nextVersion = (activePlan.currentVersion || 1) + 1;
-
-        // 6. Execute approval inside MongoDB Transaction (with Standalone deployment fallback)
-        const session = await mongoose.startSession();
-        let updatedPlanId;
-        try {
-            let hasTxSupport = true;
-            try {
-                session.startTransaction();
-            } catch (txError) {
-                hasTxSupport = false;
+        return await inTransaction(async (session) => {
+            const proposal = await PlanAdjustment.findById(adjustmentId).session(session);
+            if (!proposal) throw new ApiError(404, "Plan adjustment proposal not found.");
+            if (proposal.status !== "pending") {
+                throw new ApiError(400, `Proposal status is already ${proposal.status}. Only pending proposals can be approved.`);
             }
 
-            if (hasTxSupport) {
-                try {
-                    const currentWorkoutPlan = activePlan.workoutPlanId;
-                    if (!currentWorkoutPlan) {
-                        throw new ApiError(404, "Current WorkoutPlan not found.");
-                    }
-
-                    const currentNutritionPlan = activePlan.nutritionPlanId;
-                    if (!currentNutritionPlan) {
-                        throw new ApiError(404, "Current NutritionPlan not found.");
-                    }
-
-                    // A. Clone WorkoutPlan exercises and apply proposed workoutChanges
-                    const newExercises = currentWorkoutPlan.exercises.map(ex => {
-                        const change = proposal.workoutChanges.find(c => c.exercise.toLowerCase() === ex.exerciseName.toLowerCase());
-                        if (change) {
-                            const updatedEx = ex.toObject ? ex.toObject() : { ...ex };
-                            if (change.changeType.toLowerCase().includes("weight") && typeof change.suggestedValue === "number") {
-                                updatedEx.targetWeight = change.suggestedValue;
-                            }
-                            if (change.changeType.toLowerCase().includes("sets") && typeof change.suggestedValue === "number") {
-                                updatedEx.sets = change.suggestedValue;
-                            }
-                            if (change.changeType.toLowerCase().includes("reps")) {
-                                updatedEx.reps = String(change.suggestedValue);
-                            }
-                            return updatedEx;
-                        }
-                        return ex.toObject ? ex.toObject() : { ...ex };
-                    });
-
-                    // Save WorkoutPlan V2
-                    const workoutPlanV2Array = await WorkoutPlan.create([{
-                        customerId: currentWorkoutPlan.customerId,
-                        title: PlanAdjustmentService._versionedTitle(currentWorkoutPlan.title, nextVersion),
-                        description: currentWorkoutPlan.description,
-                        exercises: newExercises,
-                        startDate: currentWorkoutPlan.startDate,
-                        endDate: currentWorkoutPlan.endDate,
-                        status: "active"
-                    }], { session });
-                    const workoutPlanV2 = workoutPlanV2Array[0];
-
-                    // B. Clone NutritionPlan and apply proposed nutritionChanges
-                    const clonedNutritionData = currentNutritionPlan.toObject ? currentNutritionPlan.toObject() : { ...currentNutritionPlan };
-                    delete clonedNutritionData._id;
-                    delete clonedNutritionData.createdAt;
-                    delete clonedNutritionData.updatedAt;
-
-                    proposal.nutritionChanges.forEach(change => {
-                        const fieldName = change.field;
-                        if (fieldName in clonedNutritionData) {
-                            clonedNutritionData[fieldName] = change.suggestedValue;
-                        }
-                    });
-
-                    // Save NutritionPlan V2
-                    const nutritionPlanV2Array = await NutritionPlan.create([{
-                        ...clonedNutritionData,
-                        title: PlanAdjustmentService._versionedTitle(currentNutritionPlan.title, nextVersion),
-                        status: "active"
-                    }], { session });
-                    const nutritionPlanV2 = nutritionPlanV2Array[0];
-
-                    // C. Retire superseded V1 plans so only the V2 clones remain active,
-                    // then update active Plan references & currentVersion
-                    currentWorkoutPlan.status = "completed";
-                    await currentWorkoutPlan.save({ session });
-                    currentNutritionPlan.status = "completed";
-                    await currentNutritionPlan.save({ session });
-
-                    activePlan.workoutPlanId = workoutPlanV2._id;
-                    activePlan.nutritionPlanId = nutritionPlanV2._id;
-                    activePlan.currentVersion = nextVersion;
-                    await activePlan.save({ session });
-
-                    // D. Update proposal status to approved
-                    proposal.status = "approved";
-                    proposal.approvedBy = coachId;
-                    proposal.approvedAt = new Date();
-                    if (coachNotes !== undefined) {
-                        proposal.coachNotes = coachNotes;
-                    }
-                    await proposal.save({ session });
-
-                    await session.commitTransaction();
-                    updatedPlanId = activePlan._id;
-                } catch (err) {
-                    await session.abortTransaction();
-                    if (err.message.includes("Transaction numbers are only allowed")) {
-                        console.warn("[PlanAdjustmentService] Standalone DB detected. Retrying without transaction...");
-                        hasTxSupport = false;
-                    } else {
-                        throw err;
-                    }
-                }
+            let workoutPlan = await WorkoutPlan.findOne({ _id: proposal.workoutPlanId, status: "active" }).session(session);
+            let nutritionPlan = await NutritionPlan.findOne({ _id: proposal.nutritionPlanId, status: "active" }).session(session);
+            if (!workoutPlan || !nutritionPlan) {
+                throw new ApiError(409, "This proposal is outdated because the client's active plan has changed.");
             }
 
-            if (!hasTxSupport) {
-                const currentWorkoutPlan = activePlan.workoutPlanId;
-                if (!currentWorkoutPlan) {
-                    throw new ApiError(404, "Current WorkoutPlan not found.");
-                }
+            // The coach may have changed the suggested values
+            PlanAdjustmentService._applyOverrides(proposal, overrides);
 
-                const currentNutritionPlan = activePlan.nutritionPlanId;
-                if (!currentNutritionPlan) {
-                    throw new ApiError(404, "Current NutritionPlan not found.");
-                }
-
-                // A. Clone WorkoutPlan exercises and apply proposed workoutChanges
-                const newExercises = currentWorkoutPlan.exercises.map(ex => {
-                    const change = proposal.workoutChanges.find(c => c.exercise.toLowerCase() === ex.exerciseName.toLowerCase());
-                    if (change) {
-                        const updatedEx = ex.toObject ? ex.toObject() : { ...ex };
-                        if (change.changeType.toLowerCase().includes("weight") && typeof change.suggestedValue === "number") {
-                            updatedEx.targetWeight = change.suggestedValue;
-                        }
-                        if (change.changeType.toLowerCase().includes("sets") && typeof change.suggestedValue === "number") {
-                            updatedEx.sets = change.suggestedValue;
-                        }
-                        if (change.changeType.toLowerCase().includes("reps")) {
-                            updatedEx.reps = String(change.suggestedValue);
-                        }
-                        return updatedEx;
-                    }
-                    return ex.toObject ? ex.toObject() : { ...ex };
-                });
-
-                // Save WorkoutPlan V2
-                const workoutPlanV2Array = await WorkoutPlan.create([{
-                    customerId: currentWorkoutPlan.customerId,
-                    title: PlanAdjustmentService._versionedTitle(currentWorkoutPlan.title, nextVersion),
-                    description: currentWorkoutPlan.description,
-                    exercises: newExercises,
-                    startDate: currentWorkoutPlan.startDate,
-                    endDate: currentWorkoutPlan.endDate,
-                    status: "active"
-                }]);
-                const workoutPlanV2 = workoutPlanV2Array[0];
-
-                // B. Clone NutritionPlan and apply proposed nutritionChanges
-                const clonedNutritionData = currentNutritionPlan.toObject ? currentNutritionPlan.toObject() : { ...currentNutritionPlan };
-                delete clonedNutritionData._id;
-                delete clonedNutritionData.createdAt;
-                delete clonedNutritionData.updatedAt;
-
-                proposal.nutritionChanges.forEach(change => {
-                    const fieldName = change.field;
-                    if (fieldName in clonedNutritionData) {
-                        clonedNutritionData[fieldName] = change.suggestedValue;
-                    }
-                });
-
-                // Save NutritionPlan V2
-                const nutritionPlanV2Array = await NutritionPlan.create([{
-                    ...clonedNutritionData,
-                    title: PlanAdjustmentService._versionedTitle(currentNutritionPlan.title, nextVersion),
-                    status: "active"
-                }]);
-                const nutritionPlanV2 = nutritionPlanV2Array[0];
-
-                // C. Retire superseded V1 plans so only the V2 clones remain active,
-                // then update active Plan references & currentVersion
-                currentWorkoutPlan.status = "completed";
-                await currentWorkoutPlan.save();
-                currentNutritionPlan.status = "completed";
-                await currentNutritionPlan.save();
-
-                activePlan.workoutPlanId = workoutPlanV2._id;
-                activePlan.nutritionPlanId = nutritionPlanV2._id;
-                activePlan.currentVersion = nextVersion;
-                activePlan.status = "active";
-                activePlan.isActive = true;
-                await activePlan.save();
-
-                // D. Update proposal status to approved
-                proposal.status = "approved";
-                proposal.approvedBy = coachId;
-                proposal.approvedAt = new Date();
-                if (coachNotes !== undefined) {
-                    proposal.coachNotes = coachNotes;
-                }
-                await proposal.save();
-
-                updatedPlanId = activePlan._id;
+            if (proposal.workoutChanges.length) {
+                workoutPlan = await WorkoutPlanService.publishChanged(workoutPlan, {
+                    exercises: PlanAdjustmentService._changedExercises(workoutPlan, proposal.workoutChanges)
+                }, session);
             }
-        } catch (err) {
-            console.error("[PlanAdjustmentService] Process aborted:", err.message);
-            throw err;
-        } finally {
-            await session.endSession();
-        }
+            if (proposal.nutritionChanges.length) {
+                // Only the daily targets: nothing else may be changed by a suggestion
+                const content = Object.fromEntries([...NUTRITION_TARGETS, "meals"].map((key) => [key, nutritionPlan.toObject()[key]]));
+                for (const { field, suggestedValue } of proposal.nutritionChanges) {
+                    if (NUTRITION_TARGETS.includes(field)) content[field] = suggestedValue;
+                }
+                nutritionPlan = await NutritionPlanService.publishChanged(nutritionPlan, content, session);
+            }
 
-        // Return fully populated updated plan
-        return await Plan.findById(updatedPlanId).populate("workoutPlanId nutritionPlanId");
+            proposal.status = "approved";
+            proposal.approvedBy = coachId;
+            proposal.approvedAt = new Date();
+            if (coachNotes !== undefined) proposal.coachNotes = coachNotes;
+            await proposal.save({ session });
+            return { workoutPlan, nutritionPlan };
+        });
     }
 
     /**
@@ -430,13 +201,7 @@ class PlanAdjustmentService {
             throw new ApiError(400, `Proposal status is already ${proposal.status}. Only pending proposals can be rejected.`);
         }
 
-        // 3. Load active plan for authorization
-        const activePlan = await Plan.findById(proposal.currentPlanId);
-        if (!activePlan) {
-            throw new ApiError(404, "Active plan associated with the proposal not found.");
-        }
-
-        // 5. Mark status rejected
+        // 3. Mark status rejected
         proposal.status = "rejected";
         proposal.approvedBy = coachId;
         proposal.approvedAt = new Date();

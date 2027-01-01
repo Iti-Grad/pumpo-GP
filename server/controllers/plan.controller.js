@@ -1,107 +1,55 @@
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { ApiError } from "../utils/ApiError.js";
-import { PlanService } from "../services/plan.service.js";
 import { NotificationService } from "../services/notification.service.js";
-import { ClientService } from "../services/client.service.js";
-import { Profile } from "../models/Profile.model.js";
+import { NutritionPlanService, WorkoutPlanService } from "../services/plan.service.js";
 
-/**
- * @description Create a plan (Coach/Admin only)
- * @route POST /api/v1/plans
- */
-const createPlan = asyncHandler(async (req, res) => {
-    const { customerId, workoutPlanId, nutritionPlanId, title, goal, plannedSessions, startDate, endDate, status, isActive } = req.body;
+/** The same handlers for both kinds of plan: /workout/plans and /nutrition/plans */
+const createPlanHandlers = (service, { planType, assignedType }) => {
+    const isCoach = (req) => req.user.role !== "Customer";
+    const notify = (req, plan, type, title, message) => NotificationService
+        .sendNotification(plan.customerId, req.user._id, type, title, message, { planId: plan._id, planType })
+        .catch((err) => console.error(`${type} notification failed:`, err.message));
 
-    await ClientService.assertActiveClient(customerId);
+    return {
+        getPlans: asyncHandler(async (req, res) => {
+            const { userId, ...options } = req.query;
+            const plans = await service.getPlans({
+                ...options,
+                customerId: isCoach(req) ? userId : req.user._id,
+                withDrafts: isCoach(req)
+            });
+            return res.status(200).json(new ApiResponse(200, plans, "Plans retrieved successfully"));
+        }),
 
-    const plan = await PlanService.createPlan({
-        customerId,
-        workoutPlanId,
-        nutritionPlanId,
-        title,
-        goal,
-        plannedSessions,
-        startDate,
-        endDate,
-        status: status || "active",
-        isActive: isActive !== undefined ? isActive : true
-    });
+        getPlanById: asyncHandler(async (req, res) => {
+            const plan = await service.getPlan(req.params.id, { withDrafts: isCoach(req) });
+            return res.status(200).json(new ApiResponse(200, plan, "Success"));
+        }),
 
-    const coachProfile = await Profile.findOne({ userId: req.user._id });
-    const coachName = coachProfile?.fullName || req.user.username || "Coach";
+        saveDraft: asyncHandler(async (req, res) => {
+            const { customerId, ...content } = req.body;
+            const plan = await service.saveDraft(customerId, content);
+            return res.status(200).json(new ApiResponse(200, plan, "Draft saved"));
+        }),
 
-    await NotificationService.sendNotification(
-        customerId,
-        req.user._id,
-        'PLAN_ASSIGNED',
-        'Macro Plan Assigned',
-        `Coach ${coachName} assigned a new overarching plan.`,
-        { planId: plan._id, customerId }
-    );
+        publishPlan: asyncHandler(async (req, res) => {
+            const { plan, isNew } = await service.publish(req.params.id, req.body);
+            if (isNew) await notify(req, plan, assignedType, `New ${planType} plan`, `Your coach published "${plan.title}".`);
+            return res.status(200).json(new ApiResponse(200, plan, "Plan published"));
+        }),
 
-    return res.status(201).json(new ApiResponse(201, plan, "Plan created successfully"));
-});
+        withdrawPlan: asyncHandler(async (req, res) => {
+            const plan = await service.withdraw(req.params.id);
+            await notify(req, plan, "PLAN_DELETED", `${service.label} plan ended`, `Your coach ended "${plan.title}". You still see it in your previous plans.`);
+            return res.status(200).json(new ApiResponse(200, plan, "Plan withdrawn"));
+        }),
 
-/**
- * @description Get all plans with RBAC filtering
- * @route GET /api/v1/plans
- */
-const getPlans = asyncHandler(async (req, res) => {
-    const { userId, page, limit } = req.query;
-    let filter = {};
-
-    if (req.user.role === "Customer") {
-        filter = { customerId: req.user._id };
-    } else if (userId) {
-        filter = { customerId: userId };
-    }
-
-    const plans = await PlanService.getPlans(filter, { page, limit });
-    return res.status(200).json(new ApiResponse(200, plans, "Plans retrieved successfully"));
-});
-
-const getPlanById = asyncHandler(async (req, res) => {
-    const plan = await PlanService.getPlanById(req.params.id);
-    return res.status(200).json(new ApiResponse(200, plan, "Success"));
-});
-
-const updatePlan = asyncHandler(async (req, res) => {
-    // A plan stays with its customer; otherwise a coach could move it to someone else's client
-    const { customerId: _ignored, ...updates } = req.body;
-    const plan = await PlanService.updatePlan(req.params.id, updates);
-
-    await NotificationService.sendNotification(
-        plan.customerId,
-        req.user._id,
-        'PLAN_UPDATED',
-        'Plan Updated',
-        'Your assigned overarching plan has been updated.',
-        { planId: plan._id }
-    );
-
-    return res.status(200).json(new ApiResponse(200, plan, "Plan updated successfully"));
-});
-
-const deletePlan = asyncHandler(async (req, res) => {
-    const plan = await PlanService.deletePlan(req.params.id);
-
-    await NotificationService.sendNotification(
-        plan.customerId,
-        req.user._id,
-        'PLAN_DELETED',
-        'Plan Deleted',
-        'Your assigned overarching plan has been deleted by your coach.',
-        { planId: plan._id }
-    );
-
-    return res.status(200).json(new ApiResponse(200, {}, "Plan deleted successfully"));
-});
-
-export {
-    createPlan,
-    getPlans,
-    getPlanById,
-    updatePlan,
-    deletePlan
+        deleteDraft: asyncHandler(async (req, res) => {
+            await service.deleteDraft(req.params.id);
+            return res.status(200).json(new ApiResponse(200, {}, "Draft deleted"));
+        })
+    };
 };
+
+export const workoutPlans = createPlanHandlers(WorkoutPlanService, { planType: "workout", assignedType: "WORKOUT_PLAN_ASSIGNED" });
+export const nutritionPlans = createPlanHandlers(NutritionPlanService, { planType: "nutrition", assignedType: "NUTRITION_PLAN_ASSIGNED" });

@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import API from '../../../services/auth.service.js';
+import { fetchPlansService } from '../../../services/plans.service';
 
 const useCustomerWorkoutsStore = create((set) => ({
   workoutLogs: [],
   workoutPlan: null,
+  previousPlans: [],
   isLoadingWorkouts: false,
   isLoadingPlan: false,
   error: null,
@@ -22,15 +24,16 @@ const useCustomerWorkoutsStore = create((set) => ({
     }
   },
 
+  // The server sends only published plans, newest first
   fetchWorkoutPlan: async () => {
     set({ isLoadingPlan: true, error: null });
     try {
-      // GET /api/v1/workout/plans — returns plans assigned to the logged-in customer
-      const res = await API.get('/workout/plans');
-      const plans = res.data.data?.docs || res.data.data || [];
-      // Take the most recent active plan
-      const activePlan = plans.find((p) => p.status === 'active') || plans[0] || null;
-      set({ workoutPlan: activePlan, isLoadingPlan: false });
+      const { docs } = await fetchPlansService('workout');
+      set({
+        workoutPlan: docs.find((p) => p.status === 'active') ?? null,
+        previousPlans: docs.filter((p) => p.status !== 'active'),
+        isLoadingPlan: false,
+      });
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to fetch workout plan';
       set({ error: message, isLoadingPlan: false });

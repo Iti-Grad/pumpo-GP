@@ -4,16 +4,12 @@ import {
     getWorkoutLogs,
     getWorkoutLogById,
     updateWorkoutLog,
-    deleteWorkoutLog,
-    createWorkoutPlan,
-    getWorkoutPlans,
-    getWorkoutPlanById,
-    updateWorkoutPlan,
-    deleteWorkoutPlan
+    deleteWorkoutLog
 } from "../../controllers/workout.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { checkOwnership, requireActiveSubscription } from "../../middleware/permission.middleware.js";
-import { authorizeRoles } from "../../middleware/role.middleware.js";
+import { workoutPlans } from "../../controllers/plan.controller.js";
+import { createPlanRouter } from "./plan.routes.js";
 import { validate, schemas } from "../../middleware/validation.middleware.js";
 
 const router = express.Router();
@@ -32,13 +28,6 @@ router.delete("/logs/:id", requireActiveSubscription, checkOwnership("WorkoutLog
 router.patch("/logs", requireActiveSubscription, checkOwnership("WorkoutLog"), validate(schemas.fitness.updateWorkoutLog), updateWorkoutLog);
 router.delete("/logs", requireActiveSubscription, checkOwnership("WorkoutLog"), deleteWorkoutLog);
 
-/**
- * Workout Plans Routes
- */
-router.post("/plans", authorizeRoles("Coach", "Admin"), validate(schemas.fitness.workoutPlan), createWorkoutPlan);
-router.get("/plans", getWorkoutPlans);
-router.get("/plans/:id", checkOwnership("WorkoutPlan"), getWorkoutPlanById);
-router.patch("/plans/:id", authorizeRoles("Coach", "Admin"), checkOwnership("WorkoutPlan"), validate(schemas.fitness.updateWorkoutPlan), updateWorkoutPlan);
-router.delete("/plans/:id", authorizeRoles("Coach", "Admin"), checkOwnership("WorkoutPlan"), deleteWorkoutPlan);
+router.use("/plans", createPlanRouter(workoutPlans, "WorkoutPlan", schemas.fitness.workoutDraft));
 
 export default router;

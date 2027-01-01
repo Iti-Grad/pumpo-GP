@@ -525,6 +525,15 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 
 ---
 
+### Exercise Library (Coach)
+
+- `GET /exercises`: the whole library, archived exercises included.
+- `POST /exercises`: `name`, `muscleGroup` and `category` are required; `nameAr` and `mediaUrl` (an http or https link) are optional. 409 `EXERCISE_EXISTS` when the name is already used.
+- `PATCH /exercises/:id`: the same fields, and `isArchived`.
+- `POST /exercises/starter`: adds the common exercises that are missing.
+
+---
+
 ## 🏋️ Workout Routes (`/api/v1/workout`)
 
 ### Workout Logs
@@ -588,46 +597,40 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 
 ### Workout Plans
 
-#### 6. Create Workout Plan
-**Route:** `POST /plans` (Requires Coach or Admin JWT)
+A client has at most one `draft` and one `active` plan; older ones are `archived`. A published plan never changes: a change is a new version. Clients never receive drafts.
+
+#### 6. Save the Draft
+**Route:** `PUT /plans/draft` (Coach)
+Creates the client's draft or replaces all its content. Allowed for waiting and expired clients too.
 **Body:**
 ```json
 {
   "customerId": "645a...",
   "title": "Strength Phase 1",
-  "description": "4-week strength foundation",
+  "description": "Rest two minutes between sets",
   "exercises": [
-    {
-      "exerciseName": "Squat",
-      "sets": 4,
-      "reps": 8,
-      "weight": 100
-    }
-  ],
-  "startDate": "2024-06-01",
-  "endDate": "2024-06-28",
-  "status": "active"
+    { "exerciseId": "645b...", "exerciseName": "Back Squat", "day": "Monday", "sets": 4, "reps": "8-10", "targetWeight": 100, "rpe": 8, "notes": "" }
+  ]
 }
 ```
-**Response Data:** Created WorkoutPlan object.
+**Response Data:** the draft.
 
-#### 7. Get All Workout Plans
-**Route:** `GET /plans` (Requires JWT)
-**Query Params:** `userId` (Optional), `page`, `limit`
-**Response Data:** Array of WorkoutPlan objects.
+#### 7. Publish
+**Route:** `POST /plans/:id/publish` (Coach)
+**Body:** `{ "weeks": 4 }` (1 to 52, default 4)
+Makes the draft the active plan and archives the one before. The client must be active, and the plan needs at least one exercise. Repeating the request publishes once.
+**Response Data:** the plan, with its `version`, `startDate` and `endDate`.
 
-#### 8. Get Workout Plan by ID
-**Route:** `GET /plans/:id` (Requires JWT)
-**Response Data:** WorkoutPlan Object.
+#### 8. Withdraw the Active Plan
+**Route:** `POST /plans/:id/withdraw` (Coach)
 
-#### 9. Update Workout Plan
-**Route:** `PATCH /plans/:id` (Requires Coach or Admin JWT)
-**Body:** Any subset of plan fields to update.
-**Response Data:** Updated WorkoutPlan Object.
+#### 9. Delete a Draft
+**Route:** `DELETE /plans/:id` (Coach). Published plans cannot be deleted (409).
 
-#### 10. Delete Workout Plan
-**Route:** `DELETE /plans/:id` (Requires Coach or Admin JWT)
-**Response Data:** `{}`
+#### 10. Read Plans
+**Route:** `GET /plans` and `GET /plans/:id` (Requires JWT)
+**Query Params:** `status` (draft, active, archived), `page`, `limit`, and for the coach `userId`
+**Response Data:** the draft first, then the newest version, in `docs`.
 
 ---
 
@@ -694,50 +697,41 @@ stripe listen --forward-to http://localhost:8000/api/v1/payments/webhook
 
 ### Nutrition Plans
 
-#### 6. Create Nutrition Plan
-**Route:** `POST /plans` (Requires Coach or Admin JWT)
+A client has at most one `draft` and one `active` plan; older ones are `archived`. A published plan never changes: a change is a new version. Clients never receive drafts.
+
+#### 6. Save the Draft
+**Route:** `PUT /plans/draft` (Coach)
+Creates the client's draft or replaces all its content. Allowed for waiting and expired clients too.
 **Body:**
 ```json
 {
   "customerId": "645a...",
   "title": "Cutting Plan",
-  "description": "Low-calorie deficit plan",
-  "targetCalories": 2000,
-  "targetProtein": 160,
-  "targetCarbs": 200,
-  "targetFats": 60,
-  "targetWater": 3000,
+  "description": "",
+  "targetCalories": 2000, "targetProtein": 160, "targetCarbs": 200, "targetFats": 60, "targetWater": 3,
   "meals": [
-    {
-      "mealName": "Breakfast",
-      "foods": ["Eggs", "Oats"],
-      "calories": 500
-    }
-  ],
-  "startDate": "2024-06-01",
-  "endDate": "2024-06-28",
-  "status": "active"
+    { "mealName": "Breakfast", "time": "08:00", "foods": ["Eggs", "Oats"], "calories": 500, "protein": 30, "carbs": 45, "fat": 20 }
+  ]
 }
 ```
-**Response Data:** Created NutritionPlan object.
+**Response Data:** the draft.
 
-#### 7. Get All Nutrition Plans
-**Route:** `GET /plans` (Requires JWT)
-**Query Params:** `userId` (Optional), `page`, `limit`
-**Response Data:** Array of NutritionPlan objects.
+#### 7. Publish
+**Route:** `POST /plans/:id/publish` (Coach)
+**Body:** `{ "weeks": 4 }` (1 to 52, default 4)
+Makes the draft the active plan and archives the one before. The client must be active, and the plan needs a calorie target. Water is in litres. Repeating the request publishes once.
+**Response Data:** the plan, with its `version`, `startDate` and `endDate`.
 
-#### 8. Get Nutrition Plan by ID
-**Route:** `GET /plans/:id` (Requires JWT)
-**Response Data:** NutritionPlan Object.
+#### 8. Withdraw the Active Plan
+**Route:** `POST /plans/:id/withdraw` (Coach)
 
-#### 9. Update Nutrition Plan
-**Route:** `PATCH /plans/:id` (Requires Coach or Admin JWT)
-**Body:** Any subset of plan fields to update.
-**Response Data:** Updated NutritionPlan Object.
+#### 9. Delete a Draft
+**Route:** `DELETE /plans/:id` (Coach). Published plans cannot be deleted (409).
 
-#### 10. Delete Nutrition Plan
-**Route:** `DELETE /plans/:id` (Requires Coach or Admin JWT)
-**Response Data:** `{}`
+#### 10. Read Plans
+**Route:** `GET /plans` and `GET /plans/:id` (Requires JWT)
+**Query Params:** `status` (draft, active, archived), `page`, `limit`, and for the coach `userId`
+**Response Data:** the draft first, then the newest version, in `docs`.
 
 ---
 

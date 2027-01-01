@@ -6,7 +6,6 @@ const useNutritionStore = create((set) => ({
   nutritionLogs: [],
   nutritionPlans: [],
   selectedLog: null,
-  selectedPlan: null,
   pagination: null,
   plansPagination: null,
   isLoadingLogs: false,
@@ -102,59 +101,7 @@ const useNutritionStore = create((set) => ({
     }
   },
 
-  // GET /api/v1/nutrition/plans/:id
-  fetchNutritionPlanById: async (id) => {
-    try {
-      const res = await API.get(`/nutrition/plans/${id}`);
-      set({ selectedPlan: res.data.data });
-    } catch (err) {
-      set({ error: err.response?.data?.message || 'Failed to fetch nutrition plan' });
-    }
-  },
-
-  // POST /api/v1/nutrition/plans
-  createNutritionPlan: async (data) => {
-    try {
-      const res = await API.post('/nutrition/plans', data);
-      set((state) => ({ nutritionPlans: [res.data.data, ...state.nutritionPlans] }));
-      return res.data.data;
-    } catch (err) {
-      const message = err.response?.data?.message || 'Failed to create nutrition plan';
-      set({ error: message });
-      throw new Error(message, { cause: err });
-    }
-  },
-
-  // PATCH /api/v1/nutrition/plans/:id
-  updateNutritionPlan: async (id, data) => {
-    try {
-      const res = await API.patch(`/nutrition/plans/${id}`, data);
-      set((state) => ({
-        nutritionPlans: state.nutritionPlans.map((p) => (p._id === id ? res.data.data : p)),
-        selectedPlan: res.data.data,
-      }));
-      return res.data.data;
-    } catch (err) {
-      const message = err.response?.data?.message || 'Failed to update nutrition plan';
-      set({ error: message });
-      throw new Error(message, { cause: err });
-    }
-  },
-
-  // DELETE /api/v1/nutrition/plans/:id
-  deleteNutritionPlan: async (id) => {
-    try {
-      await API.delete(`/nutrition/plans/${id}`);
-      set((state) => ({ nutritionPlans: state.nutritionPlans.filter((p) => p._id !== id) }));
-    } catch (err) {
-      const message = err.response?.data?.message || 'Failed to delete nutrition plan';
-      set({ error: message });
-      throw new Error(message, { cause: err });
-    }
-  },
-
   clearSelectedLog: () => set({ selectedLog: null }),
-  clearSelectedPlan: () => set({ selectedPlan: null }),
   clearError: () => set({ error: null }),
 }));
 

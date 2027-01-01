@@ -52,13 +52,7 @@ const RECOMMENDATION_CATEGORIES = {
 };
 const OTHER_CATEGORY = { label: 'Other', color: '#94a3b8', Icon: BoltIcon };
 
-// plans use `status`, not `isActive`; prefer the newest active one since an
-// approved AI adjustment clones the plan into a new active version
-const pickActivePlan = (plans) => {
-  const active = plans.filter((p) => p.status === 'active');
-  const pool = active.length > 0 ? active : plans;
-  return [...pool].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
-};
+const pickActivePlan = (plans) => plans.find((p) => p.status === 'active');
 
 export default function Analysis() {
   const theme = useTheme();

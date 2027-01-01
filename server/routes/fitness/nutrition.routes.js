@@ -4,16 +4,12 @@ import {
     getNutritionLogs,
     getNutritionLogById,
     updateNutritionLog,
-    deleteNutritionLog,
-    createNutritionPlan,
-    getNutritionPlans,
-    getNutritionPlanById,
-    updateNutritionPlan,
-    deleteNutritionPlan
+    deleteNutritionLog
 } from "../../controllers/nutrition.controller.js";
 import { verifyJWT } from "../../middleware/auth.middleware.js";
 import { checkOwnership, requireActiveSubscription } from "../../middleware/permission.middleware.js";
-import { authorizeRoles } from "../../middleware/role.middleware.js";
+import { nutritionPlans } from "../../controllers/plan.controller.js";
+import { createPlanRouter } from "./plan.routes.js";
 import { validate, schemas } from "../../middleware/validation.middleware.js";
 
 const router = express.Router();
@@ -29,13 +25,6 @@ router.get("/logs/:id", checkOwnership("NutritionLog"), getNutritionLogById);
 router.patch("/logs/:id", requireActiveSubscription, checkOwnership("NutritionLog"), validate(schemas.fitness.updateNutritionLog), updateNutritionLog);
 router.delete("/logs/:id", requireActiveSubscription, checkOwnership("NutritionLog"), deleteNutritionLog);
 
-/**
- * Nutrition Plans Routes
- */
-router.post("/plans", authorizeRoles("Coach", "Admin"), validate(schemas.fitness.nutritionPlan), createNutritionPlan);
-router.get("/plans", getNutritionPlans);
-router.get("/plans/:id", checkOwnership("NutritionPlan"), getNutritionPlanById);
-router.patch("/plans/:id", authorizeRoles("Coach", "Admin"), checkOwnership("NutritionPlan"), validate(schemas.fitness.updateNutritionPlan), updateNutritionPlan);
-router.delete("/plans/:id", authorizeRoles("Coach", "Admin"), checkOwnership("NutritionPlan"), deleteNutritionPlan);
+router.use("/plans", createPlanRouter(nutritionPlans, "NutritionPlan", schemas.fitness.nutritionDraft));
 
 export default router;

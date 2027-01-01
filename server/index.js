@@ -9,6 +9,9 @@ import { connectDB } from './config/db.js';
 import { User } from './models/User.model.js';
 import { Subscription } from './models/Subscription.model.js';
 import Payment from './models/Payment.model.js';
+import { Exercise } from './models/Exercise.model.js';
+import { NutritionPlan } from './models/NutritionPlan.model.js';
+import { WorkoutPlan } from './models/WorkoutPlan.model.js';
 import { startScheduler } from './utils/scheduler.js';
 
 const startServer = async () => {
@@ -18,15 +21,16 @@ const startServer = async () => {
   // Connect to MongoDB
   await connectDB();
 
-  // Rules that the database itself enforces: one coach, one subscription per client, each receipt used once
-  for (const model of [User, Subscription, Payment]) {
+  // Rules that the database itself enforces: one coach, one subscription per client, each receipt used once,
+  // one draft and one active plan of each kind per client, and each exercise once in the library
+  for (const model of [User, Subscription, Payment, WorkoutPlan, NutritionPlan, Exercise]) {
     await model.init().catch((err) => {
-      console.error(`❌ The rules for ${model.modelName} could not be applied. A test database from before version 1.4 needs "npm run seed" again.`, err.message);
+      console.error(`❌ The rules for ${model.modelName} could not be applied. A test database from before version 1.5 needs "npm run seed" again.`, err.message);
     });
   }
   const { setName } = await mongoose.connection.db.admin().command({ hello: 1 });
   if (!setName) {
-    console.warn('⚠️  This database is not a replica set, so subscriptions cannot be activated. See MONGODB_URI in server/.env.example.');
+    console.warn('⚠️  This database is not a replica set, so subscriptions cannot be activated and plans cannot be published. See MONGODB_URI in server/.env.example.');
   }
 
   // Initialize unified HTTP server to support both Express and Socket.IO
