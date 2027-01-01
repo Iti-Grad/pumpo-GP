@@ -3,15 +3,12 @@ import Landing from './pages/Landing/Landing.jsx';
 import Login from './pages/Auth/Login.jsx';
 import Register from './pages/Auth/Register.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
-import Community from './pages/Shared/Community.jsx';
-import Connections from './pages/Shared/Connections.jsx';
 import { Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 import VerifyEmail from './pages/Auth/VerifyEmail.jsx';
 import ForgotPassword from './pages/Auth/ForgotPassword.jsx';
 import ResetPassword from './pages/Auth/ResetPassword.jsx';
 import AuthSuccess from './pages/Auth/AuthSuccess.jsx';
-import PaymentSuccess from './pages/Shared/PaymentSuccess.jsx';
 import { getToastConfig } from './theme/toastConfig.js';
 import { useThemeMode } from './context/ThemeContext.jsx';
 
@@ -29,8 +26,6 @@ import Packages from './pages/CoachDashboard/Packages.jsx';
 import Logs from './pages/CoachDashboard/Logs.jsx';
 import CoachProfile from './pages/CoachDashboard/CoachProfile.jsx';
 
-import CoachesPage from './pages/Landing/CoachesPage.jsx';
-import CoachDetailsPage from './pages/Landing/CoachDetailsPage.jsx';
 import ForceDarkTheme from './components/landing/ForceDarkTheme.jsx';
 
 import Unauthorized from './pages/Auth/Unauthorized.jsx';
@@ -67,13 +62,7 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/auth-success" element={<AuthSuccess />} />
-        <Route path="/payment/success" element={<PaymentSuccess />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
-        <Route path="/community" element={<Community />} />
-
-        {/* Coaches Pages */}
-        <Route path="/coaches" element={<ForceDarkTheme><CoachesPage /></ForceDarkTheme>} />
-        <Route path="/coaches/:id" element={<ForceDarkTheme><CoachDetailsPage /></ForceDarkTheme>} />
 
         {/* Coach Protected Routes */}
         <Route
@@ -125,22 +114,6 @@ function App() {
           <Route path="settings" element={<Settings />} />
           <Route path="payments/:id" element={<CustomerPaymentDetails />} />
         </Route>
-        <Route
-          path="/community"
-          element={
-            <ProtectedRoute allowedRoles={['Customer', 'Coach', 'Admin']}>
-              <Community />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/connections"
-          element={
-            <ProtectedRoute allowedRoles={['Customer', 'Coach', 'Admin']}>
-              <Connections />
-            </ProtectedRoute>
-          }
-        />
         {/* fallback */}
         <Route path="*" element={<NotFound />} />
       </Routes>

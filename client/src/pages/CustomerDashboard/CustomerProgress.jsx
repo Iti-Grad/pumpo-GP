@@ -19,6 +19,7 @@ import {
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
+import useSubscription from '../../hooks/useSubscription';
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -59,6 +60,7 @@ const ScoreRing = ({ value, isDark }) => {
 };
 
 const CustomerProgress = () => {
+  const { canAdd } = useSubscription();
   const { mode } = useThemeMode();
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
@@ -185,7 +187,7 @@ const CustomerProgress = () => {
               <SectionLabel>Latest Score</SectionLabel>
               {latestScore ? (
                 <>
-                  <ScoreRing value={latestScore.adherenceScore ?? 0} isDark={isDark} />
+                  <ScoreRing value={latestScore.adherenceScore ?? '—'} isDark={isDark} />
                   <Typography sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 2, textTransform: 'uppercase', color: 'text.disabled', mt: 2 }}>
                     Adherence Score
                   </Typography>
@@ -234,7 +236,7 @@ const CustomerProgress = () => {
                           {score.createdAt ? new Date(score.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                         </Typography>
                       </Box>
-                      <Chip label={`${score.adherenceScore ?? 0}/100`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, flexShrink: 0 }} />
+                      <Chip label={`${score.adherenceScore ?? '—'}/100`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, flexShrink: 0 }} />
                     </Box>
                   ))}
                 </Box>
@@ -250,89 +252,91 @@ const CustomerProgress = () => {
           )}
 
         {/* Upload Progress Photos */}
-          <Box sx={cardSx}>
-            <SectionLabel>Progress Photos</SectionLabel>
+          {canAdd && (
+            <Box sx={cardSx}>
+              <SectionLabel>Progress Photos</SectionLabel>
 
-            {/* Upload slots */}
-            <Grid container spacing={2} sx={{ mb: 3 }}>
-              {SLOTS.map((slot) => (
-                <Grid item xs={12} sm={4} key={slot}>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    ref={fileRefs[slot]}
-                    onChange={handleFileChange(slot)}
-                    style={{ display: 'none' }}
-                  />
-                  <Box
-                    onClick={() => !previews[slot] && fileRefs[slot].current?.click()}
-                    sx={{
-                      position: 'relative',
-                      height: 180,
-                      borderRadius: 2,
-                      border: '2px dashed',
-                      borderColor: previews[slot] ? accent : getLimeAlpha(isDark, 0.15),
-                      bgcolor: previews[slot] ? 'transparent' : getLimeAlpha(isDark, 0.02),
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: previews[slot] ? 'default' : 'pointer',
-                      overflow: 'hidden',
-                      transition: 'all 0.2s',
-                      '&:hover': previews[slot] ? {} : { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.04) },
-                    }}
-                  >
-                    {previews[slot] ? (
-                      <>
-                        <Box component="img" src={previews[slot]} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        <IconButton
-                          size="small"
-                          onClick={(e) => { e.stopPropagation(); handleRemove(slot); }}
-                          sx={{ position: 'absolute', top: 6, right: 6, bgcolor: 'rgba(0,0,0,0.6)', color: 'white', p: 0.4, '&:hover': { bgcolor: 'rgba(239,68,68,0.8)' } }}
-                        >
-                          <CloseIcon sx={{ fontSize: '0.8rem' }} />
-                        </IconButton>
-                      </>
-                    ) : (
-                      <>
-                        <AddPhotoIcon sx={{ fontSize: '2rem', color: 'text.disabled', mb: 1 }} />
-                        <Typography sx={{ fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
-                          {slot}
-                        </Typography>
-                        <Typography sx={{ fontSize: '0.65rem', color: 'text.disabled', mt: 0.5 }}>
-                          Click to upload
-                        </Typography>
-                      </>
-                    )}
-                  </Box>
-                </Grid>
-              ))}
-            </Grid>
+              {/* Upload slots */}
+              <Grid container spacing={2} sx={{ mb: 3 }}>
+                {SLOTS.map((slot) => (
+                  <Grid item xs={12} sm={4} key={slot}>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      ref={fileRefs[slot]}
+                      onChange={handleFileChange(slot)}
+                      style={{ display: 'none' }}
+                    />
+                    <Box
+                      onClick={() => !previews[slot] && fileRefs[slot].current?.click()}
+                      sx={{
+                        position: 'relative',
+                        height: 180,
+                        borderRadius: 2,
+                        border: '2px dashed',
+                        borderColor: previews[slot] ? accent : getLimeAlpha(isDark, 0.15),
+                        bgcolor: previews[slot] ? 'transparent' : getLimeAlpha(isDark, 0.02),
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: previews[slot] ? 'default' : 'pointer',
+                        overflow: 'hidden',
+                        transition: 'all 0.2s',
+                        '&:hover': previews[slot] ? {} : { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.04) },
+                      }}
+                    >
+                      {previews[slot] ? (
+                        <>
+                          <Box component="img" src={previews[slot]} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          <IconButton
+                            size="small"
+                            onClick={(e) => { e.stopPropagation(); handleRemove(slot); }}
+                            sx={{ position: 'absolute', top: 6, right: 6, bgcolor: 'rgba(0,0,0,0.6)', color: 'white', p: 0.4, '&:hover': { bgcolor: 'rgba(239,68,68,0.8)' } }}
+                          >
+                            <CloseIcon sx={{ fontSize: '0.8rem' }} />
+                          </IconButton>
+                        </>
+                      ) : (
+                        <>
+                          <AddPhotoIcon sx={{ fontSize: '2rem', color: 'text.disabled', mb: 1 }} />
+                          <Typography sx={{ fontWeight: 700, fontSize: '0.7rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
+                            {slot}
+                          </Typography>
+                          <Typography sx={{ fontSize: '0.65rem', color: 'text.disabled', mt: 0.5 }}>
+                            Click to upload
+                          </Typography>
+                        </>
+                      )}
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
 
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <Button
-                startIcon={isUploading ? <CircularProgress size={14} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <UploadIcon />}
-                onClick={handleSubmit}
-                disabled={!allSelected || isUploading}
-                sx={{
-                  fontWeight: 700,
-                  fontSize: '0.75rem',
-                  letterSpacing: 1.5,
-                  bgcolor: accent,
-                  color: isDark ? '#0A0A0A' : 'white',
-                  borderRadius: 1.5,
-                  px: 3,
-                  py: 1,
-                  boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`,
-                  '&:hover': { bgcolor: accent, opacity: 0.9 },
-                  '&.Mui-disabled': { opacity: 0.5 },
-                }}
-              >
-                {isUploading ? 'UPLOADING...' : 'SUBMIT PHOTOS'}
-              </Button>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <Button
+                  startIcon={isUploading ? <CircularProgress size={14} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <UploadIcon />}
+                  onClick={handleSubmit}
+                  disabled={!allSelected || isUploading}
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '0.75rem',
+                    letterSpacing: 1.5,
+                    bgcolor: accent,
+                    color: isDark ? '#0A0A0A' : 'white',
+                    borderRadius: 1.5,
+                    px: 3,
+                    py: 1,
+                    boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`,
+                    '&:hover': { bgcolor: accent, opacity: 0.9 },
+                    '&.Mui-disabled': { opacity: 0.5 },
+                  }}
+                >
+                  {isUploading ? 'UPLOADING...' : 'SUBMIT PHOTOS'}
+                </Button>
+              </Box>
             </Box>
-          </Box>
+          )}
 
         {/* Progress Photos History */}
           {isLoadingPhotos ? (

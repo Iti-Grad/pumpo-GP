@@ -4,14 +4,11 @@ const COACH_TYPES = [
     'WORKOUT_LOG_SUBMITTED',
     'NUTRITION_LOG_SUBMITTED',
     'CHECKIN_SUBMITTED',
-    'COACH_LINK_REQUEST',
-    'PAYMENT_SUCCESS',
 ];
 
 const CUSTOMER_TYPES = [
     'WORKOUT_PLAN_ASSIGNED',
     'NUTRITION_PLAN_ASSIGNED',
-    'COACH_ASSIGNED',
     'ADHERENCE_SCORE_SUBMITTED',
 ];
 
@@ -23,21 +20,9 @@ export const createNotificationFactory = (recipientId, senderId, type = null, re
     let message = "";
 
     switch (selectedType) {
-        case 'PAYMENT_SUCCESS':
-            title = "Payment Received";
-            message = `Payment of $${faker.number.int({ min: 30, max: 200 })} received successfully.`;
-            break;
-        case 'COACH_LINK_REQUEST':
-            title = "New Coaching Request";
-            message = `${faker.person.firstName()} has requested coaching from you.`;
-            break;
         case 'CHECKIN_SUBMITTED':
             title = "Weekly Check-In Submitted";
             message = `${faker.person.firstName()} submitted their weekly check-in.`;
-            break;
-        case 'COACH_ASSIGNED':
-            title = "Coach Assigned";
-            message = `You have been assigned to Coach ${faker.person.firstName()}.`;
             break;
         case 'WORKOUT_PLAN_ASSIGNED':
             title = "New Workout Plan";

@@ -39,6 +39,7 @@ import {
   useFetchDashboardSummary,
   useFetchRecentActivity,
 } from '../../store/coach/overview/overviewSelectors';
+import { clientStatus } from '../../utils/clientStatus';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 
 
@@ -63,7 +64,7 @@ const Overview = () => {
   useEffect(() => {
     fetchDashboardSummary();
     fetchRecentActivity();
-    fetchClients({ page: 1, limit: 10 });
+    fetchClients({ status: 'active', page: 1, limit: 10 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── stats — mapped from API response fields ──
@@ -119,7 +120,7 @@ const Overview = () => {
   const topAthletes = clients.slice(0, 3).map((c, i) => ({
     initials: (c.profile?.fullName || c.username || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase(),
     name: c.profile?.fullName || c.username || c.email || '—',
-    metric: !c.isRestricted ? 'Active' : 'Inactive',
+    metric: t(`coach.clients.state_${clientStatus(c)}`),
     color: ATHLETE_COLORS[i],
   }));
 

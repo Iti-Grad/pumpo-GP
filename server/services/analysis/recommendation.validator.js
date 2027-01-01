@@ -1,86 +1,27 @@
-import { ApiError } from "../../utils/ApiError.js";
+const CATEGORIES = ["workout", "nutrition", "recovery", "hydration", "lifestyle", "progress"];
+const PRIORITIES = ["high", "medium", "low"];
 
-/**
- * @description Validates the JSON response from Langflow for the Recommendation workflow.
- * @param {Object} response - Parsed JSON object from Langflow
- * @returns {Object} The validated response
- * @throws {ApiError} If validation fails
- */
-export const validateRecommendationsResponse = (response) => {
-    const errors = [];
+const text = (value) => (typeof value === "string" ? value.trim() : "");
 
-    if (!response || typeof response !== "object") {
-        throw new ApiError(500, "AI Recommendations response is not a valid JSON object.");
-    }
-
-    if (!Array.isArray(response.recommendations)) {
-        throw new ApiError(500, "AI Recommendations Validation Failed: 'recommendations' field is missing or not an array.");
-    }
-
-    const recs = response.recommendations;
-
-    if (recs.length < 3 || recs.length > 6) {
-        errors.push(`Expected between 3 and 6 recommendations, but got ${recs.length}.`);
-    }
-
-    const allowedCategories = ["workout", "nutrition", "recovery", "hydration", "lifestyle", "progress"];
-    const allowedPriorities = ["high", "medium", "low"];
-    const seenTitles = new Set();
-
-    recs.forEach((rec, index) => {
-        if (!rec || typeof rec !== "object") {
-            errors.push(`Recommendation at index ${index} is not an object.`);
-            return;
-        }
-
-        const category = typeof rec.category === "string" ? rec.category.trim().toLowerCase() : "";
-        const title = typeof rec.title === "string" ? rec.title.trim() : "";
-        const reason = typeof rec.reason === "string" ? rec.reason.trim() : "";
-        const action = typeof rec.action === "string" ? rec.action.trim() : "";
-        const priority = typeof rec.priority === "string" ? rec.priority.trim().toLowerCase() : "";
-
-        // Verify fields are not empty
-        if (!category) {
-            errors.push(`Recommendation at index ${index} is missing or has an invalid 'category'.`);
-        } else if (!allowedCategories.includes(category)) {
-            errors.push(`Recommendation at index ${index} has an invalid category '${category}'. Expected one of: ${allowedCategories.join(", ")}`);
-        }
-
-        if (!title) {
-            errors.push(`Recommendation at index ${index} is missing or has an invalid 'title'.`);
-        } else {
-            const normalizedTitle = title.toLowerCase();
-            if (seenTitles.has(normalizedTitle)) {
-                errors.push(`Recommendation at index ${index} has a duplicate title: '${title}'.`);
-            }
-            seenTitles.add(normalizedTitle);
-        }
-
-        if (!reason) {
-            errors.push(`Recommendation at index ${index} is missing or has an invalid 'reason'.`);
-        }
-
-        if (!action) {
-            errors.push(`Recommendation at index ${index} is missing or has an invalid 'action'.`);
-        }
-
-        if (!priority) {
-            errors.push(`Recommendation at index ${index} is missing or has an invalid 'priority'.`);
-        } else if (!allowedPriorities.includes(priority)) {
-            errors.push(`Recommendation at index ${index} has an invalid priority '${priority}'. Expected one of: ${allowedPriorities.join(", ")}`);
-        }
-
-        // Normalize verified values
-        rec.category = category;
-        rec.title = title;
-        rec.reason = reason;
-        rec.action = action;
-        rec.priority = priority;
+/** Checks the AI's 3 to 6 recommendations. Throws an Error that says what is wrong. */
+export const checkRecommendations = (answer) => {
+    if (!Array.isArray(answer?.recommendations)) throw new Error("no list of recommendations");
+    const titles = new Set();
+    const recommendations = answer.recommendations.map((item, index) => {
+        const clean = {
+            category: text(item?.category).toLowerCase(),
+            title: text(item?.title),
+            reason: text(item?.reason),
+            action: text(item?.action),
+            priority: text(item?.priority).toLowerCase()
+        };
+        if (!CATEGORIES.includes(clean.category)) throw new Error(`recommendation ${index + 1}: unknown category`);
+        if (!PRIORITIES.includes(clean.priority)) throw new Error(`recommendation ${index + 1}: unknown priority`);
+        if (!clean.title || !clean.reason || !clean.action) throw new Error(`recommendation ${index + 1}: a text is missing`);
+        if (titles.has(clean.title.toLowerCase())) throw new Error("the same recommendation twice");
+        titles.add(clean.title.toLowerCase());
+        return clean;
     });
-
-    if (errors.length > 0) {
-        throw new ApiError(500, `AI Recommendations Validation Failed: ${errors.join(" ")}`);
-    }
-
-    return response;
+    if (recommendations.length < 3 || recommendations.length > 6) throw new Error(`${recommendations.length} recommendations instead of 3 to 6`);
+    return recommendations;
 };

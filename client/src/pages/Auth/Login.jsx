@@ -1,4 +1,4 @@
-import { Box, TextField, Button, Typography, InputAdornment, Divider, Link } from '@mui/material';
+import { Alert, Box, TextField, Button, Typography, InputAdornment, Divider, Link } from '@mui/material';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
@@ -13,7 +13,7 @@ import ThemeSwitcher from '../../components/ui/ThemeSwitcher.jsx';
 
 export default function Login() {
   const { t, isRTL } = useLanguage();
-  const { control, handleSubmit, errors, onSubmit } = useLogin();
+  const { control, handleSubmit, errors, onSubmit, unverifiedEmail, resendVerification, isResending } = useLogin();
   const navigate = useNavigate();
 
   return (
@@ -128,6 +128,20 @@ export default function Login() {
             label={t('labels.password')}
             showForgot={true}
           />
+
+          {unverifiedEmail && (
+            <Alert
+              severity="warning"
+              sx={{ mt: 1, mb: 1 }}
+              action={
+                <Button color="inherit" size="small" onClick={resendVerification} disabled={isResending}>
+                  {t('auth.resend_verification')}
+                </Button>
+              }
+            >
+              {t('auth.email_not_verified')}
+            </Alert>
+          )}
 
           <Button type="submit" fullWidth variant="contained" color="primary" size="large" sx={{ mb: 3, mt: 1 }}>
             {t('buttons.login')}

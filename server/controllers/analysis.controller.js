@@ -11,7 +11,7 @@ const generateMonthlyAnalysis = asyncHandler(async (req, res) => {
     const { customerId } = req.params;
 
     // Trigger the orchestration pipeline
-    const analysis = await AnalysisService.generateMonthlyAnalysis(customerId);
+    const analysis = await AnalysisService.generateMonthlyAnalysis(customerId, { language: req.language });
 
     return res.status(201).json(
         new ApiResponse(201, analysis, "Client analysis completed and saved successfully")

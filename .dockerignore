@@ -37,7 +37,6 @@ coverage/
 dist/
 build/
 client/dist/
-admin-client/dist/
 
 # Documentation / planning files (not needed in runtime)
 docs/

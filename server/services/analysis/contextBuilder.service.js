@@ -6,6 +6,8 @@ import { generateNutritionMetrics } from "../aggregations/nutrition.aggregation.
 import { generateBodyMetrics } from "../aggregations/biometrics.aggregation.js";
 import { generateCheckInMetrics } from "../aggregations/checkin.aggregation.js";
 import { generateLoggingConsistency } from "../aggregations/consistency.aggregation.js";
+import { ClientProgressService } from "../clientProgress.service.js";
+import { dayOf } from "../../utils/days.js";
 import { ContextValidatorService } from "./contextValidator.service.js";
 
 class ContextBuilderService {
@@ -25,13 +27,10 @@ class ContextBuilderService {
 
         const fitnessGoal = profile?.fitnessGoal || "General Fitness";
 
-        // Determine expected workout frequency (plannedSessions) from WorkoutPlan active dates
-        let plannedSessions = 16;
-        if (activeWorkoutPlan) {
-            const planDays = Math.ceil((new Date(activeWorkoutPlan.endDate) - new Date(activeWorkoutPlan.startDate)) / (1000 * 60 * 60 * 24));
-            const weeks = Math.max(1, Math.ceil(planDays / 7));
-            plannedSessions = weeks * 4; // Expected 4 sessions per week split
-        }
+        const from = dayOf(start);
+        const lastDay = dayOf(new Date(end - 1));
+        const to = lastDay < from ? from : lastDay;
+        const { adherence } = await ClientProgressService.getProgress(userId, { from, to });
 
         // 2. Fetch parallel database aggregation metrics
         const [workoutAgg, nutritionAgg, bodyAgg, checkInMetrics, loggingConsistency] = await Promise.all([
@@ -44,7 +43,7 @@ class ContextBuilderService {
 
         // 3. Map final Workout Metrics with planned vs completed details
         const workoutMetrics = {
-            plannedSessions,
+            plannedSessions: adherence.sessions,
             completedSessions: workoutAgg?.completedSessions || 0,
             totalVolumeKg: workoutAgg?.totalVolumeKg || 0,
             averageVolumePerSession: workoutAgg?.averageVolumePerSession || 0,
@@ -54,29 +53,30 @@ class ContextBuilderService {
         // 4. Map final Nutrition Metrics with target vs actual values
         const nutritionMetrics = {
             avgDailyCalories: nutritionAgg?.avgDailyCalories || 0,
-            targetCalories: activeNutritionPlan?.targetCalories || 2500,
+            targetCalories: activeNutritionPlan?.targetCalories ?? null,
             avgDailyProtein: nutritionAgg?.avgDailyProtein || 0,
-            targetProtein: activeNutritionPlan?.targetProtein || 180,
+            targetProtein: activeNutritionPlan?.targetProtein ?? null,
             avgDailyCarbs: nutritionAgg?.avgDailyCarbs || 0,
-            targetCarbs: activeNutritionPlan?.targetCarbs || 300,
+            targetCarbs: activeNutritionPlan?.targetCarbs ?? null,
             avgDailyFat: nutritionAgg?.avgDailyFat || 0,
-            targetFat: activeNutritionPlan?.targetFats || 80
+            targetFat: activeNutritionPlan?.targetFats ?? null
         };
 
         // 5. Map final Body Metrics with goal-aware delta
         const bodyMetrics = {
             fitnessGoal,
-            startingWeightKg: bodyAgg?.startingWeight || 0,
-            endingWeightKg: bodyAgg?.endingWeight || 0,
-            weightDeltaKg: Number(((bodyAgg?.endingWeight || 0) - (bodyAgg?.startingWeight || 0)).toFixed(2))
+            startingWeightKg: bodyAgg?.startingWeight ?? null,
+            endingWeightKg: bodyAgg?.endingWeight ?? null,
+            weightDeltaKg: bodyAgg?.startingWeight && bodyAgg?.endingWeight ? Number((bodyAgg.endingWeight - bodyAgg.startingWeight).toFixed(2)) : null
         };
 
         return {
+            // No name, email or id: the AI does not need to know who the client is
             userProfile: {
-                fullName: profile?.fullName || "Athlete",
                 age: profile?.age || null,
                 gender: profile?.gender || null
             },
+            adherence,
             bodyMetrics,
             workoutMetrics,
             nutritionMetrics,

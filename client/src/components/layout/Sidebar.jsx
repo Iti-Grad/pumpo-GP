@@ -33,7 +33,6 @@ import {
   AutoAwesome as AiIcon,
 } from '@mui/icons-material';
 import { useUser } from '../../store/auth/authSelectors';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 
 
 const SIDEBAR_WIDTH = 240;
@@ -53,9 +52,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.checkins'), icon: <CheckInIcon />, path: '/dashboard/checkin' },
     // { text: t('sidebar.progress'), icon: <ShowChartIcon />, path: '/dashboard/progress' },
     // { text: t('sidebar.analytics'), icon: <AnalyticsIcon />, path: '/dashboard/analytics' },
-    { text: t('sidebar.payments'), icon: <PaymentsIcon />, path: '/dashboard/payments' },
-    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
-
+    { text: t('sidebar.subscription'), icon: <PaymentsIcon />, path: '/dashboard/payments' },
   ];
 
   const coachItems = [
@@ -69,8 +66,8 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
     { text: t('sidebar.packages'), icon: <PackagesIcon />, path: '/coach/dashboard/packages' },
     { text: t('sidebar.logs'),    icon: <LogsIcon />,     path: '/coach/dashboard/logs' },
     { text: t('sidebar.reports'), icon: <ReportsIcon />, path: '/coach/dashboard/reports' },
-    { text: t('sidebar.analysis'), icon: <AiIcon />, path: '/coach/dashboard/analysis' },
-    { text: t('sidebar.community'), icon: <ChatBubbleOutlineIcon />, path: '/community' },
+    // Only when AI is switched on at the server (AI_MODE)
+    ...(['test', 'live'].includes(user?.aiMode) ? [{ text: t('sidebar.analysis'), icon: <AiIcon />, path: '/coach/dashboard/analysis' }] : []),
   ];
 
   const menuItems = role === 'coach' ? coachItems : athleteItems;
@@ -310,7 +307,7 @@ export default function Sidebar({ isOpen, onClose, isMobile, role = 'customer' }
       <Drawer
         variant="temporary"
         anchor={isRTL ? 'right' : 'left'}
-        open={isOpen}
+        open={isMobile && isOpen}
         onClose={onClose}
         ModalProps={{ keepMounted: true }}
         sx={{

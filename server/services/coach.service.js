@@ -8,8 +8,11 @@ import Payment from "../models/Payment.model.js";
 import { NotificationService } from "./notification.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
-import { SubscriptionPackage } from "../models/SubscriptionPackage.model.js";
-import { Subscription } from "../models/Subscription.model.js";
+import { AuthService } from "./auth.service.js";
+import { CLIENT_STATES, ClientService } from "./client.service.js";
+import { escapeRegex } from "../utils/escapeRegex.js";
+import { ClientProgressService } from "./clientProgress.service.js";
+import { addDays, today } from "../utils/days.js";
 
 class CoachService {
     static async getCoachName(coachId) {
@@ -18,69 +21,94 @@ class CoachService {
     }
 
     /**
-     * @description Fetch all customers linked to a coach with filters
+     * @description The coach's clients: everyone who signed up, in every state
+     * @param {string} [filters.status] - waiting, active, expired or blocked; all when empty
      */
-    static async getMyCustomers(coachId, { search, status, page = 1, limit = 10 }) {
-        // 1. Get active subscriptions for this coach
-        const activeSubs = await Subscription.find({
-            coachId,
-            status: "active",
-            endDate: { $gte: new Date() }
-        }).select("customerId");
-        const userIds = activeSubs.map(s => s.customerId);
+    static async getMyCustomers({ search, status, page = 1, limit = 10 }) {
+        const query = { role: "Customer", isDeleted: { $ne: true } };
 
-        // 2. Build the User query
-        const query = { _id: { $in: userIds }, role: "Customer" };
+        if (status === "blocked") {
+            query.isRestricted = true;
+        } else if (status) {
+            Object.assign(query, { isRestricted: false }, await ClientService.filterByState(status));
+        }
 
         if (search) {
-            // Find profiles of active clients matching the fullName search
+            const pattern = { $regex: escapeRegex(search), $options: "i" };
             const matchingProfiles = await Profile.find({
-                userId: { $in: userIds },
-                fullName: { $regex: search, $options: "i" }
-            }).select("userId");
-            const matchingUserIds = matchingProfiles.map(p => p.userId);
-
+                $or: [{ fullName: pattern }, { phoneNumber: pattern }]
+            }).select("userId").lean();
             query.$or = [
-                { _id: { $in: matchingUserIds } },
-                { email: { $regex: search, $options: "i" } },
-                { username: { $regex: search, $options: "i" } }
+                { _id: { $in: matchingProfiles.map(p => p.userId) } },
+                { email: pattern },
+                { username: pattern }
             ];
         }
 
-        if (status === "active") {
-            query.isRestricted = false;
-        } else if (status === "restricted") {
-            query.isRestricted = true;
-        }
-
-        return await User.paginate(query, { 
-            page, 
-            limit, 
-            select: "-password -refreshToken", 
-            populate: { path: "profile", select: "fullName phoneNumber avatar coachId addresses" },
-            sort: "username" 
+        const result = await User.paginate(query, {
+            page,
+            limit,
+            populate: { path: "profile", select: "fullName phoneNumber avatar addresses" },
+            sort: { createdAt: -1, _id: -1 }
         });
+        const subscriptions = await ClientService.getSubscriptions(result.docs.map(c => c._id));
+        result.docs = result.docs.map(client => ({
+            ...client.toJSON(),
+            subscription: subscriptions.get(client._id.toString())
+        }));
+        return result;
+    }
+
+    /**
+     * @description Number of clients in each state, for the tabs of the client list
+     */
+    static async getClientCounts() {
+        const open = { role: "Customer", isDeleted: { $ne: true }, isRestricted: false };
+        const counts = await Promise.all(CLIENT_STATES.map(async (state) => [
+            state,
+            await User.countDocuments({ ...open, ...await ClientService.filterByState(state) })
+        ]));
+        const blocked = await User.countDocuments({ ...open, isRestricted: true });
+        return { ...Object.fromEntries(counts), blocked };
     }
 
     /**
      * @description Get detailed profile of a customer
      */
-    static async getCustomerDetails(customerId, coachId) {
-        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
-        if (!activeSub) throw new ApiError(404, "Customer not found or not assigned to you");
+    static async getCustomerDetails(customerId) {
+        const customer = await User.findOne({ _id: customerId, role: "Customer" }).populate("profile");
+        if (!customer) throw new ApiError(404, "Client not found");
+        return { ...customer.toJSON(), subscription: await ClientService.getSubscription(customerId) };
+    }
 
-        const customer = await User.findById(customerId).select("-password -refreshToken").populate("profile");
-        if (!customer) throw new ApiError(404, "Customer not found");
-        return customer;
+    /**
+     * @description Block a client from logging in, or let them in again. Their subscription is not changed.
+     */
+    static async setClientBlocked(customerId, { blocked, reason }) {
+        const customer = await User.findOne({ _id: customerId, role: "Customer" });
+        if (!customer) throw new ApiError(404, "Client not found");
+
+        customer.isRestricted = blocked;
+        customer.restrictionReason = blocked ? reason || "Blocked by the coach" : undefined;
+        if (blocked) await AuthService.signOutEverywhere(customer);
+        else await customer.save({ validateBeforeSave: false });
+
+        return await this.getCustomerDetails(customerId);
+    }
+
+    /**
+     * @description Mark a client as a test client, or as a real one again. See AI_MODE.
+     */
+    static async setTestClient(customerId, isTestClient) {
+        const { matchedCount } = await User.updateOne({ _id: customerId, role: "Customer" }, { isTestClient });
+        if (!matchedCount) throw new ApiError(404, "Client not found");
+        return await this.getCustomerDetails(customerId);
     }
 
     /**
      * @description Update a customer's fitness profile
      */
     static async updateCustomerProfile(customerId, coachId, updateData) {
-        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
-        if (!activeSub) throw new ApiError(404, "Customer not found or not assigned to you");
-
         const customerProfile = await Profile.findOneAndUpdate(
             { userId: customerId },
             {
@@ -109,17 +137,13 @@ class CoachService {
             { coachId }
         ).catch(err => console.error("Client profile update notification failed:", err.message));
 
-        return await User.findById(customerId).select("-password -refreshToken").populate("profile");
+        return await this.getCustomerDetails(customerId);
     }
 
     /**
      * @description Fetch workout and nutrition logs for a specific customer
      */
-    static async getCustomerLogs(customerId, coachId, { type, page = 1, limit = 10 }) {
-        // Verify customer belongs to coach via Subscription
-        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
-        if (!activeSub) throw new ApiError(403, "Access denied to this customer's logs");
-
+    static async getCustomerLogs(customerId, { type, page = 1, limit = 10 }) {
         const logs = {};
 
         if (!type || type === "workout") {
@@ -134,38 +158,29 @@ class CoachService {
     }
 
     /**
-     * @description Submit or update a weekly adherence score
+     * @description Send the coach's feedback, with the client's score for the last 7 days
      */
-    static async submitAdherenceScore(coachId, data) {
-        const { userId, checkInId, weekStartDate, workoutAdherence, nutritionAdherence, aiFeedback } = data;
+    static async submitFeedback(coachId, { userId, checkInId, feedback }) {
+        await ClientService.assertClient(userId);
+        const from = addDays(today(), -6);
+        const { adherence } = await ClientProgressService.getProgress(userId, { from, to: today() });
 
-        // Verify assignment via Subscription
-        const activeSub = await Subscription.findOne({ customerId: userId, coachId, status: "active", endDate: { $gte: new Date() } });
-        if (!activeSub) throw new ApiError(403, "Cannot score a customer not assigned to you");
+        const score = await AdherenceScore.create({
+            userId,
+            checkInId,
+            weekStartDate: from,
+            workoutAdherence: adherence.workout,
+            nutritionAdherence: adherence.nutrition,
+            adherenceScore: adherence.overall,
+            feedback
+        });
 
-        const adherenceScore = Math.round((workoutAdherence + nutritionAdherence) / 2);
-
-        const score = await AdherenceScore.findOneAndUpdate(
-            { userId, coachId, weekStartDate },
-            {
-                $set: {
-                    checkInId,
-                    workoutAdherence,
-                    nutritionAdherence,
-                    adherenceScore,
-                    feedback: aiFeedback
-                }
-            },
-            { upsert: true, new: true, runValidators: true }
-        );
-
-        // Notify Customer
         await NotificationService.sendNotification(
             userId,
             coachId,
             'ADHERENCE_SCORE_SUBMITTED',
-            'Adherence Score Submitted',
-            'Your weekly adherence score is now available.',
+            'Feedback from your coach',
+            'Your coach sent you feedback on your week.',
             { scoreId: score._id }
         );
 
@@ -183,46 +198,37 @@ class CoachService {
         const threeDaysAgo = new Date();
         threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
 
-        // Fetch linked customer user IDs from active Subscriptions
-        const activeSubs = await Subscription.find({
-            coachId: coachObjectId,
-            status: "active",
-            endDate: { $gte: new Date() }
-        }).select("customerId");
-        const linkedCustomerIds = activeSubs.map(s => s.customerId);
+        const clientCounts = await CoachService.getClientCounts();
 
-        // 1. Total Customers
-        const totalCustomers = await User.countDocuments({ _id: { $in: linkedCustomerIds }, role: "Customer" });
-
-        // 2. New Customers (Last 7 Days)
+        // 1. Clients who signed up in the last 7 days
         const newCustomersLast7Days = await User.countDocuments({
-            _id: { $in: linkedCustomerIds },
             role: "Customer",
+            isDeleted: { $ne: true },
             createdAt: { $gte: sevenDaysAgo }
         });
 
-        // 3. Inactive Customers (No workout in last 3 days)
-        const linkedCustomers = await User.find({ _id: { $in: linkedCustomerIds }, role: "Customer" }).select("_id");
-
-        const activeWorkoutUserIds = await WorkoutLog.distinct("userId", {
-            userId: { $in: linkedCustomerIds },
+        // 2. Active clients with no workout in the last 3 days
+        const activeClients = await User.find({
+            _id: { $in: await ClientService.getActiveClientIds() },
+            isRestricted: false,
+            isDeleted: { $ne: true }
+        }).distinct("_id");
+        const trainedRecently = await WorkoutLog.distinct("userId", {
+            userId: { $in: activeClients },
             date: { $gte: threeDaysAgo }
         });
+        const inactiveCustomers = activeClients.length - trainedRecently.length;
 
-        const inactiveCustomers = linkedCustomerIds.length - activeWorkoutUserIds.length;
-
-        // 4. Pending Logs (Internal Metric)
+        // 3. Pending Logs (Internal Metric)
         const pendingWorkouts = await WorkoutLog.countDocuments({
-            userId: { $in: linkedCustomerIds },
             status: "pending"
         });
 
         const pendingNutrition = await NutritionLog.countDocuments({
-            userId: { $in: linkedCustomerIds },
             status: "pending"
         });
 
-        // 5. Revenue & Plan Metrics
+        // 4. Revenue & Plan Metrics
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
@@ -230,7 +236,7 @@ class CoachService {
         sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
 
         const paymentStats = await Payment.aggregate([
-            { $match: { coachId: coachObjectId, status: "completed" } },
+            { $match: { status: "completed" } },
             {
                 $facet: {
                     totalRevenue: [
@@ -273,32 +279,29 @@ class CoachService {
             );
         }
 
-        // 6. Average Adherence Rate (Overall across all customers)
+        // 5. Average Adherence Rate (Overall across all customers)
         const adherenceStats = await AdherenceScore.aggregate([
-            { $match: { coachId: coachObjectId } },
             {
                 $group: {
                     _id: null,
-                    avgWorkout: { $avg: "$workoutAdherence" },
-                    avgNutrition: { $avg: "$nutritionAdherence" }
+                    average: { $avg: "$adherenceScore" }
                 }
             }
         ]);
 
-        const averageAdherence = adherenceStats.length > 0
-            ? parseFloat(((adherenceStats[0].avgWorkout + adherenceStats[0].avgNutrition) / 2).toFixed(2))
-            : 0;
+        const averageAdherence = Math.round(adherenceStats[0]?.average ?? 0);
 
-        // 7. Unread Notifications Count
+        // 6. Unread Notifications Count
         const unreadNotificationsCount = await Notification.countDocuments({
             recipientId: coachObjectId,
             isRead: false
         });
 
         return {
-            totalCustomers,
+            totalCustomers: clientCounts.active,
+            clientCounts,
             newCustomersLast7Days,
-            inactiveCustomers: Math.max(0, inactiveCustomers),
+            inactiveCustomers,
             pendingLogs: pendingWorkouts + pendingNutrition,
             totalRevenue,
             revenueChangePercentage,
@@ -309,88 +312,17 @@ class CoachService {
     }
 
     /**
-     * @description Specialized analytics route for Appsmith Charts
-     */
-    static async getCustomerProgress(customerId, coachId, period = "weekly") {
-        // Verify customer belongs to coach via Subscription
-        const activeSub = await Subscription.findOne({ customerId, coachId, status: "active", endDate: { $gte: new Date() } });
-        if (!activeSub) throw new ApiError(403, "Access denied to this customer's analytics");
-
-        const customerObjectId = new mongoose.Types.ObjectId(customerId);
-
-        let groupFormat;
-        switch (period) {
-            case "daily":
-                groupFormat = "%Y-%m-%d";
-                break;
-            case "monthly":
-                groupFormat = "%Y-%m";
-                break;
-            case "weekly":
-            default:
-                groupFormat = "%Y-W%U"; // Year and Week number
-                break;
-        }
-
-        const nutritionStats = await NutritionLog.aggregate([
-            { $match: { userId: customerObjectId } },
-            {
-                $group: {
-                    _id: { $dateToString: { format: groupFormat, date: "$date" } },
-                    avgCalories: { $avg: "$totalDailyCalories" },
-                    avgProtein: { $avg: "$meals.protein" },
-                }
-            },
-            { $sort: { "_id": 1 } }
-        ]);
-
-        const workoutStats = await WorkoutLog.aggregate([
-            { $match: { userId: customerObjectId } },
-            {
-                $group: {
-                    _id: { $dateToString: { format: groupFormat, date: "$date" } },
-                    avgWeight: { $avg: "$exercises.weight" }
-                }
-            },
-            { $sort: { "_id": 1 } }
-        ]);
-
-        // Merge results for Appsmith friendly output
-        const labels = Array.from(new Set([...nutritionStats.map(s => s._id), ...workoutStats.map(s => s._id)])).sort();
-
-        const mergedData = labels.map(label => {
-            const n = nutritionStats.find(s => s._id === label) || {};
-            const w = workoutStats.find(s => s._id === label) || {};
-            return {
-                label,
-                avgCalories: Math.round(n.avgCalories || 0),
-                avgWeight: Math.round(w.avgWeight || 0)
-            };
-        });
-
-        return mergedData;
-    }
-
-    /**
      * @description Fetch recent activity (workouts, nutrition, payments) for coach's clients
      */
     static async getRecentActivity(coachId) {
         const limit = 15;
 
-        // Find currently assigned customer IDs from active Subscriptions
-        const activeSubs = await Subscription.find({
-            coachId,
-            status: "active",
-            endDate: { $gte: new Date() }
-        }).select("customerId");
-        const activeCustomerIds = activeSubs.map(s => s.customerId);
-
         const profilePopulate = { path: "userId", select: "username", populate: { path: "profile", select: "fullName" } };
 
         const [workouts, nutrition, payments] = await Promise.all([
-            WorkoutLog.find({ userId: { $in: activeCustomerIds } }).sort("-createdAt").limit(limit).populate(profilePopulate).lean(),
-            NutritionLog.find({ userId: { $in: activeCustomerIds } }).sort("-createdAt").limit(limit).populate(profilePopulate).lean(),
-            Payment.find({ coachId, status: "completed" }).sort("-createdAt").limit(limit).populate(profilePopulate).lean()
+            WorkoutLog.find().sort("-createdAt").limit(limit).populate(profilePopulate).lean(),
+            NutritionLog.find().sort("-createdAt").limit(limit).populate(profilePopulate).lean(),
+            Payment.find({ status: "completed" }).sort("-createdAt").limit(limit).populate(profilePopulate).lean()
         ]);
 
         // Map and merge
@@ -415,7 +347,7 @@ class CoachService {
                 clientId: p.userId?._id,
                 userName: p.userId?.profile?.fullName || p.userId?.username || "Unknown Client",
                 type: "payment",
-                content: `Received payment of $${p.amount}.`,
+                content: p.amount ? `Paid ${p.amount} ${p.currency} for ${p.packageTitle}.` : `Received ${p.packageTitle} for free.`,
                 timestamp: p.createdAt,
                 status: p.status
             }))
@@ -425,90 +357,6 @@ class CoachService {
         return activities
             .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
             .slice(0, limit);
-    }
-
-    /**
-     * @description Create subscription package for a coach
-     */
-    static async createPackage(coachId, data) {
-        return await SubscriptionPackage.create({
-            coachId,
-            title: data.title,
-            description: data.description,
-            price: data.price,
-            durationDays: data.durationDays,
-            isActive: true
-        });
-    }
-
-    /**
-     * @description Update subscription package
-     */
-    static async updatePackage(packageId, coachId, data) {
-        const pkg = await SubscriptionPackage.findOneAndUpdate(
-            { _id: packageId, coachId },
-            { $set: data },
-            { new: true, runValidators: true }
-        );
-        if (!pkg) throw new ApiError(404, "Subscription package not found or unauthorized");
-        return pkg;
-    }
-
-    /**
-     * @description Get coach's own packages
-     */
-    static async getMyPackages(coachId) {
-        return await SubscriptionPackage.find({ coachId }).sort("-createdAt");
-    }
-
-    /**
-     * @description Get a coach's active packages publicly (for clients)
-     */
-    static async getCoachPackagesPublic(coachId) {
-        return await SubscriptionPackage.find({ coachId, isActive: true }).sort("-createdAt");
-    }
-
-    /**
-     * @description Fetch all payments received by the coach (with pagination)
-     */
-    static async getCoachPayments(coachId, { page = 1, limit = 10, status } = {}) {
-        const skip = (page - 1) * limit;
-        const query = { coachId };
-        if (status) {
-            query.status = status;
-        }
-
-        const totalDocs = await Payment.countDocuments(query);
-        const payments = await Payment.find(query)
-            .populate("userId", "fullName email")
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(limit);
-
-        const totalPages = Math.ceil(totalDocs / limit);
-
-        return {
-            docs: payments,
-            totalDocs,
-            limit,
-            page,
-            totalPages
-        };
-    }
-
-    /**
-     * @description Fetch a specific payment by ID if it belongs to this coach
-     */
-    static async getCoachPaymentById(coachId, paymentId) {
-        const payment = await Payment.findOne({ _id: paymentId, coachId })
-            .populate("userId", "fullName email")
-            .populate("subscriptionId");
-
-        if (!payment) {
-            throw new ApiError(404, "Payment not found");
-        }
-
-        return payment;
     }
 }
 

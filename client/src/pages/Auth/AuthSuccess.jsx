@@ -5,22 +5,9 @@ import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
 import useAuthStore from '../../store/auth/authStore';
 import API from '../../services/api';
-
-function decodeJwtPayload(token) {
-  try {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-    }).join(''));
-    return JSON.parse(jsonPayload);
-  } catch {
-    return null;
-  }
-}
+import { decodeJwtPayload } from '../../utils/jwt';
 
 function getRedirectPath(role) {
-  if (role === 'Admin') return null;
   if (role === 'Coach') return '/coach/dashboard';
   return '/dashboard';
 }
@@ -57,16 +44,11 @@ export default function AuthSuccess() {
 
         const path = getRedirectPath(payload.role);
         setTimeout(() => {
-          if (!path) {
-            const adminUrl = import.meta.env.VITE_ADMIN_URL || 'http://localhost:4200';
-            window.location.href = `${adminUrl}?token=${accessToken}`;
-          } else {
-            navigate(path);
-          }
+          navigate(path, { replace: true }); // keep the token out of the browser history
         }, 1500);
       } catch {
         toast.error(t('auth.authentication_failed'));
-        setTimeout(() => navigate('/login'), 1500);
+        setTimeout(() => navigate('/login', { replace: true }), 1500);
       }
     };
 

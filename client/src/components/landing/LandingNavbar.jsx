@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import LanguageIcon from '@mui/icons-material/Language';
 import useAuthStore from '../../store/auth/authStore';
 
-export default function LandingNavbar() {
+export default function LandingNavbar({ sections }) {
   const { t, lang, setLang, isRTL } = useLanguage();
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuthStore();
@@ -24,12 +24,9 @@ export default function LandingNavbar() {
     return () => observer.disconnect();
   }, []);
 
-  // nav items: anchor links for sections, route for coaches
   const navItems = [
-    { key: 'home', label: t('landing.navbar.home'), href: '/landing', isRoute: true },
-    { key: 'features', label: t('landing.navbar.features'), href: '/landing#features', isRoute: false },
-    { key: 'coaches', label: t('landing.navbar.coaches'), href: '/coaches', isRoute: true },
-    // { key: 'pricing', label: t('landing.navbar.pricing'), href: '#pricing', isRoute: false },
+    { key: 'home', href: '/landing' },
+    ...sections.map((id) => ({ key: id, href: `/landing#${id}` })),
   ];
 
   const linkSx = {
@@ -84,28 +81,11 @@ export default function LandingNavbar() {
 
       {/* Nav Items */}
       <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 4 }}>
-        {navItems.map((item) =>
-          item.isRoute ? (
-            <Link
-              key={item.key}
-              component={RouterLink}
-              to={item.href}
-              underline="none"
-              sx={linkSx}
-            >
-              {item.label}
-            </Link>
-          ) : (
-            <Link
-              key={item.key}
-              href={item.href}
-              underline="none"
-              sx={linkSx}
-            >
-              {item.label}
-            </Link>
-          )
-        )}
+        {navItems.map((item) => (
+          <Link key={item.key} component={RouterLink} to={item.href} underline="none" sx={linkSx}>
+            {t(`landing.navbar.${item.key}`)}
+          </Link>
+        ))}
       </Box>
 
       {/* Right Side */}
@@ -171,7 +151,7 @@ export default function LandingNavbar() {
         ) : (
           <>
             {/* Login */}
-            <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', height: '40px' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', height: '40px' }}>
               <Link
                 component={RouterLink}
                 to="/login"
@@ -188,6 +168,7 @@ export default function LandingNavbar() {
               to="/register"
               variant="contained"
               sx={{
+                display: { xs: 'none', sm: 'inline-flex' }, // on a phone the big button below does the same
                 borderRadius: 10,
                 px: scrolled ? 2.5 : 3.5,
                 py: scrolled ? 0.8 : 1.2,

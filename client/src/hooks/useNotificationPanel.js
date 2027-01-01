@@ -16,30 +16,26 @@ const getNotificationRoute = (type, metadata, role) => {
     case 'ADHERENCE_SCORE_SUBMITTED':
       return isCoach ? '/coach/dashboard/check-ins' : '/dashboard/overview';
 
-    case 'WORKOUT_PLAN_ASSIGNED':
-    case 'PLAN_UPDATED':
     case 'PLAN_DELETED':
+      if (metadata?.planType === 'nutrition') return isCoach ? '/coach/dashboard/nutrition' : '/dashboard/nutrition';
+      return isCoach ? '/coach/dashboard/workouts' : '/dashboard/workouts';
+
+    case 'WORKOUT_PLAN_ASSIGNED':
     case 'PLAN_REMINDER':
       return isCoach ? '/coach/dashboard/workouts' : '/dashboard/workouts';
 
     case 'NUTRITION_PLAN_ASSIGNED':
       return isCoach ? '/coach/dashboard/nutrition' : '/dashboard/nutrition';
 
-    case 'COACH_LINK_REQUEST':
-      return isCoach ? '/coach/dashboard/clients' : null;
-
-    case 'COACH_ASSIGNED':
-    case 'CLIENT_UNLINKED':
-      return isCustomer ? '/dashboard/overview' : null;
+    case 'SUBSCRIPTION_ACTIVATED':
+    case 'SUBSCRIPTION_CHANGED':
+    case 'SUBSCRIPTION_ENDING':
+    case 'SUBSCRIPTION_ENDED':
+      if (isCoach) return metadata?.customerId ? `/coach/dashboard/clients/${metadata.customerId}` : '/coach/dashboard/clients';
+      return '/dashboard/payments';
 
     case 'CLIENT_PROFILE_UPDATED':
       return isCustomer ? '/dashboard/profile' : null;
-
-    case 'CONNECTION_REQUEST':
-    case 'CONNECTION_ACCEPTED':
-    case 'POST_LIKED':
-    case 'POST_COMMENTED':
-      return '/community';
 
     default:
       return null;

@@ -2,7 +2,6 @@ import { User } from "../models/User.model.js";
 import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { StorageService } from "./storage.service.js";
-import mongoose from "mongoose";
 
 class UserService {
     static async updateProfile(userId, updateData) {
@@ -41,84 +40,20 @@ class UserService {
     }
 
     /**
-     * @description Public listing of all coaches with client count
+     * @description What anyone may see about the coach, or null before the account is created
      */
-    static async getCoaches({ page = 1, limit = 12, search } = {}) {
-        const filter = { role: "Coach" };
-        if (search) {
-            const matchingProfiles = await Profile.find({
-                fullName: { $regex: search, $options: "i" }
-            }).select("userId");
-            const matchingUserIds = matchingProfiles.map(p => p.userId);
-            filter.$or = [
-                { _id: { $in: matchingUserIds } },
-                { username: { $regex: search, $options: "i" } }
-            ];
-        }
-
-        const { docs, ...pagination } = await User.paginate(filter, {
-            page,
-            limit,
-            select: "-password -refreshToken",
-            sort: "-createdAt",
-            populate: { path: "profile" }
-        });
-
-        const coachIds = docs.map(c => c._id);
-        const clientCounts = await Profile.aggregate([
-            { $match: { coachId: { $in: coachIds } } },
-            { $group: { _id: "$coachId", count: { $sum: 1 } } }
-        ]);
-        const clientCountMap = Object.fromEntries(clientCounts.map(r => [r._id.toString(), r.count]));
-
+    static async getCoach() {
+        const coach = await User.findOne({ role: "Coach", isDeleted: { $ne: true } }).select("username").populate("profile").lean();
+        if (!coach) return null;
+        const { fullName, avatar, bio, experience, certifications, specializations, socialLinks } = coach.profile ?? {};
         return {
-            docs: docs.map(coach => {
-                const obj = coach.toObject({ virtuals: true });
-                return {
-                    _id: obj._id,
-                    fullName: obj.profile?.fullName || obj.username,
-                    avatar: obj.profile?.avatar || null,
-                    fitnessGoal: obj.profile?.fitnessGoal || null,
-                    clientCount: clientCountMap[obj._id.toString()] || 0,
-                };
-            }),
-            ...pagination
-        };
-    }
-
-    /**
-     * @description Public single coach profile with client count
-     */
-    static async getCoachById(coachId) {
-        if (!mongoose.Types.ObjectId.isValid(coachId)) {
-            throw new ApiError(400, "Invalid coach ID");
-        }
-
-        const coach = await User.findOne({ _id: coachId, role: "Coach" })
-            .select("-password -refreshToken")
-            .populate("profile")
-            .lean();
-
-        if (!coach) throw new ApiError(404, "Coach not found");
-
-        const clientCount = await Profile.countDocuments({ coachId });
-
-        return {
-            _id: coach._id,
-            fullName: coach.profile?.fullName || coach.username,
-            email: coach.email,
-            username: coach.username,
-            avatar: coach.profile?.avatar || null,
-            fitnessGoal: coach.profile?.fitnessGoal || null,
-            bio: coach.profile?.bio || null,
-            experience: coach.profile?.experience || null,
-            certifications: coach.profile?.certifications || [],
-            specializations: coach.profile?.specializations || [],
-            socialLinks: coach.profile?.socialLinks || {},
-            age: coach.profile?.age || null,
-            gender: coach.profile?.gender || null,
-            clientCount,
-            createdAt: coach.createdAt,
+            fullName: fullName || coach.username,
+            avatar: avatar ?? null,
+            bio: bio ?? null,
+            experience: experience ?? null,
+            certifications: certifications ?? [],
+            specializations: specializations ?? [],
+            socialLinks: socialLinks ?? {}
         };
     }
 

@@ -1,7 +1,9 @@
-import { Profile } from "../models/Profile.model.js";
+import { User } from "../models/User.model.js";
+import { ClientService } from "../services/client.service.js";
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
 import { Notification } from "../models/Notification.model.js";
+import { SubscriptionService } from "../services/subscription.service.js";
 import { NotificationService } from "../services/notification.service.js";
 
 /**
@@ -20,34 +22,27 @@ export const startScheduler = () => {
             const todayEnd = new Date();
             todayEnd.setHours(23, 59, 59, 999);
 
-            // 1. Dispatch Plan Reminders
-            const profiles = await Profile.find({ coachId: { $ne: null } });
-            
-            for (const profile of profiles) {
-                const userId = profile.userId;
+            // 1. Remind active clients only: waiting and expired clients cannot add logs
+            const clientIds = await ClientService.getActiveClientIds();
+            const today = { userId: { $in: clientIds }, date: { $gte: todayStart, $lte: todayEnd } };
+            const [coachId, clients, workoutDone, nutritionDone] = await Promise.all([
+                ClientService.getCoachId(),
+                User.find({ _id: { $in: clientIds }, isRestricted: false, isDeleted: { $ne: true } }).select("_id").lean(),
+                WorkoutLog.distinct("userId", today),
+                NutritionLog.distinct("userId", today),
+            ]);
+            const didWorkout = new Set(workoutDone.map(String));
+            const didNutrition = new Set(nutritionDone.map(String));
 
-                // Check if they submitted workout log today
-                const workoutLogged = await WorkoutLog.findOne({
+            for (const { _id: userId } of clients) {
+                if (didWorkout.has(userId.toString()) && didNutrition.has(userId.toString())) continue;
+                await NotificationService.sendNotification(
                     userId,
-                    date: { $gte: todayStart, $lte: todayEnd }
-                });
-
-                // Check if they submitted nutrition log today
-                const nutritionLogged = await NutritionLog.findOne({
-                    userId,
-                    date: { $gte: todayStart, $lte: todayEnd }
-                });
-
-                if (!workoutLogged || !nutritionLogged) {
-                    await NotificationService.sendNotification(
-                        userId,
-                        profile.coachId, // sender is the coach
-                        'PLAN_REMINDER',
-                        'Daily Log Reminder',
-                        "You haven't completed all your logs today. Remember to track your workouts and nutrition!"
-                    ).catch(err => console.error(`Failed to send reminder to ${userId}:`, err.message));
-                    console.log(`📡 Dispatched plan reminder to customer: ${userId}`);
-                }
+                    coachId, // sender is the coach
+                    'PLAN_REMINDER',
+                    'Daily Log Reminder',
+                    "You haven't completed all your logs today. Remember to track your workouts and nutrition!"
+                ).catch(err => console.error(`Failed to send reminder to ${userId}:`, err.message));
             }
 
             // 2. Purge Read Notifications Older than 30 Days
@@ -64,6 +59,12 @@ export const startScheduler = () => {
             console.error("❌ Scheduler error:", error.message);
         }
     };
+
+    // Every hour, so nobody waits a day to hear that a subscription ended
+    const remindAboutSubscriptions = () => SubscriptionService.sendReminders()
+        .catch((error) => console.error("❌ Subscription reminders failed:", error.message));
+    setTimeout(remindAboutSubscriptions, 5000);
+    setInterval(remindAboutSubscriptions, 60 * 60 * 1000);
 
     // Run once on server startup
     setTimeout(runDailyTasks, 5000); // delay 5 seconds to let server spin up completely

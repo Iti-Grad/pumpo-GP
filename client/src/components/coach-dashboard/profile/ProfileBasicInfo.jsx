@@ -93,6 +93,16 @@ export default function ProfileBasicInfo({ data, onChange, accent, isDark, isRTL
           inputProps={{ dir: 'ltr' }}
           sx={sx}
         />
+
+        <TextField
+          label={t('coach.profile.field_whatsapp')}
+          value={data.whatsappNumber || ''}
+          onChange={(e) => onChange('whatsappNumber', e.target.value)}
+          fullWidth size="small" type="tel" placeholder="01012345678"
+          helperText={t('coach.profile.field_whatsapp_hint')}
+          inputProps={{ dir: 'ltr' }}
+          sx={sx}
+        />
       </Box>
     </Box>
   );

@@ -1,5 +1,5 @@
 /**
- * @description Constructs the Langflow prompt specifically for Recommendation Workflow.
+ * @description Constructs the prompt for the recommendations.
  * @param {Object} context - The monthly context object.
  * @param {Object} analysis - The simplified AIAnalysis object.
  * @param {Date|string} startDate - Start date of the period.

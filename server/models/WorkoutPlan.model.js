@@ -1,38 +1,18 @@
 import mongoose, { Schema } from "mongoose";
-import mongoosePaginate from "mongoose-paginate-v2";
-import { applyGlobalTransform } from "../utils/SchemaHelper.js";
+import { createPlanSchema } from "../utils/planSchema.js";
 
 const planExerciseSchema = new Schema({
+    exerciseId: { type: Schema.Types.ObjectId, ref: "Exercise" },
+    // Copied from the library when the plan is saved, so later library changes do not alter a plan
     exerciseName: { type: String, required: true },
-    day: { type: String },
-    sets: { type: Number },
-    reps: { type: String },
+    nameAr: String,
+    mediaUrl: String,
+    day: String,
+    sets: Number,
+    reps: String,
     targetWeight: Number,
+    rpe: Number,
     notes: String
 });
 
-const workoutPlanSchema = new Schema({
-    coachId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    customerId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    title: { type: String, required: true, trim: true },
-    description: String,
-    exercises: [planExerciseSchema],
-    startDate: { type: Date, required: true, index: true },
-    endDate: { type: Date, required: true, index: true },
-    status: {
-        type: String,
-        enum: ["active", "completed", "cancelled"],
-        default: "active",
-        index: true
-    }
-}, { timestamps: true });
-
-// Compound index for retrieval of customer active plans
-workoutPlanSchema.index({ customerId: 1, status: 1 });
-// Compound index for coach roster lookups
-workoutPlanSchema.index({ coachId: 1, customerId: 1 });
-
-applyGlobalTransform(workoutPlanSchema);
-workoutPlanSchema.plugin(mongoosePaginate);
-
-export const WorkoutPlan = mongoose.model("WorkoutPlan", workoutPlanSchema);
+export const WorkoutPlan = mongoose.model("WorkoutPlan", createPlanSchema({ exercises: [planExerciseSchema] }));

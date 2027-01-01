@@ -31,20 +31,6 @@ const profileSchema = new Schema({
     avatar: {
         type: String
     },
-    coachId: {
-        type: Schema.Types.ObjectId,
-        ref: "User",
-        index: true
-    },
-    subscriptionPlan: {
-        type: String,
-        default: "Free Tier"
-    },
-    subscriptionStatus: {
-        type: String,
-        enum: ["active", "inactive", "past_due"],
-        default: "inactive"
-    },
     addresses: [addressSchema],
     age: { type: Number },
     weight: { type: Number }, // in kg
@@ -52,6 +38,7 @@ const profileSchema = new Schema({
     gender: { type: String, enum: ["Male", "Female", "Other"] },
     medicalConditions: { type: String },
     fitnessGoal: { type: String },
+    whatsappNumber:  { type: String }, // the coach only: digits with the country code
     bio:             { type: String, maxlength: 1000 },
     experience:      { type: Number },
     certifications:  [{ type: String }],

@@ -1,10 +1,11 @@
-import { Box, Typography, Avatar, Chip, Select, MenuItem, FormControl } from '@mui/material';
+import { Box, Typography, Avatar, Select, MenuItem, FormControl } from '@mui/material';
 import { KeyboardArrowDown as ArrowDownIcon } from '@mui/icons-material';
 import { getLimeAlpha } from '../../../theme/glowStripe';
 
+import ClientStatusChip from '../clients/ClientStatusChip';
 import { useLanguage } from '../../../context/LanguageContext';
 
-const ClientSelector = ({ clients, isLoading = false, clientId, activeClient, latestCheckIn, onClientChange, isDark, accent }) => {
+const ClientSelector = ({ clients, isLoading = false, clientId, activeClient, onClientChange, isDark, accent }) => {
   const { t } = useLanguage();
   return (
   <Box>
@@ -42,9 +43,7 @@ const ClientSelector = ({ clients, isLoading = false, clientId, activeClient, la
               {(c.profile?.fullName || c.username || '?').charAt(0).toUpperCase()}
             </Avatar>
             {c.profile?.fullName || c.username}
-            {c.isRestricted && (
-              <Chip label="Inactive" size="small" sx={{ ml: 1, height: 16, fontSize: '0.55rem', bgcolor: 'rgba(255,255,255,0.06)', color: 'text.disabled' }} />
-            )}
+            <ClientStatusChip client={c} sx={{ ml: 1, height: 16, fontSize: '0.55rem' }} />
           </MenuItem>
         ))}
       </Select>
@@ -53,23 +52,10 @@ const ClientSelector = ({ clients, isLoading = false, clientId, activeClient, la
     {/* Client meta row */}
     {activeClient && (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-        <Chip
-          label={!activeClient.isRestricted ? 'ACTIVE' : 'INACTIVE'}
-          size="small"
-          sx={{
-            height: 18, fontSize: '0.58rem', fontWeight: 800, letterSpacing: 1, borderRadius: 1,
-            bgcolor: !activeClient.isRestricted ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.05)',
-            color: !activeClient.isRestricted ? accent : 'text.disabled',
-          }}
-        />
+        <ClientStatusChip client={activeClient} />
         {activeClient.email && (
           <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.65rem' }}>
             {activeClient.email}
-          </Typography>
-        )}
-        {latestCheckIn?.createdAt && (
-          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.65rem' }}>
-            Last check-in: {new Date(latestCheckIn.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </Typography>
         )}
       </Box>

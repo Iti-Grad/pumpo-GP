@@ -21,11 +21,13 @@ import {
   Close as CloseIcon,
   Delete as DeleteIcon,
   Edit as EditIcon,
-  MenuBook as MenuBookIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
+import useSubscription from '../../hooks/useSubscription';
+import CoachPlan from '../../components/customer-dashboard/CoachPlan';
+import useCustomerNutritionStore from '../../store/customer/nutrition/customerNutritionStore';
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -112,11 +114,13 @@ const formatDayLabel = (dateStr) => {
 };
 
 const CustomerNutrition = () => {
+  const { canAdd } = useSubscription();
   const { mode } = useThemeMode();
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
 
   const nutritionLogs      = useCustomerNutritionLogs();
+  const previousPlans      = useCustomerNutritionStore((state) => state.previousPlans);
   const nutritionPlan      = useCustomerNutritionPlan();
   const isLoading          = useIsLoadingCustomerNutrition();
   const isLoadingPlan      = useIsLoadingNutritionPlan();
@@ -273,147 +277,21 @@ const CustomerNutrition = () => {
             <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
             <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, textTransform: 'uppercase' }}>Live</Typography>
           </Box>
-          <Button
-            startIcon={<AddIcon />}
-            onClick={handleOpen}
-            sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-          >
-            LOG MEAL
-          </Button>
+          {canAdd && (
+            <Button
+              startIcon={<AddIcon />}
+              onClick={handleOpen}
+              sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+            >
+              LOG MEAL
+            </Button>
+          )}
         </Box>
       </Box>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 
-        {/* Coach Nutrition Plan */}
-        {isLoadingPlan ? (
-          <Skeleton variant="rounded" height={160} sx={skeletonSx} />
-        ) : (
-          <Box sx={cardSx}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-              <MenuBookIcon sx={{ fontSize: '0.9rem', color: accent }} />
-              <SectionLabel>Nutrition Plan — By Your Coach</SectionLabel>
-              {nutritionPlan && (
-                <Chip
-                  label={nutritionPlan.status?.toUpperCase() || 'ACTIVE'}
-                  size="small"
-                  sx={{ ml: 'auto', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
-                />
-              )}
-            </Box>
-
-            {nutritionPlan ? (
-              <Box>
-                <Box sx={{ mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography sx={{ fontWeight: 900, fontSize: '1.1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
-                    {nutritionPlan.title}
-                  </Typography>
-                  {nutritionPlan.description && (
-                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
-                      {nutritionPlan.description}
-                    </Typography>
-                  )}
-                </Box>
-
-                {/* Calorie target — featured */}
-                <Box sx={{ mb: 2, p: 2, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.04), border: `1px solid ${getLimeAlpha(isDark, 0.12)}` }}>
-                  <Typography sx={{ fontSize: '0.6rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 2, textTransform: 'uppercase', mb: 0.5 }}>
-                    Daily Calorie Target
-                  </Typography>
-                  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-                    <Typography sx={{ fontWeight: 900, fontSize: '2.2rem', color: 'text.primary', lineHeight: 1 }}>
-                      {caloriesGoal}
-                    </Typography>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.disabled' }}>
-                      kcal / day
-                    </Typography>
-                  </Box>
-                  <LinearProgress variant="determinate" value={100} sx={{ mt: 1.2, height: 3, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), '& .MuiLinearProgress-bar': { bgcolor: accent, borderRadius: 2 } }} />
-                </Box>
-
-                {/* Macro breakdown */}
-                <Box sx={{ display: 'flex', gap: 1, mb: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-                  {[
-                    { label: 'PROTEIN', val: proteinGoal, color: accent,    kcal: proteinGoal * 4 },
-                    { label: 'CARBS',   val: carbsGoal,   color: '#38bdf8', kcal: carbsGoal * 4   },
-                    { label: 'FATS',    val: fatsGoal,    color: '#f59e0b', kcal: fatsGoal * 9    },
-                  ].map(({ label, val, color, kcal }) => {
-                    const pct = caloriesGoal > 0 ? Math.round((kcal / caloriesGoal) * 100) : 0;
-                    return (
-                      <Box key={label} sx={{ flex: 1, p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02) }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 1 }}>
-                          <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color, flexShrink: 0 }} />
-                          <Typography sx={{ fontSize: '0.6rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, textTransform: 'uppercase' }}>
-                            {label}
-                          </Typography>
-                        </Box>
-                        <Typography sx={{ fontWeight: 900, fontSize: '1.5rem', color: 'text.primary', lineHeight: 1, mb: 0.8 }}>
-                          {val}
-                          <Typography component="span" sx={{ fontSize: '0.65rem', color: 'text.disabled', ml: 0.3, fontWeight: 700 }}>g</Typography>
-                        </Typography>
-                        <LinearProgress variant="determinate" value={pct} sx={{ height: 3, borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05), mb: 0.5, '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 2 } }} />
-                        <Typography sx={{ fontSize: '0.6rem', color: 'text.disabled' }}>
-                          {pct}% of calories
-                        </Typography>
-                      </Box>
-                    );
-                  })}
-                </Box>
-
-                {/* Hydration target */}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.2, borderRadius: 1.5, bgcolor: 'rgba(56,189,248,0.05)', border: '1px solid', borderColor: 'rgba(56,189,248,0.15)', mb: nutritionPlan.meals?.length > 0 ? 2.5 : 0 }}>
-                  <WaterDropIcon sx={{ fontSize: '0.9rem', color: '#38bdf8' }} />
-                  <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', color: 'text.primary' }}>
-                    Hydration target
-                  </Typography>
-                  <Typography sx={{ fontWeight: 900, fontSize: '0.9rem', color: '#38bdf8', ml: 'auto' }}>
-                    {waterGoal}L / day
-                  </Typography>
-                </Box>
-
-                {/* Meal schedule */}
-                {nutritionPlan.meals?.length > 0 && (
-                  <Box>
-                    <Typography sx={{ fontSize: '0.6rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 2, textTransform: 'uppercase', mb: 1 }}>
-                      Meal Schedule
-                    </Typography>
-                    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 1 }}>
-                      {nutritionPlan.meals.map((meal, i) => (
-                        <Box
-                          key={i}
-                          sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02), '&:hover': { borderColor: getLimeAlpha(isDark, 0.18) }, transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column', gap: 0.5 }}
-                        >
-                          <RestaurantIcon sx={{ fontSize: '1rem', color: accent }} />
-                          <Typography sx={{ fontWeight: 800, fontSize: '0.82rem', color: 'text.primary', textTransform: 'uppercase', letterSpacing: 0.5, lineHeight: 1.2 }}>
-                            {meal.mealName}
-                          </Typography>
-                          {meal.time && (
-                            <Typography sx={{ fontSize: '0.68rem', color: 'text.disabled' }}>
-                              {meal.time}
-                            </Typography>
-                          )}
-                          {meal.calories > 0 && (
-                            <Chip label={`${meal.calories} kcal`} size="small" sx={{ bgcolor: getLimeAlpha(isDark, 0.08), color: accent, fontWeight: 700, fontSize: '0.6rem', height: 20, alignSelf: 'flex-start', mt: 'auto' }} />
-                          )}
-                        </Box>
-                      ))}
-                    </Box>
-                  </Box>
-                )}
-              </Box>
-            ) : (
-              <Box sx={{ textAlign: 'center', py: 4 }}>
-                <MenuBookIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-                <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
-                  No nutrition plan assigned yet
-                </Typography>
-                <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.5 }}>
-                  Your coach will assign a nutrition plan once you're linked
-                </Typography>
-              </Box>
-            )}
-          </Box>
-        )}
+        <CoachPlan type="nutrition" plan={nutritionPlan} previousPlans={previousPlans} isLoading={isLoadingPlan} />
 
         {/* Daily Calories Ring */}
         {isLoading ? (
@@ -471,42 +349,44 @@ const CustomerNutrition = () => {
             />
 
             {/* Quick-add buttons */}
-            <Box sx={{ display: 'flex', gap: 0.8, mt: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-              {[0.25, 0.5, 1].map((amount) => (
-                <Button
-                  key={amount}
-                  onClick={() => handleAddWater(amount)}
-                  disabled={addingWater}
-                  size="small"
-                  startIcon={<WaterDropIcon sx={{ fontSize: '0.7rem !important' }} />}
-                  sx={{ fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1, color: '#38bdf8', border: '1px solid', borderColor: 'rgba(56,189,248,0.25)', borderRadius: 1.5, px: 1.2, py: 0.4, '&:hover': { bgcolor: 'rgba(56,189,248,0.08)', borderColor: '#38bdf8' }, '&.Mui-disabled': { opacity: 0.4 } }}
-                >
-                  +{amount < 1 ? `${amount * 1000}ml` : `${amount}L`}
-                </Button>
-              ))}
+            {canAdd && (
+              <Box sx={{ display: 'flex', gap: 0.8, mt: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+                {[0.25, 0.5, 1].map((amount) => (
+                  <Button
+                    key={amount}
+                    onClick={() => handleAddWater(amount)}
+                    disabled={addingWater}
+                    size="small"
+                    startIcon={<WaterDropIcon sx={{ fontSize: '0.7rem !important' }} />}
+                    sx={{ fontWeight: 700, fontSize: '0.68rem', letterSpacing: 1, color: '#38bdf8', border: '1px solid', borderColor: 'rgba(56,189,248,0.25)', borderRadius: 1.5, px: 1.2, py: 0.4, '&:hover': { bgcolor: 'rgba(56,189,248,0.08)', borderColor: '#38bdf8' }, '&.Mui-disabled': { opacity: 0.4 } }}
+                  >
+                    +{amount < 1 ? `${amount * 1000}ml` : `${amount}L`}
+                  </Button>
+                ))}
 
-              {/* Custom amount */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: 'auto' }}>
-                <TextField
-                  value={customWater}
-                  onChange={(e) => setCustomWater(e.target.value)}
-                  placeholder="Custom"
-                  type="number"
-                  size="small"
-                  inputProps={{ min: 0.05, step: 0.05 }}
-                  InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.65rem', color: 'text.disabled' }}>L</Typography></InputAdornment> }}
-                  sx={{ width: 90, '& .MuiOutlinedInput-root': { fontSize: '0.78rem', height: 30, '& fieldset': { borderColor: 'rgba(56,189,248,0.2)' }, '&:hover fieldset': { borderColor: '#38bdf8' }, '&.Mui-focused fieldset': { borderColor: '#38bdf8' } } }}
-                />
-                <Button
-                  onClick={() => { const v = parseFloat(customWater); if (v > 0) handleAddWater(v); }}
-                  disabled={!customWater || parseFloat(customWater) <= 0 || addingWater}
-                  size="small"
-                  sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, color: isDark ? '#0A0A0A' : 'white', bgcolor: '#38bdf8', borderRadius: 1.5, px: 1.2, py: 0.4, minWidth: 0, '&:hover': { bgcolor: '#38bdf8', opacity: 0.85 }, '&.Mui-disabled': { opacity: 0.4 } }}
-                >
-                  ADD
-                </Button>
+                {/* Custom amount */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: 'auto' }}>
+                  <TextField
+                    value={customWater}
+                    onChange={(e) => setCustomWater(e.target.value)}
+                    placeholder="Custom"
+                    type="number"
+                    size="small"
+                    inputProps={{ min: 0.05, step: 0.05 }}
+                    InputProps={{ endAdornment: <InputAdornment position="end"><Typography sx={{ fontSize: '0.65rem', color: 'text.disabled' }}>L</Typography></InputAdornment> }}
+                    sx={{ width: 90, '& .MuiOutlinedInput-root': { fontSize: '0.78rem', height: 30, '& fieldset': { borderColor: 'rgba(56,189,248,0.2)' }, '&:hover fieldset': { borderColor: '#38bdf8' }, '&.Mui-focused fieldset': { borderColor: '#38bdf8' } } }}
+                  />
+                  <Button
+                    onClick={() => { const v = parseFloat(customWater); if (v > 0) handleAddWater(v); }}
+                    disabled={!customWater || parseFloat(customWater) <= 0 || addingWater}
+                    size="small"
+                    sx={{ fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, color: isDark ? '#0A0A0A' : 'white', bgcolor: '#38bdf8', borderRadius: 1.5, px: 1.2, py: 0.4, minWidth: 0, '&:hover': { bgcolor: '#38bdf8', opacity: 0.85 }, '&.Mui-disabled': { opacity: 0.4 } }}
+                  >
+                    ADD
+                  </Button>
+                </Box>
               </Box>
-            </Box>
+            )}
           </Box>
         )}
 
@@ -565,14 +445,16 @@ const CustomerNutrition = () => {
                               <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', color: accent, flexShrink: 0 }}>
                                 {log.totalDailyCalories ?? 0} kcal
                               </Typography>
-                              <IconButton
-                                onClick={() => handleDelete(log._id)}
-                                disabled={deletingId === log._id}
-                                size="small"
-                                sx={{ color: 'text.disabled', '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}
-                              >
-                                <DeleteIcon sx={{ fontSize: '1rem' }} />
-                              </IconButton>
+                              {canAdd && (
+                                <IconButton
+                                  onClick={() => handleDelete(log._id)}
+                                  disabled={deletingId === log._id}
+                                  size="small"
+                                  sx={{ color: 'text.disabled', '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}
+                                >
+                                  <DeleteIcon sx={{ fontSize: '1rem' }} />
+                                </IconButton>
+                              )}
                             </Box>
                           </Box>
 
@@ -598,13 +480,15 @@ const CustomerNutrition = () => {
             <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mb: 2 }}>
               No meals logged yet
             </Typography>
-            <Button
-              startIcon={<AddIcon />}
-              onClick={handleOpen}
-              sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-            >
-              LOG YOUR FIRST MEAL
-            </Button>
+            {canAdd && (
+              <Button
+                startIcon={<AddIcon />}
+                onClick={handleOpen}
+                sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+              >
+                LOG YOUR FIRST MEAL
+              </Button>
+            )}
           </Box>
         )}
       </Box>

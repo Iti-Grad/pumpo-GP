@@ -4,7 +4,6 @@ import { applyGlobalTransform } from "../utils/SchemaHelper.js";
 
 const progressPhotoSchema = new Schema({
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    coachId: { type: Schema.Types.ObjectId, ref: "User", index: true },
     frontImage: { type: String, required: true },
     sideImage: { type: String, required: true },
     backImage: { type: String, required: true },

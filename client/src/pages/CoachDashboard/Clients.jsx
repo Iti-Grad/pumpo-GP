@@ -1,11 +1,10 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
   Box, Typography, Tabs, Tab, useTheme,
   IconButton, Skeleton,
-  Menu, MenuItem, TextField, InputAdornment, Tooltip,
+  TextField, InputAdornment, Tooltip,
 } from '@mui/material';
 import {
-  FilterList as FilterIcon,
   FileDownload as ExportIcon,
   Search as SearchIcon,
   Close as CloseIcon,
@@ -16,11 +15,12 @@ import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
 
 import useClientsStore from '../../store/coach/clients/clientsStore';
+import { CLIENT_STATUSES, clientStatus } from '../../utils/clientStatus';
 import SectionLabel from '../../components/ui/SectionLabel';
 
 
 const Clients = () => {
-  const [tab, setTab] = React.useState(0);
+  const [tab, setTab] = useState('');
   const theme = useTheme();
   const { t, isRTL } = useLanguage();
   const isDark = theme.palette.mode === 'dark';
@@ -31,30 +31,39 @@ const Clients = () => {
   const isLoadingClients = useClientsStore((state) => state.isLoadingClients);
   const fetchClients = useClientsStore((state) => state.fetchClients);
 
+  const clientCounts = useClientsStore((state) => state.clientCounts);
+  const fetchClientCounts = useClientsStore((state) => state.fetchClientCounts);
+
   // ── local state ──
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
+  const [search, setSearch] = useState(''); // what was last sent to the server
   const [showSearch, setShowSearch] = useState(false);
-  const [filterAnchor, setFilterAnchor] = useState(null);
-  const [activeFilter, setActiveFilter] = useState('ALL');
 
-  // fetch on mount / tab / page change
+  useEffect(() => { fetchClientCounts(); }, [fetchClientCounts]);
+
+  // search all clients, a moment after typing stops
   useEffect(() => {
-    const statusMap = ['', 'ACTIVE', 'INACTIVE'];
-    fetchClients({ status: statusMap[tab], page, limit: 5 });
-  }, [tab, page]); // eslint-disable-line react-hooks/exhaustive-deps
+    const timer = setTimeout(() => { setSearch(searchQuery.trim()); setPage(1); }, 350);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    fetchClients({ status: tab, search, page, limit: 5 });
+  }, [tab, search, page, fetchClients]);
 
   // ── export CSV ──
   const handleExportCSV = useCallback(() => {
     if (!clients || clients.length === 0) return;
 
-    const headers = ['Name', 'Email', 'Status', 'Plan', 'Last Check-in'];
+    const headers = ['Name', 'Email', 'Phone', 'Status', 'Package', 'Subscription ends'];
     const rows = clients.map((c) => [
       c.profile?.fullName || c.username || '',
       c.email || '',
-      c.isRestricted ? 'INACTIVE' : 'ACTIVE',
-      '',
-      c.lastLogDate || '',
+      c.profile?.phoneNumber || '',
+      clientStatus(c),
+      c.subscription?.packageTitle || '',
+      c.subscription?.endsAt?.slice(0, 10) || '',
     ]);
 
     const csvContent = [headers, ...rows]
@@ -69,20 +78,6 @@ const Clients = () => {
     link.click();
     URL.revokeObjectURL(url);
   }, [clients]);
-
-  // ── filter clients locally by search + dropdown filter ──
-  // API shape: { _id, username, email, isRestricted, profile: { fullName } }
-  const filteredClients = clients.filter((c) => {
-    const name = (c.profile?.fullName || c.username || '').toLowerCase();
-    const email = (c.email || '').toLowerCase();
-    const q = searchQuery.trim().toLowerCase();
-    const matchesSearch = !q || name.includes(q) || email.includes(q);
-    const matchesFilter =
-      activeFilter === 'ALL' ||
-      (activeFilter === 'ACTIVE' && !c.isRestricted) ||
-      (activeFilter === 'INACTIVE' && c.isRestricted);
-    return matchesSearch && matchesFilter;
-  });
 
   const iconBtnSx = {
     border: '1px solid',
@@ -103,7 +98,7 @@ const Clients = () => {
           </Typography>
           <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5, letterSpacing: 0.5 }}>
             {pagination?.totalDocs
-              ? `${pagination.totalDocs} athletes in your roster`
+              ? t('coach.clients.total', { count: pagination.totalDocs })
               : t('coach.clients.subtitle')}
           </Typography>
         </Box>
@@ -118,16 +113,23 @@ const Clients = () => {
             }}>
               <Tabs
                 value={tab}
-                onChange={(e, v) => { setTab(v); setPage(1); setSearchQuery(''); setActiveFilter('ALL'); }}
+                variant="scrollable"
+                allowScrollButtonsMobile
+                onChange={(e, v) => { setTab(v); setPage(1); }}
                 sx={{
                   '& .MuiTab-root': { fontWeight: 800, fontSize: '0.7rem', letterSpacing: 1.5, minWidth: 90, color: 'text.disabled' },
                   '& .Mui-selected': { color: 'primary.main !important' },
                   '& .MuiTabs-indicator': { height: 2, borderRadius: '2px 2px 0 0', bgcolor: 'primary.main', boxShadow: '0 0 8px rgba(198,241,53,0.6)' },
                 }}
               >
-                <Tab label={t('coach.clients.all_clients')} />
-                <Tab label={t('coach.clients.active')} />
-                <Tab label={t('coach.clients.status_inactive')} />
+                <Tab value="" label={t('coach.clients.all_clients')} />
+                {CLIENT_STATUSES.map((status) => (
+                  <Tab
+                    key={status}
+                    value={status}
+                    label={`${t(`coach.clients.state_${status}`)}${clientCounts ? ` (${clientCounts[status]})` : ''}`}
+                  />
+                ))}
               </Tabs>
 
               <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
@@ -136,7 +138,7 @@ const Clients = () => {
                   <TextField
                     autoFocus
                     size="small"
-                    placeholder="Search clients..."
+                    placeholder={t('coach.clients.search_placeholder')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     InputProps={{
@@ -171,39 +173,6 @@ const Clients = () => {
                   </Tooltip>
                 )}
 
-                {/* Filter menu */}
-                <Tooltip title="Filter">
-                  <IconButton size="small" sx={iconBtnSx} onClick={(e) => setFilterAnchor(e.currentTarget)}>
-                    <FilterIcon fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-                <Menu
-                  anchorEl={filterAnchor}
-                  open={Boolean(filterAnchor)}
-                  onClose={() => setFilterAnchor(null)}
-                  PaperProps={{
-                    sx: {
-                      bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider',
-                      borderRadius: 2, boxShadow: '0 8px 32px rgba(0,0,0,0.3)', minWidth: 160,
-                    },
-                  }}
-                >
-                  {['ALL', 'ACTIVE', 'INACTIVE'].map((f) => (
-                    <MenuItem
-                      key={f}
-                      selected={activeFilter === f}
-                      onClick={() => { setActiveFilter(f); setFilterAnchor(null); }}
-                      sx={{
-                        fontWeight: 800, fontSize: '0.72rem', letterSpacing: 1,
-                        color: activeFilter === f ? getAccentColor(isDark) : 'text.secondary',
-                        '&.Mui-selected': { bgcolor: getLimeAlpha(isDark, 0.06) },
-                      }}
-                    >
-                      {f}
-                    </MenuItem>
-                  ))}
-                </Menu>
-
                 {/* Export CSV */}
                 <Tooltip title="Export CSV">
                   <IconButton size="small" sx={iconBtnSx} onClick={handleExportCSV}>
@@ -225,11 +194,10 @@ const Clients = () => {
                 ))
               : (
                 <ClientTable
-                  clients={filteredClients}
+                  clients={clients}
                   page={page}
                   totalPages={pagination?.totalPages || 1}
                   onPageChange={setPage}
-                  useBackendPagination={!searchQuery}
                 />
               )
             }

@@ -33,9 +33,10 @@ const recommendationSchema = new Schema({
 const aiAnalysisSchema = new Schema({
     checkInId: { type: Schema.Types.ObjectId, ref: "CheckIn", required: true, unique: true, index: true },
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    workoutAdherence: { type: Number, min: 0, max: 100, required: true },
-    nutritionAdherence: { type: Number, min: 0, max: 100, required: true },
-    adherenceScore: { type: Number, min: 0, max: 100, required: true },
+    // Calculated from the logs. null: the client had no plan to follow
+    workoutAdherence: { type: Number, min: 0, max: 100, default: null },
+    nutritionAdherence: { type: Number, min: 0, max: 100, default: null },
+    adherenceScore: { type: Number, min: 0, max: 100, default: null },
     summary: { type: String, required: true },
     strengths: { type: [String], default: [] },
     weaknesses: { type: [String], default: [] },

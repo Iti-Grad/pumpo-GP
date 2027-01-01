@@ -16,21 +16,21 @@ router.use(verifyJWT);
 /**
  * @route   GET /api/v1/analytics/workouts
  * @desc    Retrieve workout log analytics (authorization checked inline in controller)
- * @access  Customer (own), Coach (active subscribers), Admin
+ * @access  Customer (own), Coach (active subscribers)
  */
 router.get("/workouts", getWorkoutLogsAnalytics);
 
 /**
  * @route   GET /api/v1/analytics/nutrition
  * @desc    Retrieve nutrition log analytics (authorization checked inline in controller)
- * @access  Customer (own), Coach (active subscribers), Admin
+ * @access  Customer (own), Coach (active subscribers)
  */
 router.get("/nutrition", getNutritionLogsAnalytics);
 
 /**
  * @route   GET /api/v1/analytics/context/:userId
  * @desc    Retrieve monthly context for AI analysis (authorization checked inline in controller)
- * @access  Customer (own), Coach (active subscribers), Admin
+ * @access  Customer (own), Coach (active subscribers)
  */
 router.get(
     "/context/:userId",

@@ -7,9 +7,7 @@ WORKDIR /usr/src/app
 COPY package.json package-lock.json ./
 COPY server/package.json ./server/
 COPY client/package.json ./client/
-COPY admin-client/package.json ./admin-client/
 COPY shared/ ./shared/
-COPY shared/ ./Shared/
 
 # Step 1: Install all workspace dependencies
 RUN npm ci
@@ -27,16 +25,8 @@ COPY client/ ./client/
 
 # Accept build arguments for Vite injection
 ARG VITE_API_URL
-ARG VITE_ADMIN_URL
-ARG VITE_SUPABASE_URL
-ARG VITE_SUPABASE_ANON_KEY
-ARG VITE_SUPABASE_PROGRESS_BUCKET
 
 ENV VITE_API_URL=$VITE_API_URL
-ENV VITE_ADMIN_URL=$VITE_ADMIN_URL
-ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
-ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
-ENV VITE_SUPABASE_PROGRESS_BUCKET=$VITE_SUPABASE_PROGRESS_BUCKET
 
 # Build React client workspace
 RUN npm run build --workspace=client

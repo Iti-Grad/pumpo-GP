@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Box, Typography, Button, Skeleton, Divider, Avatar, Menu, MenuItem,
-  useTheme, Chip, CircularProgress, TextField,
+  useTheme, Chip, CircularProgress, TextField, Alert,
 } from '@mui/material';
 import {
   ArrowDropDown,
@@ -18,10 +18,12 @@ import {
   TrendingUp as ProgressIcon,
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
+import { useConfirm } from '../../context/ConfirmDialogContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
 import SectionLabel from '../../components/ui/SectionLabel';
+import { useUser } from '../../store/auth/authSelectors';
 import useClientsStore from '../../store/coach/clients/clientsStore';
 import useWorkoutsStore from '../../store/coach/workouts/workoutsStore';
 import useNutritionStore from '../../store/coach/nutrition/nutritionStore';
@@ -43,31 +45,31 @@ const PRIORITY_COLOR = { high: '#ef4444', medium: '#f59e0b', low: '#3b82f6' };
 
 // mirrors the recommendation category enum on the server (AIAnalysis.model.js)
 const RECOMMENDATION_CATEGORIES = {
-  workout: { label: 'Workout', color: '#22c55e', Icon: WorkoutIcon },
-  nutrition: { label: 'Nutrition', color: '#f59e0b', Icon: NutritionIcon },
-  recovery: { label: 'Recovery', color: '#3b82f6', Icon: RecoveryIcon },
-  hydration: { label: 'Hydration', color: '#06b6d4', Icon: HydrationIcon },
-  lifestyle: { label: 'Lifestyle', color: '#a855f7', Icon: LifestyleIcon },
-  progress: { label: 'Progress', color: '#ec4899', Icon: ProgressIcon },
+  workout: { color: '#22c55e', Icon: WorkoutIcon },
+  nutrition: { color: '#f59e0b', Icon: NutritionIcon },
+  recovery: { color: '#3b82f6', Icon: RecoveryIcon },
+  hydration: { color: '#06b6d4', Icon: HydrationIcon },
+  lifestyle: { color: '#a855f7', Icon: LifestyleIcon },
+  progress: { color: '#ec4899', Icon: ProgressIcon },
 };
-const OTHER_CATEGORY = { label: 'Other', color: '#94a3b8', Icon: BoltIcon };
+const OTHER_CATEGORY = { color: '#94a3b8', Icon: BoltIcon };
 
-// plans use `status`, not `isActive`; prefer the newest active one since an
-// approved AI adjustment clones the plan into a new active version
-const pickActivePlan = (plans) => {
-  const active = plans.filter((p) => p.status === 'active');
-  const pool = active.length > 0 ? active : plans;
-  return [...pool].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
-};
+// The same rule as on the server (planAdjustment.validator.js)
+const changeKind = (type = '') => (/weight/i.test(type) ? 'targetWeight' : /sets/i.test(type) ? 'sets' : 'reps');
+
+const pickActivePlan = (plans) => plans.find((p) => p.status === 'active');
 
 export default function Analysis() {
   const theme = useTheme();
   const { t, isRTL } = useLanguage();
   const isDark = theme.palette.mode === 'dark';
   const accent = getAccentColor(isDark);
+  const confirm = useConfirm();
+  const aiMode = useUser()?.aiMode || 'off';
 
   const clients = useClientsStore((s) => s.clients);
   const fetchClients = useClientsStore((s) => s.fetchClients);
+  const setTestClient = useClientsStore((s) => s.setTestClient);
 
   // ── current active plan (full detail) ──
   const workoutPlans = useWorkoutsStore((s) => s.workoutPlans);
@@ -98,11 +100,15 @@ export default function Analysis() {
     generatePlanAdjustment,
     approvePlanAdjustment,
     rejectPlanAdjustment,
+    showClient,
   } = useAnalysisActions();
 
   const [pickedClientId, setPickedClientId] = useState(null);
   const [clientAnchor, setClientAnchor] = useState(null);
   const activeClient = clients.find((c) => c._id === pickedClientId) || clients?.[0];
+  const clientName = activeClient?.profile?.fullName || activeClient?.username || '';
+  const canAsk = Boolean(activeClient) && (aiMode === 'live' || (aiMode === 'test' && activeClient.isTestClient));
+  const isBusy = isGeneratingAnalysis || isGeneratingRecommendations || isGeneratingPlanAdjustment;
 
   // ── plan adjustment edit mode ──
   const [isEditingProposal, setIsEditingProposal] = useState(false);
@@ -110,7 +116,7 @@ export default function Analysis() {
   const [editedNutritionValues, setEditedNutritionValues] = useState([]);
 
   useEffect(() => {
-    if (clients.length === 0) fetchClients({ status: 'active', limit: 100 });
+    fetchClients({ status: 'active', limit: 100 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -121,6 +127,7 @@ export default function Analysis() {
 
   useEffect(() => {
     if (activeClient?._id) {
+      showClient(activeClient._id);
       fetchLatestAnalysis(activeClient._id);
       fetchLatestPlanAdjustment(activeClient._id);
       fetchWorkoutPlans({ userId: activeClient._id });
@@ -147,45 +154,48 @@ export default function Analysis() {
     setEditedNutritionValues((planAdjustment?.nutritionChanges || []).map((c) => String(c.suggestedValue ?? '')));
   }, [planAdjustment?._id]);
 
-  const handleGenerateAnalysis = async () => {
-    if (!activeClient?._id) { toast.error('No client selected'); return; }
-    try {
-      await generateAnalysis(activeClient._id);
-      toast.success('Client analysis generated successfully');
-    } catch (err) {
-      toast.error(err.message || 'Failed to generate client analysis');
-    }
+  const showError = (err) => {
+    const code = err?.cause?.response?.data?.errors?.[0]?.code;
+    toast.error(t(`ai.errors.${code}`, { defaultValue: t('ai.errors.failed') }));
   };
 
-  const handleGenerateRecommendations = async () => {
-    if (!activeClient?._id) { toast.error('No client selected'); return; }
+  // The result is empty when the coach has moved on to another client
+  const ask = async (action, doneText) => {
+    if (!activeClient?._id) { toast.error(t('ai.no_client')); return; }
     try {
-      await generateRecommendations(activeClient._id);
-      toast.success('Recommendations generated successfully');
+      if (await action(activeClient._id)) toast.success(t(doneText));
     } catch (err) {
-      toast.error(err.message || 'Failed to generate recommendations');
+      showError(err);
     }
   };
+  const handleGenerateAnalysis = () => ask(generateAnalysis, 'ai.analysis_done');
+  const handleGenerateRecommendations = () => ask(generateRecommendations, 'ai.recommend_done');
+  const handleGeneratePlanAdjustment = () => ask(generatePlanAdjustment, 'ai.adjust_done');
 
-  const handleGeneratePlanAdjustment = async () => {
-    if (!activeClient?._id) { toast.error('No client selected'); return; }
+  const handleTestClient = async () => {
+    const isTestClient = !activeClient.isTestClient;
+    if (isTestClient && !await confirm({
+      type: 'danger',
+      title: t('ai.test_confirm_title'),
+      message: t('ai.test_confirm_text', { name: clientName }),
+      confirmText: t('ai.test_mark'),
+      cancelText: t('customer.profile.cancel'),
+    })) return;
     try {
-      await generatePlanAdjustment(activeClient._id);
-      toast.success('Plan adjustment proposal generated successfully');
+      await setTestClient(activeClient._id, isTestClient);
     } catch (err) {
-      toast.error(err.message || 'Failed to generate plan adjustment proposal');
+      showError(err);
     }
   };
 
   const handleApprovePlanAdjustment = async () => {
     if (!planAdjustment?._id) return;
     try {
-      const overrides = {
+      await approvePlanAdjustment(planAdjustment._id, undefined, isEditingProposal ? {
         workoutChanges: editedWorkoutValues.map((v) => ({ suggestedValue: v })),
         nutritionChanges: editedNutritionValues.map((v) => ({ suggestedValue: v })),
-      };
-      await approvePlanAdjustment(planAdjustment._id, undefined, overrides);
-      toast.success('Plan adjustment approved and applied');
+      } : undefined);
+      toast.success(t('ai.approved'));
       setIsEditingProposal(false);
       // reload the plans so the newly applied version shows up everywhere
       if (activeClient?._id) {
@@ -193,7 +203,7 @@ export default function Analysis() {
         fetchNutritionPlans({ userId: activeClient._id });
       }
     } catch (err) {
-      toast.error(err.message || 'Failed to approve plan adjustment');
+      showError(err);
     }
   };
 
@@ -201,9 +211,9 @@ export default function Analysis() {
     if (!planAdjustment?._id) return;
     try {
       await rejectPlanAdjustment(planAdjustment._id);
-      toast.success('Plan adjustment rejected');
+      toast.success(t('ai.rejected'));
     } catch (err) {
-      toast.error(err.message || 'Failed to reject plan adjustment');
+      showError(err);
     }
   };
 
@@ -235,7 +245,7 @@ export default function Analysis() {
             {t('coach.overview.ai_intelligence')}
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.disabled', letterSpacing: 0.5 }}>
-            Monthly analysis, recommendations, and AI-proposed plan adjustments
+            {t('ai.subtitle')}
           </Typography>
         </Box>
 
@@ -254,7 +264,7 @@ export default function Analysis() {
             endIcon={<ArrowDropDown sx={{ fontSize: '1rem' }} />}
             sx={{ fontWeight: 800, fontSize: '0.8rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.primary', bgcolor: getLimeAlpha(isDark, 0.04), '&:hover': { borderColor: accent, bgcolor: getLimeAlpha(isDark, 0.08) }, px: 1.5, gap: 1, textTransform: 'none' }}
           >
-            {activeClient?.profile?.fullName || activeClient?.username || 'Select Client'}
+            {activeClient?.profile?.fullName || activeClient?.username || t('ai.select_client')}
           </Button>
           <Menu
             anchorEl={clientAnchor}
@@ -265,7 +275,7 @@ export default function Analysis() {
             anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
           >
             {clients.length === 0 ? (
-              <MenuItem disabled sx={{ fontSize: '0.8rem', color: 'text.disabled' }}>No active clients</MenuItem>
+              <MenuItem disabled sx={{ fontSize: '0.8rem', color: 'text.disabled' }}>{t('ai.no_clients')}</MenuItem>
             ) : (
               clients.map((client) => {
                 const name = client.profile?.fullName || client.username || 'Unknown';
@@ -294,9 +304,26 @@ export default function Analysis() {
         </Box>
       </Box>
 
+      {aiMode !== 'live' && (
+        <Alert
+          severity={aiMode === 'test' ? 'warning' : 'info'}
+          sx={{ mb: 3, alignItems: 'center' }}
+          action={aiMode === 'test' && activeClient && (
+            <Button color="inherit" size="small" onClick={handleTestClient} sx={{ fontWeight: 800, whiteSpace: 'nowrap' }}>
+              {t(activeClient.isTestClient ? 'ai.test_unmark' : 'ai.test_mark')}
+            </Button>
+          )}
+        >
+          <strong>{t(`ai.${aiMode}_title`)}</strong>
+          {aiMode === 'test' && activeClient?.isTestClient && <Chip size="small" label={t('ai.test_chip')} sx={{ mx: 1 }} />}
+          <br />
+          {t(`ai.${aiMode}_text`)}
+        </Alert>
+      )}
+
       {/* ── Monthly Analysis ── */}
       <Box sx={{ mb: 4 }}>
-        <SectionLabel sx={{ textAlign: isRTL ? 'right' : 'left' }}>Monthly Analysis</SectionLabel>
+        <SectionLabel sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('ai.monthly')}</SectionLabel>
         <Box sx={{ ...getGlowStripe(isDark), border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 3 }}>
 
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mb: 3 }}>
@@ -304,28 +331,28 @@ export default function Analysis() {
               variant="contained"
               startIcon={isGeneratingAnalysis ? <CircularProgress size={14} sx={{ color: isDark ? '#0A0A0A' : 'white' }} /> : <AiIcon sx={{ fontSize: 16 }} />}
               onClick={handleGenerateAnalysis}
-              disabled={isGeneratingAnalysis || !activeClient}
+              disabled={isBusy || !canAsk}
               sx={{ bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, letterSpacing: 1.2, fontSize: '0.7rem', borderRadius: 1.5, '&:hover': { bgcolor: accent }, '&.Mui-disabled': { opacity: 0.5 } }}
             >
-              {isGeneratingAnalysis ? 'ANALYZING…' : 'GENERATE ANALYSIS'}
+              {t(isGeneratingAnalysis ? 'ai.generating' : 'ai.generate')}
             </Button>
             <Button
               variant="outlined"
               startIcon={isGeneratingRecommendations ? <CircularProgress size={14} /> : <BoltIcon sx={{ fontSize: 16 }} />}
               onClick={handleGenerateRecommendations}
-              disabled={isGeneratingRecommendations || !analysis}
+              disabled={isBusy || !canAsk || !analysis}
               sx={{ fontWeight: 800, letterSpacing: 1.2, fontSize: '0.7rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.secondary', '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
             >
-              {isGeneratingRecommendations ? 'GENERATING…' : 'GENERATE RECOMMENDATIONS'}
+              {t(isGeneratingRecommendations ? 'ai.generating' : 'ai.recommend')}
             </Button>
             <Button
               variant="outlined"
               startIcon={isGeneratingPlanAdjustment ? <CircularProgress size={14} /> : <AiIcon sx={{ fontSize: 16 }} />}
               onClick={handleGeneratePlanAdjustment}
-              disabled={isGeneratingPlanAdjustment || !analysis?.recommendations?.length}
+              disabled={isBusy || !canAsk || !analysis?.recommendations?.length || !activeWorkoutPlan || !activeNutritionPlan}
               sx={{ fontWeight: 800, letterSpacing: 1.2, fontSize: '0.7rem', borderRadius: 1.5, border: `1px solid ${getLimeAlpha(isDark, 0.2)}`, color: 'text.secondary', '&:hover': { borderColor: accent, color: accent, bgcolor: getLimeAlpha(isDark, 0.06) }, '&.Mui-disabled': { opacity: 0.4 } }}
             >
-              {isGeneratingPlanAdjustment ? 'GENERATING…' : 'GENERATE PLAN ADJUSTMENT'}
+              {t(isGeneratingPlanAdjustment ? 'ai.generating' : 'ai.adjust')}
             </Button>
           </Box>
 
@@ -335,7 +362,7 @@ export default function Analysis() {
             </Box>
           ) : !analysis ? (
             <Typography variant="caption" sx={{ color: 'text.disabled', letterSpacing: 0.5 }}>
-              No analysis generated yet for {activeClient?.profile?.fullName || activeClient?.username || 'this client'}. Click &ldquo;Generate Analysis&rdquo; to run the AI monthly review.
+              {activeClient ? t('ai.empty', { name: clientName }) : t('ai.no_clients')}
             </Typography>
           ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -344,7 +371,7 @@ export default function Analysis() {
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' }, gap: 2.5 }}>
                 <Box>
                   <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
-                    Summary
+                    {t('ai.summary')}
                   </Typography>
                   <Typography variant="body2" sx={{ lineHeight: 1.5 }}>
                     {analysis.summary}
@@ -352,11 +379,11 @@ export default function Analysis() {
                 </Box>
                 <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', justifyContent: { md: 'flex-end' } }}>
                   <Chip
-                    label={`Adherence ${analysis.adherenceScore ?? '—'}%`}
+                    label={t('ai.adherence', { score: analysis.adherenceScore == null ? '—' : `${analysis.adherenceScore}%` })}
                     sx={{ fontWeight: 800, fontSize: '0.68rem', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, borderRadius: 1.5 }}
                   />
                   <Chip
-                    label={`${(analysis.riskLevel || 'low').toUpperCase()} RISK`}
+                    label={t(`ai.risk_${analysis.riskLevel || 'low'}`)}
                     sx={{
                       fontWeight: 800, fontSize: '0.68rem', borderRadius: 1.5,
                       bgcolor: `${RISK_COLOR[analysis.riskLevel] || RISK_COLOR.low}18`,
@@ -370,7 +397,7 @@ export default function Analysis() {
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5 }}>
                 <Box>
                   <Typography variant="caption" sx={{ fontWeight: 800, color: accent, letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1 }}>
-                    Strengths
+                    {t('ai.strengths')}
                   </Typography>
                   {analysis.strengths?.length > 0 ? (
                     <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -378,11 +405,11 @@ export default function Analysis() {
                         <Typography key={i} component="li" variant="body2" sx={{ fontSize: '0.8rem' }}>{s}</Typography>
                       ))}
                     </Box>
-                  ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>None noted</Typography>}
+                  ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>{t('ai.none')}</Typography>}
                 </Box>
                 <Box>
                   <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.error.main, letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1 }}>
-                    Weaknesses
+                    {t('ai.weaknesses')}
                   </Typography>
                   {analysis.weaknesses?.length > 0 ? (
                     <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -390,7 +417,7 @@ export default function Analysis() {
                         <Typography key={i} component="li" variant="body2" sx={{ fontSize: '0.8rem' }}>{w}</Typography>
                       ))}
                     </Box>
-                  ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>None noted</Typography>}
+                  ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>{t('ai.none')}</Typography>}
                 </Box>
               </Box>
 
@@ -399,7 +426,7 @@ export default function Analysis() {
                 <Box>
                   <Divider sx={{ mb: 2, borderColor: 'divider' }} />
                   <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block', mb: 1.5 }}>
-                    Recommendations
+                    {t('ai.recommendations')}
                   </Typography>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
                     {groupedRecommendations.map(([category, recs]) => {
@@ -410,7 +437,7 @@ export default function Analysis() {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
                             <CategoryIcon sx={{ fontSize: 15, color: meta.color }} />
                             <Typography variant="caption" sx={{ fontWeight: 800, color: meta.color, letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase' }}>
-                              {meta.label}
+                              {t(`ai.cat_${category}`)}
                             </Typography>
                             <Chip
                               label={recs.length}
@@ -424,7 +451,7 @@ export default function Analysis() {
                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
                                   <Typography sx={{ fontWeight: 900, fontSize: '0.82rem' }}>{r.title}</Typography>
                                   <Chip
-                                    label={r.priority?.toUpperCase()}
+                                    label={t(`ai.priority_${r.priority}`)}
                                     size="small"
                                     sx={{ height: 18, fontSize: '0.55rem', fontWeight: 800, bgcolor: `${PRIORITY_COLOR[r.priority] || PRIORITY_COLOR.medium}18`, color: PRIORITY_COLOR[r.priority] || PRIORITY_COLOR.medium, borderRadius: 1 }}
                                   />
@@ -447,7 +474,7 @@ export default function Analysis() {
 
       {/* ── Current Active Plan (full detail) ── */}
       <Box sx={{ mb: 4 }}>
-        <SectionLabel sx={{ textAlign: isRTL ? 'right' : 'left' }}>Current Active Plan</SectionLabel>
+        <SectionLabel sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('ai.current_plans')}</SectionLabel>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5 }}>
 
           {/* workout plan */}
@@ -455,7 +482,7 @@ export default function Analysis() {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <WorkoutIcon sx={{ fontSize: 17, color: accent }} />
               <Typography sx={{ fontWeight: 900, fontSize: '0.85rem' }}>
-                {activeWorkoutPlan?.title || 'Workout Plan'}
+                {activeWorkoutPlan?.title || t('ai.workout_plan')}
               </Typography>
             </Box>
             {isLoadingWorkoutPlans ? (
@@ -463,7 +490,7 @@ export default function Analysis() {
                 {[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={72} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />)}
               </Box>
             ) : !activeWorkoutPlan || activeWorkoutPlan.exercises?.length === 0 ? (
-              <Typography variant="caption" sx={{ color: 'text.disabled' }}>No active workout plan for this client</Typography>
+              <Typography variant="caption" sx={{ color: 'text.disabled' }}>{t('ai.no_workout_plan')}</Typography>
             ) : (
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, maxHeight: 420, overflowY: 'auto', pr: 0.5 }}>
                 {activeWorkoutPlan.exercises.map((ex, i) => (
@@ -476,9 +503,9 @@ export default function Analysis() {
                     </Box>
                     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 1, mt: 1 }}>
                       {[
-                        { label: 'Sets', val: ex.sets },
-                        { label: 'Reps', val: ex.reps },
-                        { label: 'Weight', val: ex.targetWeight != null ? `${ex.targetWeight}kg` : null },
+                        { label: t('ai.sets'), val: ex.sets },
+                        { label: t('ai.reps'), val: ex.reps },
+                        { label: t('ai.weight'), val: ex.targetWeight != null ? `${ex.targetWeight}kg` : null },
                       ].map((stat, j) => (
                         <Box key={j} sx={{ p: 0.75, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
                           <Typography variant="caption" sx={{ fontSize: '0.52rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1 }}>{stat.label.toUpperCase()}</Typography>
@@ -500,7 +527,7 @@ export default function Analysis() {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <NutritionIcon sx={{ fontSize: 17, color: '#f59e0b' }} />
               <Typography sx={{ fontWeight: 900, fontSize: '0.85rem' }}>
-                {activeNutritionPlan?.title || 'Nutrition Plan'}
+                {activeNutritionPlan?.title || t('ai.nutrition_plan')}
               </Typography>
             </Box>
             {isLoadingNutritionPlans ? (
@@ -508,15 +535,15 @@ export default function Analysis() {
                 {[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={72} sx={{ borderRadius: 2, bgcolor: getLimeAlpha(isDark, 0.05) }} />)}
               </Box>
             ) : !activeNutritionPlan ? (
-              <Typography variant="caption" sx={{ color: 'text.disabled' }}>No active nutrition plan for this client</Typography>
+              <Typography variant="caption" sx={{ color: 'text.disabled' }}>{t('ai.no_nutrition_plan')}</Typography>
             ) : (
               <>
                 <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 1, mb: 2 }}>
                   {[
-                    { label: 'Calories', val: activeNutritionPlan.targetCalories, unit: 'kcal', color: '#f59e0b' },
-                    { label: 'Protein', val: activeNutritionPlan.targetProtein, unit: 'g', color: '#3b82f6' },
-                    { label: 'Carbs', val: activeNutritionPlan.targetCarbs, unit: 'g', color: '#f59e0b' },
-                    { label: 'Fats', val: activeNutritionPlan.targetFats, unit: 'g', color: '#a855f7' },
+                    { label: t('ai.calories'), val: activeNutritionPlan.targetCalories, unit: 'kcal', color: '#f59e0b' },
+                    { label: t('ai.protein'), val: activeNutritionPlan.targetProtein, unit: 'g', color: '#3b82f6' },
+                    { label: t('ai.carbs'), val: activeNutritionPlan.targetCarbs, unit: 'g', color: '#f59e0b' },
+                    { label: t('ai.fats'), val: activeNutritionPlan.targetFats, unit: 'g', color: '#a855f7' },
                   ].map((m, i) => (
                     <Box key={i} sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
                       <Typography variant="caption" sx={{ fontSize: '0.52rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1 }}>{m.label.toUpperCase()}</Typography>
@@ -546,7 +573,7 @@ export default function Analysis() {
                     ))}
                   </Box>
                 ) : (
-                  <Typography variant="caption" sx={{ color: 'text.disabled' }}>No meals defined yet</Typography>
+                  <Typography variant="caption" sx={{ color: 'text.disabled' }}>{t('ai.no_meals')}</Typography>
                 )}
               </>
             )}
@@ -557,12 +584,12 @@ export default function Analysis() {
       {/* ── AI Plan Adjustment Proposal ── */}
       {!isLoadingPlanAdjustment && planAdjustment?.status === 'pending' && (
         <Box>
-          <SectionLabel sx={{ textAlign: isRTL ? 'right' : 'left' }}>Plan Adjustment Proposal</SectionLabel>
+          <SectionLabel sx={{ textAlign: isRTL ? 'right' : 'left' }}>{t('ai.proposal')}</SectionLabel>
           <Box sx={{ ...getGlowStripe(isDark), border: `1px solid ${getLimeAlpha(isDark, 0.25)}`, borderRadius: 3, bgcolor: 'background.paper', p: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <AiIcon sx={{ fontSize: 18, color: accent }} />
-                <Typography sx={{ fontWeight: 900, fontSize: '0.85rem' }}>Proposed Changes</Typography>
+                <Typography sx={{ fontWeight: 900, fontSize: '0.85rem' }}>{t('ai.proposal_hint')}</Typography>
               </Box>
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <Button
@@ -577,7 +604,7 @@ export default function Analysis() {
                     bgcolor: isEditingProposal ? getLimeAlpha(isDark, 0.08) : 'transparent',
                   }}
                 >
-                  {isEditingProposal ? 'EDITING…' : 'EDIT'}
+                  {t(isEditingProposal ? 'ai.editing' : 'ai.edit')}
                 </Button>
                 <Button
                   size="small"
@@ -586,7 +613,7 @@ export default function Analysis() {
                   disabled={isApprovingPlanAdjustment || isRejectingPlanAdjustment}
                   sx={{ fontWeight: 800, fontSize: '0.65rem', letterSpacing: 1, color: theme.palette.error.main, border: `1px solid ${theme.palette.error.main}40`, borderRadius: 1.5 }}
                 >
-                  REJECT
+                  {t('ai.reject')}
                 </Button>
                 <Button
                   size="small"
@@ -596,7 +623,7 @@ export default function Analysis() {
                   disabled={isApprovingPlanAdjustment || isRejectingPlanAdjustment}
                   sx={{ bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', fontWeight: 900, fontSize: '0.65rem', letterSpacing: 1, borderRadius: 1.5, '&:hover': { bgcolor: accent } }}
                 >
-                  APPROVE
+                  {t('ai.approve')}
                 </Button>
               </Box>
             </Box>
@@ -607,7 +634,7 @@ export default function Analysis() {
 
             {isEditingProposal && (
               <Typography variant="caption" sx={{ display: 'block', mb: 2, color: accent, fontWeight: 700, letterSpacing: 0.5 }}>
-                Editing suggested values — click Approve to apply your edits to the client's plan.
+                {t('ai.edit_hint')}
               </Typography>
             )}
 
@@ -617,7 +644,7 @@ export default function Analysis() {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
                   <WorkoutIcon sx={{ fontSize: 15, color: accent }} />
                   <Typography variant="caption" sx={{ fontWeight: 800, color: accent, letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase' }}>
-                    Workout Changes
+                    {t('ai.workout_changes')}
                   </Typography>
                 </Box>
                 {planAdjustment.workoutChanges?.length > 0 ? (
@@ -635,15 +662,15 @@ export default function Analysis() {
                           {c.exercise}
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem', letterSpacing: 0.5, display: 'block', mb: 1.2 }}>
-                          {c.changeType?.toUpperCase()}
+                          {t(`ai.change_${changeKind(c.changeType)}`)}
                         </Typography>
                         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 1 }}>
                           <Box sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
-                            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1 }}>CURRENT</Typography>
+                            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: 'text.disabled', letterSpacing: 1 }}>{t('ai.current')}</Typography>
                             <Typography variant="body2" sx={{ fontWeight: 900 }}>{String(c.currentValue ?? '—')}</Typography>
                           </Box>
                           <Box sx={{ p: 1, bgcolor: getLimeAlpha(isDark, 0.06), borderRadius: 1.5, textAlign: 'center' }}>
-                            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: accent, letterSpacing: 1 }}>SUGGESTED</Typography>
+                            <Typography variant="caption" sx={{ fontSize: '0.55rem', fontWeight: 800, display: 'block', color: accent, letterSpacing: 1 }}>{t('ai.suggested')}</Typography>
                             {isEditingProposal ? (
                               <TextField
                                 value={editedWorkoutValues[i] ?? ''}
@@ -662,7 +689,7 @@ export default function Analysis() {
                       </Box>
                     ))}
                   </Box>
-                ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>No workout changes proposed</Typography>}
+                ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>{t('ai.no_changes')}</Typography>}
               </Box>
 
               {/* nutrition changes — styled like the nutrition-plan macro rows */}
@@ -670,7 +697,7 @@ export default function Analysis() {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
                   <NutritionIcon sx={{ fontSize: 15, color: '#f59e0b' }} />
                   <Typography variant="caption" sx={{ fontWeight: 800, color: '#f59e0b', letterSpacing: 1.5, fontSize: '0.6rem', textTransform: 'uppercase' }}>
-                    Nutrition Changes
+                    {t('ai.nutrition_changes')}
                   </Typography>
                 </Box>
                 {planAdjustment.nutritionChanges?.length > 0 ? (
@@ -689,7 +716,7 @@ export default function Analysis() {
                         <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#f59e0b', boxShadow: '0 0 6px #f59e0b80', flexShrink: 0 }} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                           <Typography variant="caption" sx={{ fontWeight: 900, fontSize: '0.72rem', letterSpacing: 0.5, display: 'block', lineHeight: 1.2 }}>
-                            {c.field}
+                            {t(`ai.field_${c.field}`)}
                           </Typography>
                           <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.6rem' }}>{c.reason}</Typography>
                         </Box>
@@ -714,7 +741,7 @@ export default function Analysis() {
                       </Box>
                     ))}
                   </Box>
-                ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>No nutrition changes proposed</Typography>}
+                ) : <Typography variant="caption" sx={{ color: 'text.disabled' }}>{t('ai.no_changes')}</Typography>}
               </Box>
             </Box>
           </Box>

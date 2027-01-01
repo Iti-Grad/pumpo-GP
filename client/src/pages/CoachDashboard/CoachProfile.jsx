@@ -12,7 +12,7 @@ import ProfileExpertise     from '../../components/coach-dashboard/profile/Profi
 import ProfileSocialLinks   from '../../components/coach-dashboard/profile/ProfileSocialLinks';
 
 const EMPTY = {
-  fullName: '', bio: '', fitnessGoal: '', gender: '', age: '', phoneNumber: '',
+  fullName: '', bio: '', fitnessGoal: '', gender: '', age: '', phoneNumber: '', whatsappNumber: '',
   experience: '', certifications: [], specializations: [], socialLinks: {},
 };
 
@@ -37,6 +37,7 @@ export default function CoachProfile() {
       gender:          profile.gender          || '',
       age:             profile.age             || '',
       phoneNumber:     profile.phoneNumber     || '',
+      whatsappNumber:  profile.whatsappNumber  ? `+${profile.whatsappNumber}` : '',
       experience:      profile.experience      || '',
       certifications:  profile.certifications  || [],
       specializations: profile.specializations || [],
@@ -52,7 +53,8 @@ export default function CoachProfile() {
       await updateProfile(form);
       toast.success(t('coach.profile.saved'));
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to save profile');
+      const badNumber = err?.response?.data?.errors?.some?.((x) => x.code === 'INVALID_WHATSAPP_NUMBER');
+      toast.error(badNumber ? t('coach.profile.whatsapp_invalid') : err?.response?.data?.message || 'Failed to save profile');
     }
   };
 

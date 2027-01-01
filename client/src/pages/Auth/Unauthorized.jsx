@@ -59,7 +59,6 @@ const Unauthorized = () => {
           sx={{ color: 'text.disabled', lineHeight: 1.8, letterSpacing: 0.3 }}
         >
           You don't have permission to view this page.
-          Contact your administrator if you think this is a mistake.
         </Typography>
       </Box>
 

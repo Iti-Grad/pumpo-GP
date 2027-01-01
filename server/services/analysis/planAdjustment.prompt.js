@@ -1,13 +1,11 @@
 /**
- * @description Constructs the Langflow prompt specifically for Plan Adjustment Workflow.
+ * @description Constructs the prompt for the plan adjustment.
  * @param {Object} context - The monthly context object.
  * @param {Object} analysis - The client analysis object.
  * @param {Array} recommendations - The list of recommendations.
- * @param {Object} workoutPlan - The current WorkoutPlan object.
- * @param {Object} nutritionPlan - The current NutritionPlan object.
  * @returns {string} The formatted prompt string.
  */
-export const buildPlanAdjustmentPrompt = (context, analysis, recommendations, workoutPlan, nutritionPlan) => {
+export const buildPlanAdjustmentPrompt = (context, analysis, recommendations) => {
     return `You are a Senior Fitness Coach.
 Based on the client's current monthly context, their latest AI analysis, their generated coaching recommendations, and their current workout/nutrition plans, propose target modifications (a PATCH) to their plans.
 
@@ -25,7 +23,6 @@ Rule Constraints:
 
 Required JSON schema:
 {
-  "status": "pending",
   "summary": "Proposed adjustments summary here.",
   "workoutChanges": [
     {
@@ -46,6 +43,11 @@ Required JSON schema:
   ]
 }
 
+Allowed values of changeType (one change per entry):
+- increase_weight, decrease_weight
+- increase_sets, decrease_sets
+- change_reps (suggestedValue is text, for example "8-10")
+
 Allowed nutrition fields to adjust:
 - targetCalories
 - targetProtein
@@ -62,10 +64,6 @@ ${JSON.stringify(analysis, null, 2)}
 Coaching Recommendations:
 ${JSON.stringify(recommendations, null, 2)}
 
-Current Workout Plan (to adjust):
-${JSON.stringify(workoutPlan, null, 2)}
-
-Current Nutrition Plan (to adjust):
-${JSON.stringify(nutritionPlan, null, 2)}
+The plans to adjust are currentWorkoutPlan and currentNutritionPlan in the client context.
 `;
 };

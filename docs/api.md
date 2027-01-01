@@ -237,13 +237,7 @@ All REST API endpoints are prefixed with `/api/v1`. This document describes the 
 *   **Method & Route:** `POST /adherence-score`
 *   **Payload:**
     ```json
-    {
-      "userId": "645a...",
-      "weekStartDate": "2026-05-25T00:00:00Z",
-      "workoutAdherence": 90,
-      "nutritionAdherence": 85,
-      "aiFeedback": "Consistency is strong. Keep hitting target macros."
-    }
+    { "userId": "645a...", "feedback": "Consistency is strong." }
     ```
 *   **Authorization:** Ownership Verification Required
 
@@ -253,14 +247,8 @@ All REST API endpoints are prefixed with `/api/v1`. This document describes the 
 
 ### 6. Get Analytics Data
 *   **Method & Route:** `GET /customer-progress/:id`
-*   **Query Params:** `period` (daily/weekly/monthly)
+*   **Query Params:** `from` and `to` (`YYYY-MM-DD`, both or neither). See `api_reference.md` for the answer.
 *   **Authorization:** Ownership Verification Required
-*   **Response (200 OK):**
-    ```json
-    [
-      { "label": "2026-W22", "avgCalories": 2350, "avgWeight": 82 }
-    ]
-    ```
 
 ---
 

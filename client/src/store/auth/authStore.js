@@ -16,6 +16,8 @@ const useAuthStore = create(
         isAuthenticated: true,
       }),
 
+      setToken: (token) => set({ token }),
+
       clearAuth: () => set({
         token: null,
         user: null,
@@ -37,5 +39,16 @@ const useAuthStore = create(
     }
   )
 );
+
+// Every tab keeps its own copy of the login. When another tab renews, switches or ends
+// it, follow along; reload if the user changed, so no data of the previous one stays visible.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', async (event) => {
+    if (event.key !== 'pumpo-auth') return;
+    const before = useAuthStore.getState().user?._id;
+    await useAuthStore.persist.rehydrate();
+    if (before && before !== useAuthStore.getState().user?._id) window.location.reload();
+  });
+}
 
 export default useAuthStore;

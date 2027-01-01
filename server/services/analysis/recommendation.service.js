@@ -1,7 +1,7 @@
 import { ContextBuilderService } from "./contextBuilder.service.js";
 import { buildRecommendationPrompt } from "./recommendation.prompt.js";
-import { LangflowService } from "./langflow.service.js";
-import { validateRecommendationsResponse } from "./recommendation.validator.js";
+import { answerLanguage, askForData, assertAiAllowed } from "./ai.js";
+import { checkRecommendations } from "./recommendation.validator.js";
 import { AIAnalysis } from "../../models/AIAnalysis.model.js";
 import { AnalysisService } from "./analysis.service.js";
 import { ApiError } from "../../utils/ApiError.js";
@@ -12,7 +12,9 @@ class RecommendationService {
      * @param {string} customerId - The target customer ID.
      * @returns {Promise<Object>} Object containing the analysis ID and the generated recommendations.
      */
-    static async generateRecommendations(customerId) {
+    static async generateRecommendations(customerId, language) {
+        await assertAiAllowed(customerId);
+
         // 1. Generate Context for the last 30 days
         const end = new Date();
         const start = new Date(new Date().setDate(end.getDate() - 30));
@@ -43,19 +45,16 @@ class RecommendationService {
         // 5. Build the recommendation prompt
         const prompt = buildRecommendationPrompt(context, simplifiedAnalysis, start, end);
 
-        // 6. Send the prompt to Langflow
-        const rawRecommendationsResponse = await LangflowService.sendToLangflow(prompt);
+        // 6. Ask the AI and check its answer
+        const recommendations = await askForData(customerId, prompt + answerLanguage(language), checkRecommendations);
 
-        // 7. Validate AI Response
-        const validatedRecommendations = validateRecommendationsResponse(rawRecommendationsResponse);
+        // 7. Update recommendations using the dedicated service method
+        await AnalysisService.updateRecommendations(analysis._id, recommendations);
 
-        // 8. Update recommendations using the dedicated service method
-        await AnalysisService.updateRecommendations(analysis._id, validatedRecommendations.recommendations);
-
-        // 9. Return the lightweight response format
+        // 8. Return the lightweight response format
         return {
             analysisId: analysis._id,
-            recommendations: validatedRecommendations.recommendations
+            recommendations
         };
     }
 }

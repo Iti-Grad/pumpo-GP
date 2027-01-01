@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Box, Typography, CircularProgress } from '@mui/material';
 import { verifyEmailService } from '../../services/auth.service';
@@ -12,11 +12,17 @@ export default function VerifyEmail() {
   const navigate = useNavigate();
   const [status, setStatus] = useState(token ? 'loading' : 'error'); // loading | success | error
 
+  const sentToken = useRef(null);
+
   useEffect(() => {
     if (!token) {
       toast.error('Verification link is invalid or incomplete');
       return;
     }
+    // The link works once, and React runs effects twice in development
+    if (sentToken.current === token) return;
+    sentToken.current = token;
+
     const verify = async () => {
       try {
         await verifyEmailService(token);

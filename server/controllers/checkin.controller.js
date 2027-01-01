@@ -2,8 +2,10 @@ import { asyncHandler } from "../utils/AsyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { CheckInService } from "../services/checkin.service.js";
 import { NotificationService } from "../services/notification.service.js";
+import { ClientService } from "../services/client.service.js";
 import { Profile } from "../models/Profile.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { between } from "../utils/days.js";
 
 /**
  * @description Submit customer check-in questionnaire
@@ -17,12 +19,13 @@ const submitCheckin = asyncHandler(async (req, res) => {
 
     const checkin = await CheckInService.submitCheckin(req.user._id, req.body);
 
-    if (checkin.coachId) {
+    const coachId = await ClientService.getCoachId();
+    if (coachId) {
         const customerProfile = await Profile.findOne({ userId: req.user._id });
         const displayName = customerProfile?.fullName || req.user.username || "Client";
         
         await NotificationService.sendNotification(
-            checkin.coachId,
+            coachId,
             req.user._id,
             'CHECKIN_SUBMITTED',
             'Weekly Check-In Submitted',
@@ -39,19 +42,16 @@ const submitCheckin = asyncHandler(async (req, res) => {
  * @route GET /api/v1/checkin
  */
 const getCheckins = asyncHandler(async (req, res) => {
-    const { userId, page, limit } = req.query;
+    const { userId, page, limit, from, to } = req.query;
     let filter = {};
 
     if (req.user.role === "Customer") {
         filter = { userId: req.user._id };
-    } else if (req.user.role === "Coach") {
-        filter = { coachId: req.user._id };
-        if (userId) filter.userId = userId;
-    } else if (req.user.role === "Admin" && userId) {
-        filter = { userId };
+    } else if (userId) {
+        filter = { userId: userId };
     }
 
-    const result = await CheckInService.getCheckins(filter, { page, limit });
+    const result = await CheckInService.getCheckins({ ...filter, ...between("createdAt", { from, to }) }, { page, limit });
     return res.status(200).json(new ApiResponse(200, result, "Check-ins retrieved successfully"));
 });
 

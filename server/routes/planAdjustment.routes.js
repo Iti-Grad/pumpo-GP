@@ -20,19 +20,19 @@ generationRouter.use(verifyJWT);
 /**
  * @route   POST /api/v1/analysis/:customerId/plan-adjustment
  * @desc    Generate AI plan adjustment proposal for a customer
- * @access  Coach (with active subscription), Admin
+ * @access  Coach
  */
 generationRouter.post(
     "/:customerId/plan-adjustment",
     validate(schemas.params.customerId, "params"),
-    checkCoachCustomerAccess("customerId"),
+    checkCoachCustomerAccess("customerId", { active: true }),
     generatePlanAdjustment
 );
 
 /**
  * @route   GET /api/v1/analysis/:customerId/plan-adjustment
  * @desc    Fetch the most recent plan adjustment proposal for a customer
- * @access  Coach (with active subscription), Admin
+ * @access  Coach
  */
 generationRouter.get(
     "/:customerId/plan-adjustment",
@@ -48,19 +48,19 @@ approvalRouter.use(verifyJWT);
 /**
  * @route   POST /api/v1/plan-adjustments/:adjustmentId/approve
  * @desc    Approve a plan adjustment proposal
- * @access  Coach (owner of the customer's active subscription), Admin
+ * @access  Coach
  */
 approvalRouter.post(
     "/:adjustmentId/approve",
     validate(schemas.params.adjustmentId, "params"),
-    checkCoachAdjustmentAccess("adjustmentId"),
+    checkCoachAdjustmentAccess("adjustmentId", { active: true }),
     approvePlanAdjustment
 );
 
 /**
  * @route   POST /api/v1/plan-adjustments/:adjustmentId/reject
  * @desc    Reject a plan adjustment proposal
- * @access  Coach (owner of the customer's active subscription), Admin
+ * @access  Coach
  */
 approvalRouter.post(
     "/:adjustmentId/reject",

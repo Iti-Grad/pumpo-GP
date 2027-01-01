@@ -21,13 +21,15 @@ import {
   Close as CloseIcon,
   Delete as DeleteIcon,
   Edit as EditIcon,
-  Lock as LockIcon,
   AddCircleOutlined as AddExerciseIcon,
-  EventNote as EventNoteIcon,
 } from '@mui/icons-material';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getAccentColor, getLimeAlpha, getGlowStripe } from '../../theme/glowStripe';
 
+import useSubscription from '../../hooks/useSubscription';
+import CoachPlan from '../../components/customer-dashboard/CoachPlan';
+import { useLanguage } from '../../context/LanguageContext';
+import useCustomerWorkoutsStore from '../../store/customer/workouts/customerWorkoutsStore';
 import SectionLabel from '../../components/ui/SectionLabel';
 import toast from 'react-hot-toast';
 import {
@@ -44,8 +46,6 @@ import {
 
 const EMPTY_EXERCISE = { exerciseName: '', sets: 3, reps: 10, weight: 0, notes: '' };
 
-const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
 const formatDayLabel = (dateStr) => {
   const d = new Date(dateStr);
   const now = new Date();
@@ -55,35 +55,6 @@ const formatDayLabel = (dateStr) => {
   if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
   return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
 };
-
-const PlanStatBlock = ({ label, val }) => (
-  <Box sx={{ p: 0.8, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, textAlign: 'center' }}>
-    <Typography sx={{ fontSize: '0.55rem', fontWeight: 800, color: 'text.disabled', letterSpacing: 1, display: 'block' }}>
-      {label}
-    </Typography>
-    <Typography sx={{ fontWeight: 900, fontSize: '0.85rem', color: 'text.primary' }}>
-      {val}
-    </Typography>
-  </Box>
-);
-
-const PlanExerciseCard = ({ ex, isDark }) => (
-  <Box sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: getLimeAlpha(isDark, 0.02) }}>
-    <Typography sx={{ fontWeight: 800, fontSize: '0.85rem', color: 'text.primary', textTransform: 'uppercase', mb: 1 }}>
-      {ex.exerciseName}
-    </Typography>
-    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 0.8 }}>
-      <PlanStatBlock label="SETS" val={ex.sets ?? '—'} />
-      <PlanStatBlock label="REPS" val={ex.reps ?? '—'} />
-      <PlanStatBlock label="WEIGHT" val={ex.targetWeight ? `${ex.targetWeight}kg` : '—'} />
-    </Box>
-    {ex.notes && (
-      <Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', mt: 1, fontStyle: 'italic' }}>
-        {ex.notes}
-      </Typography>
-    )}
-  </Box>
-);
 
 const inputSx = (isDark) => ({
   '& .MuiOutlinedInput-root': {
@@ -100,6 +71,9 @@ const inputSx = (isDark) => ({
 });
 
 const CustomerWorkouts = () => {
+  const { canAdd } = useSubscription();
+  const { t, lang } = useLanguage();
+  const previousPlans = useCustomerWorkoutsStore((state) => state.previousPlans);
   const { mode } = useThemeMode();
   const isDark = mode === 'dark';
   const accent = getAccentColor(isDark);
@@ -120,22 +94,8 @@ const CustomerWorkouts = () => {
   const [sessionDate, setSessionDate]       = useState(new Date().toISOString().split('T')[0]);
   const [isSaving, setIsSaving]             = useState(false);
   const [deletingId, setDeletingId]         = useState(null);
+  const [loggedPlanId, setLoggedPlanId]     = useState(null);
   const [editingLogId, setEditingLogId]     = useState(null);
-
-  const sessionsByDay = useMemo(() => {
-    if (!workoutPlan?.exercises?.length) return [];
-    const hasAnyDay = workoutPlan.exercises.some((ex) => ex.day);
-    if (!hasAnyDay) return [];
-    const map = {};
-    workoutPlan.exercises.forEach((ex) => {
-      const d = ex.day || 'Unscheduled';
-      if (!map[d]) map[d] = [];
-      map[d].push(ex);
-    });
-    const ordered = DAYS_OF_WEEK.filter((d) => map[d]).map((d) => ({ day: d, exercises: map[d] }));
-    if (map['Unscheduled']) ordered.push({ day: 'Unscheduled', exercises: map['Unscheduled'] });
-    return ordered;
-  }, [workoutPlan]);
 
   const logsByDay = useMemo(() => {
     const map = {};
@@ -153,19 +113,32 @@ const CustomerWorkouts = () => {
     fetchWorkoutPlan();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleOpen = () => {
+  const handleOpen = (planned) => {
     setEditingLogId(null);
-    setExercises([{ ...EMPTY_EXERCISE }]);
+    setLoggedPlanId(planned ? workoutPlan._id : null);
+    setExercises(planned ?? [{ ...EMPTY_EXERCISE }]);
     setOverallNotes('');
     setSessionDate(new Date().toISOString().split('T')[0]);
     setModalOpen(true);
   };
+
+  // The planned day, ready to fill in. A range such as "8-10" stays a hint: the client enters what they really did
+  const handleLogDay = (planned) => handleOpen(planned.map((ex) => ({
+    exerciseId: ex.exerciseId,
+    exerciseName: (lang === 'ar' && ex.nameAr) || ex.exerciseName,
+    sets: ex.sets ?? '',
+    reps: /^\d+$/.test(ex.reps) ? ex.reps : '',
+    targetReps: ex.reps,
+    weight: ex.targetWeight ?? '',
+    notes: '',
+  })));
 
   const handleOpenEdit = (log) => {
     setEditingLogId(log._id);
     setExercises(
       log.exercises?.length
         ? log.exercises.map((ex) => ({
+            exerciseId: ex.exerciseId,
             exerciseName: ex.exerciseName || '',
             sets:   ex.sets   != null ? String(ex.sets)   : '',
             reps:   ex.reps   != null ? String(ex.reps)   : '',
@@ -194,7 +167,10 @@ const CustomerWorkouts = () => {
 
   const handleExerciseChange = (index, field) => (e) => {
     setExercises((prev) =>
-      prev.map((ex, i) => (i === index ? { ...ex, [field]: e.target.value } : ex))
+      prev.map((ex, i) => (i === index
+        // Another name is another exercise, so it loses the link to the library
+        ? { ...ex, [field]: e.target.value, ...(field === 'exerciseName' && { exerciseId: undefined }) }
+        : ex))
     );
   };
 
@@ -227,6 +203,7 @@ const CustomerWorkouts = () => {
       const payload = {
         date: sessionDate,
         exercises: validExercises.map((ex) => ({
+          exerciseId: ex.exerciseId,
           exerciseName: ex.exerciseName.trim(),
           sets:   ex.sets   ? Number(ex.sets)   : undefined,
           reps:   ex.reps   ? Number(ex.reps)   : undefined,
@@ -240,7 +217,7 @@ const CustomerWorkouts = () => {
         await updateWorkoutLog(editingLogId, payload);
         toast.success('Session updated successfully');
       } else {
-        await createWorkoutLog(payload);
+        await createWorkoutLog({ ...payload, planId: loggedPlanId ?? undefined });
         toast.success('Session logged successfully');
       }
 
@@ -298,99 +275,21 @@ const CustomerWorkouts = () => {
             <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: accent, boxShadow: `0 0 8px ${accent}`, animation: 'pulse 2s infinite', '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } } }} />
             <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.62rem', letterSpacing: 2, color: accent, textTransform: 'uppercase' }}>Live</Typography>
           </Box>
-          <Button
-            startIcon={<AddIcon />}
-            onClick={handleOpen}
-            sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-          >
-            LOG SESSION
-          </Button>
+          {canAdd && (
+            <Button
+              startIcon={<AddIcon />}
+              onClick={() => handleOpen()}
+              sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, py: 1, boxShadow: `0 4px 14px ${getLimeAlpha(isDark, 0.25)}`, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+            >
+              LOG SESSION
+            </Button>
+          )}
         </Box>
       </Box>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 
-        {/* Coach Plan */}
-        {isLoadingPlan ? (
-          <Skeleton variant="rounded" height={200} sx={skeletonSx} />
-        ) : (
-          <Box sx={cardSx}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-              <LockIcon sx={{ fontSize: '0.9rem', color: accent }} />
-              <SectionLabel>Weekly Plan — By Your Coach</SectionLabel>
-              {workoutPlan && (
-                <Chip
-                  label={workoutPlan.status?.toUpperCase() || 'ACTIVE'}
-                  size="small"
-                  sx={{ ml: 'auto', bgcolor: getLimeAlpha(isDark, 0.1), color: accent, fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: getLimeAlpha(isDark, 0.2) }}
-                />
-              )}
-            </Box>
-
-            {workoutPlan ? (
-              <Box>
-                <Box sx={{ mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography sx={{ fontWeight: 900, fontSize: '1.1rem', letterSpacing: 1, textTransform: 'uppercase', color: 'text.primary' }}>
-                    {workoutPlan.title}
-                  </Typography>
-                  {workoutPlan.description && (
-                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
-                      {workoutPlan.description}
-                    </Typography>
-                  )}
-                  <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
-                    {workoutPlan.startDate && (
-                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>
-                        Start: {new Date(workoutPlan.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                      </Typography>
-                    )}
-                    {workoutPlan.endDate && (
-                      <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>
-                        End: {new Date(workoutPlan.endDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                      </Typography>
-                    )}
-                  </Box>
-                </Box>
-
-                {sessionsByDay.length > 0 ? (
-                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 2 }}>
-                    {sessionsByDay.map(({ day, exercises: dayExercises }) => (
-                      <Box key={day} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2, bgcolor: getLimeAlpha(isDark, 0.015) }}>
-                        <Typography sx={{ fontWeight: 900, fontSize: '0.72rem', letterSpacing: 2, textTransform: 'uppercase', color: accent, mb: 1.5, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-                          {day}
-                          <Typography component="span" sx={{ color: 'text.disabled', fontWeight: 700, fontSize: '0.65rem', letterSpacing: 1, ml: 0.8 }}>
-                            · {dayExercises.length}
-                          </Typography>
-                        </Typography>
-                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2 }}>
-                          {dayExercises.map((ex, i) => (
-                            <PlanExerciseCard key={i} ex={ex} isDark={isDark} />
-                          ))}
-                        </Box>
-                      </Box>
-                    ))}
-                  </Box>
-                ) : (
-                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 1.5 }}>
-                    {workoutPlan.exercises?.map((ex, i) => (
-                      <PlanExerciseCard key={i} ex={ex} isDark={isDark} />
-                    ))}
-                  </Box>
-                )}
-              </Box>
-            ) : (
-              <Box sx={{ textAlign: 'center', py: 4 }}>
-                <EventNoteIcon sx={{ fontSize: '2.5rem', color: 'text.disabled', mb: 1 }} />
-                <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled' }}>
-                  No plan assigned yet
-                </Typography>
-                <Typography sx={{ fontSize: '0.78rem', color: 'text.disabled', mt: 0.5 }}>
-                  Your coach will assign a workout plan once you're linked
-                </Typography>
-              </Box>
-            )}
-          </Box>
-        )}
+        <CoachPlan type="workout" plan={workoutPlan} previousPlans={previousPlans} isLoading={isLoadingPlan} onLogDay={canAdd ? handleLogDay : undefined} />
 
         {/* Session Logs — grouped by day */}
         {isLoading ? (
@@ -437,14 +336,16 @@ const CustomerWorkouts = () => {
                             size="small"
                             sx={{ bgcolor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.1) : 'rgba(255,255,255,0.04)', color: log.status === 'reviewed' ? accent : 'text.disabled', fontWeight: 700, fontSize: '0.6rem', letterSpacing: 1, border: '1px solid', borderColor: log.status === 'reviewed' ? getLimeAlpha(isDark, 0.2) : 'divider' }}
                           />
-                          <IconButton
-                            onClick={() => handleDelete(log._id)}
-                            disabled={deletingId === log._id}
-                            size="small"
-                            sx={{ color: 'text.disabled', '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}
-                          >
-                            <DeleteIcon sx={{ fontSize: '1rem' }} />
-                          </IconButton>
+                          {canAdd && (
+                            <IconButton
+                              onClick={() => handleDelete(log._id)}
+                              disabled={deletingId === log._id}
+                              size="small"
+                              sx={{ color: 'text.disabled', '&:hover': { color: '#ef4444', bgcolor: 'rgba(239,68,68,0.08)' } }}
+                            >
+                              <DeleteIcon sx={{ fontSize: '1rem' }} />
+                            </IconButton>
+                          )}
                         </Box>
                       </Box>
 
@@ -484,13 +385,15 @@ const CustomerWorkouts = () => {
             <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', letterSpacing: 1.5, textTransform: 'uppercase', color: 'text.disabled', mb: 2 }}>
               No sessions logged yet
             </Typography>
-            <Button
-              startIcon={<AddIcon />}
-              onClick={handleOpen}
-              sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
-            >
-              LOG YOUR FIRST SESSION
-            </Button>
+            {canAdd && (
+              <Button
+                startIcon={<AddIcon />}
+                onClick={() => handleOpen()}
+                sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: 1.5, bgcolor: accent, color: isDark ? '#0A0A0A' : 'white', borderRadius: 2, px: 2, '&:hover': { bgcolor: accent, opacity: 0.9 } }}
+              >
+                LOG YOUR FIRST SESSION
+              </Button>
+            )}
           </Box>
         )}
       </Box>
@@ -550,6 +453,7 @@ const CustomerWorkouts = () => {
                   />
                   <TextField
                     label="Reps" type="number" value={ex.reps}
+                    helperText={ex.targetReps && t('plans.target_reps', { value: ex.targetReps })}
                     onChange={handleExerciseChange(index, 'reps')}
                     size="small" sx={inputSx(isDark)}
                     inputProps={{ min: 1, step: 1 }}

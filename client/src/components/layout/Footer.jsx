@@ -1,4 +1,4 @@
-import { Box, Typography, Link, Container } from '@mui/material';
+import { Box, Typography, Container } from '@mui/material';
 import { useLanguage } from '../../context/LanguageContext';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getLimeAlpha } from '../../theme/glowStripe';
@@ -70,34 +70,6 @@ export default function Footer() {
             {'. '}
             {t('footer.all_rights_reserved')}
           </Typography>
-
-          {/* Links */}
-          <Box sx={{ display: 'flex', gap: 3 }}>
-            {[
-              { label: t('footer.privacy_policy'), href: '#' },
-              { label: t('footer.terms_of_service'), href: '#' },
-              { label: t('footer.contact_us'), href: '#' },
-            ].map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                underline="none"
-                sx={{
-                  color: 'text.disabled',
-                  fontWeight: 700,
-                  fontSize: '0.65rem',
-                  letterSpacing: 1.5,
-                  textTransform: 'uppercase',
-                  transition: 'color 0.2s ease',
-                  '&:hover': {
-                    color: 'primary.main',
-                  },
-                }}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </Box>
         </Box>
       </Container>
     </Box>

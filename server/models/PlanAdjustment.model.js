@@ -20,8 +20,9 @@ const planNutritionChangeSchema = new Schema({
 const planAdjustmentSchema = new Schema({
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     analysisId: { type: Schema.Types.ObjectId, ref: "AIAnalysis", required: true },
-    currentPlanId: { type: Schema.Types.ObjectId, ref: "Plan", required: true },
-    planVersion: { type: Number, required: true },
+    // The plans it was made for. A published plan never changes, so these also say which versions
+    workoutPlanId: { type: Schema.Types.ObjectId, ref: "WorkoutPlan", required: true },
+    nutritionPlanId: { type: Schema.Types.ObjectId, ref: "NutritionPlan", required: true },
     status: {
         type: String,
         enum: ["pending", "approved", "rejected"],

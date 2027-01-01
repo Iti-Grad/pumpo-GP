@@ -63,27 +63,6 @@ const useCustomerNotificationsStore = create((set) => ({
       };
     });
   },
-
-  // Called when a notification's type/content is updated in-place (e.g. after accepting a connection request)
-  updateNotification: (updatedFields) => {
-    set((state) => ({
-      notifications: state.notifications.map((n) =>
-        n._id === updatedFields._id ? { ...n, ...updatedFields } : n
-      ),
-    }));
-  },
-
-  // Called when a notification is deleted server-side (e.g. after rejecting a connection request)
-  removeNotification: (id) => {
-    const removedId = String(id);
-    set((state) => {
-      const updated = state.notifications.filter((n) => String(n._id) !== removedId);
-      return {
-        notifications: updated,
-        unreadCount: updated.filter((n) => !n.isRead).length,
-      };
-    });
-  },
 }));
 
 export default useCustomerNotificationsStore;

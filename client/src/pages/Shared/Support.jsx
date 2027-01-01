@@ -5,7 +5,6 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  Chip,
 } from '@mui/material';
 import {
   ExpandMore as ExpandMoreIcon,
@@ -13,9 +12,9 @@ import {
   Restaurant as RestaurantIcon,
   Person as PersonIcon,
   Payment as PaymentIcon,
-  BugReport as BugReportIcon,
-  Email as EmailIcon,
 } from '@mui/icons-material';
+import ContactCoach from '../../components/customer-dashboard/ContactCoach';
+import { useUserRole } from '../../store/auth/authSelectors';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getGlowStripe, getAccentColor, getLimeAlpha } from '../../theme/glowStripe';
 
@@ -45,7 +44,7 @@ const FAQ_ITEMS = [
       },
       {
         q: 'Where can I see my nutrition targets?',
-        a: 'Your assigned coach sets your nutrition targets. They appear at the top of the Nutrition page once configured.',
+        a: 'Your coach sets your nutrition targets. They appear at the top of the Nutrition page once configured.',
       },
     ],
   },
@@ -58,8 +57,8 @@ const FAQ_ITEMS = [
         a: 'Go to Profile from the sidebar or the top navigation menu. You can update your name, contact details, and fitness goals.',
       },
       {
-        q: 'How do I request a coach?',
-        a: 'Visit your Profile page and use the "Request Coach" option to link with an available coach on the platform.',
+        q: 'How do I contact my coach?',
+        a: 'Use the WhatsApp button at the bottom of this page.',
       },
     ],
   },
@@ -69,19 +68,19 @@ const FAQ_ITEMS = [
     questions: [
       {
         q: 'What payment methods are accepted?',
-        a: 'Pumpo accepts all major credit and debit cards via Stripe. Payments are processed securely.',
+        a: 'You choose a package on the My subscription page, pay your coach directly, and send the receipt on WhatsApp. The coach then activates your subscription.',
       },
       {
         q: 'How do I view my payment history?',
-        a: 'Payment history is available in your Profile page under the Subscription section.',
+        a: 'Your payment history is at the bottom of the My subscription page.',
       },
     ],
   },
 ];
 
-const CONTACT_EMAIL = 'support@pumpo.app';
 
 export default function Support() {
+  const role = useUserRole();
   const { mode } = useThemeMode();
   const isDark   = mode === 'dark';
   const accent   = getAccentColor(isDark);
@@ -235,90 +234,7 @@ export default function Support() {
         ))}
       </Grid>
 
-      {/* Contact Card */}
-      <Box
-        sx={{
-          ...getGlowStripe(isDark),
-          border: '1px solid',
-          borderColor: getLimeAlpha(isDark, 0.25),
-          borderRadius: 3,
-          bgcolor: getLimeAlpha(isDark, 0.04),
-          p: 3,
-          display: 'flex',
-          alignItems: { xs: 'flex-start', sm: 'center' },
-          flexDirection: { xs: 'column', sm: 'row' },
-          gap: 2,
-          justifyContent: 'space-between',
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Box
-            sx={{
-              width: 44,
-              height: 44,
-              borderRadius: 2,
-              bgcolor: getLimeAlpha(isDark, 0.1),
-              border: '1px solid',
-              borderColor: getLimeAlpha(isDark, 0.3),
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: accent,
-              flexShrink: 0,
-            }}
-          >
-            <EmailIcon />
-          </Box>
-          <Box>
-            <Typography
-              variant="subtitle2"
-              sx={{
-                fontWeight: 800,
-                letterSpacing: 1.5,
-                textTransform: 'uppercase',
-                fontSize: '0.75rem',
-                color: 'text.primary',
-              }}
-            >
-              Still need help?
-            </Typography>
-            <Typography
-              variant="caption"
-              sx={{
-                color: 'text.secondary',
-                letterSpacing: 0.3,
-              }}
-            >
-              Our support team typically responds within 24 hours.
-            </Typography>
-          </Box>
-        </Box>
-
-        <Chip
-          icon={<BugReportIcon sx={{ fontSize: '0.9rem !important' }} />}
-          label={`Email ${CONTACT_EMAIL}`}
-          component="a"
-          href={`mailto:${CONTACT_EMAIL}`}
-          clickable
-          sx={{
-            bgcolor: accent,
-            color: isDark ? '#0A0A0A' : 'white',
-            fontWeight: 800,
-            letterSpacing: 1,
-            textTransform: 'uppercase',
-            fontSize: '0.7rem',
-            height: 36,
-            boxShadow: '0 4px 14px rgba(198,241,53,0.25)',
-            '&:hover': {
-              bgcolor: accent,
-              boxShadow: '0 6px 20px rgba(198,241,53,0.4)',
-              transform: 'translateY(-1px)',
-            },
-            transition: 'all 0.2s ease',
-            '& .MuiChip-icon': { color: isDark ? '#0A0A0A' : 'white' },
-          }}
-        />
-      </Box>
+      {role === 'Customer' && <ContactCoach />}
     </Box>
   );
 }

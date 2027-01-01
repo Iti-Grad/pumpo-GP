@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import API from '../../../services/auth.service.js';
-import { uploadProgressPhoto } from '../../../config/supabase.js';
+import { shrinkPhoto } from '../../../utils/shrinkPhoto.js';
 
 const useCustomerProgressStore = create((set) => ({
   scores:        [],
@@ -35,15 +35,11 @@ const useCustomerProgressStore = create((set) => ({
   submitProgressPhotos: async ({ frontFile, sideFile, backFile }) => {
     set({ isUploadingPhotos: true, error: null });
     try {
-      // 1. Upload all three photos to Supabase
-      const [frontImage, sideImage, backImage] = await Promise.all([
-        uploadProgressPhoto(frontFile, 'front'),
-        uploadProgressPhoto(sideFile,  'side'),
-        uploadProgressPhoto(backFile,  'back'),
-      ]);
-
-      // 2. Send URLs to backend
-      const res = await API.post('/progress', { frontImage, sideImage, backImage });
+      const [front, side, back] = await Promise.all([frontFile, sideFile, backFile].map(shrinkPhoto))
+        .catch((err) => { throw new Error('Please choose JPG or PNG photos', { cause: err }); });
+      const form = new FormData();
+      Object.entries({ front, side, back }).forEach(([name, photo]) => form.append(name, photo, `${name}.jpg`));
+      const res = await API.post('/progress', form);
       const newPhoto = res.data.data;
 
       set((state) => ({

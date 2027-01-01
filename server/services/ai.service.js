@@ -1,9 +1,10 @@
 import { WorkoutLog } from "../models/WorkoutLog.model.js";
 import { NutritionLog } from "../models/NutritionLog.model.js";
+import { askForText } from "./analysis/ai.js";
 
 class AIService {
     /**
-     * @description Generate weekly adherence feedback using Google Gemini API based on customer logs
+     * @description Generate weekly adherence feedback with AI, or from a template when AI cannot be used, based on customer logs
      * @param {string} userId - Target customer ID
      * @param {string|Date} weekStartDate - Start date of the weekly review period
      * @returns {Promise<string>} Encouraging feedback string
@@ -24,12 +25,6 @@ class AIService {
                 date: { $gte: startDate, $lt: endDate }
             })
         ]);
-
-        // If no Gemini API key is configured, fall back to a structured template
-        if (!process.env.GEMINI_API_KEY) {
-            console.log("[AIService] GEMINI_API_KEY is not set. Using template fallback.");
-            return this.generateFallbackFeedback(workouts, nutritions);
-        }
 
         // 1. Build Workout Summary for the prompt
         let workoutSummary = "";
@@ -71,34 +66,9 @@ ${nutritionSummary}
 Write a concise weekly check-in message (3-5 sentences) summarizing their consistency, highlighting any progress or key exercises, suggesting minor dietary/training adjustments if needed, and motivating them for the next week. Do not use placeholders. Write the response in plain text.`;
 
         try {
-            const response = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts: [{ text: prompt }]
-                        }]
-                    })
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error(`HTTP Error ${response.status}`);
-            }
-
-            const resData = await response.json();
-            const aiFeedback = resData?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!aiFeedback) {
-                throw new Error("Empty response parts from Gemini");
-            }
-
-            return aiFeedback.trim();
-        } catch (error) {
-            console.error("[AIService] Gemini API call failed, using fallback. Error:", error.message);
+            return await askForText(userId, prompt);
+        } catch {
+            // Switched off, not allowed for this client, or not available
             return this.generateFallbackFeedback(workouts, nutritions);
         }
     }

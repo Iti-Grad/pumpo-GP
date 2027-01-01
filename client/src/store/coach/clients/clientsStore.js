@@ -1,39 +1,59 @@
 import { create } from 'zustand';
 import API from '../../../services/api';
 
+let latestListRequest = 0;
+
 const useClientsStore = create((set) => ({
   // state
   clients: [],
+  clientCounts: null,
   pagination: null,
   selectedClient: null,
-  clientProgress: null,
   isLoadingClients: false,
   isLoadingDetails: false,
   error: null,
 
   // GET /api/v1/coach/my-customers
-  // Server expects status omitted (or 'active' | 'restricted') — never an empty string
+  // status: '' (everyone), 'waiting', 'active', 'expired' or 'blocked'
   fetchClients: async ({ search = '', status = '', page = 1, limit = 5 } = {}) => {
-    set({ isLoadingClients: true, error: null });
-    const STATUS_SERVER = { ACTIVE: 'active', INACTIVE: 'restricted', active: 'active', restricted: 'restricted' };
-    const serverStatus = STATUS_SERVER[status];
+    const request = ++latestListRequest;
+    // Each page needs a different list, so never show the one another page loaded
+    set({ isLoadingClients: true, error: null, clients: [] });
     try {
-      const res = await API.get('/coach/my-customers', {
-        params: { search, page, limit, ...(serverStatus && { status: serverStatus }) },
-      });
-      set({
-        clients: res.data.data.docs || res.data.data,
-        pagination: {
-          totalDocs: res.data.data.totalDocs,
-          totalPages: res.data.data.totalPages,
-          page: res.data.data.page,
-        },
-        isLoadingClients: false,
-      });
+      const res = await API.get('/coach/my-customers', { params: { search, status, page, limit } });
+      if (request !== latestListRequest) return; // a newer search or tab replaced this one
+      const { docs, totalDocs, totalPages } = res.data.data;
+      set({ clients: docs, pagination: { totalDocs, totalPages, page: res.data.data.page }, isLoadingClients: false });
     } catch (err) {
+      if (request !== latestListRequest) return;
       set({ error: err.response?.data?.message || 'Failed to fetch clients', isLoadingClients: false });
     }
   },
+
+  // GET /api/v1/coach/client-counts
+  fetchClientCounts: async () => {
+    try {
+      const res = await API.get('/coach/client-counts');
+      set({ clientCounts: res.data.data });
+    } catch {
+      set({ clientCounts: null }); // the tabs simply show no numbers
+    }
+  },
+
+  // PATCH /api/v1/coach/clients/:id/block
+  setClientBlocked: async (id, blocked) => {
+    const res = await API.patch(`/coach/clients/${id}/block`, { blocked });
+    set({ selectedClient: res.data.data });
+  },
+
+  // PATCH /api/v1/coach/clients/:id/test-client
+  setTestClient: async (id, isTestClient) => {
+    await API.patch(`/coach/clients/${id}/test-client`, { isTestClient });
+    set((s) => ({ clients: s.clients.map((client) => (client._id === id ? { ...client, isTestClient } : client)) }));
+  },
+
+  // After an activation, a renewal or an early end
+  setSubscription: (subscription) => set((s) => ({ selectedClient: { ...s.selectedClient, subscription } })),
 
   // GET /api/v1/coach/customer-details/:id
   fetchClientDetails: async (id) => {
@@ -43,18 +63,6 @@ const useClientsStore = create((set) => ({
       set({ selectedClient: res.data.data, isLoadingDetails: false });
     } catch (err) {
       set({ error: err.response?.data?.message || 'Failed to fetch client details', isLoadingDetails: false });
-    }
-  },
-
-  // GET /api/v1/coach/customer-progress/:id
-  fetchClientProgress: async (id, period) => {
-    try {
-      const res = await API.get(`/coach/customer-progress/${id}`, {
-        params: { period },
-      });
-      set({ clientProgress: res.data.data });
-    } catch (err) {
-      set({ error: err.response?.data?.message || 'Failed to fetch client progress' });
     }
   },
 
@@ -70,7 +78,7 @@ const useClientsStore = create((set) => ({
         throw new Error(message, { cause: err });    }
   },
 
-  clearSelectedClient: () => set({ selectedClient: null, clientProgress: null }),
+  clearSelectedClient: () => set({ selectedClient: null }),
   clearError: () => set({ error: null }),
 }));
 

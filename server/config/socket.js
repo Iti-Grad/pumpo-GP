@@ -4,6 +4,9 @@ import { User } from "../models/User.model.js";
 
 let io = null;
 
+/** The private channel of one person: every window they have open joins it. */
+export const roomOf = (userId) => `user_${userId}`;
+
 export const initSocket = (httpServer) => {
     const allowedOrigins = (process.env.CORS_ORIGIN || process.env.CLIENT_URL || '')
         .split(',')
@@ -12,7 +15,7 @@ export const initSocket = (httpServer) => {
 
     io = new Server(httpServer, {
         cors: {
-            origin: allowedOrigins.length === 1 ? allowedOrigins[0] : (allowedOrigins.length > 1 ? allowedOrigins : "*"),
+            origin: allowedOrigins.includes('*') ? true : allowedOrigins,
             methods: ["GET", "POST", "PATCH", "DELETE"],
             credentials: true
         }
@@ -30,7 +33,7 @@ export const initSocket = (httpServer) => {
             const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
             const user = await User.findById(decoded?._id).select("+isDeleted");
 
-            if (!user) {
+            if (!user || user.isTokenRevoked(decoded)) {
                 return next(new Error("Authentication error: User not found"));
             }
 
@@ -51,43 +54,7 @@ export const initSocket = (httpServer) => {
 
     // Connection handlers
     io.on("connection", (socket) => {
-        const { _id, username, role } = socket.user;
-        console.log(`🔌 Socket connected: ${socket.id} (User: ${username}, Role: ${role})`);
-
-        // Normalize role to lowercase to support case-insensitive check and the "coustomer" typo
-        const normalizedRole = role ? role.toLowerCase() : "";
-        // All authenticated users join the community feed room for real-time feed updates
-        socket.join("community_feed");
-
-        // Join appropriate rooms securely based on user role
-        if (normalizedRole === "coach") {
-            const coachRoom = `coach_${_id}`;
-            socket.join(coachRoom);
-            console.log(`👥 Coach ${username} joined rooms: ${coachRoom}, community_feed`);
-            socket.emit("room_joined", { room: coachRoom, success: true });
-        } else if (normalizedRole === "customer" || normalizedRole === "coustomer") {
-            const customerRoom = `customer_${_id}`;
-            socket.join(customerRoom);
-            console.log(`👥 Customer ${username} joined rooms: ${customerRoom}, community_feed`);
-            socket.emit("room_joined", { room: customerRoom, success: true });
-        } else if (normalizedRole === "admin") {
-            const adminRoom = "admin_global";
-            socket.join(adminRoom);
-
-            // Join individual admin room for private notifications
-            const privateAdminRoom = `admin_${_id}`;
-            socket.join(privateAdminRoom);
-
-            // Also join a personal coach room in case the Admin performs coaching tasks
-            const coachRoom = `coach_${_id}`;
-            socket.join(coachRoom);
-            console.log(`👥 Admin ${username} joined rooms: ${adminRoom}, ${privateAdminRoom}, ${coachRoom}, community_feed`);
-            socket.emit("room_joined", { room: adminRoom, success: true });
-        }
-
-        socket.on("disconnect", () => {
-            console.log(`🔌 Socket disconnected: ${socket.id} (User: ${username})`);
-        });
+        socket.join(roomOf(socket.user._id));
     });
 
     return io;

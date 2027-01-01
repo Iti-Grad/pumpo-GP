@@ -6,7 +6,6 @@ const useWorkoutsStore = create((set) => ({
   workoutLogs: [],
   workoutPlans: [],
   selectedLog: null,
-  selectedPlan: null,
   pagination: null,
   plansPagination: null,
   isLoadingLogs: false,
@@ -102,59 +101,7 @@ const useWorkoutsStore = create((set) => ({
     }
   },
 
-  // GET /api/v1/workout/plans/:id
-  fetchWorkoutPlanById: async (id) => {
-    try {
-      const res = await API.get(`/workout/plans/${id}`);
-      set({ selectedPlan: res.data.data });
-    } catch (err) {
-      set({ error: err.response?.data?.message || 'Failed to fetch workout plan' });
-    }
-  },
-
-  // POST /api/v1/workout/plans
-  createWorkoutPlan: async (data) => {
-    try {
-      const res = await API.post('/workout/plans', data);
-      set((state) => ({ workoutPlans: [res.data.data, ...state.workoutPlans] }));
-      return res.data.data;
-    } catch (err) {
-      const message = err.response?.data?.message || 'Failed to create workout plan';
-      set({ error: message });
-      throw new Error(message, { cause: err });
-    }
-  },
-
-  // PATCH /api/v1/workout/plans/:id
-  updateWorkoutPlan: async (id, data) => {
-    try {
-      const res = await API.patch(`/workout/plans/${id}`, data);
-      set((state) => ({
-        workoutPlans: state.workoutPlans.map((p) => (p._id === id ? res.data.data : p)),
-        selectedPlan: res.data.data,
-      }));
-      return res.data.data;
-    } catch (err) {
-      const message = err.response?.data?.message || 'Failed to update workout plan';
-      set({ error: message });
-      throw new Error(message, { cause: err });
-    }
-  },
-
-  // DELETE /api/v1/workout/plans/:id
-  deleteWorkoutPlan: async (id) => {
-    try {
-      await API.delete(`/workout/plans/${id}`);
-      set((state) => ({ workoutPlans: state.workoutPlans.filter((p) => p._id !== id) }));
-    } catch (err) {
-      const message = err.response?.data?.message || 'Failed to delete workout plan';
-      set({ error: message });
-      throw new Error(message, { cause: err });
-    }
-  },
-
   clearSelectedLog: () => set({ selectedLog: null }),
-  clearSelectedPlan: () => set({ selectedPlan: null }),
   clearError: () => set({ error: null }),
 }));
 
